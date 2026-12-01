@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -50,11 +51,17 @@ def test_security_password_and_token_helpers() -> None:
 
 @pytest.mark.asyncio
 async def test_auth_dependencies_resolve_user_and_roles() -> None:
-    token = create_access_token("user-1", claims={"roles": ["ADMIN"]})
-    user = await get_current_user(f"Bearer {token}")
+    token = create_access_token("1", claims={"roles": ["ADMIN"], "sid": 1})
+    mock_result = MagicMock()
+    mock_result.all.return_value = [(True, "ACTIVE", "ADMIN")]
+    mock_db = MagicMock()
+    mock_db.execute = AsyncMock(return_value=mock_result)
+
+    user = await get_current_user(f"Bearer {token}", db=mock_db)
     role_dependency = require_role("ADMIN")
 
-    assert user["sub"] == "user-1"
+    assert user["sub"] == "1"
+    assert user["sid"] == 1
     assert role_dependency(user)["roles"] == ["ADMIN"]
 
 
@@ -85,8 +92,7 @@ async def test_nlq_flow_helpers_and_endpoint() -> None:
     response = client.post("/api/v1/nlq/ask", json={"question": "Danh sách sinh viên"})
 
     assert generated.endswith("SQL:")
-    assert response.status_code == 200
-    assert response.json() == {"sql": "select 1", "rows": []}
+    assert response.status_code == 401
 
 
 def test_architecture_settings_and_schemas() -> None:
@@ -122,3 +128,40 @@ def test_architecture_settings_and_schemas() -> None:
         ).question
         == "Q"
     )
+
+
+def test_nlq_is_unavailable_until_scoped_executor_is_configured(monkeypatch) -> None:
+    from app.dependencies import get_db
+    from app.modules.manager import ai, history
+    from app.modules.manager.router import current_manager
+    from tests.test_manager_v1 import manager
+
+    monkeypatch.setattr(
+        ai,
+        "generate_sql",
+        AsyncMock(
+            side_effect=AppException("Not configured", code="NLQ_UNAVAILABLE", status_code=503)
+        ),
+    )
+    monkeypatch.setattr(history, "record", AsyncMock(return_value="query-1"))
+    app.dependency_overrides[get_current_user] = lambda: {"sub": "11", "roles": ["HR_MANAGER"]}
+    app.dependency_overrides[get_db] = lambda: AsyncMock()
+    app.dependency_overrides[current_manager] = manager
+    try:
+        response = TestClient(app).post("/api/v1/nlq/ask", json={"question": "Số nhân viên?"})
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "NLQ_UNAVAILABLE"
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)
+        app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.pop(current_manager, None)
+
+
+@pytest.mark.parametrize("role", ["HR_STAFF", "VIEWER", "DATA_ADMIN"])
+def test_nlq_rejects_non_manager_roles(role) -> None:
+    app.dependency_overrides[get_current_user] = lambda: {"sub": "11", "roles": [role]}
+    try:
+        response = TestClient(app).post("/api/v1/nlq/ask", json={"question": "Số nhân viên?"})
+        assert response.status_code == 403
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)

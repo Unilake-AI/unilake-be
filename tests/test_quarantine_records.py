@@ -10,9 +10,29 @@ from app.core.config import settings
 from app.modules.ingestion.readers.contract import ReadRequest
 from app.modules.ingestion.readers.csv_reader import CSVReader
 from app.modules.ingestion.readers.file_snapshot import read_file_snapshot
-from app.modules.pipeline import quarantine_records as quarantine
-from app.modules.pipeline.cleaning_pipeline import CleaningPipeline
+from app.modules.pipeline.cleaning import quarantine
+from app.modules.pipeline.cleaning.pipeline import CleaningPipeline
+from app.modules.pipeline.standardization.identity_standardization import IdentityIssue
 from tests.fixtures.cleaning import _demo_cleaning_task
+from tests.test_identity_standardization import setup, typed
+
+
+def test_mapping_quarantine_keeps_pinned_mapping_version():
+    from app.modules.pipeline.standardization.schema_mapping import MappingIssue
+
+    types, identity = setup()
+    standardized = identity.standardize(typed(types))
+    standardized = replace(
+        standardized,
+        accepted=(),
+        rejected_locators=("record:0",),
+        mapping_issues=(
+            MappingIssue("SOURCE_FIELD_MISSING", "error", "record:0", "position_code"),
+        ),
+    )
+    [issue] = quarantine.collect_standardization_issues(standardized)["record:0"]
+    assert issue["rule_version"] == standardized.key.mapping_version
+    assert issue["stage"] == "SCHEMA_MAPPING"
 
 
 def test_records_keep_original_position_and_group_rules_for_same_row():
@@ -30,6 +50,62 @@ def test_records_keep_original_position_and_group_rules_for_same_row():
     assert saved["error_codes"] == [issue.code]
     assert [entry["rule_version"] for entry in saved["issues"]] == [issue.rule_version, "2"]
     assert "data" not in saved
+
+
+def test_save_quarantine_records_merges_standardization_issues_and_maps_source_fields():
+    task = _demo_cleaning_task("hr")
+    second_record = {**task.batch.records[0], "id": "2"}
+    original = replace(
+        task.batch,
+        records=(task.batch.records[0], second_record),
+        record_locators=("record:1", "record:2"),
+    )
+    cleaned = CleaningPipeline().clean(replace(task, batch=original))
+    types, identity = setup()
+    # Dùng đúng cấu trúc kết quả thật, rồi thay các lỗi cần kiểm tra ở hai dòng nguồn.
+    standardized = replace(
+        identity.standardize(typed(types)),
+        accepted=(),
+        rejected_locators=("record:2",),
+        mapping_issues=(),
+        type_issues=(),
+        issues=(
+            IdentityIssue(
+                locator="record:2",
+                field="position_id",
+                code="SOURCE_ID_UNMAPPED",
+                severity="error",
+                rule_version="s4-1",
+            ),
+            IdentityIssue(
+                locator="record:2",
+                field="position_id,position_code",
+                code="CANONICAL_KEY_COLLISION",
+                severity="error",
+                rule_version="s4-1",
+            ),
+        ),
+    )
+    conn = MagicMock()
+    quarantine.save_quarantine_records(
+        conn,
+        "run",
+        original,
+        cleaned,
+        standardized=standardized,
+        field_mapping={"position_id": "id", "position_code": "code"},
+    )
+
+    _, saved = conn.execute.call_args.args[1]
+    assert saved["record_position"] == 2
+    assert saved["locator"] == "record:2"
+    assert {"CANONICAL_KEY_COLLISION", "SOURCE_ID_UNMAPPED"} <= set(saved["error_codes"])
+    std_issues = [
+        item for item in saved["issues"] if item.get("stage") == "IDENTITY_STANDARDIZATION"
+    ]
+    assert std_issues[0]["field"] == "id"
+    assert std_issues[0]["target_field"] == "position_id"
+    assert std_issues[1]["key_fields"] == ["id", "code"]
 
 
 @pytest.mark.parametrize(

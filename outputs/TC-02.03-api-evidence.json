@@ -1,0 +1,229 @@
+{
+  "test_case": "TC-02.03",
+  "result": "PASS",
+  "build_commit": "a74464e0d5b4295c9e579bc12a7c4a55d3c20df0",
+  "executed_at": "2026-11-29T20:52:46+07:00",
+  "environment": "Local FastAPI and isolated PostgreSQL 17 with repository migrations",
+  "fixture": {
+    "requested": "TD-09",
+    "substitute": "tc0203_viewer",
+    "role": "VIEWER",
+    "user_id": 1,
+    "dataset_id": 6,
+    "data_source_id": 1
+  },
+  "login_status": 200,
+  "upload_request": {
+    "file": "fixture.csv",
+    "dataset_id": 6
+  },
+  "edit_request": {
+    "description": "TC0203 unauthorized change"
+  },
+  "upload_response": {
+    "method": "POST",
+    "path": "/api/v1/ingestion/uploads",
+    "status": 403,
+    "request_id": "b9809d79-5a41-4068-9758-7c87dd24a236",
+    "body": {
+      "success": false,
+      "error": {
+        "code": "FORBIDDEN",
+        "message": "Không có quyền tải file",
+        "details": {},
+        "request_id": "b9809d79-5a41-4068-9758-7c87dd24a236"
+      }
+    }
+  },
+  "edit_response": {
+    "method": "PATCH",
+    "path": "/api/v1/datasources/1",
+    "status": 403,
+    "request_id": "e39d0103-21ed-4cab-97e6-b4e0729db1b7",
+    "body": {
+      "success": false,
+      "error": {
+        "code": "FORBIDDEN",
+        "message": "Bạn không có quyền ghi data source",
+        "details": {
+          "allowed_roles": [
+            "DATA_ADMIN"
+          ]
+        },
+        "request_id": "e39d0103-21ed-4cab-97e6-b4e0729db1b7"
+      }
+    }
+  },
+  "source_read_before": {
+    "method": "GET",
+    "path": "/api/v1/datasources/1",
+    "status": 200,
+    "request_id": "0288834a-d42a-4b5e-b96d-c0393650456b",
+    "body": {
+      "data_source_id": 1,
+      "source_system_id": 3,
+      "source_system_name": "Tệp tải lên - Nhân sự",
+      "source_name": "TC0203 CSV",
+      "source_type": "CSV",
+      "connection_type": "FILE",
+      "location": "fixture.csv",
+      "description": "Initial test description",
+      "is_active": true,
+      "last_ingested_at": null,
+      "last_ingestion_status": null,
+      "ingestion_count": 0,
+      "created_by": null,
+      "created_at": "2026-11-29T20:52:45.910783",
+      "updated_at": null
+    }
+  },
+  "source_read_after": {
+    "method": "GET",
+    "path": "/api/v1/datasources/1",
+    "status": 200,
+    "request_id": "536e8f32-6ec7-43cb-9004-87d935a341e6",
+    "body": {
+      "data_source_id": 1,
+      "source_system_id": 3,
+      "source_system_name": "Tệp tải lên - Nhân sự",
+      "source_name": "TC0203 CSV",
+      "source_type": "CSV",
+      "connection_type": "FILE",
+      "location": "fixture.csv",
+      "description": "Initial test description",
+      "is_active": true,
+      "last_ingested_at": null,
+      "last_ingestion_status": null,
+      "ingestion_count": 0,
+      "created_by": null,
+      "created_at": "2026-11-29T20:52:45.910783",
+      "updated_at": null
+    }
+  },
+  "database": {
+    "before": {
+      "dataset": {
+        "domain": "hr",
+        "status": "ACTIVE",
+        "version": null,
+        "location": null,
+        "created_at": "2026-11-29T20:52:43.484089",
+        "dataset_id": 6,
+        "updated_at": null,
+        "description": "Thông tin và trạng thái công tác của nhân viên.",
+        "dataset_code": "HR_EMPLOYEE",
+        "dataset_name": "Hồ sơ nhân viên",
+        "data_layer_id": 1,
+        "storage_format": null,
+        "source_system_id": 3,
+        "owner_department_id": 3
+      },
+      "source": {
+        "location": "fixture.csv",
+        "is_active": true,
+        "created_at": "2026-11-29T20:52:45.910783",
+        "created_by": null,
+        "updated_at": null,
+        "description": "Initial test description",
+        "source_name": "TC0203 CSV",
+        "source_type": "CSV",
+        "configuration": {
+          "file_path": "fixture.csv"
+        },
+        "data_source_id": 1,
+        "connection_type": "FILE",
+        "ingestion_count": 0,
+        "last_ingested_at": null,
+        "source_system_id": 3,
+        "last_ingestion_status": null
+      },
+      "jobs": 0,
+      "datasets": 9,
+      "sources": 1
+    },
+    "after_upload": {
+      "dataset": {
+        "domain": "hr",
+        "status": "ACTIVE",
+        "version": null,
+        "location": null,
+        "created_at": "2026-11-29T20:52:43.484089",
+        "dataset_id": 6,
+        "updated_at": null,
+        "description": "Thông tin và trạng thái công tác của nhân viên.",
+        "dataset_code": "HR_EMPLOYEE",
+        "dataset_name": "Hồ sơ nhân viên",
+        "data_layer_id": 1,
+        "storage_format": null,
+        "source_system_id": 3,
+        "owner_department_id": 3
+      },
+      "source": {
+        "location": "fixture.csv",
+        "is_active": true,
+        "created_at": "2026-11-29T20:52:45.910783",
+        "created_by": null,
+        "updated_at": null,
+        "description": "Initial test description",
+        "source_name": "TC0203 CSV",
+        "source_type": "CSV",
+        "configuration": {
+          "file_path": "fixture.csv"
+        },
+        "data_source_id": 1,
+        "connection_type": "FILE",
+        "ingestion_count": 0,
+        "last_ingested_at": null,
+        "source_system_id": 3,
+        "last_ingestion_status": null
+      },
+      "jobs": 0,
+      "datasets": 9,
+      "sources": 1
+    },
+    "after_patch": {
+      "dataset": {
+        "domain": "hr",
+        "status": "ACTIVE",
+        "version": null,
+        "location": null,
+        "created_at": "2026-11-29T20:52:43.484089",
+        "dataset_id": 6,
+        "updated_at": null,
+        "description": "Thông tin và trạng thái công tác của nhân viên.",
+        "dataset_code": "HR_EMPLOYEE",
+        "dataset_name": "Hồ sơ nhân viên",
+        "data_layer_id": 1,
+        "storage_format": null,
+        "source_system_id": 3,
+        "owner_department_id": 3
+      },
+      "source": {
+        "location": "fixture.csv",
+        "is_active": true,
+        "created_at": "2026-11-29T20:52:45.910783",
+        "created_by": null,
+        "updated_at": null,
+        "description": "Initial test description",
+        "source_name": "TC0203 CSV",
+        "source_type": "CSV",
+        "configuration": {
+          "file_path": "fixture.csv"
+        },
+        "data_source_id": 1,
+        "connection_type": "FILE",
+        "ingestion_count": 0,
+        "last_ingested_at": null,
+        "source_system_id": 3,
+        "last_ingestion_status": null
+      },
+      "jobs": 0,
+      "datasets": 9,
+      "sources": 1
+    }
+  },
+  "cleanup": {
+    "fixture_removed": true,
+    "baseline_restored": true
+  }
+}

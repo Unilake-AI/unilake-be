@@ -24,11 +24,19 @@ from app.main import app as application
 from app.modules.datasources import datasets_router
 from app.modules.datasources.models import DataLayer, Dataset, DataSource, SourceSystem
 from app.modules.ingestion.contracts import FileProvenance
-from app.modules.pipeline import profiles_router, snapshots_router
-from app.modules.pipeline.profile_models import SilverActivation, SilverSourceProfile
-from app.modules.pipeline.silver_publication import SilverPublicationService
-from app.modules.pipeline.silver_repository import SILVER_TABLES, SilverRepository
-from app.modules.pipeline.silver_storage import LocalSilverStore
+from app.modules.pipeline.models.profiles import (
+    SilverActivation,
+    SilverDomainOwner,
+    SilverProfileApproval,
+    SilverProfileRevision,
+    SilverSourceProfile,
+)
+from app.modules.pipeline.repositories.silver import SILVER_TABLES, SilverRepository
+from app.modules.pipeline.repositories.silver_storage import LocalSilverStore
+from app.modules.pipeline.routers import profiles as profiles_router
+from app.modules.pipeline.routers import snapshots as snapshots_router
+from app.modules.pipeline.silver.publication import SilverPublicationService
+from app.modules.users.models import Department
 from app.repositories.silver_profile_repo import load_source_profile
 from tests.test_silver_publication import normalized
 from tests.test_source_cleaning import definition
@@ -45,7 +53,17 @@ def environment(tmp_path, monkeypatch):
         f"sqlite:///{tmp_path / 'management.db'}",
         execution_options={"schema_translate_map": {"app": None}},
     )
-    for model in (SourceSystem, DataLayer, Dataset, DataSource, SilverSourceProfile):
+    for model in (
+        Department,
+        SourceSystem,
+        DataLayer,
+        Dataset,
+        DataSource,
+        SilverSourceProfile,
+        SilverProfileRevision,
+        SilverDomainOwner,
+        SilverProfileApproval,
+    ):
         table = cast("Table", model.__table__)
         if model is DataSource:
             # SQLite dùng bản tương đương của giá trị mặc định JSON PostgreSQL.
@@ -99,7 +117,8 @@ def environment(tmp_path, monkeypatch):
     app.include_router(snapshots_router.router)
     app.include_router(datasets_router.router)
     monkeypatch.setattr(
-        "app.modules.pipeline.management_db.create_engine", lambda *_args, **_kwargs: engine
+        "app.modules.pipeline.repositories.management_db.create_engine",
+        lambda *_args, **_kwargs: engine,
     )
     user = {"sub": "1", "roles": ["DATA_ADMIN"]}
     app.dependency_overrides[get_current_user] = lambda: user
@@ -138,6 +157,17 @@ def test_profiles_persist_and_reject_stale_edits(environment):
     assert response.json()["revision"] == 2
     assert response.json()["fingerprint"] != created["fingerprint"]
     assert client.put("/pipeline/profiles/positions", json=update).status_code == 409
+
+
+def test_profiles_can_be_selected_for_one_dataset_before_pagination(environment):
+    client, _, _ = environment
+    create_profile(client)
+    response = client.get("/pipeline/profiles", params={"dataset_id": 31, "limit": 1})
+    assert response.status_code == 200
+    assert [row["profile_id"] for row in response.json()] == ["positions"]
+    assert client.get("/pipeline/profiles", params={"dataset_id": 99}).json() == []
+    assert client.get("/pipeline/profiles", params={"dataset_id": 31, "offset": 1}).json() == []
+    assert client.get("/pipeline/profiles", params={"dataset_id": 0}).status_code == 422
 
 
 def test_profiles_validate_source_and_support_file_fallback(environment):
@@ -236,7 +266,7 @@ def test_snapshot_read_and_activation_are_verified_and_audited(environment, tmp_
         assert row["previous_snapshot_id"] == second.snapshot_id
         assert row["activated_by"] == "1"
     # File đã bị thay đổi không được dùng để chọn phiên bản hiện hành.
-    object_path = next((tmp_path / "silver").rglob("*manifest*.json"))
+    object_path = next(store.root.rglob("*manifest*.json"))
     object_path.write_text("{}", encoding="utf-8")
     bad_id = first.snapshot_id if first.snapshot_id in str(object_path) else second.snapshot_id
     assert (
@@ -266,7 +296,11 @@ def test_dataset_creation_validates_source_and_selects_bronze(environment):
     client, _, _ = environment
     db = AsyncMock()
     db.get.return_value = SourceSystem(source_system_id=17, is_active=True)
-    db.scalar.return_value = DataLayer(data_layer_id=1, layer_code="BRONZE")
+    db.scalar.side_effect = [
+        DataLayer(data_layer_id=1, layer_code="BRONZE"),
+        7,
+        DataLayer(data_layer_id=1, layer_code="BRONZE"),
+    ]
 
     def add(dataset):
         dataset.dataset_id = 32
@@ -282,6 +316,7 @@ def test_dataset_creation_validates_source_and_selects_bronze(environment):
     }
     response = client.post("/datasets", json=payload)
     assert response.status_code == 201, response.text
+    assert response.json()["owner_department_id"] == 7
     assert response.json()["data_layer_id"] == 1
     assert response.json()["status"] == "ACTIVE"
     db.get.return_value = None

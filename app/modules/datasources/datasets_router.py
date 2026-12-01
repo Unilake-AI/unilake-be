@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Path, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -12,15 +12,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user, require_role
 from app.core.exceptions import AppException
-from app.core.roles import DATA_WRITE_ROLES, UPLOAD_STAFF_DOMAINS, RoleCode
+from app.core.roles import RoleCode
 from app.dependencies import get_db
 from app.modules.datasources.models import DataLayer, Dataset, SourceSystem
 from app.modules.datasources.schemas import DatasetRead, SourceSystemRead
+from app.modules.staff.contracts import datasets as datasets_service
+from app.repositories.dataset_ownership_repo import default_dataset_owner, set_dataset_owner
+from app.repositories.department_access_repo import active_departments
 
 router = APIRouter(tags=["datasets"])
 DB = Annotated[AsyncSession, Depends(get_db)]
 User = Annotated[dict[str, Any], Depends(get_current_user)]
-Admin = Annotated[dict[str, Any], Depends(require_role(RoleCode.ADMIN, RoleCode.DATA_ADMIN))]
+Admin = Annotated[dict[str, Any], Depends(require_role(RoleCode.DATA_ADMIN))]
 
 
 class DatasetCreate(BaseModel):
@@ -44,25 +47,19 @@ async def list_datasets(
     user: User,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
-) -> list[Dataset]:
-    roles = set(user.get("roles", []))
-    domains = [domain for role, domain in UPLOAD_STAFF_DOMAINS.items() if role in roles]
-    is_admin = not DATA_WRITE_ROLES.isdisjoint(roles)
-    if not is_admin and not domains:
-        raise AppException("Không có quyền chọn bộ dữ liệu", code="FORBIDDEN", status_code=403)
-    query = (
-        select(Dataset)
-        .join(DataLayer, DataLayer.data_layer_id == Dataset.data_layer_id)
-        .join(SourceSystem, SourceSystem.source_system_id == Dataset.source_system_id)
-        .where(
-            Dataset.status == "ACTIVE",
-            DataLayer.layer_code == "BRONZE",
-            SourceSystem.is_active.is_(True),
-        )
-    )
-    if not is_admin:
-        query = query.where(Dataset.domain.in_(domains))
-    return list(await db.scalars(query.order_by(Dataset.dataset_id).limit(limit).offset(offset)))
+    search: Annotated[str | None, Query(min_length=1, max_length=200)] = None,
+    domain: Literal["hr", "academic", "admissions"] | None = None,
+) -> list[DatasetRead]:
+    return await datasets_service.list_datasets(db, user, limit, offset, search, domain)
+
+
+@router.get(
+    "/datasets/{dataset_id}",
+    response_model=DatasetRead,
+    summary="Chi tiết bộ dữ liệu được phép tải file",
+)
+async def get_dataset(dataset_id: Annotated[int, Path(gt=0)], db: DB, user: User) -> DatasetRead:
+    return await datasets_service.get_dataset(dataset_id, db, user)
 
 
 @router.post(
@@ -80,7 +77,9 @@ async def create_dataset(request: DatasetCreate, db: DB, _admin: Admin) -> Datas
     dataset = Dataset(
         **request.model_dump(),
         data_layer_id=layer.data_layer_id,
-        owner_department_id=source.owner_department_id,
+        owner_department_id=await default_dataset_owner(
+            db, request.domain, source.owner_department_id
+        ),
         status="ACTIVE",
     )
     db.add(dataset)
@@ -95,3 +94,24 @@ async def create_dataset(request: DatasetCreate, db: DB, _admin: Admin) -> Datas
             status_code=409,
         ) from None
     return dataset
+
+
+class DatasetOwnership(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    owner_department_id: int = Field(gt=0)
+    expected_owner_department_id: int | None
+
+
+@router.get("/dataset-owner-departments")
+async def owner_departments(db: DB, _admin: Admin) -> list[dict[str, Any]]:
+    return await active_departments(db)
+
+
+@router.patch("/datasets/{dataset_id}/ownership", response_model=DatasetRead)
+async def update_ownership(
+    dataset_id: Annotated[int, Path(gt=0)], request: DatasetOwnership, db: DB, _admin: Admin
+) -> Dataset:
+    return await set_dataset_owner(
+        db, dataset_id, request.owner_department_id, request.expected_owner_department_id
+    )

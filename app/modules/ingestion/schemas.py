@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+
+IngestionJobStatus = Literal["QUEUED", "RETRY_WAIT", "RUNNING", "SUCCESS", "FAILED", "REJECTED"]
 
 
 class IngestionStart(BaseModel):
@@ -41,6 +43,49 @@ class IngestionJobRead(BaseModel):
     root_job_id: int | None = None
     # Job cũ chỉ xuất hiện trước khi migration hoàn tất mới có thể chưa mang số lần chạy.
     attempt_number: int | None = None
+    quality_issue_id: str | None = None
+    import_type: str | None = None
+
+
+class UploadFileLayout(BaseModel):
+    columns: list[str] = Field(default_factory=list)
+    sheet_names: list[str] = Field(default_factory=list)
+    sheet_name: str | None = None
+
+
+class ImportActionCounts(BaseModel):
+    inserted: int
+    updated: int
+    unchanged: int
+
+
+class ImportPreviewOperation(BaseModel):
+    operation_id: int
+    table: str
+    action: Literal["inserted", "updated", "unchanged"]
+    fields: list[str]
+    source_row_count: int
+    source_rows: list[str]
+
+
+class BusinessImportPreview(BaseModel):
+    ingestion_job_id: int
+    status: Literal["PENDING", "READY", "BLOCKED", "NOT_AVAILABLE"]
+    database_status: str | None
+    database_committed: bool
+    database_error: dict[str, Any] | None = None
+    error_report: dict[str, Any] | None = None
+    attempt_number: int | None = None
+    prepared_at: datetime | None = None
+    silver_snapshot_id: str | None = None
+    format_version: int | None = None
+    import_type: str | None = None
+    contract_version: str | None = None
+    context: dict[str, str] | None = None
+    input_rows: int | None = None
+    operation_count: int | None = None
+    tables: dict[str, ImportActionCounts] | None = None
+    operations: list[ImportPreviewOperation] | None = None
 
 
 class IngestionJobStats(BaseModel):
@@ -49,6 +94,7 @@ class IngestionJobStats(BaseModel):
     running: int
     success: int
     failed: int
+    retry_wait: int = 0
 
 
 class IngestionJobMetrics(BaseModel):

@@ -24,6 +24,7 @@ ENV PATH="/opt/venv/bin:$PATH"
 
 # Worker chọn danh sách gọn; backend vẫn dùng requirements.txt mặc định.
 ARG REQUIREMENTS_FILE=requirements.txt
+COPY requirements-worker.txt ./requirements-worker.txt
 COPY ${REQUIREMENTS_FILE} ./requirements.txt
 
 # Cache tải package tồn tại qua các lần build, không được đưa vào runtime image.
@@ -60,7 +61,10 @@ COPY --from=builder /opt/venv /opt/venv
 
 # Sao chép mã nguồn ứng dụng, migration và cấu hình
 COPY app ./app
+COPY infra/postgres/seed/05-department-datasets.sql ./infra/postgres/seed/
 COPY config ./config
+COPY docs/data-schema ./docs/data-schema
+COPY docs/standardization/silver-schemas ./docs/standardization/silver-schemas
 COPY alembic ./alembic
 COPY alembic.ini pyproject.toml ./
 

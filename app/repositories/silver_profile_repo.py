@@ -8,8 +8,9 @@ from sqlalchemy import select
 
 from app.core.exceptions import AppException
 from app.modules.datasources.models import DataLayer, Dataset, DataSource, SourceSystem
-from app.modules.pipeline.profile_models import SilverSourceProfile
-from app.modules.pipeline.source_profiles import SourceProfile, load_profile
+from app.modules.pipeline.models.profiles import SilverSourceProfile
+from app.modules.pipeline.repositories.object_metadata import configuration
+from app.modules.pipeline.services.source_profiles import SourceProfile, load_profile
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Engine
@@ -17,6 +18,11 @@ if TYPE_CHECKING:
 
 def load_source_profile(engine: Engine, path: str, profile_id: str) -> SourceProfile:
     with engine.connect() as connection:
+        if connection.dialect.name != "sqlite":
+            row = configuration(connection)["profiles"].get(profile_id)
+            if row is not None:
+                return SourceProfile.model_validate(row["definition"])
+            return load_profile(path, profile_id)
         definition = connection.execute(
             select(SilverSourceProfile.definition).where(
                 SilverSourceProfile.profile_id == profile_id
@@ -71,3 +77,14 @@ def validate_profile_source(engine: Engine, profile: SourceProfile) -> None:
             code="SILVER_PROFILE_SOURCE_MISMATCH",
             status_code=422,
         )
+
+
+def active_reference_sources(engine: Engine) -> list[dict[str, str]]:
+    """Trả tên các hệ thống đang hoạt động để người phụ trách chọn nơi chứa mã liên kết."""
+    with engine.connect() as connection:
+        rows = connection.execute(
+            select(SourceSystem.source_system_id, SourceSystem.source_name)
+            .where(SourceSystem.is_active.is_(True))
+            .order_by(SourceSystem.source_name)
+        ).all()
+    return [{"namespace": str(system_id), "label": name} for system_id, name in rows]

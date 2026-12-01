@@ -7,11 +7,26 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from sqlalchemy.exc import ProgrammingError
 
 from app.core.exceptions import AppException
 from app.modules.ingestion import router
-from app.modules.ingestion.execution import ingestion_read_domains
+from app.modules.ingestion.services import jobs as ingestion_service
+from app.modules.ingestion.services.access import ingestion_read_domains
+from app.modules.ingestion.services.execution import classify_failure
 from app.repositories.ingestion_repo import IngestionRepository
+
+
+@pytest.mark.parametrize("state", ["42P01", "42703"])
+def test_missing_database_schema_does_not_trigger_automatic_retry(state):
+    class MissingSchemaError(Exception):
+        sqlstate = state
+
+    error = ProgrammingError("Không in câu lệnh", {}, MissingSchemaError())
+    assert classify_failure("COMMITTING", error) == (
+        "INGESTION_COMMITTING_SCHEMA_NOT_READY",
+        False,
+    )
 
 
 @pytest.mark.asyncio
@@ -20,7 +35,7 @@ async def test_stats_uses_staff_domain(monkeypatch):
     repository.stats = AsyncMock(
         return_value={"total": 2, "queued": 1, "running": 0, "success": 1, "failed": 0}
     )
-    monkeypatch.setattr(router, "IngestionRepository", lambda _db: repository)
+    monkeypatch.setattr(ingestion_service, "IngestionRepository", lambda _db: repository)
 
     result = await router.job_stats(AsyncMock(), {"roles": ["HR_STAFF"]})
 
@@ -32,7 +47,7 @@ async def test_stats_uses_staff_domain(monkeypatch):
 async def test_retry_is_limited_to_data_administrators(monkeypatch):
     repository = Mock()
     repository.retry = AsyncMock(return_value=SimpleNamespace(ingestion_job_id=106))
-    monkeypatch.setattr(router, "IngestionRepository", lambda _db: repository)
+    monkeypatch.setattr(ingestion_service, "IngestionRepository", lambda _db: repository)
 
     result = await router.retry_job(105, AsyncMock(), {"sub": "8", "roles": ["DATA_ADMIN"]})
 

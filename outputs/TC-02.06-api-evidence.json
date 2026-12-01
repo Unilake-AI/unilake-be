@@ -1,0 +1,226 @@
+{
+  "test_case": "TC-02.06",
+  "result": "PASS",
+  "build_commit": "a74464e0d5b4295c9e579bc12a7c4a55d3c20df0",
+  "executed_at": "2026-11-29T21:05:13+07:00",
+  "environment": "FastAPI ASGI with isolated migrated PostgreSQL 17 and in-memory upload storage",
+  "fixture": {
+    "TD-01_substitute": "tc0206_admin",
+    "admin_id": 1,
+    "admin_session_id": 2,
+    "TD-03_substitute": "tc0206_hr_staff",
+    "staff_id": 2,
+    "staff_session_id": 1,
+    "dataset_id": 6
+  },
+  "role_change_request": {
+    "roles": [
+      "VIEWER"
+    ],
+    "is_active": true,
+    "expected_roles": [
+      "HR_STAFF"
+    ],
+    "expected_is_active": true
+  },
+  "access_before": {
+    "roles": [
+      "HR_STAFF"
+    ],
+    "is_active": true,
+    "login_session_id": 1,
+    "session_status": "ACTIVE"
+  },
+  "access_after": {
+    "roles": [
+      "VIEWER"
+    ],
+    "is_active": true,
+    "login_session_id": 1,
+    "session_status": "ACTIVE"
+  },
+  "calls": {
+    "upload_before_revoke": {
+      "method": "POST",
+      "path": "/api/v1/ingestion/uploads",
+      "status": 202,
+      "request_id": "da1cb4de-9757-4719-b166-62b0100b0599",
+      "body": {
+        "ingestion_job_id": 1,
+        "data_source_id": 1,
+        "dataset_id": 6,
+        "status": "QUEUED",
+        "stage": "QUEUED",
+        "job_type": "UPLOAD_V1",
+        "source_table": "tc0206.csv",
+        "created_at": "2026-11-29T14:05:13.809886",
+        "started_at": null,
+        "finished_at": null,
+        "requested_by": "2",
+        "rows_read": null,
+        "rows_written": null,
+        "rows_rejected": null,
+        "error_message": null,
+        "output": null,
+        "validation_report": null,
+        "root_job_id": 1,
+        "attempt_number": 1,
+        "quality_issue_id": null,
+        "import_type": null
+      }
+    },
+    "admin_role_change": {
+      "method": "PATCH",
+      "path": "/api/v1/users/2/access",
+      "status": 204,
+      "request_id": "734ff0cd-4a6e-4938-91fa-eb91559c8016",
+      "body": null
+    },
+    "upload_with_old_access_token": {
+      "method": "POST",
+      "path": "/api/v1/ingestion/uploads",
+      "status": 401,
+      "request_id": "519e445a-3412-44c4-ae9f-568cb48a22d8",
+      "body": {
+        "success": false,
+        "error": {
+          "code": "TOKEN_STALE",
+          "message": "Quyền truy cập đã thay đổi. Vui lòng làm mới phiên đăng nhập.",
+          "details": {},
+          "request_id": "519e445a-3412-44c4-ae9f-568cb48a22d8"
+        }
+      }
+    },
+    "refresh_after_role_change": {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 200,
+      "request_id": "cfb11c48-9e1f-487f-8f8f-14b6b18343e5",
+      "body": {
+        "access_token": "[REDACTED]",
+        "refresh_token": "[REDACTED]",
+        "token_type": "bearer",
+        "user": {
+          "user_id": 2,
+          "username": "tc0206_hr_staff",
+          "role": "VIEWER"
+        }
+      }
+    },
+    "upload_with_refreshed_viewer_token": {
+      "method": "POST",
+      "path": "/api/v1/ingestion/uploads",
+      "status": 403,
+      "request_id": "f94a2233-baf1-4dae-819a-b9ec130dfbcc",
+      "body": {
+        "success": false,
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "Không có quyền tải file",
+          "details": {},
+          "request_id": "f94a2233-baf1-4dae-819a-b9ec130dfbcc"
+        }
+      }
+    }
+  },
+  "iam_audit": [
+    {
+      "event_id": 1,
+      "actor_id": 1,
+      "target_id": 2,
+      "action": "ROLES_UPDATED",
+      "outcome": "SUCCESS",
+      "changes": {
+        "roles": {
+          "before": [
+            "HR_STAFF"
+          ],
+          "after": [
+            "VIEWER"
+          ]
+        }
+      }
+    }
+  ],
+  "business_state": {
+    "before_positive_upload": {
+      "dataset": {
+        "rows": 9,
+        "checksum": "0dbee7a8a78ab53c6f407fdbe50cb356"
+      },
+      "data_source": {
+        "rows": 0,
+        "checksum": "d751713988987e9331980363e24189ce"
+      },
+      "ingestion_job": {
+        "rows": 0,
+        "checksum": "d751713988987e9331980363e24189ce"
+      },
+      "staged_objects": 0
+    },
+    "before_role_change": {
+      "dataset": {
+        "rows": 9,
+        "checksum": "0dbee7a8a78ab53c6f407fdbe50cb356"
+      },
+      "data_source": {
+        "rows": 1,
+        "checksum": "e5945cafe214a943ebff93522b41a7c3"
+      },
+      "ingestion_job": {
+        "rows": 1,
+        "checksum": "1da3258117fa431497f1465dc820d8a9"
+      },
+      "staged_objects": 1
+    },
+    "after_role_change": {
+      "dataset": {
+        "rows": 9,
+        "checksum": "0dbee7a8a78ab53c6f407fdbe50cb356"
+      },
+      "data_source": {
+        "rows": 1,
+        "checksum": "e5945cafe214a943ebff93522b41a7c3"
+      },
+      "ingestion_job": {
+        "rows": 1,
+        "checksum": "1da3258117fa431497f1465dc820d8a9"
+      },
+      "staged_objects": 1
+    },
+    "after_reuse_of_old_access_token": {
+      "dataset": {
+        "rows": 9,
+        "checksum": "0dbee7a8a78ab53c6f407fdbe50cb356"
+      },
+      "data_source": {
+        "rows": 1,
+        "checksum": "e5945cafe214a943ebff93522b41a7c3"
+      },
+      "ingestion_job": {
+        "rows": 1,
+        "checksum": "1da3258117fa431497f1465dc820d8a9"
+      },
+      "staged_objects": 1
+    },
+    "after_attempt_with_refreshed_token": {
+      "dataset": {
+        "rows": 9,
+        "checksum": "0dbee7a8a78ab53c6f407fdbe50cb356"
+      },
+      "data_source": {
+        "rows": 1,
+        "checksum": "e5945cafe214a943ebff93522b41a7c3"
+      },
+      "ingestion_job": {
+        "rows": 1,
+        "checksum": "1da3258117fa431497f1465dc820d8a9"
+      },
+      "staged_objects": 1
+    }
+  },
+  "cleanup": {
+    "baseline_restored": true
+  },
+  "failures": []
+}

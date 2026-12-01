@@ -1,0 +1,2969 @@
+{
+  "test_case": "TC-02.01",
+  "result": "PASS",
+  "build_commit": "a74464e0d5b4295c9e579bc12a7c4a55d3c20df0",
+  "executed_at": "2026-11-29T20:39:13+07:00",
+  "environment": "Local FastAPI ASGI, isolated PostgreSQL 17 with repository SQL migrations and role seed",
+  "reference": [
+    "README.md",
+    "infra/postgres/seed/02-role-permissions.sql",
+    "app/core/roles.py"
+  ],
+  "fixture": "Nine synthetic single-role accounts replacing TD-01–09",
+  "baseline": {
+    "accounts": 0,
+    "sessions": 0,
+    "employees": 0,
+    "assignments": 0,
+    "positions": 0
+  },
+  "before_login": {
+    "accounts": 9,
+    "sessions": 0,
+    "employees": 6,
+    "assignments": 6,
+    "positions": 1
+  },
+  "after_requests": {
+    "accounts": 9,
+    "sessions": 9,
+    "employees": 6,
+    "assignments": 6,
+    "positions": 1
+  },
+  "after_cleanup": {
+    "accounts": 0,
+    "sessions": 0,
+    "employees": 0,
+    "assignments": 0,
+    "positions": 0
+  },
+  "seeded_permission_codes": {
+    "ADMIN": [
+      "auth.login",
+      "system.config",
+      "system.log.read",
+      "user.manage",
+      "user.read"
+    ],
+    "DATA_ADMIN": [
+      "auth.login",
+      "catalog.read",
+      "catalog.write",
+      "dashboard.read",
+      "data_source.read",
+      "data_source.write",
+      "dataset.manage",
+      "dataset.read",
+      "lineage.read",
+      "quality.check.run",
+      "quality.report.read",
+      "quality.rule.read",
+      "quality.rule.write",
+      "query.execute",
+      "query.history.read"
+    ],
+    "VIEWER": [
+      "auth.login",
+      "dashboard.read",
+      "data_source.read"
+    ],
+    "ADMISSIONS_MANAGER": [
+      "auth.login",
+      "catalog.read",
+      "dashboard.read",
+      "dataset.read",
+      "query.execute",
+      "query.history.read"
+    ],
+    "ADMISSIONS_STAFF": [
+      "auth.login",
+      "catalog.read",
+      "dashboard.read",
+      "dataset.read",
+      "query.execute",
+      "query.history.read"
+    ],
+    "ACADEMIC_MANAGER": [
+      "auth.login",
+      "catalog.read",
+      "dashboard.read",
+      "dataset.read",
+      "query.execute",
+      "query.history.read"
+    ],
+    "ACADEMIC_STAFF": [
+      "auth.login",
+      "catalog.read",
+      "dashboard.read",
+      "dataset.read",
+      "query.execute",
+      "query.history.read"
+    ],
+    "HR_MANAGER": [
+      "auth.login",
+      "catalog.read",
+      "dashboard.read",
+      "dataset.read",
+      "query.execute",
+      "query.history.read"
+    ],
+    "HR_STAFF": [
+      "auth.login",
+      "catalog.read",
+      "dashboard.read",
+      "dataset.read",
+      "query.execute",
+      "query.history.read"
+    ]
+  },
+  "roles": {
+    "ADMIN": {
+      "user_id": 1,
+      "username": "tc0201_admin",
+      "requests": {
+        "admin": {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/users/summary",
+          "request_id": "33aff7be-0314-4a89-bf05-14b3963c851b",
+          "http_status": 200,
+          "body": {
+            "total": 9,
+            "active": 9,
+            "departments": [
+              {
+                "department_name": "Phòng Nhân sự",
+                "accounts": 2
+              },
+              {
+                "department_name": "Phòng Tuyển sinh",
+                "accounts": 2
+              },
+              {
+                "department_name": "Phòng Đào tạo",
+                "accounts": 2
+              }
+            ]
+          }
+        },
+        "data_admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/cleaning-runs",
+          "request_id": "35367472-f485-4772-9e30-dbdda70fd901",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "35367472-f485-4772-9e30-dbdda70fd901"
+            }
+          }
+        },
+        "viewer": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/viewer/context",
+          "request_id": "a8b7b308-3b4f-4bc4-a7f2-ad859723d879",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "a8b7b308-3b4f-4bc4-a7f2-ad859723d879"
+            }
+          }
+        },
+        "manager": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/context",
+          "request_id": "1d3e8ccb-5a6d-4142-8721-4cf806144009",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "1d3e8ccb-5a6d-4142-8721-4cf806144009"
+            }
+          }
+        },
+        "staff": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/staff/context",
+          "request_id": "62a44291-25e7-45cb-bf05-28f0ae4f7b45",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền sử dụng màn hình STAFF",
+              "details": {},
+              "request_id": "62a44291-25e7-45cb-bf05-28f0ae4f7b45"
+            }
+          }
+        }
+      },
+      "login": {
+        "method": "POST",
+        "path_and_query": "/api/v1/auth/login",
+        "request_id": "eb01f080-913d-405d-bc0c-f3d233aedcf5",
+        "http_status": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "refresh_token": "[REDACTED]",
+          "token_type": "bearer",
+          "user": {
+            "user_id": 1,
+            "username": "tc0201_admin",
+            "role": "ADMIN"
+          }
+        }
+      },
+      "session_id": 1,
+      "supplemental_requests": []
+    },
+    "DATA_ADMIN": {
+      "user_id": 2,
+      "username": "tc0201_data_admin",
+      "requests": {
+        "admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/users/summary",
+          "request_id": "982157f6-6ac9-4727-a624-a14491d4742a",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "982157f6-6ac9-4727-a624-a14491d4742a"
+            }
+          }
+        },
+        "data_admin": {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/cleaning-runs",
+          "request_id": "32d94cd5-33d7-4043-8228-455add78f8ad",
+          "http_status": 200,
+          "body": []
+        },
+        "viewer": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/viewer/context",
+          "request_id": "e5dc9c61-0e4d-423c-9a1d-e8fdbafbc45a",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "e5dc9c61-0e4d-423c-9a1d-e8fdbafbc45a"
+            }
+          }
+        },
+        "manager": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/context",
+          "request_id": "96b02ecd-01c0-41e6-966a-a0f46d373e49",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "96b02ecd-01c0-41e6-966a-a0f46d373e49"
+            }
+          }
+        },
+        "staff": {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/staff/context",
+          "request_id": "5303a0dc-fa32-47cb-8e30-7d850f767a32",
+          "http_status": 200,
+          "body": {
+            "user_id": 2,
+            "username": "tc0201_data_admin",
+            "roles": [
+              "DATA_ADMIN"
+            ],
+            "domains": [
+              {
+                "domain": "academic",
+                "name": "Đào tạo"
+              },
+              {
+                "domain": "admissions",
+                "name": "Tuyển sinh"
+              },
+              {
+                "domain": "hr",
+                "name": "Nhân sự"
+              }
+            ],
+            "default_domain": null,
+            "departments": [],
+            "can_upload": true,
+            "can_resolve_issues": false,
+            "can_manage_silver": true,
+            "needs_department_assignment": false,
+            "accepted_extensions": [
+              ".csv",
+              ".xlsx",
+              ".xlsm"
+            ],
+            "max_file_bytes": 52428800,
+            "max_records": 1000000,
+            "note": "Cần phân công phòng ban đang hiệu lực hoặc được duyệt trả lại file mình đã nạp"
+          }
+        }
+      },
+      "login": {
+        "method": "POST",
+        "path_and_query": "/api/v1/auth/login",
+        "request_id": "d8f912bc-93a2-42b9-b3e0-66748dbc5713",
+        "http_status": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "refresh_token": "[REDACTED]",
+          "token_type": "bearer",
+          "user": {
+            "user_id": 2,
+            "username": "tc0201_data_admin",
+            "role": "DATA_ADMIN"
+          }
+        }
+      },
+      "session_id": 2,
+      "supplemental_requests": []
+    },
+    "VIEWER": {
+      "user_id": 3,
+      "username": "tc0201_viewer",
+      "requests": {
+        "admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/users/summary",
+          "request_id": "2cbf9e80-0fdb-433e-9428-5fb1beeb55db",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "2cbf9e80-0fdb-433e-9428-5fb1beeb55db"
+            }
+          }
+        },
+        "data_admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/cleaning-runs",
+          "request_id": "33dfd31a-e938-47e4-a93c-a2aa2ee553d3",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "33dfd31a-e938-47e4-a93c-a2aa2ee553d3"
+            }
+          }
+        },
+        "viewer": {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/viewer/context",
+          "request_id": "f39e4d52-b662-44be-85a6-fb570df867be",
+          "http_status": 200,
+          "body": {
+            "user_id": 3,
+            "roles": [
+              "VIEWER"
+            ],
+            "scope": "UNIVERSITY",
+            "data_layer": "GOLD",
+            "domains": [
+              {
+                "domain": "hr",
+                "name": "Nhân sự"
+              },
+              {
+                "domain": "academic",
+                "name": "Đào tạo"
+              },
+              {
+                "domain": "admissions",
+                "name": "Tuyển sinh"
+              }
+            ]
+          }
+        },
+        "manager": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/context",
+          "request_id": "e4d7c8d1-3101-406c-a570-292784aaf392",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "e4d7c8d1-3101-406c-a570-292784aaf392"
+            }
+          }
+        },
+        "staff": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/staff/context",
+          "request_id": "4832b9bc-303d-490c-bc36-026ffe2cbae2",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền sử dụng màn hình STAFF",
+              "details": {},
+              "request_id": "4832b9bc-303d-490c-bc36-026ffe2cbae2"
+            }
+          }
+        }
+      },
+      "login": {
+        "method": "POST",
+        "path_and_query": "/api/v1/auth/login",
+        "request_id": "b99328ac-9140-486e-8278-55c3925ca8da",
+        "http_status": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "refresh_token": "[REDACTED]",
+          "token_type": "bearer",
+          "user": {
+            "user_id": 3,
+            "username": "tc0201_viewer",
+            "role": "VIEWER"
+          }
+        }
+      },
+      "session_id": 3,
+      "supplemental_requests": [
+        {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/viewer/overview",
+          "request_id": "9797f8da-0d1c-48d9-995f-43fee310bc68",
+          "http_status": 200,
+          "body": {
+            "summary": {
+              "datasets": 0,
+              "sources": 0,
+              "ready_domains": 0
+            },
+            "domains": [
+              {
+                "domain": "hr",
+                "name": "Nhân sự",
+                "status": "NO_DATA",
+                "datasets": 0,
+                "sources": {
+                  "total": 0,
+                  "current": 0,
+                  "not_current": 0,
+                  "gold_job_failed": 0,
+                  "sync_failed": 0,
+                  "datasets_without_scope": 0
+                },
+                "last_published_at": null,
+                "highlight_metric": null,
+                "message": "Chưa có dữ liệu Gold hiện hành"
+              },
+              {
+                "domain": "academic",
+                "name": "Đào tạo",
+                "status": "NO_DATA",
+                "datasets": 0,
+                "sources": {
+                  "total": 0,
+                  "current": 0,
+                  "not_current": 0,
+                  "gold_job_failed": 0,
+                  "sync_failed": 0,
+                  "datasets_without_scope": 0
+                },
+                "last_published_at": null,
+                "highlight_metric": null,
+                "message": "Chưa có dữ liệu Gold hiện hành"
+              },
+              {
+                "domain": "admissions",
+                "name": "Tuyển sinh",
+                "status": "NO_DATA",
+                "datasets": 0,
+                "sources": {
+                  "total": 0,
+                  "current": 0,
+                  "not_current": 0,
+                  "gold_job_failed": 0,
+                  "sync_failed": 0,
+                  "datasets_without_scope": 0
+                },
+                "last_published_at": null,
+                "highlight_metric": null,
+                "message": "Chưa có dữ liệu Gold hiện hành"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "ADMISSIONS_MANAGER": {
+      "user_id": 4,
+      "username": "tc0201_admissions_manager",
+      "requests": {
+        "admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/users/summary",
+          "request_id": "16afb521-ad63-4a6e-91c1-d2e090237d1c",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "16afb521-ad63-4a6e-91c1-d2e090237d1c"
+            }
+          }
+        },
+        "data_admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/cleaning-runs",
+          "request_id": "d3dc0e03-c3b0-4f4e-95d8-9b76615508bd",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "d3dc0e03-c3b0-4f4e-95d8-9b76615508bd"
+            }
+          }
+        },
+        "viewer": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/viewer/context",
+          "request_id": "f12cae9b-1eaf-4571-bf0e-bb6c5e12a185",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "f12cae9b-1eaf-4571-bf0e-bb6c5e12a185"
+            }
+          }
+        },
+        "manager": {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/context",
+          "request_id": "b302d7b1-0bf4-4b21-b5a8-65235c6d4680",
+          "http_status": 200,
+          "body": {
+            "user_id": 4,
+            "roles": [
+              "ADMISSIONS_MANAGER"
+            ],
+            "domains": [
+              {
+                "domain": "admissions",
+                "name": "Tuyển sinh"
+              }
+            ],
+            "departments": [
+              {
+                "department_id": 1,
+                "department_code": "PTS",
+                "department_name": "Phòng Tuyển sinh"
+              }
+            ],
+            "default_domain": "admissions",
+            "needs_department_assignment": false,
+            "needs_department_configuration": false,
+            "data_layer": "GOLD",
+            "note": "Gold chỉ đọc từ dataset đang hoạt động thuộc phòng phụ trách theo role. PNS → hr, PDT → academic, PTS → admissions. Dataset chưa gán phòng sở hữu không được hiển thị."
+          }
+        },
+        "staff": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/staff/context",
+          "request_id": "7240602f-17cf-40f0-bf7c-cbfa1ba60a94",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền sử dụng màn hình STAFF",
+              "details": {},
+              "request_id": "7240602f-17cf-40f0-bf7c-cbfa1ba60a94"
+            }
+          }
+        }
+      },
+      "login": {
+        "method": "POST",
+        "path_and_query": "/api/v1/auth/login",
+        "request_id": "0c14c463-85fb-4a07-8458-4e1bf37b22ae",
+        "http_status": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "refresh_token": "[REDACTED]",
+          "token_type": "bearer",
+          "user": {
+            "user_id": 4,
+            "username": "tc0201_admissions_manager",
+            "role": "ADMISSIONS_MANAGER"
+          }
+        }
+      },
+      "session_id": 4,
+      "supplemental_requests": [
+        {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/overview?domain=admissions",
+          "request_id": "a0c251e1-e6c4-432d-bd52-c1606f68926d",
+          "http_status": 200,
+          "body": {
+            "data_layer": "GOLD",
+            "status": "NO_DATA",
+            "datasets": 0,
+            "sources": {
+              "total": 0,
+              "current": 0,
+              "not_started": 0,
+              "queued": 0,
+              "running": 0,
+              "retry_wait": 0,
+              "failed": 0,
+              "superseded": 0
+            },
+            "last_updated_at": null,
+            "kpis": {
+              "items": [],
+              "total": 0,
+              "limit": 20,
+              "offset": 0
+            },
+            "issues": {
+              "total": 0,
+              "assigned": 0,
+              "pending_verification": 0,
+              "verified": 0
+            },
+            "note": "Số bản ghi theo từng nguồn Gold; không cộng thành số người duy nhất."
+          }
+        },
+        {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/overview?domain=academic",
+          "request_id": "b87a59c9-de3d-45a5-9a25-758b704c772f",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "MANAGER_SCOPE_REQUIRED",
+              "message": "Cần role manager phù hợp và phòng phụ trách đang hoạt động",
+              "details": {},
+              "request_id": "b87a59c9-de3d-45a5-9a25-758b704c772f"
+            }
+          }
+        }
+      ]
+    },
+    "ADMISSIONS_STAFF": {
+      "user_id": 5,
+      "username": "tc0201_admissions_staff",
+      "requests": {
+        "admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/users/summary",
+          "request_id": "627e8635-5ef3-49db-8f3e-b34032f12edb",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "627e8635-5ef3-49db-8f3e-b34032f12edb"
+            }
+          }
+        },
+        "data_admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/cleaning-runs",
+          "request_id": "efe47caa-e6f3-4614-8e11-b8cc22d59dd0",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "efe47caa-e6f3-4614-8e11-b8cc22d59dd0"
+            }
+          }
+        },
+        "viewer": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/viewer/context",
+          "request_id": "f551ea0a-575b-41ed-88fe-9bf723b8b25d",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "f551ea0a-575b-41ed-88fe-9bf723b8b25d"
+            }
+          }
+        },
+        "manager": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/context",
+          "request_id": "06c7cf9b-d22c-484e-bcf0-dfb9fc56b699",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "06c7cf9b-d22c-484e-bcf0-dfb9fc56b699"
+            }
+          }
+        },
+        "staff": {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/staff/context",
+          "request_id": "ab23760b-d0e1-4498-b1a4-3b24629bc2cb",
+          "http_status": 200,
+          "body": {
+            "user_id": 5,
+            "username": "tc0201_admissions_staff",
+            "roles": [
+              "ADMISSIONS_STAFF"
+            ],
+            "domains": [
+              {
+                "domain": "admissions",
+                "name": "Tuyển sinh"
+              }
+            ],
+            "default_domain": "admissions",
+            "departments": [
+              {
+                "department_id": 1,
+                "department_code": "PTS",
+                "department_name": "Phòng Tuyển sinh"
+              }
+            ],
+            "can_upload": true,
+            "can_resolve_issues": true,
+            "can_manage_silver": false,
+            "needs_department_assignment": false,
+            "accepted_extensions": [
+              ".csv",
+              ".xlsx",
+              ".xlsm"
+            ],
+            "max_file_bytes": 52428800,
+            "max_records": 1000000,
+            "note": "Chỉ người được giao mới được báo đã sửa"
+          }
+        }
+      },
+      "login": {
+        "method": "POST",
+        "path_and_query": "/api/v1/auth/login",
+        "request_id": "37567105-9fea-44e5-a783-b9835c88a255",
+        "http_status": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "refresh_token": "[REDACTED]",
+          "token_type": "bearer",
+          "user": {
+            "user_id": 5,
+            "username": "tc0201_admissions_staff",
+            "role": "ADMISSIONS_STAFF"
+          }
+        }
+      },
+      "session_id": 5,
+      "supplemental_requests": [
+        {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/ingestion/import-types",
+          "request_id": "078717e3-c121-4eb3-bee5-e3c0c70f58f1",
+          "http_status": 200,
+          "body": [
+            {
+              "import_type": "admissions_registration",
+              "version": "1",
+              "domain": "admissions",
+              "label": "Hồ sơ đăng ký tuyển sinh",
+              "enabled": true,
+              "entity": "import_admissions_registration_v1",
+              "write_tables": [
+                "applicant",
+                "admission"
+              ],
+              "lookup_tables": [
+                "program",
+                "admission_year",
+                "admission_method"
+              ],
+              "identity_fields": [
+                "applicant_code",
+                "program_code",
+                "year_label",
+                "method_code"
+              ],
+              "fields": [
+                {
+                  "name": "applicant_code",
+                  "aliases": [
+                    "Mã thí sinh",
+                    "Mã TS"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "program_code",
+                  "aliases": [
+                    "Mã chương trình"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "year_label",
+                  "aliases": [
+                    "Năm tuyển sinh",
+                    "Niên khóa"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "method_code",
+                  "aliases": [
+                    "Mã phương thức",
+                    "Phương thức xét tuyển"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "full_name",
+                  "aliases": [
+                    "Họ Và Tên",
+                    "Họ Tên",
+                    "Họ và tên",
+                    "Full Name"
+                  ],
+                  "kind": "string",
+                  "private": true,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "date_of_birth",
+                  "aliases": [
+                    "Ngày sinh"
+                  ],
+                  "kind": "date",
+                  "private": true,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "gender",
+                  "aliases": [
+                    "Giới tính"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "male": "Male",
+                    "female": "Female",
+                    "nam": "Male",
+                    "nữ": "Female"
+                  }
+                },
+                {
+                  "name": "email",
+                  "aliases": [
+                    "Email",
+                    "Thư điện tử"
+                  ],
+                  "kind": "string",
+                  "private": true,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "phone",
+                  "aliases": [
+                    "Số điện thoại",
+                    "Điện thoại",
+                    "SĐT"
+                  ],
+                  "kind": "string",
+                  "private": true,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "national_id",
+                  "aliases": [
+                    "CCCD",
+                    "CMND"
+                  ],
+                  "kind": "string",
+                  "private": true,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "high_school_name",
+                  "aliases": [
+                    "Trường THPT"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "province",
+                  "aliases": [
+                    "Tỉnh",
+                    "Tỉnh thành"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "preference_rank",
+                  "aliases": [
+                    "Thứ tự nguyện vọng",
+                    "Nguyện vọng"
+                  ],
+                  "kind": "integer",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "application_date",
+                  "aliases": [
+                    "Ngày đăng ký"
+                  ],
+                  "kind": "date",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "admission_status",
+                  "aliases": [
+                    "Trạng thái đăng ký"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "applied": "APPLIED",
+                    "accepted": "ACCEPTED",
+                    "rejected": "REJECTED",
+                    "waitlisted": "WAITLISTED"
+                  }
+                },
+                {
+                  "name": "expected_revision",
+                  "aliases": [
+                    "Phiên bản hiện tại",
+                    "Phiên bản bản ghi",
+                    "Revision"
+                  ],
+                  "kind": "integer",
+                  "private": false,
+                  "accepted_values": {}
+                }
+              ],
+              "context_fields": [
+                "program_code",
+                "year_label",
+                "method_code"
+              ]
+            },
+            {
+              "import_type": "admissions_results",
+              "version": "1",
+              "domain": "admissions",
+              "label": "Cập nhật kết quả xét tuyển",
+              "enabled": true,
+              "entity": "import_admissions_results_v1",
+              "write_tables": [
+                "admission"
+              ],
+              "lookup_tables": [
+                "applicant",
+                "admission"
+              ],
+              "identity_fields": [
+                "applicant_code",
+                "program_code",
+                "year_label",
+                "method_code",
+                "expected_revision",
+                "admission_status"
+              ],
+              "fields": [
+                {
+                  "name": "applicant_code",
+                  "aliases": [
+                    "Mã thí sinh",
+                    "Mã TS"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "program_code",
+                  "aliases": [
+                    "Mã chương trình"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "year_label",
+                  "aliases": [
+                    "Năm tuyển sinh",
+                    "Niên khóa"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "method_code",
+                  "aliases": [
+                    "Mã phương thức",
+                    "Phương thức xét tuyển"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "admission_score",
+                  "aliases": [
+                    "Điểm xét tuyển"
+                  ],
+                  "kind": "decimal",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "admission_status",
+                  "aliases": [
+                    "Kết quả xét tuyển"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "applied": "APPLIED",
+                    "accepted": "ACCEPTED",
+                    "rejected": "REJECTED",
+                    "waitlisted": "WAITLISTED"
+                  }
+                },
+                {
+                  "name": "expected_revision",
+                  "aliases": [
+                    "Phiên bản hiện tại",
+                    "Phiên bản bản ghi",
+                    "Revision"
+                  ],
+                  "kind": "integer",
+                  "private": false,
+                  "accepted_values": {}
+                }
+              ],
+              "context_fields": []
+            },
+            {
+              "import_type": "admissions_enrollment",
+              "version": "1",
+              "domain": "admissions",
+              "label": "Cập nhật trạng thái nhập học",
+              "enabled": true,
+              "entity": "import_admissions_enrollment_v1",
+              "write_tables": [
+                "admission"
+              ],
+              "lookup_tables": [
+                "admission"
+              ],
+              "identity_fields": [
+                "applicant_code",
+                "program_code",
+                "year_label",
+                "method_code",
+                "expected_revision",
+                "enrollment_status"
+              ],
+              "fields": [
+                {
+                  "name": "applicant_code",
+                  "aliases": [
+                    "Mã thí sinh",
+                    "Mã TS"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "program_code",
+                  "aliases": [
+                    "Mã chương trình"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "year_label",
+                  "aliases": [
+                    "Năm tuyển sinh",
+                    "Niên khóa"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "method_code",
+                  "aliases": [
+                    "Mã phương thức",
+                    "Phương thức xét tuyển"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "enrollment_status",
+                  "aliases": [
+                    "Trạng thái nhập học"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "pending": "PENDING",
+                    "confirmed": "CONFIRMED",
+                    "declined": "DECLINED",
+                    "withdrawn": "WITHDRAWN",
+                    "chờ xác nhận": "PENDING",
+                    "đã xác nhận": "CONFIRMED",
+                    "từ chối": "DECLINED",
+                    "đã rút": "WITHDRAWN"
+                  }
+                },
+                {
+                  "name": "enrollment_date",
+                  "aliases": [
+                    "Ngày xác nhận nhập học",
+                    "Ngày nhập học"
+                  ],
+                  "kind": "date",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "expected_revision",
+                  "aliases": [
+                    "Phiên bản hiện tại",
+                    "Phiên bản bản ghi",
+                    "Revision"
+                  ],
+                  "kind": "integer",
+                  "private": false,
+                  "accepted_values": {}
+                }
+              ],
+              "context_fields": []
+            },
+            {
+              "import_type": "admissions_year_catalog",
+              "version": "1",
+              "domain": "admissions",
+              "label": "Danh mục năm tuyển sinh",
+              "enabled": true,
+              "entity": "import_admissions_year_catalog_v1",
+              "write_tables": [
+                "admission_year"
+              ],
+              "lookup_tables": [],
+              "identity_fields": [
+                "year_label"
+              ],
+              "fields": [
+                {
+                  "name": "year_label",
+                  "aliases": [
+                    "Năm tuyển sinh",
+                    "Niên khóa"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "start_date",
+                  "aliases": [
+                    "Ngày bắt đầu",
+                    "Ngày mở tuyển sinh"
+                  ],
+                  "kind": "date",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "end_date",
+                  "aliases": [
+                    "Ngày kết thúc",
+                    "Ngày đóng tuyển sinh"
+                  ],
+                  "kind": "date",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "status",
+                  "aliases": [
+                    "Trạng thái năm tuyển sinh",
+                    "Trạng thái"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "upcoming": "UPCOMING",
+                    "open": "OPEN",
+                    "closed": "CLOSED",
+                    "sắp mở": "UPCOMING",
+                    "đang mở": "OPEN",
+                    "đã đóng": "CLOSED"
+                  }
+                }
+              ],
+              "context_fields": []
+            },
+            {
+              "import_type": "admissions_method_catalog",
+              "version": "1",
+              "domain": "admissions",
+              "label": "Danh mục phương thức xét tuyển",
+              "enabled": true,
+              "entity": "import_admissions_method_catalog_v1",
+              "write_tables": [
+                "admission_method"
+              ],
+              "lookup_tables": [
+                "admission"
+              ],
+              "identity_fields": [
+                "method_code"
+              ],
+              "fields": [
+                {
+                  "name": "method_code",
+                  "aliases": [
+                    "Mã phương thức",
+                    "Phương thức xét tuyển"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "method_name",
+                  "aliases": [
+                    "Tên phương thức",
+                    "Tên phương thức xét tuyển"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "max_score",
+                  "aliases": [
+                    "Điểm tối đa",
+                    "Thang điểm"
+                  ],
+                  "kind": "decimal",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "description",
+                  "aliases": [
+                    "Mô tả"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "is_active",
+                  "aliases": [
+                    "Đang áp dụng",
+                    "Đang sử dụng",
+                    "Hoạt động"
+                  ],
+                  "kind": "boolean",
+                  "private": false,
+                  "accepted_values": {}
+                }
+              ],
+              "context_fields": []
+            }
+          ]
+        }
+      ]
+    },
+    "ACADEMIC_MANAGER": {
+      "user_id": 6,
+      "username": "tc0201_academic_manager",
+      "requests": {
+        "admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/users/summary",
+          "request_id": "c05e7234-0950-4315-a9b5-fff256038e59",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "c05e7234-0950-4315-a9b5-fff256038e59"
+            }
+          }
+        },
+        "data_admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/cleaning-runs",
+          "request_id": "2deffde7-222d-4ba0-8e4e-7faf371d13f3",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "2deffde7-222d-4ba0-8e4e-7faf371d13f3"
+            }
+          }
+        },
+        "viewer": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/viewer/context",
+          "request_id": "a2402483-d675-4a75-8192-4e77a129458a",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "a2402483-d675-4a75-8192-4e77a129458a"
+            }
+          }
+        },
+        "manager": {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/context",
+          "request_id": "8eefc466-ef5b-4560-a406-a8df9d04d4d8",
+          "http_status": 200,
+          "body": {
+            "user_id": 6,
+            "roles": [
+              "ACADEMIC_MANAGER"
+            ],
+            "domains": [
+              {
+                "domain": "academic",
+                "name": "Đào tạo"
+              }
+            ],
+            "departments": [
+              {
+                "department_id": 2,
+                "department_code": "PDT",
+                "department_name": "Phòng Đào tạo"
+              }
+            ],
+            "default_domain": "academic",
+            "needs_department_assignment": false,
+            "needs_department_configuration": false,
+            "data_layer": "GOLD",
+            "note": "Gold chỉ đọc từ dataset đang hoạt động thuộc phòng phụ trách theo role. PNS → hr, PDT → academic, PTS → admissions. Dataset chưa gán phòng sở hữu không được hiển thị."
+          }
+        },
+        "staff": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/staff/context",
+          "request_id": "faf82892-90e8-46c9-b90b-e418ae1cc308",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền sử dụng màn hình STAFF",
+              "details": {},
+              "request_id": "faf82892-90e8-46c9-b90b-e418ae1cc308"
+            }
+          }
+        }
+      },
+      "login": {
+        "method": "POST",
+        "path_and_query": "/api/v1/auth/login",
+        "request_id": "a76b0c86-2323-4a90-9f0e-04428d24a189",
+        "http_status": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "refresh_token": "[REDACTED]",
+          "token_type": "bearer",
+          "user": {
+            "user_id": 6,
+            "username": "tc0201_academic_manager",
+            "role": "ACADEMIC_MANAGER"
+          }
+        }
+      },
+      "session_id": 6,
+      "supplemental_requests": [
+        {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/overview?domain=academic",
+          "request_id": "53220583-0534-4cf0-ad84-1af50f3c36c3",
+          "http_status": 200,
+          "body": {
+            "data_layer": "GOLD",
+            "status": "NO_DATA",
+            "datasets": 0,
+            "sources": {
+              "total": 0,
+              "current": 0,
+              "not_started": 0,
+              "queued": 0,
+              "running": 0,
+              "retry_wait": 0,
+              "failed": 0,
+              "superseded": 0
+            },
+            "last_updated_at": null,
+            "kpis": {
+              "items": [],
+              "total": 0,
+              "limit": 20,
+              "offset": 0
+            },
+            "issues": {
+              "total": 0,
+              "assigned": 0,
+              "pending_verification": 0,
+              "verified": 0
+            },
+            "note": "Số bản ghi theo từng nguồn Gold; không cộng thành số người duy nhất."
+          }
+        },
+        {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/overview?domain=admissions",
+          "request_id": "53b34987-807a-41d5-bc9c-1159bc384ed0",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "MANAGER_SCOPE_REQUIRED",
+              "message": "Cần role manager phù hợp và phòng phụ trách đang hoạt động",
+              "details": {},
+              "request_id": "53b34987-807a-41d5-bc9c-1159bc384ed0"
+            }
+          }
+        }
+      ]
+    },
+    "ACADEMIC_STAFF": {
+      "user_id": 7,
+      "username": "tc0201_academic_staff",
+      "requests": {
+        "admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/users/summary",
+          "request_id": "5b664ff9-eca4-4af8-9619-f3990d057409",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "5b664ff9-eca4-4af8-9619-f3990d057409"
+            }
+          }
+        },
+        "data_admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/cleaning-runs",
+          "request_id": "5eb2f3ed-e99f-4516-8e69-21dd6aeb8806",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "5eb2f3ed-e99f-4516-8e69-21dd6aeb8806"
+            }
+          }
+        },
+        "viewer": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/viewer/context",
+          "request_id": "65de66e3-64c1-46d0-a6fd-4ab103396ebe",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "65de66e3-64c1-46d0-a6fd-4ab103396ebe"
+            }
+          }
+        },
+        "manager": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/context",
+          "request_id": "ef3af727-c2d4-4a86-b798-07acccaddd1a",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "ef3af727-c2d4-4a86-b798-07acccaddd1a"
+            }
+          }
+        },
+        "staff": {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/staff/context",
+          "request_id": "2803bd9d-c8ef-4cec-831d-b216e8fe3f20",
+          "http_status": 200,
+          "body": {
+            "user_id": 7,
+            "username": "tc0201_academic_staff",
+            "roles": [
+              "ACADEMIC_STAFF"
+            ],
+            "domains": [
+              {
+                "domain": "academic",
+                "name": "Đào tạo"
+              }
+            ],
+            "default_domain": "academic",
+            "departments": [
+              {
+                "department_id": 2,
+                "department_code": "PDT",
+                "department_name": "Phòng Đào tạo"
+              }
+            ],
+            "can_upload": true,
+            "can_resolve_issues": true,
+            "can_manage_silver": false,
+            "needs_department_assignment": false,
+            "accepted_extensions": [
+              ".csv",
+              ".xlsx",
+              ".xlsm"
+            ],
+            "max_file_bytes": 52428800,
+            "max_records": 1000000,
+            "note": "Chỉ người được giao mới được báo đã sửa"
+          }
+        }
+      },
+      "login": {
+        "method": "POST",
+        "path_and_query": "/api/v1/auth/login",
+        "request_id": "d4545bb5-281e-4977-835a-6fcae5312886",
+        "http_status": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "refresh_token": "[REDACTED]",
+          "token_type": "bearer",
+          "user": {
+            "user_id": 7,
+            "username": "tc0201_academic_staff",
+            "role": "ACADEMIC_STAFF"
+          }
+        }
+      },
+      "session_id": 7,
+      "supplemental_requests": [
+        {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/ingestion/import-types",
+          "request_id": "74bea552-ed31-42e1-b20d-04b83deb8083",
+          "http_status": 200,
+          "body": [
+            {
+              "import_type": "academic_curriculum",
+              "version": "1",
+              "domain": "academic",
+              "label": "Khung chương trình kèm học phần",
+              "enabled": true,
+              "entity": "import_academic_curriculum_v1",
+              "write_tables": [
+                "curriculum",
+                "curriculum_course"
+              ],
+              "lookup_tables": [
+                "program",
+                "course"
+              ],
+              "identity_fields": [
+                "program_code",
+                "version",
+                "course_code"
+              ],
+              "fields": [
+                {
+                  "name": "program_code",
+                  "aliases": [
+                    "Mã chương trình"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "version",
+                  "aliases": [
+                    "Phiên bản"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "curriculum_code",
+                  "aliases": [
+                    "Mã khung",
+                    "Mã khung chương trình"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "curriculum_name",
+                  "aliases": [
+                    "Tên khung",
+                    "Tên khung chương trình"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "effective_from",
+                  "aliases": [
+                    "Hiệu lực từ"
+                  ],
+                  "kind": "date",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "effective_to",
+                  "aliases": [
+                    "Hiệu lực đến"
+                  ],
+                  "kind": "date",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "status",
+                  "aliases": [
+                    "Trạng thái khung"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "draft": "DRAFT",
+                    "active": "ACTIVE",
+                    "retired": "RETIRED"
+                  }
+                },
+                {
+                  "name": "course_code",
+                  "aliases": [
+                    "Mã học phần",
+                    "Mã môn",
+                    "Mã môn học"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "semester_no",
+                  "aliases": [
+                    "Học kỳ",
+                    "Học kỳ dự kiến"
+                  ],
+                  "kind": "integer",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "course_type",
+                  "aliases": [
+                    "Loại học phần"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "general": "General",
+                    "foundation": "Foundation",
+                    "major": "Major",
+                    "elective": "Elective"
+                  }
+                },
+                {
+                  "name": "is_required",
+                  "aliases": [
+                    "Bắt buộc"
+                  ],
+                  "kind": "boolean",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "prerequisite_course_code",
+                  "aliases": [
+                    "Mã học phần tiên quyết",
+                    "Mã môn tiên quyết"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                }
+              ],
+              "context_fields": [
+                "program_code",
+                "version"
+              ]
+            },
+            {
+              "import_type": "academic_student",
+              "version": "1",
+              "domain": "academic",
+              "label": "Hồ sơ sinh viên",
+              "enabled": true,
+              "entity": "import_academic_student_v1",
+              "write_tables": [
+                "student"
+              ],
+              "lookup_tables": [
+                "program",
+                "admission_year"
+              ],
+              "identity_fields": [
+                "student_code",
+                "program_code",
+                "year_label"
+              ],
+              "fields": [
+                {
+                  "name": "student_code",
+                  "aliases": [
+                    "Mã sinh viên",
+                    "Mã SV",
+                    "MSSV"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "full_name",
+                  "aliases": [
+                    "Họ Và Tên",
+                    "Họ Tên",
+                    "Họ và tên",
+                    "Full Name"
+                  ],
+                  "kind": "string",
+                  "private": true,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "date_of_birth",
+                  "aliases": [
+                    "Ngày sinh"
+                  ],
+                  "kind": "date",
+                  "private": true,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "gender",
+                  "aliases": [
+                    "Giới tính"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "male": "Male",
+                    "female": "Female",
+                    "nam": "Male",
+                    "nữ": "Female"
+                  }
+                },
+                {
+                  "name": "program_code",
+                  "aliases": [
+                    "Mã chương trình"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "year_label",
+                  "aliases": [
+                    "Năm tuyển sinh",
+                    "Niên khóa",
+                    "Khóa tuyển sinh",
+                    "Năm nhập học"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "student_status",
+                  "aliases": [
+                    "Trạng thái sinh viên",
+                    "Tình trạng sinh viên"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "active": "Active",
+                    "graduated": "Graduated",
+                    "suspended": "Suspended",
+                    "dropped": "Dropped",
+                    "đang học": "Active",
+                    "đã tốt nghiệp": "Graduated",
+                    "tạm dừng học": "Suspended",
+                    "đã thôi học": "Dropped"
+                  }
+                }
+              ],
+              "context_fields": []
+            },
+            {
+              "import_type": "academic_class",
+              "version": "1",
+              "domain": "academic",
+              "label": "Danh sách lớp học phần",
+              "enabled": true,
+              "entity": "import_academic_class_v1",
+              "write_tables": [
+                "class"
+              ],
+              "lookup_tables": [
+                "course",
+                "semester"
+              ],
+              "identity_fields": [
+                "class_code",
+                "course_code",
+                "semester_code"
+              ],
+              "fields": [
+                {
+                  "name": "class_code",
+                  "aliases": [
+                    "Mã lớp học phần",
+                    "Mã lớp"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "course_code",
+                  "aliases": [
+                    "Mã học phần",
+                    "Mã môn",
+                    "Mã môn học"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "semester_code",
+                  "aliases": [
+                    "Mã học kỳ"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "max_capacity",
+                  "aliases": [
+                    "Sĩ số tối đa"
+                  ],
+                  "kind": "integer",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "room",
+                  "aliases": [
+                    "Phòng học"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "class_status",
+                  "aliases": [
+                    "Trạng thái lớp học phần",
+                    "Trạng thái lớp"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "open": "Open",
+                    "inprogress": "InProgress",
+                    "completed": "Completed",
+                    "cancelled": "Cancelled",
+                    "đang mở": "Open",
+                    "đang học": "InProgress",
+                    "đã hoàn thành": "Completed",
+                    "đã hủy": "Cancelled"
+                  }
+                }
+              ],
+              "context_fields": []
+            },
+            {
+              "import_type": "academic_enrollment",
+              "version": "1",
+              "domain": "academic",
+              "label": "Danh sách đăng ký học phần",
+              "enabled": true,
+              "entity": "import_academic_enrollment_v1",
+              "write_tables": [
+                "enrollment"
+              ],
+              "lookup_tables": [
+                "student",
+                "class",
+                "semester"
+              ],
+              "identity_fields": [
+                "student_code",
+                "class_code"
+              ],
+              "fields": [
+                {
+                  "name": "student_code",
+                  "aliases": [
+                    "Mã sinh viên",
+                    "Mã SV",
+                    "MSSV"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "class_code",
+                  "aliases": [
+                    "Mã lớp học phần",
+                    "Mã lớp"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "enrollment_date",
+                  "aliases": [
+                    "Ngày đăng ký học phần",
+                    "Ngày đăng ký"
+                  ],
+                  "kind": "date",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "enrollment_status",
+                  "aliases": [
+                    "Trạng thái đăng ký học phần",
+                    "Trạng thái đăng ký"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "registered": "Registered",
+                    "withdrawn": "Withdrawn",
+                    "completed": "Completed",
+                    "đã đăng ký": "Registered",
+                    "đã rút": "Withdrawn",
+                    "đã hoàn thành": "Completed"
+                  }
+                }
+              ],
+              "context_fields": []
+            },
+            {
+              "import_type": "academic_enrollment_grade",
+              "version": "1",
+              "domain": "academic",
+              "label": "Bảng điểm học phần",
+              "enabled": true,
+              "entity": "import_academic_enrollment_grade_v1",
+              "write_tables": [
+                "enrollment_grade"
+              ],
+              "lookup_tables": [
+                "student",
+                "class",
+                "enrollment"
+              ],
+              "identity_fields": [
+                "student_code",
+                "class_code"
+              ],
+              "fields": [
+                {
+                  "name": "student_code",
+                  "aliases": [
+                    "Mã sinh viên",
+                    "Mã SV",
+                    "MSSV"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "class_code",
+                  "aliases": [
+                    "Mã lớp học phần",
+                    "Mã lớp"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "midterm_score",
+                  "aliases": [
+                    "Điểm giữa kỳ"
+                  ],
+                  "kind": "decimal",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "final_score",
+                  "aliases": [
+                    "Điểm cuối kỳ"
+                  ],
+                  "kind": "decimal",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "total_score",
+                  "aliases": [
+                    "Điểm tổng kết",
+                    "Điểm hệ 10"
+                  ],
+                  "kind": "decimal",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "grade_value",
+                  "aliases": [
+                    "Điểm hệ 4"
+                  ],
+                  "kind": "decimal",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "letter_grade",
+                  "aliases": [
+                    "Điểm chữ"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "a": "A",
+                    "b+": "B+",
+                    "b": "B",
+                    "c+": "C+",
+                    "c": "C",
+                    "d+": "D+",
+                    "d": "D",
+                    "f": "F"
+                  }
+                },
+                {
+                  "name": "registration_date",
+                  "aliases": [
+                    "Ngày đăng ký học phần",
+                    "Ngày đăng ký"
+                  ],
+                  "kind": "date",
+                  "private": false,
+                  "accepted_values": {}
+                }
+              ],
+              "context_fields": []
+            }
+          ]
+        }
+      ]
+    },
+    "HR_MANAGER": {
+      "user_id": 8,
+      "username": "tc0201_hr_manager",
+      "requests": {
+        "admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/users/summary",
+          "request_id": "5db699c7-af39-4559-96f8-2db9537d31dc",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "5db699c7-af39-4559-96f8-2db9537d31dc"
+            }
+          }
+        },
+        "data_admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/cleaning-runs",
+          "request_id": "45ab69b5-9804-45ff-8462-43fb02163e04",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "45ab69b5-9804-45ff-8462-43fb02163e04"
+            }
+          }
+        },
+        "viewer": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/viewer/context",
+          "request_id": "249106bb-1ac8-4a9d-b5da-c2d22f968766",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "249106bb-1ac8-4a9d-b5da-c2d22f968766"
+            }
+          }
+        },
+        "manager": {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/context",
+          "request_id": "99cd0657-90b0-4f23-bac3-ab04a4158b2d",
+          "http_status": 200,
+          "body": {
+            "user_id": 8,
+            "roles": [
+              "HR_MANAGER"
+            ],
+            "domains": [
+              {
+                "domain": "hr",
+                "name": "Nhân sự"
+              }
+            ],
+            "departments": [
+              {
+                "department_id": 3,
+                "department_code": "PNS",
+                "department_name": "Phòng Nhân sự"
+              }
+            ],
+            "default_domain": "hr",
+            "needs_department_assignment": false,
+            "needs_department_configuration": false,
+            "data_layer": "GOLD",
+            "note": "Gold chỉ đọc từ dataset đang hoạt động thuộc phòng phụ trách theo role. PNS → hr, PDT → academic, PTS → admissions. Dataset chưa gán phòng sở hữu không được hiển thị."
+          }
+        },
+        "staff": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/staff/context",
+          "request_id": "089582c3-45e5-440b-bec1-349ba70ae304",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền sử dụng màn hình STAFF",
+              "details": {},
+              "request_id": "089582c3-45e5-440b-bec1-349ba70ae304"
+            }
+          }
+        }
+      },
+      "login": {
+        "method": "POST",
+        "path_and_query": "/api/v1/auth/login",
+        "request_id": "eb8dd4b2-f137-4441-b8b3-6c2ce1f52c20",
+        "http_status": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "refresh_token": "[REDACTED]",
+          "token_type": "bearer",
+          "user": {
+            "user_id": 8,
+            "username": "tc0201_hr_manager",
+            "role": "HR_MANAGER"
+          }
+        }
+      },
+      "session_id": 8,
+      "supplemental_requests": [
+        {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/overview?domain=hr",
+          "request_id": "ce203314-a45d-4f83-8b64-cb0e61b741d0",
+          "http_status": 200,
+          "body": {
+            "data_layer": "GOLD",
+            "status": "NO_DATA",
+            "datasets": 0,
+            "sources": {
+              "total": 0,
+              "current": 0,
+              "not_started": 0,
+              "queued": 0,
+              "running": 0,
+              "retry_wait": 0,
+              "failed": 0,
+              "superseded": 0
+            },
+            "last_updated_at": null,
+            "kpis": {
+              "items": [],
+              "total": 0,
+              "limit": 20,
+              "offset": 0
+            },
+            "issues": {
+              "total": 0,
+              "assigned": 0,
+              "pending_verification": 0,
+              "verified": 0
+            },
+            "note": "Số bản ghi theo từng nguồn Gold; không cộng thành số người duy nhất."
+          }
+        },
+        {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/overview?domain=academic",
+          "request_id": "4945cbe4-4749-443a-8ca4-f902017bd3ec",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "MANAGER_SCOPE_REQUIRED",
+              "message": "Cần role manager phù hợp và phòng phụ trách đang hoạt động",
+              "details": {},
+              "request_id": "4945cbe4-4749-443a-8ca4-f902017bd3ec"
+            }
+          }
+        }
+      ]
+    },
+    "HR_STAFF": {
+      "user_id": 9,
+      "username": "tc0201_hr_staff",
+      "requests": {
+        "admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/users/summary",
+          "request_id": "38b524e3-00ff-465d-8fc2-3e1bb8416317",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "38b524e3-00ff-465d-8fc2-3e1bb8416317"
+            }
+          }
+        },
+        "data_admin": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/cleaning-runs",
+          "request_id": "79fd2a8a-6ea8-4d9d-9a81-45e4e44fd3f0",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "79fd2a8a-6ea8-4d9d-9a81-45e4e44fd3f0"
+            }
+          }
+        },
+        "viewer": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/viewer/context",
+          "request_id": "c0e210cc-4462-4fa2-81bc-6798f900a242",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "c0e210cc-4462-4fa2-81bc-6798f900a242"
+            }
+          }
+        },
+        "manager": {
+          "expected_http_status": 403,
+          "method": "GET",
+          "path_and_query": "/api/v1/manager/context",
+          "request_id": "d6e0431b-960c-4660-8074-8da95badebef",
+          "http_status": 403,
+          "body": {
+            "success": false,
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+              "details": {},
+              "request_id": "d6e0431b-960c-4660-8074-8da95badebef"
+            }
+          }
+        },
+        "staff": {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/staff/context",
+          "request_id": "4391250a-d071-4ae8-afdd-e5a8bb3f0992",
+          "http_status": 200,
+          "body": {
+            "user_id": 9,
+            "username": "tc0201_hr_staff",
+            "roles": [
+              "HR_STAFF"
+            ],
+            "domains": [
+              {
+                "domain": "hr",
+                "name": "Nhân sự"
+              }
+            ],
+            "default_domain": "hr",
+            "departments": [
+              {
+                "department_id": 3,
+                "department_code": "PNS",
+                "department_name": "Phòng Nhân sự"
+              }
+            ],
+            "can_upload": true,
+            "can_resolve_issues": true,
+            "can_manage_silver": false,
+            "needs_department_assignment": false,
+            "accepted_extensions": [
+              ".csv",
+              ".xlsx",
+              ".xlsm"
+            ],
+            "max_file_bytes": 52428800,
+            "max_records": 1000000,
+            "note": "Chỉ người được giao mới được báo đã sửa"
+          }
+        }
+      },
+      "login": {
+        "method": "POST",
+        "path_and_query": "/api/v1/auth/login",
+        "request_id": "705a54c2-2feb-4b27-a466-1949f798f37c",
+        "http_status": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "refresh_token": "[REDACTED]",
+          "token_type": "bearer",
+          "user": {
+            "user_id": 9,
+            "username": "tc0201_hr_staff",
+            "role": "HR_STAFF"
+          }
+        }
+      },
+      "session_id": 9,
+      "supplemental_requests": [
+        {
+          "expected_http_status": 200,
+          "method": "GET",
+          "path_and_query": "/api/v1/ingestion/import-types",
+          "request_id": "426b38aa-9b32-448d-94c3-b87082ed680d",
+          "http_status": 200,
+          "body": [
+            {
+              "import_type": "hr_employee",
+              "version": "1",
+              "domain": "hr",
+              "label": "Hồ sơ nhân viên kèm giảng viên",
+              "enabled": true,
+              "entity": "import_hr_employee_v1",
+              "write_tables": [
+                "employee",
+                "lecturer"
+              ],
+              "lookup_tables": [],
+              "identity_fields": [
+                "employee_code",
+                "is_lecturer"
+              ],
+              "fields": [
+                {
+                  "name": "employee_code",
+                  "aliases": [
+                    "Mã NV",
+                    "Mã nhân viên"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "full_name",
+                  "aliases": [
+                    "Họ Và Tên",
+                    "Họ Tên",
+                    "Họ và tên",
+                    "Full Name"
+                  ],
+                  "kind": "string",
+                  "private": true,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "date_of_birth",
+                  "aliases": [
+                    "Ngày sinh"
+                  ],
+                  "kind": "date",
+                  "private": true,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "gender",
+                  "aliases": [
+                    "Giới tính"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "male": "Male",
+                    "female": "Female",
+                    "nam": "Male",
+                    "nữ": "Female"
+                  }
+                },
+                {
+                  "name": "email",
+                  "aliases": [
+                    "Email",
+                    "Thư điện tử"
+                  ],
+                  "kind": "string",
+                  "private": true,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "phone",
+                  "aliases": [
+                    "Số điện thoại",
+                    "Điện thoại",
+                    "SĐT"
+                  ],
+                  "kind": "string",
+                  "private": true,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "hire_date",
+                  "aliases": [
+                    "Ngày vào làm",
+                    "Ngày tuyển dụng"
+                  ],
+                  "kind": "date",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "employee_status",
+                  "aliases": [
+                    "Trạng thái nhân viên",
+                    "Tình trạng nhân viên"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "active": "ACTIVE",
+                    "resigned": "RESIGNED",
+                    "retired": "RETIRED"
+                  }
+                },
+                {
+                  "name": "is_lecturer",
+                  "aliases": [
+                    "Là giảng viên"
+                  ],
+                  "kind": "boolean",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "academic_degree",
+                  "aliases": [
+                    "Học vị"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "b.sc.": "B.Sc.",
+                    "m.sc.": "M.Sc.",
+                    "ph.d.": "Ph.D.",
+                    "cử nhân": "B.Sc.",
+                    "thạc sĩ": "M.Sc.",
+                    "tiến sĩ": "Ph.D."
+                  }
+                },
+                {
+                  "name": "academic_title",
+                  "aliases": [
+                    "Học hàm"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "research_field",
+                  "aliases": [
+                    "Lĩnh vực nghiên cứu"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                }
+              ],
+              "context_fields": []
+            },
+            {
+              "import_type": "hr_assignment",
+              "version": "1",
+              "domain": "hr",
+              "label": "Phân công công tác",
+              "enabled": true,
+              "entity": "import_hr_assignment_v1",
+              "write_tables": [
+                "assignment"
+              ],
+              "lookup_tables": [
+                "employee",
+                "department",
+                "position"
+              ],
+              "identity_fields": [
+                "assignment_code",
+                "employee_code",
+                "department_code",
+                "position_code"
+              ],
+              "fields": [
+                {
+                  "name": "assignment_code",
+                  "aliases": [
+                    "Mã phân công"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "employee_code",
+                  "aliases": [
+                    "Mã NV",
+                    "Mã nhân viên"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "department_code",
+                  "aliases": [
+                    "Mã phòng",
+                    "Mã phòng ban"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "position_code",
+                  "aliases": [
+                    "Mã chức vụ",
+                    "Mã vị trí"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "start_date",
+                  "aliases": [
+                    "Ngày bắt đầu"
+                  ],
+                  "kind": "date",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "end_date",
+                  "aliases": [
+                    "Ngày kết thúc"
+                  ],
+                  "kind": "date",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "is_primary",
+                  "aliases": [
+                    "Là phân công chính"
+                  ],
+                  "kind": "boolean",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "assignment_status",
+                  "aliases": [
+                    "Trạng thái phân công"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "active": "ACTIVE",
+                    "ended": "ENDED"
+                  }
+                }
+              ],
+              "context_fields": []
+            },
+            {
+              "import_type": "hr_qualification",
+              "version": "1",
+              "domain": "hr",
+              "label": "Bằng cấp nhân viên",
+              "enabled": true,
+              "entity": "import_hr_qualification_v1",
+              "write_tables": [
+                "employee_qualification"
+              ],
+              "lookup_tables": [
+                "employee",
+                "qualification"
+              ],
+              "identity_fields": [
+                "employee_code",
+                "qualification_name"
+              ],
+              "fields": [
+                {
+                  "name": "employee_code",
+                  "aliases": [
+                    "Mã NV",
+                    "Mã nhân viên"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "qualification_name",
+                  "aliases": [
+                    "Tên bằng cấp",
+                    "Tên chứng chỉ"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "qualification_type",
+                  "aliases": [
+                    "Loại bằng cấp",
+                    "Loại chứng chỉ"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "degree": "Degree",
+                    "certificate": "Certificate",
+                    "bằng cấp": "Degree",
+                    "chứng chỉ": "Certificate"
+                  }
+                },
+                {
+                  "name": "institution",
+                  "aliases": [
+                    "Cơ sở cấp",
+                    "Nơi cấp"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "year_obtained",
+                  "aliases": [
+                    "Năm cấp"
+                  ],
+                  "kind": "integer",
+                  "private": false,
+                  "accepted_values": {}
+                }
+              ],
+              "context_fields": []
+            },
+            {
+              "import_type": "hr_position_catalog",
+              "version": "1",
+              "domain": "hr",
+              "label": "Danh mục chức vụ",
+              "enabled": true,
+              "entity": "import_hr_position_catalog_v1",
+              "write_tables": [
+                "position"
+              ],
+              "lookup_tables": [],
+              "identity_fields": [
+                "position_code"
+              ],
+              "fields": [
+                {
+                  "name": "position_code",
+                  "aliases": [
+                    "Mã chức vụ",
+                    "Mã vị trí"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "position_name",
+                  "aliases": [
+                    "Tên chức vụ",
+                    "Tên vị trí"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "position_level",
+                  "aliases": [
+                    "Cấp chức vụ",
+                    "Cấp bậc"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "leadership": "Leadership",
+                    "management": "Management",
+                    "staff": "Staff",
+                    "lãnh đạo": "Leadership",
+                    "quản lý": "Management",
+                    "nhân viên": "Staff"
+                  }
+                }
+              ],
+              "context_fields": []
+            },
+            {
+              "import_type": "hr_qualification_catalog",
+              "version": "1",
+              "domain": "hr",
+              "label": "Danh mục văn bằng, chứng chỉ",
+              "enabled": true,
+              "entity": "import_hr_qualification_catalog_v1",
+              "write_tables": [
+                "qualification"
+              ],
+              "lookup_tables": [],
+              "identity_fields": [
+                "qualification_name"
+              ],
+              "fields": [
+                {
+                  "name": "qualification_name",
+                  "aliases": [
+                    "Tên bằng cấp",
+                    "Tên chứng chỉ",
+                    "Tên văn bằng"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {}
+                },
+                {
+                  "name": "qualification_type",
+                  "aliases": [
+                    "Loại bằng cấp",
+                    "Loại chứng chỉ",
+                    "Loại văn bằng"
+                  ],
+                  "kind": "string",
+                  "private": false,
+                  "accepted_values": {
+                    "degree": "Degree",
+                    "certificate": "Certificate",
+                    "bằng cấp": "Degree",
+                    "chứng chỉ": "Certificate"
+                  }
+                }
+              ],
+              "context_fields": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "failures": []
+}

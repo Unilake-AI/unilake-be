@@ -1,0 +1,266 @@
+{
+  "test_case": "TC-02.05",
+  "result": "PASS",
+  "build_commit": "a74464e0d5b4295c9e579bc12a7c4a55d3c20df0",
+  "executed_at": "2026-11-29T21:02:36+07:00",
+  "environment": "Local FastAPI ASGI and isolated migrated PostgreSQL 17",
+  "fixture": {
+    "requested": "TD-06",
+    "substitute": {
+      "role": "ACADEMIC_MANAGER",
+      "username": "tc0205_academic_manager",
+      "user_id": 1,
+      "session_id": 1
+    },
+    "DS-AC": {
+      "dataset_id": 2,
+      "dataset_code": "PDT_KHUNG_CHUONG_TRINH",
+      "dataset_name": "Khung chương trình và học phần",
+      "description": "Phiên bản khung chương trình, danh sách học phần và điều kiện tiên quyết.",
+      "domain": "academic",
+      "department_code": "PDT",
+      "catalog_table_id": 1,
+      "lineage_id": 1,
+      "table_marker": "tc0205_ac_table",
+      "column_marker": "tc0205_ac_column",
+      "entity_marker": "tc0205_ac_entity"
+    },
+    "DS-HR": {
+      "dataset_id": 6,
+      "dataset_code": "HR_EMPLOYEE",
+      "dataset_name": "Hồ sơ nhân viên",
+      "description": "Thông tin và trạng thái công tác của nhân viên.",
+      "domain": "hr",
+      "department_code": "PNS",
+      "catalog_table_id": 2,
+      "lineage_id": 2,
+      "table_marker": "tc0205_hr_table",
+      "column_marker": "tc0205_hr_column",
+      "entity_marker": "tc0205_hr_entity"
+    },
+    "nonexistent_dataset_id": 10
+  },
+  "academic_manager": {
+    "read_academic": {
+      "path_and_query": "/api/v1/manager/catalog/2",
+      "status": 200,
+      "request_id": "e25da6a7-002a-40e2-9837-90067d0beef1",
+      "body": {
+        "dataset_id": 2,
+        "dataset_code": "PDT_KHUNG_CHUONG_TRINH",
+        "dataset_name": "Khung chương trình và học phần",
+        "domain": "academic",
+        "layer": "BRONZE",
+        "description": "Phiên bản khung chương trình, danh sách học phần và điều kiện tiên quyết.",
+        "updated_at": "2026-11-29T21:02:34.931163",
+        "last_published_at": null,
+        "tables": [
+          {
+            "name": "tc0205_ac_table",
+            "description": "Synthetic catalog table",
+            "columns": [
+              {
+                "name": "tc0205_ac_column",
+                "data_type": "TEXT",
+                "nullable": false,
+                "description": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "read_hr": {
+      "path_and_query": "/api/v1/manager/catalog/6",
+      "status": 404,
+      "request_id": "c05d2aca-a779-4da8-ac72-9a7dedbe8bdd",
+      "body": {
+        "success": false,
+        "error": {
+          "code": "DATASET_NOT_FOUND",
+          "message": "Không tìm thấy bộ dữ liệu trong phạm vi được xem",
+          "details": {},
+          "request_id": "c05d2aca-a779-4da8-ac72-9a7dedbe8bdd"
+        }
+      }
+    },
+    "read_nonexistent": {
+      "path_and_query": "/api/v1/manager/catalog/10",
+      "status": 404,
+      "request_id": "670e6baa-d7fb-4e85-bc0f-1adf7b31edeb",
+      "body": {
+        "success": false,
+        "error": {
+          "code": "DATASET_NOT_FOUND",
+          "message": "Không tìm thấy bộ dữ liệu trong phạm vi được xem",
+          "details": {},
+          "request_id": "670e6baa-d7fb-4e85-bc0f-1adf7b31edeb"
+        }
+      }
+    },
+    "lineage_academic": {
+      "path_and_query": "/api/v1/manager/catalog/2/lineage",
+      "status": 200,
+      "request_id": "13443e38-5c7e-4855-ac15-30d186897c83",
+      "body": {
+        "dataset_id": 2,
+        "steps": [
+          {
+            "id": 1,
+            "source_layer": "SOURCE",
+            "target_layer": "BRONZE",
+            "source_label": "Nguồn đã đăng ký",
+            "target_label": "Dữ liệu gốc",
+            "created_at": "2026-11-29T14:02:35.858786Z",
+            "details": {
+              "entity": "tc0205_ac_entity"
+            }
+          }
+        ],
+        "note": "Chỉ hiển thị các bước có bằng chứng gắn với bộ dữ liệu này; thiếu bước không được suy diễn là đã chạy."
+      }
+    },
+    "lineage_hr": {
+      "path_and_query": "/api/v1/manager/catalog/6/lineage",
+      "status": 404,
+      "request_id": "fae37b06-5c2c-45fc-83cc-7c082b252140",
+      "body": {
+        "success": false,
+        "error": {
+          "code": "DATASET_NOT_FOUND",
+          "message": "Không tìm thấy bộ dữ liệu trong phạm vi được xem",
+          "details": {},
+          "request_id": "fae37b06-5c2c-45fc-83cc-7c082b252140"
+        }
+      }
+    },
+    "lineage_nonexistent": {
+      "path_and_query": "/api/v1/manager/catalog/10/lineage",
+      "status": 404,
+      "request_id": "87e5d904-04ad-4d81-8843-3483b94f1045",
+      "body": {
+        "success": false,
+        "error": {
+          "code": "DATASET_NOT_FOUND",
+          "message": "Không tìm thấy bộ dữ liệu trong phạm vi được xem",
+          "details": {},
+          "request_id": "87e5d904-04ad-4d81-8843-3483b94f1045"
+        }
+      }
+    },
+    "catalog_filtered_to_hr": {
+      "path_and_query": "/api/v1/manager/catalog?dataset_id=6",
+      "status": 200,
+      "request_id": "4842e78a-4915-4159-83ea-1ed2f86341af",
+      "body": {
+        "items": [],
+        "total": 0,
+        "limit": 20,
+        "offset": 0
+      }
+    }
+  },
+  "hr_manager_control": {
+    "identity": {
+      "role": "HR_MANAGER",
+      "username": "tc0205_hr_manager",
+      "user_id": 2,
+      "session_id": 2
+    },
+    "read_hr": {
+      "path_and_query": "/api/v1/manager/catalog/6",
+      "status": 200,
+      "request_id": "fa7bda8f-ec1c-4b23-887a-d76ebeada361",
+      "body": {
+        "dataset_id": 6,
+        "dataset_code": "HR_EMPLOYEE",
+        "dataset_name": "Hồ sơ nhân viên",
+        "domain": "hr",
+        "layer": "BRONZE",
+        "description": "Thông tin và trạng thái công tác của nhân viên.",
+        "updated_at": "2026-11-29T21:02:34.931163",
+        "last_published_at": null,
+        "tables": [
+          {
+            "name": "tc0205_hr_table",
+            "description": "Synthetic catalog table",
+            "columns": [
+              {
+                "name": "tc0205_hr_column",
+                "data_type": "TEXT",
+                "nullable": false,
+                "description": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "lineage_hr": {
+      "path_and_query": "/api/v1/manager/catalog/6/lineage",
+      "status": 200,
+      "request_id": "1f629082-f888-4f7e-8710-cdef1fb45f60",
+      "body": {
+        "dataset_id": 6,
+        "steps": [
+          {
+            "id": 2,
+            "source_layer": "SOURCE",
+            "target_layer": "BRONZE",
+            "source_label": "Nguồn đã đăng ký",
+            "target_label": "Dữ liệu gốc",
+            "created_at": "2026-11-29T14:02:35.858786Z",
+            "details": {
+              "entity": "tc0205_hr_entity"
+            }
+          }
+        ],
+        "note": "Chỉ hiển thị các bước có bằng chứng gắn với bộ dữ liệu này; thiếu bước không được suy diễn là đã chạy."
+      }
+    }
+  },
+  "database": {
+    "before_requests": {
+      "dataset": {
+        "rows": 9,
+        "checksum": "e1e07ea004d0823c64556249fac41318"
+      },
+      "catalog_table": {
+        "rows": 2,
+        "checksum": "35d2e7caa5a6f807c6a970f5b21e9df3"
+      },
+      "catalog_column": {
+        "rows": 2,
+        "checksum": "723c1fb4ef8eaf9ed364fd34ef0e3a7f"
+      },
+      "pipeline_lineage": {
+        "rows": 2,
+        "checksum": "d0e5dc4e626e0876bbf8d38083b98966"
+      }
+    },
+    "after_requests": {
+      "dataset": {
+        "rows": 9,
+        "checksum": "e1e07ea004d0823c64556249fac41318"
+      },
+      "catalog_table": {
+        "rows": 2,
+        "checksum": "35d2e7caa5a6f807c6a970f5b21e9df3"
+      },
+      "catalog_column": {
+        "rows": 2,
+        "checksum": "723c1fb4ef8eaf9ed364fd34ef0e3a7f"
+      },
+      "pipeline_lineage": {
+        "rows": 2,
+        "checksum": "d0e5dc4e626e0876bbf8d38083b98966"
+      }
+    }
+  },
+  "cleanup": {
+    "baseline_restored": true,
+    "remaining_test_accounts": 0,
+    "remaining_test_sessions": 0
+  },
+  "failures": []
+}

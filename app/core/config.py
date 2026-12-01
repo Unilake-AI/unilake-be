@@ -17,6 +17,8 @@ class Settings(BaseSettings):
             ".env.bronze-accounts.local",
             ".env.silver-backend.local",
             ".env.source-reader.local",
+            ".env.upload-backend.local",
+            ".env.gold-worker.local",
         ),
         env_file_encoding="utf-8",
         case_sensitive=False,
@@ -35,6 +37,7 @@ class Settings(BaseSettings):
         ),
         alias="CORS_ORIGINS",
     )  # MỚI
+    cors_origin_regex: str = Field(default="", alias="CORS_ORIGIN_REGEX")
 
     db_host: str = Field(default="localhost", alias="DB_HOST")
     db_port: int = Field(default=5432, alias="DB_PORT")
@@ -95,6 +98,10 @@ class Settings(BaseSettings):
     )
     worker_heartbeat_seconds: int = Field(default=10, gt=0, alias="WORKER_HEARTBEAT_SECONDS")
     worker_health_stale_seconds: int = Field(default=45, gt=0, alias="WORKER_HEALTH_STALE_SECONDS")
+    silver_worker_id: str = Field(default_factory=socket.gethostname, alias="SILVER_WORKER_ID")
+    silver_poll_seconds: int = Field(default=2, ge=1, alias="SILVER_POLL_SECONDS")
+    silver_heartbeat_seconds: int = Field(default=10, ge=1, alias="SILVER_HEARTBEAT_SECONDS")
+    silver_lease_seconds: int = Field(default=120, ge=30, alias="SILVER_LEASE_SECONDS")
     ingestion_retry_max_attempts: int = Field(default=3, ge=1, alias="INGESTION_RETRY_MAX_ATTEMPTS")
     ingestion_retry_first_delay_seconds: int = Field(
         default=10, gt=0, alias="INGESTION_RETRY_FIRST_DELAY_SECONDS"
@@ -107,6 +114,10 @@ class Settings(BaseSettings):
     )
 
     minio_bucket_gold: str = Field(default="gold", alias="MINIO_BUCKET_GOLD")
+    gold_writer_access_key: str = Field(default="", alias="GOLD_WRITER_ACCESS_KEY")
+    gold_writer_secret_key: str = Field(default="", alias="GOLD_WRITER_SECRET_KEY", repr=False)
+    gold_worker_id: str = Field(default_factory=socket.gethostname, alias="GOLD_WORKER_ID")
+    gold_poll_seconds: int = Field(default=2, ge=1, alias="GOLD_POLL_SECONDS")
 
     # MỚI: DuckDB
     duckdb_path: str = Field(default=":memory:", alias="DUCKDB_PATH")
@@ -119,7 +130,7 @@ class Settings(BaseSettings):
     )
     jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
     jwt_access_token_expire_minutes: int = Field(
-        default=60 * 24,
+        default=15,
         alias="JWT_ACCESS_TOKEN_EXPIRE_MINUTES",
     )
 
@@ -169,7 +180,17 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:  # MỚI
         """Tách CORS_ORIGINS được phân cách bằng dấu phẩy thành danh sách."""
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.cors_origins.split(",")
+            if origin.strip()
+        ]
+
+    @property
+    def cors_origin_regex_pattern(self) -> str | None:
+        """Trả về regex CORS origin nếu được cấu hình, bỏ qua chuỗi rỗng."""
+        pattern = self.cors_origin_regex.strip()
+        return pattern or None
 
 
 settings = Settings()

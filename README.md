@@ -29,7 +29,7 @@ Repository này bao gồm API FastAPI, ingestion worker và pipeline chuẩn hó
 | Truy vấn ngôn ngữ tự nhiên (NLQ) | Tiếp nhận câu hỏi và xử lý luồng truy vấn | Đang sử dụng LLM mô phỏng và bộ thực thi trả kết quả rỗng |
 | Dashboard, lịch sử truy vấn, quản lý người dùng | Cấu trúc module | Chưa có endpoint nghiệp vụ |
 
-Silver được cấu hình theo từng nguồn qua API `/pipeline/profiles`, lưu trong PostgreSQL. Cấu hình có sẵn trong `config/silver/profiles.json` (mặc định trống) vẫn được hỗ trợ. Các phép tính nghiệp vụ và bộ 39 quy định trong tài liệu cũ không còn là điều kiện bắt buộc để công bố Silver. Cấu trúc, kiểu dữ liệu, khóa và nguồn gốc vẫn được kiểm tra. NLQ hiện được cấu hình cố định với `MockLLMClient` và `EmptyGoldQueryExecutor` trong `app/providers.py`; thay đổi `LLM_PROVIDER` chưa kích hoạt kết nối LLM thực tế.
+Silver mặc định tự chạy sau khi Bronze thành công, tự xác định cấu trúc từ file thật, không cần bật theo từng dataset. API `/pipeline/profiles` tiếp tục hỗ trợ quy tắc riêng khi cần. Cấu hình có sẵn trong `config/silver/profiles.json` (mặc định trống) vẫn được hỗ trợ. Các phép tính nghiệp vụ và bộ 39 quy định trong tài liệu cũ không còn là điều kiện bắt buộc để công bố Silver. Cấu trúc, kiểu dữ liệu, khóa và nguồn gốc vẫn được kiểm tra. NLQ hiện được cấu hình cố định với `MockLLMClient` và `EmptyGoldQueryExecutor` trong `app/providers.py`; thay đổi `LLM_PROVIDER` chưa kích hoạt kết nối LLM thực tế.
 
 ## Kiến trúc và công nghệ
 
@@ -156,7 +156,30 @@ docker compose logs -f backend ingestion-worker
 
 Compose tự nạp cấu hình tài khoản theo dịch vụ và kết nối hạ tầng qua hostname nội bộ `postgres`, `minio`. Cấu hình hiện tại phục vụ phát triển, có mount mã nguồn và bật tự động tải lại API bằng `--reload`.
 
-#### Sử dụng Python trên máy phát triển
+#### Phát triển BE ở Terminal, giữ worker và hạ tầng trong Docker
+
+Sau khi đã cài thư viện và cấp tài khoản MinIO, chạy tại thư mục gốc:
+
+```bash
+make dev
+```
+
+Lệnh này dùng `.venv/bin/python`, bật PostgreSQL, MinIO và ingestion worker trong Docker, chỉ dừng container `backend` để nhường cổng `8000`, rồi chạy API ngay trong Terminal. Log hiển thị tại đây; sửa code API sẽ tự tải lại. Không cần mở thêm worker Python bên ngoài Docker.
+
+Nhấn `Ctrl + C` sẽ dừng API trong Terminal; worker, PostgreSQL và MinIO vẫn tiếp tục chạy. Có thể dùng `make run` như tên gọi khác của `make dev`.
+
+Trong `.env`, dùng `DB_HOST=localhost`, `DB_PORT=5434` và `MINIO_ENDPOINT=localhost:9000` nếu giữ các cổng Docker mặc định. FE trên cùng máy gọi `http://localhost:8000`; Swagger nằm tại `http://localhost:8000/docs`.
+
+Xem log worker và khởi động lại sau khi sửa code worker:
+
+```bash
+docker compose logs -f --tail 100 ingestion-worker
+docker compose restart ingestion-worker
+```
+
+Để đổi cổng API, dùng `make dev PORT=8001` và cập nhật địa chỉ API bên FE tương ứng.
+
+#### Chạy cả API và worker bằng Python khi cần
 
 Thiết lập `DB_HOST=localhost`, `MINIO_ENDPOINT=localhost:9000` và `DB_PORT` khớp cổng PostgreSQL trên host. Kích hoạt `.venv` trong mỗi terminal trước khi chạy.
 
@@ -172,7 +195,7 @@ Terminal thứ hai — worker:
 python -m app.ingestion_worker
 ```
 
-Khi chạy từ thư mục gốc, ứng dụng tự đọc lần lượt `.env`, `.env.bronze-accounts.local`, `.env.silver-backend.local` và `.env.source-reader.local`. Biến môi trường của tiến trình có độ ưu tiên cao hơn cấu hình trong file. Môi trường Python local đọc file tài khoản tổng; Docker Compose nạp các file runtime theo dịch vụ.
+Khi chạy từ thư mục gốc, ứng dụng tự đọc lần lượt `.env`, `.env.bronze-accounts.local`, `.env.silver-backend.local`, `.env.source-reader.local` và `.env.upload-backend.local`. File upload bổ sung tài khoản lưu file tiếp nhận cho API chạy local. Biến môi trường của tiến trình có độ ưu tiên cao hơn cấu hình trong file. Docker Compose tiếp tục nạp các file runtime theo dịch vụ.
 
 Đường dẫn nguồn file phải tương ứng với môi trường worker: `/data/...` trong container ánh xạ tới thư mục `data/` trên host; worker Python local sử dụng đường dẫn thực trên máy.
 
@@ -201,6 +224,17 @@ Endpoint `/health` xác nhận tiến trình API đang phản hồi; endpoint n�
 
 Frontend sử dụng API base URL `http://localhost:8000/api/v1` với cấu hình mặc định.
 
+Khi kết nối từ máy FE qua cùng mạng ZeroTier, sử dụng:
+
+```env
+NEXT_PUBLIC_API_BASE_URL=http://10.96.134.207:8000/api/v1
+```
+
+Swagger UI: `http://10.96.134.207:8000/docs`. Backend cần chạy trên
+`0.0.0.0:8000` (đã cấu hình trong `Makefile` và Docker Compose).
+Sau khi sửa `.env`, khởi động lại backend; nếu dùng Docker Compose, chạy
+`docker compose up -d --no-deps --force-recreate backend` để nạp lại cấu hình CORS.
+
 ## Giao diện API
 
 Xem [handoff API cho frontend](docs/api/fe-handoff.md) để tra quyền theo role, request và response của tất cả endpoint. Dùng [OpenAPI JSON](docs/api/openapi.json) để import vào Postman hoặc sinh type.
@@ -223,13 +257,22 @@ Các endpoint thường dùng dưới đây sử dụng prefix mặc định `/a
 | Danh mục dữ liệu | `GET` | `/api/v1/governance/catalog` |
 | NLQ mô phỏng | `POST` | `/api/v1/nlq/ask` |
 
-Tạo tác vụ ingestion nguồn có sẵn, chạy cleaning và chạy lại job yêu cầu vai trò `ADMIN` hoặc `DATA_ADMIN`. Tải file cho phép `ADMIN`, `DATA_ADMIN`, `HR_STAFF`, `ACADEMIC_STAFF` và `ADMISSIONS_STAFF`; STAFF chỉ tải, xem job và thống kê trong miền phòng ban tương ứng. `VIEWER` không xem được dữ liệu ingestion. Thu thập nguồn có sẵn cần nguồn và bộ dữ liệu hợp lệ trong danh mục. Tải file chỉ cần chọn bộ dữ liệu Bronze hợp lệ; backend tự tạo nguồn tải lên.
+Tạo tác vụ ingestion nguồn có sẵn, chạy cleaning và chạy lại job yêu cầu vai trò `DATA_ADMIN`. Tải file cho phép `DATA_ADMIN`, `HR_STAFF`, `ACADEMIC_STAFF` và `ADMISSIONS_STAFF`; STAFF chỉ tải, xem job và thống kê trong lĩnh vực được cấp. `VIEWER` không xem được dữ liệu ingestion. Thu thập nguồn có sẵn cần nguồn và bộ dữ liệu hợp lệ trong danh mục. Khi upload, người dùng chọn bộ Bronze đã có hoặc đặt tên bộ mới; backend tự cấp mã và tạo nguồn tải lên. STAFF một lĩnh vực chỉ cần gửi tên và file, không cần nhập ID kỹ thuật.
 
 Hướng dẫn [tải file qua API](docs/ingestion-uploads.md) mô tả cách tiếp nhận trực tiếp từ máy người dùng. Tham khảo [đặc tả ingestion](docs/ingestion-execution.md) để tra cứu payload, vòng đời tác vụ và mã lỗi. Quy trình và cấu hình Bronze → Silver nằm trong [hướng dẫn nguồn thật](docs/standardization/source-silver-flow.md).
 
 Theo dõi worker, thống kê và chạy lại thủ công được mô tả trong [hướng dẫn độ tin cậy ingestion](docs/ingestion-reliability.md).
 
 Các API chọn bộ dữ liệu Bronze, quản lý profile, xem trước và lựa chọn phiên bản Silver nằm trong [hướng dẫn quản lý Silver trên Swagger](docs/silver-management-api.md). Profile tạo qua API được lưu trong PostgreSQL; cần áp dụng migration `20261110_silver_management.sql` trên database đích trước khi sử dụng.
+
+Khi kiểm tra thủ công trên FE, Data Admin có thể chọn file Bronze để hệ thống gợi ý
+cách xử lý, xem trước rồi xác nhận lưu. BE tự tạo cấu hình, không cần nhập mã
+profile hoặc soạn JSON. Xem [luồng thiết lập từ gợi ý](docs/silver-guided-setup.md).
+
+Luồng tự động theo dataset đã có hàng đợi PostgreSQL và Silver Worker riêng:
+`Ingestion SUCCESS → Auto Pipeline Job → Cleaning/Standardization → Quarantine/Silver`.
+Cấu hình mặc định chưa bật cho dataset nào; quản trị chọn profile và bật qua API.
+Xem API, migration, retry và kiểm thử local trong [hướng dẫn Auto Silver](docs/auto-silver-pipeline.md).
 
 ## Quản lý cơ sở dữ liệu
 
@@ -255,9 +298,27 @@ Seed đồng bộ quyền của 9 role và gán lại role cho các tài khoản
 ghi đè mật khẩu hoặc trạng thái của các tài khoản này. Tài khoản ngoài seed cần
 được gán ít nhất một role trong bảng trên để đăng nhập.
 
+Seed cũng đăng ký các bộ tiếp nhận Bronze đang hoạt động theo phòng sở hữu:
+
+| Phòng ban | Bộ dữ liệu |
+| --- | --- |
+| Tuyển sinh (PTS) | Hồ sơ đăng ký xét tuyển |
+| Đào tạo (PDT) | Khung chương trình và học phần |
+| Nhân sự (PNS) | Danh mục phòng ban, Danh mục chức vụ, Danh mục bằng cấp, Hồ sơ nhân viên, Hồ sơ giảng viên, Bằng cấp nhân viên, Phân công công tác |
+
+Staff có thể chọn các bộ này trong **Nạp dữ liệu** theo lĩnh vực được cấp.
+Seed chỉ đăng ký bộ tiếp nhận và hệ thống nguồn. Với Docker đã có dữ liệu,
+có thể [chạy riêng phần seed bộ dữ liệu](docs/db-local-sync.md#chạy-riêng-seed-bộ-dữ-liệu-phòng-ban).
+
 `DATA_ADMIN` có thêm quyền `query.execute`. Sáu role phòng ban được khai báo quyền
 xem dataset, catalog, dashboard, thực thi và xem lịch sử truy vấn. Hiện manager
-và staff có cùng tập quyền; backend chưa thực thi giới hạn dữ liệu theo phòng ban.
+và staff có cùng tập quyền khai báo. [API Manager](docs/api/manager-api.md) đọc báo cáo
+Gold hiện hành và giới hạn theo role, phân công phòng ban còn hiệu lực và phòng sở hữu dataset.
+Các đường đọc Gold cũ cũng kiểm tra phạm vi này cho lĩnh vực của manager.
+[API VIEWER](docs/api/viewer-api.md) cung cấp tổng quan, catalog và thống kê Gold toàn trường.
+Chuông [thông báo xử lý lỗi](docs/api/notifications-api.md) phục vụ DATA_ADMIN,
+manager và STAFF, có số chưa đọc và liên kết trực tiếp tới yêu cầu được cấp quyền.
+[API ADMIN](docs/api/admin-iam.md) quản lý tài khoản, phân công, quyền Domain Owner và nhật ký IAM. Để cấp quyền quản trị hệ thống và vận hành dữ liệu cho cùng tài khoản, gán cả `ADMIN` và `DATA_ADMIN`.
 Bảng `role_permission` là cấu hình quyền; các endpoint hiện chưa kiểm tra đầy đủ
 bảng này. Xem trạng thái triển khai từng phân hệ ở phần phạm vi chức năng.
 
@@ -267,7 +328,7 @@ DDL, dữ liệu khởi tạo và SQL migration được quản lý trong `infra
 | --- | --- |
 | Khởi tạo database mới | Compose chạy init script khi tạo volume PostgreSQL |
 | Cập nhật database hiện có | Áp dụng thay đổi schema và seed theo [tài liệu database](docs/database.md) và [hướng dẫn đồng bộ local](docs/db-local-sync.md) |
-| Sử dụng Alembic | Đã có cấu hình nhưng chưa có revision; `alembic upgrade head` chưa thay thế DDL và SQL migration hiện tại |
+| Sử dụng Alembic | Đã có cấu hình nhưng chưa có revision; `make db-upgrade` chạy chuỗi SQL chính thức; `alembic upgrade head` không nâng cấp các bảng pipeline |
 
 Giữ nguyên volume PostgreSQL khi cập nhật schema để bảo toàn dữ liệu.
 
@@ -339,12 +400,17 @@ Schema và profile trong `docs/` và `data/standardization/` là tài nguyên c�
 
 | Chủ đề | Tài liệu |
 | --- | --- |
+| API nhân viên phòng ban | [Luồng STAFF: chọn dữ liệu, upload, theo dõi và nộp bản sửa](docs/staff-api.md) |
+| Luồng và hợp đồng API | [Toàn bộ luồng hiện tại, API và phương án cần thống nhất](docs/system-flow-and-api-contract.md) |
 | Kiến trúc | [Kiến trúc xử lý dữ liệu](docs/architecture/data-processing-architecture.md) |
 | Cơ sở dữ liệu | [Database và schema](docs/database.md) · [Đồng bộ môi trường local](docs/db-local-sync.md) |
 | Ingestion | [Luồng thực thi](docs/ingestion-execution.md) · [Reader dữ liệu nguồn](docs/ingestion-source-readers.md) |
 | Phân quyền lưu trữ | [Service account MinIO](docs/bronze-service-accounts.md) |
 | Chất lượng dữ liệu | [Chính sách kiểm tra đầu vào Bronze](docs/bronze-input-validation-policy.md) |
 | Chuẩn hóa | [Tổng quan và contract](docs/standardization/README.md) |
+| Gold và báo cáo | [Tự tổng hợp Silver → Gold, API, lưu trữ và cách chạy](docs/gold-pipeline.md) |
 | Mở rộng hệ thống | [Hướng dẫn mở rộng domain](docs/domain-extension-guide.md) |
 
 Một số tài liệu kế thừa sử dụng cấu trúc monorepo với đường dẫn `backend/` hoặc `PYTHONPATH=backend`. Khi áp dụng cho repository này, chạy từ thư mục gốc và điều chỉnh các tiền tố đường dẫn tương ứng.
+
+Hướng dẫn sửa/nâng cấp DB hiện có và khởi tạo Silver → Gold: [Database migrations](docs/database-migrations.md).

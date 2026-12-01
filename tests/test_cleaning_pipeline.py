@@ -8,24 +8,26 @@ import pytest
 
 from app.modules.ingestion.contracts import BronzeBatch, FileProvenance, MappingBinding
 from app.modules.ingestion.readers.file_snapshot import fingerprint
-from app.modules.pipeline.cleaning_pipeline import (
+from app.modules.pipeline.cleaning.duplicate_records import DuplicateKeyRule, DuplicateProfile
+from app.modules.pipeline.cleaning.format_validation import (
+    FormatFieldRule,
+    FormatProfile,
+)
+from app.modules.pipeline.cleaning.missing_values import MissingValueProfile, MissingValueRule
+from app.modules.pipeline.cleaning.pipeline import (
     CleaningNormalizationTask,
     CleaningPipeline,
     CleaningSilverPipeline,
     CleaningTask,
 )
-from app.modules.pipeline.duplicate_records import DuplicateKeyRule, DuplicateProfile
-from app.modules.pipeline.format_validation import (
-    FormatFieldRule,
-    FormatProfile,
-)
-from app.modules.pipeline.missing_values import MissingValueProfile, MissingValueRule
-from app.modules.pipeline.silver_pipeline import SilverPipeline
+from app.modules.pipeline.silver.pipeline import SilverPipeline
 
 if TYPE_CHECKING:
-    from app.modules.pipeline.identity_standardization import IdentityStandardizationService
-    from app.modules.pipeline.schema_mapping import SchemaMappingService
-    from app.modules.pipeline.silver_publication import SilverPublicationService
+    from app.modules.pipeline.silver.publication import SilverPublicationService
+    from app.modules.pipeline.standardization.identity_standardization import (
+        IdentityStandardizationService,
+    )
+    from app.modules.pipeline.standardization.schema_mapping import SchemaMappingService
 
 
 def batch() -> BronzeBatch:
@@ -193,8 +195,19 @@ def test_untrusted_bronze_provenance_stops_cleaning_before_any_report():
     assert not reports.reports
 
 
-def test_cleaning_silver_pipeline_passes_only_cleaned_batch_to_standardization():
+def test_cleaning_silver_pipeline_passes_only_cleaned_batch_to_standardization(monkeypatch):
+    from app.modules.pipeline.standardization.duckdb_engine import DuckDBStandardizationEngine
+
     observed = {}
+
+    # Kiểm thử này kiểm tra việc bàn giao dữ liệu đã sạch, không kiểm tra nội bộ engine.
+    # Tính tương đương của engine thật được kiểm tra riêng trên toàn bộ cấu trúc Silver.
+    def standardize(_self, batch, mapping, identity, **options):
+        mapped = mapping.map_batch(batch)
+        typed = identity.types.standardize(mapped, **options)
+        return identity.standardize(typed)
+
+    monkeypatch.setattr(DuckDBStandardizationEngine, "standardize", standardize)
 
     class Mapping:
         def map_batch(self, bronze_batch):
