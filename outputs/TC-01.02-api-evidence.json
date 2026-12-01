@@ -1,0 +1,74 @@
+{
+  "test_case": "TC-01.02",
+  "result": "PASS",
+  "build_commit": "a74464e0d5b4295c9e579bc12a7c4a55d3c20df0",
+  "executed_at": "2026-11-29T16:07:23+07:00",
+  "environment": "Local FastAPI ASGI with isolated PostgreSQL 17",
+  "fixture": {
+    "requested": "TD-03",
+    "substitute": "tc_0102_hr_staff",
+    "role": "HR_STAFF",
+    "test_user_id": 1,
+    "is_active": true
+  },
+  "incorrect_password": {
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "http_status": 401,
+    "x_request_id": "23e7e4f2-cb6c-4fe5-bfe8-441b1dc348e4",
+    "set_cookie_present": false,
+    "body": {
+      "success": false,
+      "error": {
+        "code": "UNAUTHORIZED",
+        "message": "Tên đăng nhập hoặc mật khẩu chưa đúng",
+        "details": {},
+        "request_id": "23e7e4f2-cb6c-4fe5-bfe8-441b1dc348e4"
+      }
+    }
+  },
+  "protected_staff_api_without_token": {
+    "method": "GET",
+    "path": "/api/v1/staff/context",
+    "http_status": 401,
+    "x_request_id": "25d8ec48-a4d3-4ab0-8752-c0135c4008f3",
+    "set_cookie_present": false,
+    "body": {
+      "success": false,
+      "error": {
+        "code": "UNAUTHORIZED",
+        "message": "Vui lòng đăng nhập để tiếp tục",
+        "details": {},
+        "request_id": "25d8ec48-a4d3-4ab0-8752-c0135c4008f3"
+      }
+    }
+  },
+  "unknown_username_comparison": {
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "http_status": 401,
+    "x_request_id": "865fcac0-0dbb-4f09-9f6d-756d0995fb7d",
+    "set_cookie_present": false,
+    "body": {
+      "success": false,
+      "error": {
+        "code": "UNAUTHORIZED",
+        "message": "Tên đăng nhập hoặc mật khẩu chưa đúng",
+        "details": {},
+        "request_id": "865fcac0-0dbb-4f09-9f6d-756d0995fb7d"
+      }
+    }
+  },
+  "login_session_count_before": 0,
+  "login_session_count_after_incorrect_password": 0,
+  "positive_control": {
+    "login_http_status": 200,
+    "role": "HR_STAFF",
+    "authenticated_sessions_http_status": 200,
+    "login_session_count": 1
+  },
+  "cleanup": {
+    "fixture_removed": true,
+    "remaining_login_sessions": 0
+  }
+}

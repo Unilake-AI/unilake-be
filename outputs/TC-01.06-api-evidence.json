@@ -1,0 +1,68 @@
+{
+  "test_case": "TC-01.06",
+  "result": "PASS",
+  "build_commit": "a74464e0d5b4295c9e579bc12a7c4a55d3c20df0",
+  "executed_at": "2026-11-29T16:17:12+07:00",
+  "environment": "Local FastAPI ASGI with isolated PostgreSQL 17",
+  "fixture": {
+    "username": "tc_0106_hr_staff",
+    "role": "HR_STAFF",
+    "test_user_id": 1,
+    "is_active": true
+  },
+  "caller": "unauthenticated",
+  "cases": {
+    "empty_username": {
+      "request_json": {
+        "username": "",
+        "password": "[REDACTED]"
+      },
+      "response": {
+        "method": "POST",
+        "path": "/api/v1/auth/login",
+        "http_status": 401,
+        "x_request_id": "b5e82e7c-3f3d-4586-8b9e-25549f76cf4b",
+        "set_cookie_present": false,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Tên đăng nhập hoặc mật khẩu chưa đúng",
+            "details": {},
+            "request_id": "b5e82e7c-3f3d-4586-8b9e-25549f76cf4b"
+          }
+        }
+      },
+      "login_session_count_before": 0,
+      "login_session_count_after": 0
+    },
+    "empty_password": {
+      "request_json": {
+        "username": "tc_0106_hr_staff",
+        "password": ""
+      },
+      "response": {
+        "method": "POST",
+        "path": "/api/v1/auth/login",
+        "http_status": 401,
+        "x_request_id": "3db9d183-ea65-4560-bce6-bad743bc2da9",
+        "set_cookie_present": false,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Tên đăng nhập hoặc mật khẩu chưa đúng",
+            "details": {},
+            "request_id": "3db9d183-ea65-4560-bce6-bad743bc2da9"
+          }
+        }
+      },
+      "login_session_count_before": 0,
+      "login_session_count_after": 0
+    }
+  },
+  "cleanup": {
+    "fixture_removed": true,
+    "remaining_login_sessions": 0
+  }
+}

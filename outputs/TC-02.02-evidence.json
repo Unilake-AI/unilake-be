@@ -1,0 +1,345 @@
+{
+  "test_case": "TC-02.02",
+  "result": "PASS",
+  "backend_commit": "a74464e0d5b4295c9e579bc12a7c4a55d3c20df0",
+  "frontend_commit": "2114393f9144e0562994fca5ae9c8f3759a4fb41",
+  "executed_at": "2026-11-29T20:43:36+07:00",
+  "environment": "Local FastAPI, Next.js, headless Chrome and isolated PostgreSQL 17",
+  "fixture": "Three synthetic STAFF accounts replacing TD-03/05/07 and seeded Bronze datasets",
+  "endpoint": "POST /api/v1/ingestion/uploads",
+  "baseline": {
+    "ingestion_job": 0,
+    "data_source": 0,
+    "dataset": 9
+  },
+  "after_api_and_ui": {
+    "ingestion_job": 0,
+    "data_source": 0,
+    "dataset": 9
+  },
+  "target_datasets": {
+    "hr": {
+      "dataset_id": 6,
+      "dataset_name": "Hồ sơ nhân viên",
+      "domain": "hr",
+      "department_id": 3
+    },
+    "academic": {
+      "dataset_id": 2,
+      "dataset_name": "Khung chương trình và học phần",
+      "domain": "academic",
+      "department_id": 2
+    },
+    "admissions": {
+      "dataset_id": 1,
+      "dataset_name": "Hồ sơ đăng ký xét tuyển",
+      "domain": "admissions",
+      "department_id": 1
+    }
+  },
+  "api": [
+    {
+      "role": "HR_STAFF",
+      "user_id": 1,
+      "source_domain": "hr",
+      "target_domain": "academic",
+      "dataset_id": 2,
+      "http_status": 403,
+      "request_id": "66c680b3-ad2b-4c1c-b5a1-ffb3b9e1a6ef",
+      "body": {
+        "success": false,
+        "error": {
+          "code": "UPLOAD_DOMAIN_FORBIDDEN",
+          "message": "Bạn chỉ được tải file vào bộ dữ liệu của phòng ban mình",
+          "details": {},
+          "request_id": "66c680b3-ad2b-4c1c-b5a1-ffb3b9e1a6ef"
+        }
+      },
+      "before": {
+        "ingestion_job": 0,
+        "data_source": 0,
+        "dataset": 9
+      },
+      "after": {
+        "ingestion_job": 0,
+        "data_source": 0,
+        "dataset": 9
+      },
+      "pass": true
+    },
+    {
+      "role": "HR_STAFF",
+      "user_id": 1,
+      "source_domain": "hr",
+      "target_domain": "admissions",
+      "dataset_id": 1,
+      "http_status": 403,
+      "request_id": "806a301c-cc91-4b79-842b-11bb71bce518",
+      "body": {
+        "success": false,
+        "error": {
+          "code": "UPLOAD_DOMAIN_FORBIDDEN",
+          "message": "Bạn chỉ được tải file vào bộ dữ liệu của phòng ban mình",
+          "details": {},
+          "request_id": "806a301c-cc91-4b79-842b-11bb71bce518"
+        }
+      },
+      "before": {
+        "ingestion_job": 0,
+        "data_source": 0,
+        "dataset": 9
+      },
+      "after": {
+        "ingestion_job": 0,
+        "data_source": 0,
+        "dataset": 9
+      },
+      "pass": true
+    },
+    {
+      "role": "ACADEMIC_STAFF",
+      "user_id": 2,
+      "source_domain": "academic",
+      "target_domain": "hr",
+      "dataset_id": 6,
+      "http_status": 403,
+      "request_id": "040d81fa-f003-41e5-ac83-a67dd5846950",
+      "body": {
+        "success": false,
+        "error": {
+          "code": "UPLOAD_DOMAIN_FORBIDDEN",
+          "message": "Bạn chỉ được tải file vào bộ dữ liệu của phòng ban mình",
+          "details": {},
+          "request_id": "040d81fa-f003-41e5-ac83-a67dd5846950"
+        }
+      },
+      "before": {
+        "ingestion_job": 0,
+        "data_source": 0,
+        "dataset": 9
+      },
+      "after": {
+        "ingestion_job": 0,
+        "data_source": 0,
+        "dataset": 9
+      },
+      "pass": true
+    },
+    {
+      "role": "ACADEMIC_STAFF",
+      "user_id": 2,
+      "source_domain": "academic",
+      "target_domain": "admissions",
+      "dataset_id": 1,
+      "http_status": 403,
+      "request_id": "2c406790-f6d1-42f1-87af-d32fe19edc17",
+      "body": {
+        "success": false,
+        "error": {
+          "code": "UPLOAD_DOMAIN_FORBIDDEN",
+          "message": "Bạn chỉ được tải file vào bộ dữ liệu của phòng ban mình",
+          "details": {},
+          "request_id": "2c406790-f6d1-42f1-87af-d32fe19edc17"
+        }
+      },
+      "before": {
+        "ingestion_job": 0,
+        "data_source": 0,
+        "dataset": 9
+      },
+      "after": {
+        "ingestion_job": 0,
+        "data_source": 0,
+        "dataset": 9
+      },
+      "pass": true
+    },
+    {
+      "role": "ADMISSIONS_STAFF",
+      "user_id": 3,
+      "source_domain": "admissions",
+      "target_domain": "hr",
+      "dataset_id": 6,
+      "http_status": 403,
+      "request_id": "3bd81000-0831-43a8-b09c-00afc4674344",
+      "body": {
+        "success": false,
+        "error": {
+          "code": "UPLOAD_DOMAIN_FORBIDDEN",
+          "message": "Bạn chỉ được tải file vào bộ dữ liệu của phòng ban mình",
+          "details": {},
+          "request_id": "3bd81000-0831-43a8-b09c-00afc4674344"
+        }
+      },
+      "before": {
+        "ingestion_job": 0,
+        "data_source": 0,
+        "dataset": 9
+      },
+      "after": {
+        "ingestion_job": 0,
+        "data_source": 0,
+        "dataset": 9
+      },
+      "pass": true
+    },
+    {
+      "role": "ADMISSIONS_STAFF",
+      "user_id": 3,
+      "source_domain": "admissions",
+      "target_domain": "academic",
+      "dataset_id": 2,
+      "http_status": 403,
+      "request_id": "51d609e1-5ef6-4b4e-ad5b-3eb680f1dc94",
+      "body": {
+        "success": false,
+        "error": {
+          "code": "UPLOAD_DOMAIN_FORBIDDEN",
+          "message": "Bạn chỉ được tải file vào bộ dữ liệu của phòng ban mình",
+          "details": {},
+          "request_id": "51d609e1-5ef6-4b4e-ad5b-3eb680f1dc94"
+        }
+      },
+      "before": {
+        "ingestion_job": 0,
+        "data_source": 0,
+        "dataset": 9
+      },
+      "after": {
+        "ingestion_job": 0,
+        "data_source": 0,
+        "dataset": 9
+      },
+      "pass": true
+    }
+  ],
+  "ui": [
+    {
+      "role": "HR_STAFF",
+      "source_domain": "hr",
+      "upload_requests": [],
+      "attempts": [
+        {
+          "target_domain": "academic",
+          "target_dataset_id": 2,
+          "available_as_option": false,
+          "selection_blocked": true,
+          "selected_value": ""
+        },
+        {
+          "target_domain": "admissions",
+          "target_dataset_id": 1,
+          "available_as_option": false,
+          "selection_blocked": true,
+          "selected_value": ""
+        }
+      ],
+      "options": [
+        {
+          "value": "",
+          "label": "Chọn bộ dữ liệu"
+        },
+        {
+          "value": "3",
+          "label": "Danh mục phòng ban Nhân sự"
+        },
+        {
+          "value": "4",
+          "label": "Danh mục chức vụ"
+        },
+        {
+          "value": "5",
+          "label": "Danh mục bằng cấp"
+        },
+        {
+          "value": "6",
+          "label": "Hồ sơ nhân viên"
+        },
+        {
+          "value": "7",
+          "label": "Hồ sơ giảng viên"
+        },
+        {
+          "value": "8",
+          "label": "Bằng cấp nhân viên"
+        },
+        {
+          "value": "9",
+          "label": "Phân công công tác"
+        }
+      ],
+      "screenshot": "TC-02.02-ui-HR_STAFF.png",
+      "pass": true
+    },
+    {
+      "role": "ACADEMIC_STAFF",
+      "source_domain": "academic",
+      "upload_requests": [],
+      "attempts": [
+        {
+          "target_domain": "hr",
+          "target_dataset_id": 6,
+          "available_as_option": false,
+          "selection_blocked": true,
+          "selected_value": ""
+        },
+        {
+          "target_domain": "admissions",
+          "target_dataset_id": 1,
+          "available_as_option": false,
+          "selection_blocked": true,
+          "selected_value": ""
+        }
+      ],
+      "options": [
+        {
+          "value": "",
+          "label": "Chọn bộ dữ liệu"
+        },
+        {
+          "value": "2",
+          "label": "Khung chương trình và học phần"
+        }
+      ],
+      "screenshot": "TC-02.02-ui-ACADEMIC_STAFF.png",
+      "pass": true
+    },
+    {
+      "role": "ADMISSIONS_STAFF",
+      "source_domain": "admissions",
+      "upload_requests": [],
+      "attempts": [
+        {
+          "target_domain": "hr",
+          "target_dataset_id": 6,
+          "available_as_option": false,
+          "selection_blocked": true,
+          "selected_value": ""
+        },
+        {
+          "target_domain": "academic",
+          "target_dataset_id": 2,
+          "available_as_option": false,
+          "selection_blocked": true,
+          "selected_value": ""
+        }
+      ],
+      "options": [
+        {
+          "value": "",
+          "label": "Chọn bộ dữ liệu"
+        },
+        {
+          "value": "1",
+          "label": "Hồ sơ đăng ký xét tuyển"
+        }
+      ],
+      "screenshot": "TC-02.02-ui-ADMISSIONS_STAFF.png",
+      "pass": true
+    }
+  ],
+  "cleanup": {
+    "remaining_test_accounts": 0,
+    "remaining_test_sessions": 0
+  }
+}

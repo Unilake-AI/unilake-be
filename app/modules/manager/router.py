@@ -10,7 +10,7 @@ from fastapi import APIRouter, Path, Query
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.responses import COMMON_ERROR_RESPONSES
-from app.modules.manager import exploration, history
+from app.modules.manager import dataset_summary, exploration, history
 from app.modules.manager.dependencies import DB as DB  # noqa: TC001
 from app.modules.manager.dependencies import Manager as Manager  # noqa: TC001
 from app.modules.manager.dependencies import current_manager as current_manager
@@ -113,6 +113,13 @@ async def catalog_lineage(
     dataset_id: Annotated[int, Path(gt=0)], db: DB, manager: Manager
 ) -> exploration.DatasetLineage:
     return await exploration.lineage(db, manager, dataset_id)
+
+
+@router.get("/catalog/{dataset_id}/summary", response_model=dataset_summary.DatasetSummary)
+async def catalog_summary(
+    dataset_id: Annotated[int, Path(gt=0)], db: DB, manager: Manager
+) -> dataset_summary.DatasetSummary:
+    return await dataset_summary.read(db, manager, dataset_id)
 
 
 @router.get("/analysis-options")

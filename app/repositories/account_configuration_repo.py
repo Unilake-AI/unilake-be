@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
+from unicodedata import category
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import (
     JSON,
@@ -26,11 +29,13 @@ from sqlalchemy import (
 from sqlalchemy.exc import IntegrityError
 
 from app.core.exceptions import AppException
-from app.core.roles import RoleCode
+from app.core.roles import MANAGER_SCOPES, UPLOAD_STAFF_DOMAINS, RoleCode
 from app.core.security import hash_password
 from app.infra.db.base import Base
 from app.modules.auth.models import LoginSession, Role, UserRole
 from app.modules.users.models import Assignment, Department, Employee, Position, User
+from app.modules.users.schemas import AssignmentCreate
+from app.repositories.dataset_ownership_repo import DOMAIN_DEPARTMENTS
 from app.repositories.department_access_repo import (
     active_department_choices,
     active_roles,
@@ -39,13 +44,13 @@ from app.repositories.department_access_repo import (
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
+    from datetime import date
 
     from sqlalchemy.ext.asyncio import AsyncSession
 
     from app.modules.users.schemas import (
         AccountAccessUpdate,
         AccountCreate,
-        AssignmentCreate,
         EmployeeLink,
     )
 
@@ -64,8 +69,13 @@ IAM_EVENTS = Table(
 )
 
 
-def conflict(message: str) -> AppException:
-    return AppException(message, code="ACCOUNT_CONFIGURATION_CONFLICT", status_code=409)
+def conflict(message: str, *, field: str | None = None) -> AppException:
+    return AppException(
+        message,
+        code="ACCOUNT_CONFIGURATION_CONFLICT",
+        status_code=409,
+        details={"field": field} if field else None,
+    )
 
 
 async def record_event(
@@ -179,9 +189,16 @@ async def _role_ids(db: AsyncSession, roles: set[RoleCode]) -> dict[str, int]:
 
 async def create_account(db: AsyncSession, actor_id: int, request: AccountCreate) -> int:
     password = request.password.get_secret_value()
-    if not 12 <= len(password) <= 256:
+    character_types = {category(character) for character in password}
+    if (
+        not 8 <= len(password) <= 256
+        or not {"Lu", "Ll"} <= character_types
+        or not any(kind.startswith(("P", "S")) for kind in character_types)
+    ):
         raise AppException(
-            "Mật khẩu phải có từ 12 đến 256 ký tự", code="INVALID_PASSWORD", status_code=422
+            "Mật khẩu phải có từ 8 đến 256 ký tự, gồm chữ hoa, chữ thường và ký tự đặc biệt",
+            code="INVALID_PASSWORD",
+            status_code=422,
         )
     password_hash = await asyncio.to_thread(hash_password, password)
     await _lock_admin_access(db, actor_id)
@@ -192,17 +209,93 @@ async def create_account(db: AsyncSession, actor_id: int, request: AccountCreate
         await db.flush()
     except IntegrityError:
         raise conflict("Tên đăng nhập đã tồn tại") from None
+    if request.employee_id is not None:
+        await _link_employee(db, user, request.employee_id, expected_employee_id=None)
+        initial_assignments = (
+            [AssignmentCreate(employee_id=request.employee_id, **request.assignment.model_dump())]
+            if request.assignment is not None
+            else await _assignments_from_roles(db, request.employee_id, request.roles)
+        )
+        for assignment_request in initial_assignments:
+            assignment_id = await add_assignment(db, assignment_request)
+            await record_event(
+                db,
+                actor_id,
+                "ASSIGNMENT_CREATED",
+                assignment_id,
+                assignment_audit_changes(assignment_request),
+            )
     db.add_all(
         [UserRole(app_user_id=user.app_user_id, role_id=role_id) for role_id in role_ids.values()]
     )
+    changes: dict[str, Any] = {"roles": sorted(request.roles), "is_active": True}
+    if request.employee_id is not None:
+        changes["employee_id"] = {"before": None, "after": request.employee_id}
     await record_event(
         db,
         actor_id,
         "ACCOUNT_CREATED",
         user.app_user_id,
-        {"roles": sorted(request.roles), "is_active": True},
+        changes,
     )
     return user.app_user_id
+
+
+async def _assignments_from_roles(
+    db: AsyncSession, employee_id: int, roles: set[RoleCode]
+) -> list[AssignmentCreate]:
+    positions_by_department = {
+        DOMAIN_DEPARTMENTS[domain]: "NV"
+        for role, domain in UPLOAD_STAFF_DOMAINS.items()
+        if role in roles
+    }
+    positions_by_department.update(
+        {department: "TP" for role, (_, department) in MANAGER_SCOPES.items() if role in roles}
+    )
+    if not positions_by_department:
+        return []
+
+    today = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+    existing = await _overlapping_assignments(db, employee_id, today, None)
+    has_primary = any(assignment.is_primary for assignment in existing)
+    result = []
+    for department_code, position_code in sorted(
+        positions_by_department.items(), key=lambda item: (item[1] != "TP", item[0])
+    ):
+        department_id = await db.scalar(
+            select(Department.department_id).where(
+                Department.department_code == department_code, Department.status == "ACTIVE"
+            )
+        )
+        position_id = await db.scalar(
+            select(Position.position_id).where(Position.position_code == position_code)
+        )
+        if department_id is None or position_id is None:
+            raise AppException(
+                f"Thiếu phòng ban đang hoạt động hoặc chức vụ cho phân công {department_code} ({position_code})",
+                status_code=422,
+                code="ASSIGNMENT_INVALID",
+            )
+        matching_starts = [
+            assignment.start_date
+            for assignment in existing
+            if assignment.department_id == department_id and assignment.position_id == position_id
+        ]
+        next_start = min(matching_starts, default=None)
+        if next_start is not None and next_start <= today:
+            continue
+        result.append(
+            AssignmentCreate(
+                employee_id=employee_id,
+                department_id=department_id,
+                position_id=position_id,
+                start_date=today,
+                end_date=next_start - timedelta(days=1) if next_start is not None else None,
+                is_primary=not has_primary,
+            )
+        )
+        has_primary = True
+    return result
 
 
 async def _lock_admin_access(db: AsyncSession, actor_id: int) -> None:
@@ -302,8 +395,14 @@ async def accounts(db: AsyncSession, search: str, limit: int, offset: int) -> li
     return result
 
 
-async def employees(db: AsyncSession, search: str, limit: int, offset: int) -> list[dict[str, Any]]:
+async def employees(
+    db: AsyncSession, search: str, limit: int, offset: int, *, unlinked_only: bool = False
+) -> list[dict[str, Any]]:
     stmt = select(Employee).where(func.upper(Employee.employee_status) == "ACTIVE")
+    if unlinked_only:
+        stmt = stmt.where(
+            ~select(User.app_user_id).where(User.employee_id == Employee.employee_id).exists()
+        )
     if search:
         stmt = stmt.where(
             or_(
@@ -344,8 +443,14 @@ async def employee_assignments(db: AsyncSession, employee_id: int) -> list[dict[
 
 async def link_employee(db: AsyncSession, user_id: int, request: EmployeeLink) -> None:
     user = await db.scalar(select(User).where(User.app_user_id == user_id).with_for_update())
+    await _link_employee(db, user, request.employee_id, request.expected_employee_id)
+
+
+async def _link_employee(
+    db: AsyncSession, user: User | None, employee_id: int, expected_employee_id: int | None
+) -> None:
     employee = await db.scalar(
-        select(Employee).where(Employee.employee_id == request.employee_id).with_for_update()
+        select(Employee).where(Employee.employee_id == employee_id).with_for_update()
     )
     if user is None or employee is None or employee.employee_status.upper() != "ACTIVE":
         raise AppException(
@@ -353,20 +458,50 @@ async def link_employee(db: AsyncSession, user_id: int, request: EmployeeLink) -
             status_code=404,
             code="ACCOUNT_EMPLOYEE_NOT_FOUND",
         )
-    if user.employee_id != request.expected_employee_id:
+    if user.employee_id != expected_employee_id:
         raise conflict("Liên kết đã thay đổi. Vui lòng tải lại tài khoản.")
     linked = await db.scalar(
         select(User.app_user_id).where(
-            User.employee_id == request.employee_id, User.app_user_id != user_id
+            User.employee_id == employee_id, User.app_user_id != user.app_user_id
         )
     )
     if linked is not None:
-        raise conflict("Nhân viên này đã liên kết với tài khoản khác")
-    user.employee_id = request.employee_id
+        raise conflict("Nhân viên này đã liên kết với tài khoản khác", field="employee_id")
+    user.employee_id = employee_id
     try:
         await db.flush()
     except IntegrityError:
-        raise conflict("Nhân viên này đã liên kết với tài khoản khác") from None
+        raise conflict(
+            "Nhân viên này đã liên kết với tài khoản khác", field="employee_id"
+        ) from None
+
+
+def assignment_audit_changes(request: AssignmentCreate) -> dict[str, Any]:
+    """Lọc trường phân công được phép lưu trong nhật ký IAM."""
+    return request.model_dump(
+        mode="json",
+        include={
+            "employee_id",
+            "department_id",
+            "position_id",
+            "start_date",
+            "end_date",
+            "is_primary",
+        },
+    )
+
+
+async def _overlapping_assignments(
+    db: AsyncSession, employee_id: int, start_date: date, end_date: date | None
+) -> list[Assignment]:
+    stmt = select(Assignment).where(
+        Assignment.employee_id == employee_id,
+        func.upper(Assignment.assignment_status) == "ACTIVE",
+        or_(Assignment.end_date.is_(None), Assignment.end_date >= start_date),
+    )
+    if end_date is not None:
+        stmt = stmt.where(Assignment.start_date <= end_date)
+    return list(await db.scalars(stmt))
 
 
 async def add_assignment(db: AsyncSession, request: AssignmentCreate) -> int:
@@ -387,14 +522,9 @@ async def add_assignment(db: AsyncSession, request: AssignmentCreate) -> int:
             status_code=422,
             code="ASSIGNMENT_INVALID",
         )
-    stmt = select(Assignment).where(
-        Assignment.employee_id == request.employee_id,
-        func.upper(Assignment.assignment_status) == "ACTIVE",
-        or_(Assignment.end_date.is_(None), Assignment.end_date >= request.start_date),
+    overlapping = await _overlapping_assignments(
+        db, request.employee_id, request.start_date, request.end_date
     )
-    if request.end_date is not None:
-        stmt = stmt.where(Assignment.start_date <= request.end_date)
-    overlapping = list(await db.scalars(stmt))
     if any(
         a.department_id == request.department_id and a.position_id == request.position_id
         for a in overlapping

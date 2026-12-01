@@ -12,6 +12,9 @@ from app.infra.db.session import async_session_factory
 DEPARTMENT_DATASETS_SQL = (
     Path(__file__).resolve().parents[1] / "infra/postgres/seed/05-department-datasets.sql"
 )
+POSITIONS_SEED_SQL = (
+    Path(__file__).resolve().parents[1] / "infra/postgres/seed/00-positions.sql"
+)
 
 DEPARTMENTS_SEED_SQL = """
 INSERT INTO app.department (department_code, department_name, department_type, status) VALUES
@@ -179,8 +182,9 @@ async def seed_data() -> None:
     """Thực thi các script nạp dữ liệu ban đầu."""
     print("Seeding database roles, permissions, users, and department datasets...")
     async with async_session_factory() as db:
-        # Chuẩn bị danh mục phòng thật; không tự tạo hồ sơ nhân viên hay cấp phân công giả.
+        # Chuẩn bị danh mục phòng ban và chức vụ cơ bản; không tự tạo hồ sơ nhân viên hay cấp phân công giả.
         await db.execute(text(DEPARTMENTS_SEED_SQL))
+        await db.execute(text(POSITIONS_SEED_SQL.read_text(encoding="utf-8")))
         await db.execute(text(PERMISSIONS_SEED_SQL))
         await db.execute(text(ROLES_SEED_SQL))
         for query in ROLE_PERMISSIONS_SQL_LIST:

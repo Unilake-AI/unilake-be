@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from hashlib import sha256
+from itertools import count
 from typing import cast
 from unittest.mock import AsyncMock, MagicMock
 
@@ -76,13 +77,26 @@ def client(refresh_token: str) -> Iterator[TestClient]:
                     else None,
                 )
             )
-        for index in (1, 2):
+        db.add_all(
+            [
+                Role(role_id=4, role_code=RoleCode.HR_STAFF, role_name=RoleCode.HR_STAFF),
+                Role(
+                    role_id=5, role_code=RoleCode.ACADEMIC_STAFF, role_name=RoleCode.ACADEMIC_STAFF
+                ),
+                Role(
+                    role_id=6,
+                    role_code=RoleCode.ADMISSIONS_STAFF,
+                    role_name=RoleCode.ADMISSIONS_STAFF,
+                ),
+            ]
+        )
+        for index in (1, 2, 3):
             db.add(
                 Employee(
                     employee_id=index,
                     employee_code=f"NV{index}",
                     full_name=f"Nhân viên {index}",
-                    employee_status="ACTIVE",
+                    employee_status="ACTIVE" if index < 3 else "INACTIVE",
                 )
             )
         db.add(
@@ -104,6 +118,18 @@ def client(refresh_token: str) -> Iterator[TestClient]:
             )
         )
         db.add(Position(position_id=1, position_code="TP", position_name="Trưởng phòng"))
+        db.add(Position(position_id=2, position_code="NV", position_name="Nhân viên"))
+        db.add(Position(position_id=3, position_code="CV", position_name="Chuyên viên"))
+        db.add(Position(position_id=4, position_code="GV", position_name="Giảng viên"))
+        db.add(
+            Department(
+                department_id=3,
+                department_code="PDT",
+                department_name="Đào tạo",
+                department_type="ROOM",
+                status="ACTIVE",
+            )
+        )
         db.add(DataLayer(data_layer_id=1, layer_code="BRONZE", layer_name="Bronze"))
         db.add(
             Dataset(
@@ -116,6 +142,7 @@ def client(refresh_token: str) -> Iterator[TestClient]:
             )
         )
     application = create_app()
+    assignment_ids = count(10)
 
     def override() -> Iterator[MagicMock]:
         with Session(engine) as db:
@@ -124,7 +151,7 @@ def client(refresh_token: str) -> Iterator[TestClient]:
             def assign_identity(session, *_):
                 for obj in session.new:
                     if isinstance(obj, Assignment) and obj.assignment_id is None:
-                        obj.assignment_id = 10
+                        obj.assignment_id = next(assignment_ids)
                     if isinstance(obj, User) and obj.app_user_id is None:
                         obj.app_user_id = 10
 
@@ -265,7 +292,7 @@ def test_account_access_and_audit(client):
     admin = headers()
     request = {
         "username": "dual_operator",
-        "password": "test-password-2026",
+        "password": "Test-password-2026",
         "roles": ["ADMIN", "DATA_ADMIN"],
     }
     assert client.post(endpoint, json=request, headers=headers(2)).status_code == 403
@@ -276,6 +303,7 @@ def test_account_access_and_audit(client):
 
     account = client.get(endpoint, params={"search": "dual_operator"}, headers=admin).json()[0]
     assert account["roles"] == ["ADMIN", "DATA_ADMIN"]
+    assert account["employee_id"] is None
     assert set(account).isdisjoint({"password", "password_hash"})
     patch = {
         "roles": ["DATA_ADMIN"],
@@ -302,6 +330,219 @@ def test_account_access_and_audit(client):
     assert any(event["action"] == "LOGIN" for event in audit)
 
 
+def test_create_account_with_employee_and_filter_available_profiles(client):
+    endpoint = "/api/v1/users"
+    admin = headers()
+    payload = {
+        "username": "employee_account",
+        "password": "Test-password-2026",
+        "roles": ["HR_MANAGER"],
+        "employee_id": 1,
+    }
+    created = client.post(endpoint, json=payload, headers=admin)
+    assert created.status_code == 201, created.text
+    user_id = created.json()["user_id"]
+    account = client.get(endpoint, params={"search": payload["username"]}, headers=admin).json()[0]
+    assert account["employee_id"] == 1
+    assert account["full_name"] == "Nhân viên 1"
+    assert account["roles"] == ["HR_MANAGER"]
+    assert [department["department_code"] for department in account["departments"]] == ["PNS"]
+    assignments = client.get(f"{endpoint}/employees/1/assignments", headers=admin).json()
+    assert [(row["position_name"], row["is_primary"]) for row in assignments] == [
+        ("Trưởng phòng", True)
+    ]
+
+    employees = f"{endpoint}/employees"
+    available = client.get(employees, params={"unlinked_only": True}, headers=admin).json()
+    assert [row["employee_id"] for row in available] == [2]
+    for search in ("NV2", "Nhân viên 2"):
+        result = client.get(
+            employees, params={"search": search, "unlinked_only": True}, headers=admin
+        )
+        assert result.json() == available
+    assert [row["employee_id"] for row in client.get(employees, headers=admin).json()] == [1, 2]
+
+    audit = client.get(f"{endpoint}/audit", headers=admin).json()
+    event = next(row for row in audit if row["action"] == "ACCOUNT_CREATED")
+    assert event["target_id"] == user_id
+    assert event["changes"]["employee_id"] == {"before": None, "after": 1}
+
+
+def test_create_account_reuses_assignment_and_adds_other_role_department(client):
+    endpoint = "/api/v1/users"
+    admin = headers()
+    existing = client.post(
+        f"{endpoint}/assignments",
+        headers=admin,
+        json={
+            "employee_id": 1,
+            "department_id": 1,
+            "position_id": 1,
+            "start_date": "2020-01-01",
+            "is_primary": True,
+        },
+    )
+    assert existing.status_code == 201, existing.text
+
+    created = client.post(
+        endpoint,
+        headers=admin,
+        json={
+            "username": "multi_department",
+            "password": "Test-password-2026",
+            "roles": ["HR_STAFF", "ACADEMIC_STAFF", "HR_MANAGER"],
+            "employee_id": 1,
+        },
+    )
+    assert created.status_code == 201, created.text
+    assignments = client.get(f"{endpoint}/employees/1/assignments", headers=admin).json()
+    assert {
+        (row["department_id"], row["position_name"], row["is_primary"]) for row in assignments
+    } == {
+        (1, "Trưởng phòng", True),
+        (3, "Nhân viên", False),
+    }
+    assert len(assignments) == 2
+
+
+def test_create_account_rolls_back_when_role_department_is_unavailable(client):
+    endpoint = "/api/v1/users"
+    admin = headers()
+    created = client.post(
+        endpoint,
+        headers=admin,
+        json={
+            "username": "missing_department",
+            "password": "Test-password-2026",
+            "roles": ["HR_MANAGER", "ADMISSIONS_STAFF"],
+            "employee_id": 1,
+        },
+    )
+    assert created.status_code == 422, created.text
+    assert created.json()["error"]["code"] == "ASSIGNMENT_INVALID"
+    assert client.get(endpoint, params={"search": "missing_department"}, headers=admin).json() == []
+    assert client.get(f"{endpoint}/employees/1/assignments", headers=admin).json() == []
+
+
+def test_create_account_with_initial_assignment_and_organization_codes(client):
+    endpoint = "/api/v1/users"
+    admin = headers()
+    org = client.get(f"{endpoint}/organization", headers=admin).json()
+    assert org["positions"] == [
+        {"position_id": 2, "position_code": "NV", "position_name": "Nhân viên"},
+        {"position_id": 1, "position_code": "TP", "position_name": "Trưởng phòng"},
+    ]
+
+    payload = {
+        "username": "assigned_manager",
+        "password": "Test-password-2026",
+        "roles": ["HR_MANAGER"],
+        "employee_id": 1,
+        "assignment": {
+            "department_id": 1,
+            "position_id": 1,
+            "start_date": "2020-01-01",
+            "is_primary": True,
+        },
+    }
+    created = client.post(endpoint, json=payload, headers=admin)
+    assert created.status_code == 201, created.text
+    user_id = created.json()["user_id"]
+
+    account = client.get(endpoint, params={"search": "assigned_manager"}, headers=admin).json()[0]
+    assert account["employee_id"] == 1
+    assert account["departments"][0]["department_code"] == "PNS"
+
+    assignments = client.get(f"{endpoint}/employees/1/assignments", headers=admin).json()
+    assert len(assignments) == 1
+    assert assignments[0]["position_name"] == "Trưởng phòng"
+
+    audit = client.get(f"{endpoint}/audit", headers=admin).json()
+    actions = {(row["action"], row["target_id"]) for row in audit if row["outcome"] == "SUCCESS"}
+    assert ("ACCOUNT_CREATED", user_id) in actions
+    assert any(action == "ASSIGNMENT_CREATED" for action, _ in actions)
+
+
+def test_create_account_rolls_back_when_initial_assignment_invalid(client):
+    endpoint = "/api/v1/users"
+    admin = headers()
+    payload = {
+        "username": "rollback_assignment",
+        "password": "Test-password-2026",
+        "roles": ["HR_MANAGER"],
+        "employee_id": 1,
+        "assignment": {
+            "department_id": 2,
+            "position_id": 1,
+            "start_date": "2020-01-01",
+        },
+    }
+    rejected = client.post(endpoint, json=payload, headers=admin)
+    assert rejected.status_code == 422
+    assert rejected.json()["error"]["code"] == "ASSIGNMENT_INVALID"
+    assert (
+        client.get(endpoint, params={"search": "rollback_assignment"}, headers=admin).json() == []
+    )
+
+
+def test_create_account_rejects_assignment_without_employee(client):
+    secret = "Private-credential-test"
+    response = client.post(
+        "/api/v1/users",
+        headers=headers(),
+        json={
+            "username": "missing_emp",
+            "password": secret,
+            "roles": ["HR_MANAGER"],
+            "assignment": {
+                "department_id": 1,
+                "position_id": 1,
+                "start_date": "2020-01-01",
+            },
+        },
+    )
+    assert response.status_code == 422
+    assert secret not in response.text
+    assert all("input" not in violation for violation in response.json()["detail"])
+
+
+@pytest.mark.parametrize(
+    ("employee_id", "status", "code"),
+    [
+        (1, 409, "ACCOUNT_CONFIGURATION_CONFLICT"),
+        (3, 404, "ACCOUNT_EMPLOYEE_NOT_FOUND"),
+        (999, 404, "ACCOUNT_EMPLOYEE_NOT_FOUND"),
+    ],
+)
+def test_create_account_rolls_back_if_employee_cannot_be_linked(client, employee_id, status, code):
+    endpoint = "/api/v1/users"
+    admin = headers()
+    assert (
+        client.patch(
+            f"{endpoint}/3/employee",
+            json={"employee_id": 1, "expected_employee_id": None},
+            headers=admin,
+        ).status_code
+        == 204
+    )
+    payload = {
+        "username": "employee_account",
+        "password": "Test-password-2026",
+        "roles": ["HR_MANAGER"],
+        "employee_id": employee_id,
+    }
+    rejected = client.post(endpoint, json=payload, headers=admin)
+    assert rejected.status_code == status
+    error = rejected.json()["error"]
+    assert error["code"] == code
+    if status == 409:
+        assert error["details"]["field"] == "employee_id"
+    assert client.get(endpoint, params={"search": payload["username"]}, headers=admin).json() == []
+    assert (
+        client.post(endpoint, json=payload | {"employee_id": 2}, headers=admin).status_code == 201
+    )
+
+
 def test_lock_and_unlock_does_not_restore_an_existing_session(client, refresh_token):
     endpoint = "/api/v1/users/2/access"
     expected = {"roles": ["DATA_ADMIN"], "expected_roles": ["DATA_ADMIN"]}
@@ -324,15 +565,42 @@ def test_lock_and_unlock_does_not_restore_an_existing_session(client, refresh_to
 
 
 @pytest.mark.parametrize(
+    ("password", "expected_status"),
+    [
+        ("Ấbcdefg!", 201),
+        ("Abcdef!", 422),
+        ("abcdefg!", 422),
+        ("ABCDEFG!", 422),
+        ("Abcdefg1", 422),
+        ("Abcdefg ", 422),
+        ("A!" + "a" * 254, 201),
+        ("A!" + "a" * 255, 422),
+    ],
+)
+def test_create_account_password_requirements(client, password, expected_status):
+    response = client.post(
+        "/api/v1/users",
+        headers=headers(),
+        json={"username": "password_policy", "password": password, "roles": ["ADMIN"]},
+    )
+    assert response.status_code == expected_status
+    assert password not in response.text
+    if expected_status == 422:
+        assert response.json()["error"]["code"] == "INVALID_PASSWORD"
+
+
+@pytest.mark.parametrize(
     "invalid",
     [
         {"roles": []},
         {"roles": ["ROLE_DOES_NOT_EXIST"]},
         {"password": {"nested": "private-credential-test"}},
+        {"employee_id": 0},
+        {"employee_id": True},
     ],
 )
 def test_account_validation_never_echoes_secret(client, invalid):
-    secret = "private-credential-test"
+    secret = "Private-credential-test"
     response = client.post(
         "/api/v1/users",
         headers=headers(),
@@ -345,7 +613,7 @@ def test_account_validation_never_echoes_secret(client, invalid):
 
 def test_audit_records_sanitized_changes_and_rejections(client):
     base = "/api/v1/users"
-    secret = "private-credential-test"
+    secret = "Private-credential-test"
     payload = {"username": "audit_test", "password": secret, "roles": ["DATA_ADMIN"]}
     assert client.post(base, headers=headers(), json=payload).status_code == 201
     assert client.post(base, headers=headers(), json=payload).status_code == 409

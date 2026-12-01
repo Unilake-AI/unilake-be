@@ -118,17 +118,27 @@ async def list_employees(
     search: str = "",
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
+    unlinked_only: bool = False,
 ) -> list[dict[str, Any]]:
-    return await repo.employees(db, search, limit, offset)
+    return await repo.employees(db, search, limit, offset, unlinked_only=unlinked_only)
 
 
 @router.get("/organization")
 async def organization(db: DB) -> dict[str, Any]:
-    positions = await db.scalars(select(Position).order_by(Position.position_name))
+    positions = await db.scalars(
+        select(Position)
+        .where(Position.position_code.in_(("NV", "TP")))
+        .order_by(Position.position_code)
+    )
     return {
         "departments": await active_departments(db),
         "positions": [
-            {"position_id": p.position_id, "position_name": p.position_name} for p in positions
+            {
+                "position_id": p.position_id,
+                "position_code": p.position_code,
+                "position_name": p.position_name,
+            }
+            for p in positions
         ],
     }
 
@@ -165,16 +175,6 @@ async def add_assignment(request: AssignmentCreate, db: DB, admin: Admin) -> dic
             actor_id,
             "ASSIGNMENT_CREATED",
             assignment_id,
-            request.model_dump(
-                mode="json",
-                include={
-                    "employee_id",
-                    "department_id",
-                    "position_id",
-                    "start_date",
-                    "end_date",
-                    "is_primary",
-                },
-            ),
+            repo.assignment_audit_changes(request),
         )
     return {"status": "created"}

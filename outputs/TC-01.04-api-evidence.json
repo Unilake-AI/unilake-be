@@ -1,0 +1,208 @@
+{
+  "test_case": "TC-01.04",
+  "result": "PASS",
+  "build_commit": "a74464e0d5b4295c9e579bc12a7c4a55d3c20df0",
+  "executed_at": "2026-11-29T16:13:29+07:00",
+  "environment": "Local FastAPI ASGI with isolated PostgreSQL 17",
+  "fixture": {
+    "requested": "TD-03",
+    "substitute": "tc_0104_hr_staff",
+    "role": "HR_STAFF",
+    "test_user_id": 1
+  },
+  "access_token_ttl_seconds": 60,
+  "wait_seconds": 60.28,
+  "original_access_expires_at": "2026-11-29T09:13:28+00:00",
+  "refreshed_access_expires_at": "2026-11-29T09:14:29+00:00",
+  "login": {
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "http_status": 200,
+    "x_request_id": "12004486-c9c7-4157-a8f2-a48ce89f8a24",
+    "set_cookie_present": false,
+    "body": {
+      "access_token": "[REDACTED]",
+      "refresh_token": "[REDACTED]",
+      "token_type": "bearer",
+      "user": {
+        "user_id": 1,
+        "username": "tc_0104_hr_staff",
+        "role": "HR_STAFF"
+      }
+    }
+  },
+  "staff_before_expiry": {
+    "method": "GET",
+    "path": "/api/v1/staff/context",
+    "http_status": 200,
+    "x_request_id": "ea76a073-88e5-401b-ab3c-22c7e637aee1",
+    "set_cookie_present": false,
+    "body": {
+      "user_id": 1,
+      "username": "tc_0104_hr_staff",
+      "roles": [
+        "HR_STAFF"
+      ],
+      "domains": [
+        {
+          "domain": "hr",
+          "name": "Nhân sự"
+        }
+      ],
+      "default_domain": "hr",
+      "departments": [],
+      "can_upload": true,
+      "can_resolve_issues": false,
+      "can_manage_silver": false,
+      "needs_department_assignment": true,
+      "accepted_extensions": [
+        ".csv",
+        ".xlsx",
+        ".xlsm"
+      ],
+      "max_file_bytes": 52428800,
+      "max_records": 1000000,
+      "note": "Cần phân công phòng ban đang hiệu lực hoặc được duyệt trả lại file mình đã nạp"
+    }
+  },
+  "staff_with_expired_access_token": {
+    "method": "GET",
+    "path": "/api/v1/staff/context",
+    "http_status": 401,
+    "x_request_id": "d1d15889-4b98-4202-9b78-a2365c48d50c",
+    "set_cookie_present": false,
+    "body": {
+      "success": false,
+      "error": {
+        "code": "TOKEN_EXPIRED",
+        "message": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+        "details": {},
+        "request_id": "d1d15889-4b98-4202-9b78-a2365c48d50c"
+      }
+    }
+  },
+  "refresh": {
+    "method": "POST",
+    "path": "/api/v1/auth/refresh",
+    "http_status": 200,
+    "x_request_id": "6eb34cf1-0e93-49cd-bed9-0f0933fc0886",
+    "set_cookie_present": false,
+    "body": {
+      "access_token": "[REDACTED]",
+      "refresh_token": "[REDACTED]",
+      "token_type": "bearer",
+      "user": {
+        "user_id": 1,
+        "username": "tc_0104_hr_staff",
+        "role": "HR_STAFF"
+      }
+    }
+  },
+  "staff_with_new_access_token": {
+    "method": "GET",
+    "path": "/api/v1/staff/context",
+    "http_status": 200,
+    "x_request_id": "b7c40956-88b8-4d0a-b9e5-26f7a0c6394b",
+    "set_cookie_present": false,
+    "body": {
+      "user_id": 1,
+      "username": "tc_0104_hr_staff",
+      "roles": [
+        "HR_STAFF"
+      ],
+      "domains": [
+        {
+          "domain": "hr",
+          "name": "Nhân sự"
+        }
+      ],
+      "default_domain": "hr",
+      "departments": [],
+      "can_upload": true,
+      "can_resolve_issues": false,
+      "can_manage_silver": false,
+      "needs_department_assignment": true,
+      "accepted_extensions": [
+        ".csv",
+        ".xlsx",
+        ".xlsm"
+      ],
+      "max_file_bytes": 52428800,
+      "max_records": 1000000,
+      "note": "Cần phân công phòng ban đang hiệu lực hoặc được duyệt trả lại file mình đã nạp"
+    }
+  },
+  "admin_before": {
+    "method": "GET",
+    "path": "/api/v1/users/summary",
+    "http_status": 403,
+    "x_request_id": "0ff092f2-332b-4740-be7f-007a38fbceb2",
+    "set_cookie_present": false,
+    "body": {
+      "success": false,
+      "error": {
+        "code": "FORBIDDEN",
+        "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+        "details": {},
+        "request_id": "0ff092f2-332b-4740-be7f-007a38fbceb2"
+      }
+    }
+  },
+  "admin_after": {
+    "method": "GET",
+    "path": "/api/v1/users/summary",
+    "http_status": 403,
+    "x_request_id": "394d0f94-8dae-4647-b215-98c2e207020f",
+    "set_cookie_present": false,
+    "body": {
+      "success": false,
+      "error": {
+        "code": "FORBIDDEN",
+        "message": "Bạn không có quyền thực hiện thao tác này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.",
+        "details": {},
+        "request_id": "394d0f94-8dae-4647-b215-98c2e207020f"
+      }
+    }
+  },
+  "reuse_of_old_refresh_token": {
+    "method": "POST",
+    "path": "/api/v1/auth/refresh",
+    "http_status": 401,
+    "x_request_id": "bb30cd00-92b1-4f6f-99be-ab2f317c659b",
+    "set_cookie_present": false,
+    "body": {
+      "success": false,
+      "error": {
+        "code": "SESSION_EXPIRED",
+        "message": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
+        "details": {},
+        "request_id": "bb30cd00-92b1-4f6f-99be-ab2f317c659b"
+      }
+    }
+  },
+  "database_sessions": {
+    "before_login": [],
+    "after_login": [
+      {
+        "id": 1,
+        "status": "ACTIVE"
+      }
+    ],
+    "after_access_expired": [
+      {
+        "id": 1,
+        "status": "ACTIVE"
+      }
+    ],
+    "after_refresh": [
+      {
+        "id": 1,
+        "status": "ACTIVE"
+      }
+    ]
+  },
+  "cleanup": {
+    "fixture_removed": true,
+    "remaining_login_sessions": 0
+  }
+}

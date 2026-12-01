@@ -27,10 +27,9 @@ class EmployeeLink(BaseModel):
     expected_employee_id: int | None
 
 
-class AssignmentCreate(BaseModel):
+class AssignmentFields(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    employee_id: int = Field(gt=0)
     department_id: int = Field(gt=0)
     position_id: int = Field(gt=0)
     start_date: date
@@ -38,10 +37,14 @@ class AssignmentCreate(BaseModel):
     is_primary: bool = False
 
     @model_validator(mode="after")
-    def valid_dates(self) -> AssignmentCreate:
+    def valid_dates(self) -> AssignmentFields:
         if self.end_date is not None and self.end_date < self.start_date:
             raise ValueError("Ngày kết thúc phải từ ngày bắt đầu trở đi")
         return self
+
+
+class AssignmentCreate(AssignmentFields):
+    employee_id: int = Field(gt=0)
 
 
 class AccountCreate(BaseModel):
@@ -50,6 +53,14 @@ class AccountCreate(BaseModel):
     username: str = Field(min_length=3, max_length=100, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.@-]+$")
     password: SecretStr
     roles: set[RoleCode] = Field(min_length=1)
+    employee_id: int | None = Field(default=None, gt=0, le=2**63 - 1, strict=True)
+    assignment: AssignmentFields | None = None
+
+    @model_validator(mode="after")
+    def valid_assignment_link(self) -> AccountCreate:
+        if self.assignment is not None and self.employee_id is None:
+            raise ValueError("Cần chọn hồ sơ nhân viên trước khi tạo phân công")
+        return self
 
 
 class AccountAccessUpdate(BaseModel):

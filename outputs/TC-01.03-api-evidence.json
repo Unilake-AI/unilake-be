@@ -1,0 +1,47 @@
+{
+  "test_case": "TC-01.03",
+  "result": "PASS",
+  "build_commit": "a74464e0d5b4295c9e579bc12a7c4a55d3c20df0",
+  "executed_at": "2026-11-29T16:09:54+07:00",
+  "environment": "Local FastAPI ASGI with isolated PostgreSQL 17",
+  "fixture": {
+    "requested": "TD-10",
+    "substitute": "tc_0103_inactive",
+    "role": "HR_STAFF",
+    "test_user_id": 1
+  },
+  "before": {
+    "is_active": false,
+    "login_session_count": 0
+  },
+  "inactive_account_login_with_correct_credentials": {
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "http_status": 403,
+    "x_request_id": "addc1d20-62cd-4a1e-8ddd-b8e9bb22e558",
+    "set_cookie_present": false,
+    "body": {
+      "success": false,
+      "error": {
+        "code": "USER_INACTIVE",
+        "message": "Tài khoản của bạn đang bị khóa, vui lòng liên hệ quản trị viên",
+        "details": {},
+        "request_id": "addc1d20-62cd-4a1e-8ddd-b8e9bb22e558"
+      }
+    }
+  },
+  "after": {
+    "is_active": false,
+    "login_session_count": 0
+  },
+  "positive_control_same_credentials_after_activation": {
+    "http_status": 200,
+    "role": "HR_STAFF",
+    "login_session_count": 1
+  },
+  "cleanup": {
+    "fixture_removed": true,
+    "remaining_login_sessions": 0
+  }
+}
+

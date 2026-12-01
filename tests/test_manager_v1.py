@@ -123,7 +123,14 @@ def test_metadata_cannot_expand_domain(environment, path):
 
 @pytest.mark.parametrize(
     "path",
-    ["catalog", "catalog/1", "catalog/1/lineage", "query-history", "query-history/" + str(uuid4())],
+    [
+        "catalog",
+        "catalog/1",
+        "catalog/1/lineage",
+        "catalog/1/summary",
+        "query-history",
+        "query-history/" + str(uuid4()),
+    ],
 )
 def test_new_manager_routes_require_manager_role(environment, path):
     client, user, *_ = environment
@@ -131,18 +138,19 @@ def test_new_manager_routes_require_manager_role(environment, path):
     assert client.get("/api/v1/manager/" + path).status_code == 403
 
 
-@pytest.mark.asyncio
-async def test_unknown_dataset_cannot_leak_lineage(monkeypatch):
-    db = AsyncMock()
-    monkeypatch.setattr(
-        exploration,
-        "catalog",
-        AsyncMock(return_value=exploration.ExplorerPage(items=[], total=0, limit=1, offset=0)),
-    )
-    with pytest.raises(AppException) as exc:
-        await exploration.lineage(db, manager(), 999)
-    assert exc.value.status_code == 404
-    db.execute.assert_not_called()
+@pytest.mark.parametrize("path", ["lineage", "summary"])
+def test_unknown_dataset_cannot_leak_details(environment, path):
+    client, *_, db = environment
+    result = Mock()
+    result.scalar_one.return_value = 0
+    result.mappings.return_value.all.return_value = []
+    db.execute.return_value = result
+
+    response = client.get(f"/api/v1/manager/catalog/999/{path}")
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "DATASET_NOT_FOUND"
+    assert db.execute.await_count == 2
 
 
 @pytest.mark.asyncio
