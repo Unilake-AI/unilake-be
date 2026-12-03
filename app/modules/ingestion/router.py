@@ -181,6 +181,24 @@ class ImportLayoutRequest(BaseModel):
     options: ImportOptions
 
 
+@router.post("/imports/academic-workbook", summary="Xem trước workbook Sinh viên, lớp và đăng ký")
+async def academic_workbook(
+    db: DB, user: User, file: Annotated[UploadFile, File()]
+) -> dict[str, Any]:
+    from app.modules.ingestion.services.academic_workbook import preview_workbook
+
+    return await preview_workbook(file, db, user)
+
+
+@router.post("/imports/academic-workbook/confirm", summary="Xác nhận tạo danh mục workbook Đào tạo")
+async def confirm_academic_workbook(
+    db: DB, user: User, file: Annotated[UploadFile, File()], dataset_id: Annotated[int, Form(gt=0)]
+) -> dict[str, Any]:
+    from app.modules.ingestion.services.academic_workbook import preview_workbook
+
+    return await preview_workbook(file, db, user, dataset_id=dataset_id)
+
+
 @router.post("/imports/file-layout", response_model=UploadFileLayout)
 async def import_file_layout(
     user: User,
