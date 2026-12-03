@@ -69,6 +69,15 @@ PREPARATION_TYPES = {
     "hr_qualification_catalog": (("qualification", "qualification_name", "qualification_name"),),
     "admissions_year_catalog": (),
     "admissions_method_catalog": (),
+    "academic_faculty": (),
+    "academic_major": (("department", "department_code", "department_code"),),
+    "academic_cohort_class": (("program", "program_code", "program_code"),),
+    "academic_course": (),
+    "academic_semester": (),
+    "academic_class_lecturer": (
+        ("class", "class_code", "class_code"),
+        ("employee", "employee_code", "employee_code"),
+    ),
     "admissions_registration": (
         ("program", "program_code", "program_code"),
         ("admission_year", "year_label", "year_label"),

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user, require_role
@@ -178,6 +178,7 @@ class ImportLayoutRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     domain: UploadDomain
     columns: list[str] = Field(min_length=1, max_length=500)
+    dataset_id: int | None = Field(default=None, gt=0)
     options: ImportOptions
 
 
@@ -192,11 +193,21 @@ async def academic_workbook(
 
 @router.post("/imports/academic-workbook/confirm", summary="Xác nhận tạo danh mục workbook Đào tạo")
 async def confirm_academic_workbook(
-    db: DB, user: User, file: Annotated[UploadFile, File()], dataset_id: Annotated[int, Form(gt=0)]
+    db: DB,
+    user: User,
+    file: Annotated[UploadFile, File()],
+    destinations: Annotated[str, Form(max_length=1500)],
 ) -> dict[str, Any]:
-    from app.modules.ingestion.services.academic_workbook import preview_workbook
+    from app.modules.ingestion.services.academic_workbook import invalid, preview_workbook
 
-    return await preview_workbook(file, db, user, dataset_id=dataset_id)
+    try:
+        dataset_ids = TypeAdapter(
+            dict[str, Annotated[int, Field(gt=0, strict=True)]]
+        ).validate_json(destinations)
+    except ValidationError:
+        await file.close()
+        raise invalid("Bộ dữ liệu tiếp nhận theo từng bước không hợp lệ.") from None
+    return await preview_workbook(file, db, user, dataset_ids=dataset_ids)
 
 
 @router.post("/imports/file-layout", response_model=UploadFileLayout)
@@ -212,7 +223,7 @@ async def import_file_layout(
 
 
 @router.post("/imports/analyze", summary="Kiểm tra ánh xạ tiêu đề, chưa ghi dữ liệu")
-async def analyze_import_layout(request: ImportLayoutRequest, user: User) -> dict[str, Any]:
+async def analyze_import_layout(request: ImportLayoutRequest, user: User, db: DB) -> dict[str, Any]:
     from app.core.exceptions import AppException
     from app.modules.ingestion.business_imports import (
         CONTRACTS,
@@ -228,6 +239,20 @@ async def analyze_import_layout(request: ImportLayoutRequest, user: User) -> dic
         raise AppException(
             "Bạn không có quyền trong lĩnh vực này", code="UPLOAD_DOMAIN_FORBIDDEN", status_code=403
         )
+    dataset_policy = None
+    if request.dataset_id is not None:
+        from app.modules.ingestion.services.dataset_policy import resolve_import_type
+        from app.repositories.staff_dataset_repo import get_dataset
+
+        dataset = await get_dataset(db, request.dataset_id, allowed)
+        if dataset is None or dataset.domain != request.domain:
+            raise AppException(
+                "Bộ dữ liệu tiếp nhận không khả dụng.",
+                code="UPLOAD_DATASET_INVALID",
+                status_code=422,
+            )
+        dataset_policy = dataset.upload_import_types
+        resolve_import_type(dataset_policy, request.options.import_type)
     try:
         contract = contract_for(request.options, request.domain)
     except ImportValidationError as exc:
@@ -242,6 +267,7 @@ async def analyze_import_layout(request: ImportLayoutRequest, user: User) -> dic
             if other.domain == request.domain
             and other.enabled
             and other.name != contract.name
+            and (dataset_policy is None or other.name in dataset_policy)
             and not inspect_layout(other, request.columns, ImportOptions(import_type=other.name))[1]
         ]
         report = ImportValidationError(errors).report()

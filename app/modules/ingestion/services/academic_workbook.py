@@ -247,7 +247,11 @@ def read_plan(
 
 
 async def preview_workbook(
-    file: UploadFile, db: AsyncSession, user: dict[str, Any], *, dataset_id: int | None = None
+    file: UploadFile,
+    db: AsyncSession,
+    user: dict[str, Any],
+    *,
+    dataset_ids: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     """Confirm creates only missing references and commits before returning prepared rows."""
     try:
@@ -272,13 +276,18 @@ async def preview_workbook(
             ValueError,
         ):
             raise invalid("Không đọc được workbook hoặc tệp vượt giới hạn kiểm tra.") from None
-        if dataset_id is None:
+        if dataset_ids is None:
             # Keep the derived records on the server until confirmation.
             checked = await reconcile_catalog(db, catalog, apply=False)
             return {
                 "steps": [{k: v for k, v in step.items() if k != "csv"} for step in steps],
                 "catalog": checked,
             }
+
+        if set(dataset_ids) != {step["import_type"] for step in steps} or len(
+            set(dataset_ids.values())
+        ) != len(steps):
+            raise invalid("Hãy chọn bộ tiếp nhận riêng cho từng bước trong workbook.")
 
         async with db.begin_nested():
             # The Gold writer uses the same lock, including for shared open admission periods.
@@ -293,11 +302,16 @@ async def preview_workbook(
                     status_code=409,
                     details={"issues": checked["conflicts"]},
                 )
-            _, dataset = await upload_target(
-                db, dataset_id, "CSV", str(user.get("sub", ""))[:100], allowed_domains=allowed
-            )
-            if dataset.domain != "academic":
-                raise invalid("Hãy chọn bộ dữ liệu tiếp nhận Đào tạo.")
+            for workflow, dataset_id in sorted(dataset_ids.items(), key=lambda pair: pair[1]):
+                _, dataset = await upload_target(
+                    db, dataset_id, "CSV", str(user.get("sub", ""))[:100], allowed_domains=allowed
+                )
+                if dataset.domain != "academic" or workflow not in (
+                    dataset.upload_import_types or []
+                ):
+                    raise invalid(
+                        f"Bộ dữ liệu được chọn không hỗ trợ bước {contract_for(ImportOptions(import_type=workflow), 'academic').label}."
+                    )
             checked = await reconcile_catalog(db, catalog, apply=True)
             if checked["conflicts"]:
                 raise AppException(
@@ -307,6 +321,9 @@ async def preview_workbook(
                     details={"issues": checked["conflicts"]},
                 )
         await db.commit()
-        return {"steps": steps, "catalog": checked}
+        return {
+            "steps": [{**step, "dataset_id": dataset_ids[step["import_type"]]} for step in steps],
+            "catalog": checked,
+        }
     finally:
         await file.close()

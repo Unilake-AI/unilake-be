@@ -131,6 +131,10 @@ INSERT INTO app.schema_migration (migration_name) VALUES ('20261119_iam_audit.sq
 \ir 20261119_iam_audit_outcomes.sql
 INSERT INTO app.schema_migration (migration_name) VALUES ('20261119_iam_audit_outcomes.sql') ON CONFLICT DO NOTHING;
 
+\echo Applying 20261203_academic_dataset_import_types.sql
+\ir 20261203_academic_dataset_import_types.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261203_academic_dataset_import_types.sql') ON CONFLICT DO NOTHING;
+
 DO $$
 DECLARE relation_name text;
 BEGIN

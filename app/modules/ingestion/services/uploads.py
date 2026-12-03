@@ -21,6 +21,7 @@ from app.core.config import settings
 from app.core.exceptions import AppException
 from app.modules.ingestion.contracts.jobs import IngestionJobRead
 from app.modules.ingestion.services.access import upload_domains
+from app.modules.ingestion.services.dataset_policy import resolve_import_type
 from app.providers import upload_writer_client
 from app.repositories.ingestion_repo import UPLOAD_JOB_TYPE, IngestionRepository
 from app.repositories.upload_repo import create_upload_target, upload_target
@@ -267,7 +268,11 @@ async def receive_upload(
                     description=destination.description,
                 )
             dataset_id = dataset.dataset_id
-            if business_import is not None:
+            resolved_type = resolve_import_type(
+                getattr(dataset, "upload_import_types", None),
+                business_import["import_type"] if business_import else None,
+            )
+            if resolved_type is not None:
                 from app.modules.ingestion.business_imports import (
                     ImportOptions,
                     ImportValidationError,
@@ -276,6 +281,8 @@ async def receive_upload(
                 )
 
                 try:
+                    if business_import is None:
+                        business_import = ImportOptions(import_type=resolved_type).metadata()
                     contract = contract_for(
                         ImportOptions.model_validate(business_import), dataset.domain
                     )
