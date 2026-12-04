@@ -135,6 +135,42 @@ INSERT INTO app.schema_migration (migration_name) VALUES ('20261119_iam_audit_ou
 \ir 20261203_academic_dataset_import_types.sql
 INSERT INTO app.schema_migration (migration_name) VALUES ('20261203_academic_dataset_import_types.sql') ON CONFLICT DO NOTHING;
 
+\echo Applying 20261204_academic_cohort_class.sql
+\ir 20261204_academic_cohort_class.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_academic_cohort_class.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_curriculum_catalog.sql
+\ir 20261204_curriculum_catalog.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_curriculum_catalog.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_dynamic_mapping.sql
+\ir 20261204_dynamic_mapping.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_dynamic_mapping.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_dynamic_mapping_tuyen_sinh.sql
+\ir 20261204_dynamic_mapping_tuyen_sinh.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_dynamic_mapping_tuyen_sinh.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_faculty_catalog.sql
+\ir 20261204_faculty_catalog.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_faculty_catalog.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_staff_dataset_import_types.sql
+\ir 20261204_staff_dataset_import_types.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_staff_dataset_import_types.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_value_mapping_requests.sql
+\ir 20261204_value_mapping_requests.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_value_mapping_requests.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_value_mapping_requests_read.sql
+\ir 20261204_value_mapping_requests_read.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_value_mapping_requests_read.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_workbook_batches.sql
+\ir 20261204_workbook_batches.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_workbook_batches.sql') ON CONFLICT DO NOTHING;
+
 DO $$
 DECLARE relation_name text;
 BEGIN
@@ -144,7 +180,7 @@ BEGIN
         'app.admission_event','app.admission_correction',
         'app.auto_pipeline_job', 'app.cleaning_run', 'app.gold_job', 'app.gold_scope',
         'app.gold_attempt', 'app.gold_worker', 'gold.aggregate', 'gold.current_metrics',
-        'app.notification_read', 'app.catalog_metadata'
+        'app.notification_read', 'app.catalog_metadata', 'app.import_mapping_revision', 'app.faculty'
     ] LOOP
         IF to_regclass(relation_name) IS NULL THEN
             RAISE EXCEPTION 'SCHEMA_NOT_READY: missing %', relation_name;

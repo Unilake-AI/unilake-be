@@ -695,3 +695,44 @@ def test_production_business_gate_contract_without_claiming_real_approval(enviro
         with pytest.raises(SilverError, match="BUSINESS_GATE"):
             publisher._gate(tables, {})
     assert repo.head(publisher.scope) is None
+
+
+def test_import_extensions_are_only_written_to_silver_artifact(environment):
+    from io import BytesIO
+
+    import pyarrow.parquet as pq
+
+    from app.modules.pipeline.repositories.silver_storage import ObjectRef
+
+    publisher, repo, store = environment
+    result = normalized()
+    locator = result.accepted[0].locator
+    publisher = SilverPublicationService(
+        repository=repo,
+        storage=store,
+        contracts=CONTRACTS,
+        scope=publisher.scope,
+        mode="test",
+        business_import={"options": {"import_type": "fixture"}},
+        business_fields={
+            "position": {
+                locator: {
+                    "_business_import_row": "{}",
+                    "_import_extensions": '{"Ghi chú":"Dữ liệu mở rộng"}',
+                }
+            }
+        },
+    )
+    receipt = publisher.publish((result,))
+    artifact = json.loads(store.get(receipt.manifest))["entities"]["position"]
+    extensions = pq.read_table(BytesIO(store.get(ObjectRef(**artifact["extensions_object"]))))
+    business = pq.read_table(BytesIO(store.get(ObjectRef(**artifact["business_object"]))))
+    assert "_import_extensions" not in business.column_names
+    assert extensions.to_pylist() == [
+        {
+            "_source_record_id": publisher.read_snapshot(receipt.snapshot_id)["position"][0][
+                "_source_record_id"
+            ],
+            "_import_extensions": '{"Ghi chú":"Dữ liệu mở rộng"}',
+        }
+    ]

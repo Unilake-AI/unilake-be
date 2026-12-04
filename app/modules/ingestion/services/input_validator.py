@@ -6,7 +6,7 @@ import csv
 import sys
 import time
 from itertools import islice
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, Protocol, Self
 from uuid import uuid4
 from zipfile import BadZipFile, ZipFile
 
@@ -30,7 +30,7 @@ from app.modules.ingestion.validation import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable
     from pathlib import Path
     from typing import BinaryIO, TextIO
 
@@ -53,9 +53,14 @@ class ValidationBlockedError(Exception):
         self.report = report
 
 
-def csv_records(
-    stream: TextIO, parser: CSVOptions, check_budget: Callable[[], None]
-) -> Iterator[list[str]]:
+class CsvRecords(Protocol):
+    @property
+    def line_num(self) -> int: ...
+    def __iter__(self) -> Self: ...
+    def __next__(self) -> list[str]: ...
+
+
+def csv_records(stream: TextIO, parser: CSVOptions, check_budget: Callable[[], None]) -> CsvRecords:
     rows = csv.reader(stream, delimiter=parser.delimiter, quotechar=parser.quote_char, strict=True)
     for _ in range(parser.skip_rows):
         if next(rows, None) is None:

@@ -84,11 +84,17 @@ async def notifications(
 
 @router.post("/read", status_code=204)
 async def mark_read(request: MarkNotificationsRead, db: DB, actor: Actor, user: User) -> Response:
-    if any(event_id <= 0 for event_id in request.event_ids):
+    if any(event_id <= 0 for event_id in (*request.event_ids, *request.value_mapping_request_ids)):
         raise AppException(
             "Mã thông báo không hợp lệ", code="INVALID_NOTIFICATION", status_code=422
         )
-    if not await notification_repo.mark_read(db, actor, set(user["roles"]), set(request.event_ids)):
+    if not await notification_repo.mark_read(
+        db,
+        actor,
+        set(user["roles"]),
+        set(request.event_ids),
+        set(request.value_mapping_request_ids),
+    ):
         raise AppException(
             "Không tìm thấy thông báo trong phạm vi được xem",
             code="NOTIFICATION_NOT_FOUND",

@@ -45,12 +45,23 @@ class IngestionJobRead(BaseModel):
     attempt_number: int | None = None
     quality_issue_id: str | None = None
     import_type: str | None = None
+    bronze_only: bool = False
+    workbook_batch: dict[str, Any] | None = None
 
 
 class UploadFileLayout(BaseModel):
     columns: list[str] = Field(default_factory=list)
     sheet_names: list[str] = Field(default_factory=list)
     sheet_name: str | None = None
+    sheet_groups: list[list[str]] = Field(default_factory=list)
+    sheet_layouts: dict[str, list[str]] = Field(default_factory=dict, exclude=True)
+    column_kinds: dict[str, str] = Field(default_factory=dict)
+    reference_issues: list[dict[str, Any]] = Field(default_factory=list)
+    value_issues: list[dict[str, Any]] = Field(default_factory=list)
+    value_issue_groups: list[dict[str, Any]] = Field(default_factory=list)
+    value_issue_groups_truncated: bool = False
+    sample: list[tuple[Any, ...]] = Field(default_factory=list, exclude=True)
+    sample_locations: list[tuple[str | None, int]] = Field(default_factory=list, exclude=True)
 
 
 class ImportActionCounts(BaseModel):

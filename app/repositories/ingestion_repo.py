@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import case, func, insert, or_, select, update
+from sqlalchemy import case, func, insert, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -62,7 +62,7 @@ class IngestionRepository:
         )
         return result.first()
 
-    async def create(self, **values: Any) -> IngestionJob:
+    async def create(self, *, commit: bool = True, **values: Any) -> IngestionJob:
         job = IngestionJob(created_at=utcnow(), **{"job_type": JOB_TYPE, **values})
         self.db.add(job)
         await self.db.flush()
@@ -75,7 +75,10 @@ class IngestionRepository:
                 .where(DataSource.data_source_id == job.data_source_id)
                 .values(last_ingestion_status="QUEUED")
             )
-        await self.db.commit()
+        if commit:
+            await self.db.commit()
+        else:
+            await self.db.flush()
         return job
 
     async def heartbeat_worker(self, worker_id: str, current_job_id: int | None) -> None:
@@ -380,6 +383,19 @@ class IngestionRepository:
                     (IngestionJob.status == "RETRY_WAIT")
                     & (IngestionJob.next_attempt_at <= utcnow()),
                 ),
+            )
+            .where(
+                text("""
+                NOT EXISTS (
+                    SELECT 1 FROM app.workbook_batch_step st
+                    JOIN app.workbook_batch_dependency dep
+                      ON dep.batch_id=st.batch_id AND dep.step_id=st.step_id
+                    JOIN app.workbook_batch_step_state previous
+                      ON previous.batch_id=dep.batch_id AND previous.step_id=dep.prerequisite_id
+                    WHERE st.root_job_id=app.ingestion_job.root_job_id
+                      AND previous.status <> 'SYNCED'
+                )
+            """)
             )
             .order_by(IngestionJob.ingestion_job_id)
             .with_for_update(skip_locked=True)

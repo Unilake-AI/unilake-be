@@ -11,7 +11,9 @@ from app.core.exceptions import AppException
 from app.modules.ingestion.services.academic_workbook import read_plan
 
 
-def workbook(*, enrollment_class=20, second_program_id=2, duplicate_enrollment=False):
+def workbook(
+    *, enrollment_class=20, second_program_id=2, duplicate_enrollment=False, selected=None
+):
     book = Workbook()
     book.remove(book.active)
     data = {
@@ -42,6 +44,8 @@ def workbook(*, enrollment_class=20, second_program_id=2, duplicate_enrollment=F
     if duplicate_enrollment:
         data["enrollment"].append(data["enrollment"][1])
     for name, rows in data.items():
+        if selected is not None and name not in selected:
+            continue
         sheet = book.create_sheet(f"source-{name}")
         for row in rows:
             sheet.append(row)
@@ -90,3 +94,8 @@ def test_blocks_missing_references_and_duplicates(options, message):
     with pytest.raises(AppException) as exc:
         read_plan(workbook(**options))
     assert message in exc.value.message
+
+
+def test_relational_workbook_only_requires_tables_used_by_selected_steps():
+    steps, _, _ = read_plan(workbook(selected={"student", "program", "admission_year"}))
+    assert [step["import_type"] for step in steps] == ["academic_student"]

@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from app.core.exceptions import AppException
+from app.repositories.business_identity import MODELS
+
+if TYPE_CHECKING:
+    from app.modules.ingestion.business_imports import ImportContract
 
 
 def resolve_import_type(allowed: list[str] | None, requested: str | None) -> str | None:
@@ -23,3 +29,16 @@ def resolve_import_type(allowed: list[str] | None, requested: str | None) -> str
         code="DATASET_WORKFLOW_MISMATCH",
         status_code=422,
     )
+
+
+def workflow_target_available(contract: ImportContract) -> bool:
+    return all(name in MODELS for name in contract.writes)
+
+
+def require_upload_workflow(contract: ImportContract) -> None:
+    if not workflow_target_available(contract):
+        raise AppException(
+            "Công việc chưa có bảng đích được hỗ trợ ở Gold.",
+            code="IMPORT_WORKFLOW_TARGET_UNAVAILABLE",
+            status_code=422,
+        )

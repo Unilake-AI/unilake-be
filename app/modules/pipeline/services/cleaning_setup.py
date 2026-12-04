@@ -37,6 +37,7 @@ from app.modules.pipeline.services.source_cleaning import (
 )
 from app.modules.pipeline.services.source_profiles import SourceProfile
 from app.modules.pipeline.services.source_schema_builder import (
+    audit_properties,
     column_names,
     generic_schema,
     source_contract,
@@ -360,11 +361,7 @@ def _source_definition(
     if is_file:
         if any(choices.field_types.get(name, "string") != "string" for name in identifiers):
             _reject("Cột mã nhận diện cần giữ dạng chữ để không mất số 0 ở đầu")
-        audit = {
-            name: value
-            for name, value in contracts["hr"]["$defs"]["position"]["properties"].items()
-            if name.startswith("_")
-        }
+        audit = audit_properties(contracts[context["domain"]])
         source, contract = generic_schema(
             context["domain"],
             choices.entity,
@@ -728,6 +725,35 @@ def automatic_source_profile(engine: Engine, job_id: int) -> SourceProfile:
 
     business_profile = build_import_profile(context, parsed, contracts)
     if business_profile is not None:
+        upload = context.get("upload_input") or {}
+        if upload.get("import_reference_guard_version") == 1 and not upload.get("business_import"):
+            from app.modules.ingestion.contracts.business_imports import (
+                ImportOptions,
+                ImportValidationError,
+                UploadFileLayout,
+                contract_for,
+                evaluate_reference_sample,
+            )
+
+            assert business_profile.business_import is not None
+            options = ImportOptions.model_validate(business_profile.business_import["options"])
+            contract = contract_for(options, context["domain"])
+            with engine.begin() as connection:
+                issues = evaluate_reference_sample(
+                    connection,
+                    contract,
+                    options,
+                    UploadFileLayout(columns=parsed.columns, sample=parsed.rows[:20]),
+                    None,
+                    source_system_id=context["source_system_id"],
+                )
+            if issues:
+                raise ImportValidationError(
+                    [
+                        {key: value for key, value in item.items() if key != "value"}
+                        for item in issues
+                    ]
+                )
         return business_profile
     proposals = _entity_proposals(context, parsed, source, contracts)
     protected = {

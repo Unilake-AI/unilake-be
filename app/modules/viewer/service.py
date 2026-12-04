@@ -29,7 +29,7 @@ def _domain_overview(domain: Domain, row: dict[str, Any]) -> DomainOverview:
     message = None
     if not datasets:
         status = "NO_DATA"
-        message = "Chưa có dữ liệu Gold hiện hành"
+        message = "Chưa có bộ dữ liệu hoạt động trong phân hệ này"
     elif not sources.current:
         status = "PENDING"
         message = "Chưa có dữ liệu Gold hiện hành"
@@ -48,6 +48,8 @@ def _domain_overview(domain: Domain, row: dict[str, Any]) -> DomainOverview:
         status=status,
         datasets=datasets,
         sources=sources,
+        published_entities=row.get("published_entities", []),
+        published_metrics=row.get("published_metrics", []),
         last_published_at=row.get("last_published_at"),
         highlight_metric=highlight,
         message=message,

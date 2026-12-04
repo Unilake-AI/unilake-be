@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-import codecs
 import hashlib
-import json
-import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
@@ -19,10 +16,22 @@ from urllib3.exceptions import HTTPError
 
 from app.core.config import settings
 from app.core.exceptions import AppException
+from app.modules.ingestion.business_imports import (
+    ROW_VALUE_ISSUE_CODES,
+    ImportOptions,
+    ImportValidationError,
+    contract_for,
+    fingerprint,
+)
 from app.modules.ingestion.contracts.jobs import IngestionJobRead
 from app.modules.ingestion.services.access import upload_domains
-from app.modules.ingestion.services.dataset_policy import resolve_import_type
+from app.modules.ingestion.services.dataset_policy import (
+    require_upload_workflow,
+    resolve_import_type,
+)
+from app.modules.ingestion.services.upload_parser import UploadParser, file_type, parse_options
 from app.providers import upload_writer_client
+from app.repositories.import_mapping_repo import MappingScope, revisions
 from app.repositories.ingestion_repo import UPLOAD_JOB_TYPE, IngestionRepository
 from app.repositories.upload_repo import create_upload_target, upload_target
 from app.shared.async_io import run_io
@@ -58,81 +67,20 @@ class UploadDestination(BaseModel):
 
 
 def new_upload_domain(requested: str | None, allowed: frozenset[str] | None) -> str:
-    """Lấy lĩnh vực từ quyền; chỉ yêu cầu chọn khi tài khoản có nhiều lựa chọn."""
+    """Chỉ Data Admin được đăng ký bộ tiếp nhận qua API upload cũ."""
+    if allowed is not None:
+        raise AppException(
+            "Chỉ Data Admin được đăng ký bộ dữ liệu. Hãy chọn bộ tiếp nhận đã được cấu hình.",
+            code="UPLOAD_DATASET_CREATION_FORBIDDEN",
+            status_code=403,
+        )
     if requested is not None:
-        if allowed is not None and requested not in allowed:
-            raise AppException(
-                "Bạn chỉ được tạo bộ dữ liệu trong lĩnh vực được cấp quyền",
-                code="UPLOAD_DOMAIN_FORBIDDEN",
-                status_code=403,
-            )
         return requested
-    if allowed is not None and len(allowed) == 1:
-        return next(iter(allowed))
     raise AppException(
         "Hãy chọn lĩnh vực cho bộ dữ liệu mới",
         code="UPLOAD_DOMAIN_REQUIRED",
         status_code=422,
     )
-
-
-class UploadParser(BaseModel):
-    """Nhận lựa chọn cách đọc file; không nhận đường dẫn hoặc thông tin kết nối."""
-
-    model_config = ConfigDict(extra="forbid")
-    delimiter: str = Field(default=",", min_length=1, max_length=1)
-    encoding: str = Field(default="utf-8", min_length=1, max_length=100)
-    quote_char: str = Field(default='"', min_length=1, max_length=1)
-    sheet_name: str | None = Field(default=None, min_length=1, max_length=200)
-    header_row: int = Field(default=1, ge=1)
-    skip_rows: int = Field(default=0, ge=0)
-
-    def options(self, source_type: str) -> dict[str, Any]:
-        if source_type == "CSV":
-            codecs.lookup(self.encoding)
-            if self.delimiter in {"\r", "\n", "\x00", self.quote_char} or self.quote_char in {
-                "\r",
-                "\n",
-                "\x00",
-            }:
-                raise ValueError("INVALID_CSV_OPTIONS")
-            return {
-                "delimiter": self.delimiter,
-                "encoding": self.encoding,
-                "quote_char": self.quote_char,
-                "has_header": True,
-                "skip_rows": self.skip_rows,
-            }
-        return {
-            "sheet_name": self.sheet_name,
-            "header_row": self.header_row,
-            "skip_rows": self.skip_rows,
-        }
-
-
-def parse_options(raw: str, source_type: str) -> dict[str, Any]:
-    try:
-        return UploadParser.model_validate_json(raw).options(source_type)
-    except (ValueError, LookupError, ValidationError):
-        raise AppException(
-            "Cách đọc file không hợp lệ", code="UPLOAD_PARSER_INVALID", status_code=422
-        ) from None
-
-
-def file_type(filename: str | None) -> tuple[str, str]:
-    # Giữ tên gốc khi an toàn; không nhận đường dẫn con hoặc tên có thể thoát khỏi thư mục.
-    if not filename or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,199}", filename):
-        raise AppException(
-            "Tên file chỉ được chứa chữ không dấu, số, dấu gạch và dấu chấm",
-            code="UPLOAD_FILENAME_INVALID",
-            status_code=422,
-        )
-    extension = Path(filename).suffix.lower()
-    if extension not in {".csv", ".xlsx", ".xlsm"}:
-        raise AppException(
-            "Chỉ hỗ trợ CSV, XLSX và XLSM", code="UPLOAD_FILE_TYPE_UNSUPPORTED", status_code=415
-        )
-    return filename, "CSV" if extension == ".csv" else "EXCEL"
 
 
 def stage_file(
@@ -200,6 +148,10 @@ async def receive_upload(
     domain: UploadDomain | None = None,
     quality_issue_id: str | None = None,
     import_options: str | None = None,
+    replay_of_job_id: int | None = None,
+    replay_source_system_id: int | None = None,
+    workbook_batch: dict[str, Any] | None = None,
+    close_file: bool = True,
 ) -> IngestionJobRead:
     allowed_domains = upload_domains(user)
     try:
@@ -218,13 +170,14 @@ async def receive_upload(
     )
     filename, source_type = file_type(file.filename)
     options = parse_options(parser_options, source_type)
-    business_import = None
+    import_selection = None
+    contract = None
     contract_fingerprint = None
+    mapping_revision = None
     if import_options is not None:
-        from app.modules.ingestion.business_imports import ImportOptions
-
         try:
-            business_import = ImportOptions.model_validate(json.loads(import_options)).metadata()
+            import_selection = ImportOptions.model_validate_json(import_options).intake_defaults()
+            import_selection = import_selection.model_copy(update={"reference_confirmations": {}})
         except (ValueError, TypeError):
             raise AppException(
                 "Cấu hình nhập nghiệp vụ không hợp lệ",
@@ -267,26 +220,48 @@ async def receive_upload(
                     domain=new_domain,
                     description=destination.description,
                 )
+            if (
+                replay_source_system_id is not None
+                and source.source_system_id != replay_source_system_id
+            ):
+                raise AppException(
+                    "Hệ thống nguồn của bộ dữ liệu đã thay đổi.",
+                    code="IMPORT_REPLAY_SOURCE_CHANGED",
+                    status_code=409,
+                )
             dataset_id = dataset.dataset_id
             resolved_type = resolve_import_type(
                 getattr(dataset, "upload_import_types", None),
-                business_import["import_type"] if business_import else None,
+                import_selection.import_type if import_selection else None,
             )
             if resolved_type is not None:
-                from app.modules.ingestion.business_imports import (
-                    ImportOptions,
-                    ImportValidationError,
-                    contract_for,
-                    fingerprint,
-                )
-
                 try:
-                    if business_import is None:
-                        business_import = ImportOptions(import_type=resolved_type).metadata()
-                    contract = contract_for(
-                        ImportOptions.model_validate(business_import), dataset.domain
+                    import_selection = (
+                        import_selection
+                        or ImportOptions(import_type=resolved_type).intake_defaults()
                     )
+                    contract = contract_for(import_selection, dataset.domain)
+                    if import_selection.processing_mode == "business":
+                        require_upload_workflow(contract)
                     contract_fingerprint = fingerprint(contract.describe())
+
+                    if destination.dataset_id is not None:
+                        scope = MappingScope.from_dataset(
+                            dataset, source_type, contract.name, contract_fingerprint
+                        )
+                        saved = await revisions(db, scope)
+                        if saved:
+                            mapping_revision = {
+                                key: saved[0][key] for key in ("revision", "configuration")
+                            }
+                    expected_revision = import_selection.mapping_revision
+                    current_revision = mapping_revision["revision"] if mapping_revision else 0
+                    if expected_revision is not None and expected_revision != current_revision:
+                        raise AppException(
+                            "Cấu hình ánh xạ đã thay đổi. Hãy kiểm tra lại tệp.",
+                            code="IMPORT_CONFIGURATION_STALE",
+                            status_code=409,
+                        )
                 except ImportValidationError as exc:
                     raise AppException(
                         "Nghiệp vụ chưa được phép nhập trong lĩnh vực này",
@@ -294,6 +269,66 @@ async def receive_upload(
                         status_code=422,
                         details=exc.report(),
                     ) from None
+            if (
+                import_selection
+                and import_selection.workbook_step
+                and (
+                    source_type != "EXCEL"
+                    or not (options.get("sheet_name") or options.get("sheet_names"))
+                )
+            ):
+                raise AppException(
+                    "Hãy chọn sheet Excel cho bước nạp workbook.",
+                    code="IMPORT_WORKBOOK_PLAN_INVALID",
+                    status_code=422,
+                )
+            if options.get("sheet_names") and contract is None:
+                raise AppException(
+                    "Hãy chọn công việc cho nhóm sheet",
+                    code="IMPORT_TYPE_REQUIRED",
+                    status_code=422,
+                )
+            if contract is not None and import_selection is not None:
+                from app.modules.ingestion.services.reference_preview import scan_import_issues
+                from app.modules.ingestion.services.upload_layout import read_upload_layout
+
+                with path.open("rb") as stream:
+                    layout = await run_io(
+                        read_upload_layout,
+                        stream,
+                        source_type,
+                        options,
+                        contract=contract,
+                        import_options=import_selection,
+                        mapping_revision=mapping_revision,
+                        discover_groups=False,
+                    )
+                if options.get("sheet_names"):
+                    options["sheet_layouts"] = layout.sheet_layouts
+                if import_selection.processing_mode == "business" and workbook_batch is None:
+                    with path.open("rb") as stream:
+                        issues = await scan_import_issues(
+                            db,
+                            contract,
+                            import_selection,
+                            layout,
+                            mapping_revision,
+                            stream=stream,
+                            source_type=source_type,
+                            parser=options,
+                            source_system_id=source.source_system_id,
+                        )
+                    if issues:
+                        raise AppException(
+                            "Cần xử lý giá trị chưa hợp lệ trước khi đồng bộ nghiệp vụ.",
+                            code=(
+                                "IMPORT_VALUE_VALIDATION_FAILED"
+                                if any(item["code"] in ROW_VALUE_ISSUE_CODES for item in issues)
+                                else "IMPORT_REFERENCE_VALIDATION_FAILED"
+                            ),
+                            status_code=422,
+                            details=ImportValidationError(issues).report(),
+                        )
             reference = await run_io(
                 stage_file, path, dataset_id=dataset_id, sha256=digest.hexdigest(), options=options
             )
@@ -318,10 +353,21 @@ async def receive_upload(
         if quality_issue_id is not None:
             # Chỉ luồng sửa lỗi đã kiểm tra người phụ trách mới được gắn yêu cầu vào file.
             reference["quality_issue_id"] = quality_issue_id
-        if business_import is not None:
-            reference["business_import"] = business_import
+        reference["import_reference_guard_version"] = 1
+        if replay_of_job_id is not None:
+            reference["replay_of_job_id"] = replay_of_job_id
+        if workbook_batch is not None:
+            reference["workbook_batch"] = workbook_batch
+        if import_selection is not None:
+            if import_selection.processing_mode == "bronze_only":
+                reference["bronze_only"] = True
+            reference["business_import"] = import_selection.metadata()
+            reference["import_source_binding_version"] = 1
             reference["business_import_contract_fingerprint"] = contract_fingerprint
+            if mapping_revision:
+                reference["import_mapping_revision"] = mapping_revision
         job = await IngestionRepository(db).create(
+            **({"commit": False} if workbook_batch is not None else {}),
             job_type=UPLOAD_JOB_TYPE,
             data_source_id=source.data_source_id,
             dataset_id=dataset_id,
@@ -334,7 +380,8 @@ async def receive_upload(
         )
         return IngestionJobRead.model_validate(job)
     finally:
-        await file.close()
+        if close_file:
+            await file.close()
 
 
 async def upload_file(
@@ -347,6 +394,9 @@ async def upload_file(
     description: str | None = None,
     domain: UploadDomain | None = None,
     import_options: str | None = None,
+    *,
+    replay_of_job_id: int | None = None,
+    replay_source_system_id: int | None = None,
 ) -> IngestionJobRead:
     """Tiếp nhận file và hoàn tác đăng ký khi bước lưu không thành công."""
     try:
@@ -360,6 +410,8 @@ async def upload_file(
             description=description,
             domain=domain,
             import_options=import_options,
+            replay_of_job_id=replay_of_job_id,
+            replay_source_system_id=replay_source_system_id,
         )
     except SQLAlchemyError:
         await db.rollback()

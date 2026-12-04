@@ -91,7 +91,6 @@ def read_plan(
     check_excel_size(stream, min(settings.upload_max_expanded_bytes, 50 * 1024 * 1024))
     signatures = {name: columns for name, (_, columns) in STEPS.items()}
     signatures.update({name: (id_column, code) for name, id_column, code in REFERENCES.values()})
-    required_sheets = set(signatures)
     signatures.update({name: (spec.id_field, spec.key) for name, spec in CATALOGS.items()})
     data: WorkbookRows = {}
     budget = min(settings.upload_max_records, MAX_ROWS)
@@ -161,8 +160,14 @@ def read_plan(
                             raise invalid("Workbook vượt số dòng cho phép.")
                         items.append((number, row))
                 data[kind] = (sheet.title, items)
+    active_steps = [kind for kind in STEPS if kind in data]
+    if not active_steps:
+        raise invalid("Workbook chưa có sheet nghiệp vụ dùng mã liên kết.")
+    required_sheets = {table for kind in active_steps for table in JOINS[kind].values()}
     if missing := required_sheets - data.keys():
-        raise invalid("Thiếu sheet có đúng cấu trúc: " + ", ".join(sorted(missing)) + ".")
+        raise invalid(
+            "Thiếu sheet tham chiếu của công việc đã chọn: " + ", ".join(sorted(missing)) + "."
+        )
 
     indexes_by_table: dict[str, dict[str, str]] = {}
     for table, id_column, code in (
@@ -170,6 +175,8 @@ def read_plan(
         ("student", "student_id", "student_code"),
         ("class", "class_id", "class_code"),
     ):
+        if table not in required_sheets:
+            continue
         title, rows = data[table]
         lookup: dict[str, str] = {}
         codes: set[str] = set()
@@ -190,7 +197,8 @@ def read_plan(
 
     required_catalog: dict[str, dict[str, str]] = {field: {} for field in REFERENCES}
     steps: list[dict[str, Any]] = []
-    for kind, (workflow, _) in STEPS.items():
+    for kind in active_steps:
+        workflow, _ = STEPS[kind]
         title, rows = data[kind]
         if not rows:
             raise invalid(f"Sheet {title} không có dữ liệu.")

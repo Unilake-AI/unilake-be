@@ -81,7 +81,7 @@ def environment(tmp_path, monkeypatch):
 
     store = MemoryStore()
     monkeypatch.setattr(uploads, "upload_writer_client", lambda: store)
-    user = {"sub": "19", "roles": ["HR_STAFF"]}
+    user = {"sub": "19", "roles": ["DATA_ADMIN"]}
     app = FastAPI()
     app.add_exception_handler(AppException, app_exception_handler)
     app.include_router(router)
@@ -102,14 +102,15 @@ def upload(environment, **data):
 
 
 @pytest.mark.parametrize(
-    ("role", "domain"),
-    [("HR_STAFF", "hr"), ("ACADEMIC_STAFF", "academic"), ("ADMISSIONS_STAFF", "admissions")],
+    "domain",
+    ["hr", "academic", "admissions"],
 )
-def test_staff_first_upload_creates_dataset_source_and_job_without_technical_ids(
-    environment, role, domain
+def test_admin_first_upload_creates_dataset_source_and_job_without_technical_ids(
+    environment, domain
 ):
-    environment.user["roles"] = [role]
-    response = upload(environment, dataset_name="  Danh sách nhân viên  ", description="Bản đầu")
+    response = upload(
+        environment, dataset_name="  Danh sách nhân viên  ", description="Bản đầu", domain=domain
+    )
     assert response.status_code == 202, response.text
     result = response.json()
     with Session(environment.engine) as session:
@@ -147,7 +148,7 @@ def test_staff_first_upload_creates_dataset_source_and_job_without_technical_ids
 
 
 def test_next_upload_selects_existing_dataset_and_reuses_its_source(environment):
-    first = upload(environment, dataset_name="Nhân viên").json()
+    first = upload(environment, dataset_name="Nhân viên", domain="hr").json()
     second = upload(environment, dataset_id=str(first["dataset_id"]))
     assert second.status_code == 202, second.text
     assert second.json()["dataset_id"] == first["dataset_id"]
@@ -160,9 +161,9 @@ def test_next_upload_selects_existing_dataset_and_reuses_its_source(environment)
 
 
 def test_new_datasets_share_managed_source_system_and_reject_duplicate_names(environment):
-    assert upload(environment, dataset_name="Nhân viên").status_code == 202
-    assert upload(environment, dataset_name="Chức vụ").status_code == 202
-    duplicate = upload(environment, dataset_name="  nhân   viên  ")
+    assert upload(environment, dataset_name="Nhân viên", domain="hr").status_code == 202
+    assert upload(environment, dataset_name="Chức vụ", domain="hr").status_code == 202
+    duplicate = upload(environment, dataset_name="  nhân   viên  ", domain="hr")
     assert duplicate.status_code == 409, duplicate.text
     assert duplicate.json()["error"]["code"] == "UPLOAD_DATASET_NAME_CONFLICT"
     with Session(environment.engine) as session:
@@ -196,10 +197,11 @@ def test_invalid_destination_never_creates_metadata_or_stages_file(environment, 
 
 
 def test_staff_cannot_create_in_another_domain_or_upload_to_its_dataset(environment):
+    environment.user["roles"] = ["HR_STAFF"]
     forbidden = upload(environment, dataset_name="Nhân viên", domain="academic")
     assert forbidden.status_code == 403
-    environment.user["roles"] = ["ACADEMIC_STAFF"]
-    other = upload(environment, dataset_name="Sinh viên").json()
+    environment.user["roles"] = ["DATA_ADMIN"]
+    other = upload(environment, dataset_name="Sinh viên", domain="academic").json()
     environment.user["roles"] = ["HR_STAFF"]
     response = upload(environment, dataset_id=str(other["dataset_id"]))
     assert response.status_code == 403
@@ -207,7 +209,9 @@ def test_staff_cannot_create_in_another_domain_or_upload_to_its_dataset(environm
     assert len(environment.store.writes) == 1
 
 
-@pytest.mark.parametrize("role", ["VIEWER", "HR_MANAGER"])
+@pytest.mark.parametrize(
+    "role", ["VIEWER", "HR_MANAGER", "HR_STAFF", "ACADEMIC_STAFF", "ADMISSIONS_STAFF"]
+)
 def test_roles_without_upload_rights_cannot_create_dataset(environment, role):
     environment.user["roles"] = [role]
     response = upload(environment, dataset_name="Nhân viên", domain="hr")
@@ -215,9 +219,7 @@ def test_roles_without_upload_rights_cannot_create_dataset(environment, role):
     assert not environment.store.writes
 
 
-@pytest.mark.parametrize(
-    "roles", [["ADMIN", "DATA_ADMIN"], ["DATA_ADMIN"], ["HR_STAFF", "ACADEMIC_STAFF"]]
-)
+@pytest.mark.parametrize("roles", [["ADMIN", "DATA_ADMIN"], ["DATA_ADMIN"]])
 def test_accounts_with_multiple_choices_must_choose_an_allowed_domain(environment, roles):
     environment.user["roles"] = roles
     missing = upload(environment, dataset_name="Nhân viên")
@@ -225,9 +227,6 @@ def test_accounts_with_multiple_choices_must_choose_an_allowed_domain(environmen
     assert missing.json()["error"]["code"] == "UPLOAD_DOMAIN_REQUIRED"
     response = upload(environment, dataset_name="Nhân viên", domain="hr")
     assert response.status_code == 202, response.text
-    if "HR_STAFF" in roles:
-        forbidden = upload(environment, dataset_name="Hồ sơ", domain="admissions")
-        assert forbidden.status_code == 403
 
 
 @pytest.mark.parametrize("failure", ["storage", "job", "commit"])
@@ -250,7 +249,7 @@ def test_failure_rolls_back_new_dataset_system_source_and_job(environment, monke
             raise SQLAlchemyError("Không được lộ thông tin kết nối")
 
         monkeypatch.setattr(Session, "commit", fail_commit)
-    response = upload(environment, dataset_name="Nhân viên")
+    response = upload(environment, dataset_name="Nhân viên", domain="hr")
     assert response.status_code == 503
     assert "Không được lộ" not in response.text
     with Session(environment.engine) as session:
@@ -273,7 +272,7 @@ def test_unavailable_catalog_is_not_silently_recreated_or_reenabled(environment,
                 )
             )
         session.commit()
-    response = upload(environment, dataset_name="Nhân viên")
+    response = upload(environment, dataset_name="Nhân viên", domain="hr")
     assert response.status_code == 422, response.text
     assert not environment.store.writes
     with Session(environment.engine) as session:

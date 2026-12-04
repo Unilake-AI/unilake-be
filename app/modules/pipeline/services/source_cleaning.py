@@ -157,6 +157,8 @@ def _validate_reused_bronze(context: dict[str, Any], original: dict[str, Any] | 
 def _validate_job_context(context: dict[str, Any]) -> None:
     if context["status"] != "SUCCESS" or context["job_type"] not in {"EXECUTION_V1", "UPLOAD_V1"}:
         raise ValueError("SUCCESSFUL_BRONZE_JOB_REQUIRED")
+    if (context.get("upload_input") or {}).get("bronze_only") is True:
+        raise ValueError("IMPORT_BRONZE_ONLY")
     domain = context["domain"]
     if (
         context["dataset_source_id"] != context["source_system_id"]
@@ -328,11 +330,13 @@ def _bind_profile(context: dict[str, Any], profile: SourceProfile) -> None:
 
         evidence = profile.business_import or {}
         pinned = upload.get("business_import_contract_fingerprint")
+        mapping_revision = (upload.get("import_mapping_revision") or {}).get("revision")
         if (
             not evidence.get("options")
             or ImportOptions.model_validate(evidence["options"]).metadata()
             != ImportOptions.model_validate(requested).metadata()
             or (pinned and evidence.get("contract_fingerprint") != pinned)
+            or evidence.get("mapping_revision") != mapping_revision
         ):
             raise ValueError("IMPORT_AUTOMATION_PROFILE_CONFLICT")
     for field in (
@@ -452,11 +456,16 @@ def run_manual_cleaning(
         )
         cleaning = _read_bronze(context, profile)
         from app.modules.pipeline.services.business_import_profile import (
+            analytic_reference_codes,
             mapped_person_name,
             operational_fields,
         )
 
-        business_fields = operational_fields(profile, cleaning.batch)
+        if profile.business_import:
+            with engine.connect() as connection:
+                business_fields = operational_fields(profile, cleaning.batch, connection=connection)
+        else:
+            business_fields = {}
         if profile.entity in {"employee", "student", "applicant"}:
             for locator, record in zip(
                 cleaning.batch.record_locators, cleaning.batch.records, strict=True
@@ -468,7 +477,12 @@ def run_manual_cleaning(
                         business_fields.setdefault(profile.entity, {})[locator] = {
                             "full_name": name
                         }
-        cleaned = CleaningPipeline().clean(cleaning)
+        cleaning_input = cleaning
+        if profile.business_import:
+            with engine.begin() as connection:
+                codes = analytic_reference_codes(connection, profile, cleaning.batch)
+            cleaning_input = replace(cleaning, batch=codes)
+        cleaned = CleaningPipeline().clean(cleaning_input)
         report = cleaned.report
 
         # [SỬA - Vấn đề 2] Chạy trước các bước chuẩn hóa (S2 Mapping -> S3 Type -> S4 Identity/Dictionary)
