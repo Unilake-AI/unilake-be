@@ -6,6 +6,7 @@ from typing import Any
 
 from sqlalchemy import text
 
+from app.modules.ingestion.business_imports import CONTRACTS
 from app.modules.ingestion.services.jobs import get_job
 
 
@@ -35,7 +36,23 @@ async def import_report(job_id: int, db: Any, user: dict[str, Any]) -> dict[str,
     silver_result = result.pop("silver_result", None) or {}
     result["ingestion_job_id"] = job_id
     result["bronze_status"] = ingestion.status
-    result["error_report"] = result.get("error_report") or silver_result.get("error_report")
+    result["bronze_only"] = ingestion.bronze_only
+    if ingestion.workbook_batch:
+        result["workbook_batch"] = ingestion.workbook_batch
+    error_report = result.get("error_report") or silver_result.get("error_report")
+    contract = CONTRACTS.get(ingestion.import_type or "")
+    if error_report and contract and isinstance(error_report.get("issues"), list):
+        labels = {field.name: field.aliases[0] for field in contract.fields if field.aliases}
+        error_report = {
+            **error_report,
+            "issues": [
+                {**item, "field_label": labels[item["field"]]}
+                if item.get("field") in labels
+                else item
+                for item in error_report["issues"]
+            ],
+        }
+    result["error_report"] = error_report
     result["database_committed"] = result.get("database_status") == "SYNCED"
     return result
 
@@ -47,7 +64,8 @@ async def import_preview(job_id: int, db: Any, user: dict[str, Any]) -> dict[str
         if report.get("error_report"):
             preview = {"status": "BLOCKED", "error_report": report["error_report"]}
         elif (
-            report.get("bronze_status") in {"FAILED", "REJECTED"}
+            report.get("bronze_only")
+            or report.get("bronze_status") in {"FAILED", "REJECTED"}
             or report.get("silver_status") in {"FAILED", "QUARANTINED", "CANCELED"}
             or report.get("gold_status") in {"FAILED", "SUPERSEDED"}
             or report.get("database_status") in {"SYNCED", "FAILED", "SUPERSEDED"}

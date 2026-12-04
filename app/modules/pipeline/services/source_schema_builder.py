@@ -60,6 +60,11 @@ def source_contract(
     return {"x-version": "source-1", "$defs": {entity: spec}}
 
 
+def audit_properties(contract: dict[str, Any]) -> dict[str, Any]:
+    template = next(iter(contract["$defs"].values()))
+    return {name: spec for name, spec in template["properties"].items() if name.startswith("_")}
+
+
 def generic_schema(
     domain: str,
     entity: str,

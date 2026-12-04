@@ -22,6 +22,6 @@ Ba API danh sách trả `items`, `total`, `limit` và `offset`. Mặc định `l
 | `PARTIAL` | Domain đã có nguồn Gold hiện hành và còn nguồn chưa hiện hành hoặc dataset chưa có phạm vi xử lý Gold. |
 | `READY` | Mọi nguồn đều có Gold hiện hành và mọi dataset hoạt động đều có phạm vi xử lý Gold. |
 
-`highlight_metric` chỉ có giá trị khi domain `READY` và có đúng một chỉ số `record_count`. Giá trị đi cùng `dataset_id`, `scope`, `entity` và đơn vị `records`. FE có thể hiển thị `message` với `PENDING`, `NO_DATA` và `PARTIAL`. Analytics mặc định dùng `metric=record_count`. Dùng `dimension_value` với metric dạng `record_count_by_*`.
+`published_entities` và `published_metrics` liệt kê các thực thể và chỉ số của Gold hiện hành, kể cả khi phân hệ có trạng thái `PARTIAL`. `highlight_metric` chỉ có giá trị khi domain `READY` và có đúng một chỉ số `record_count`. Giá trị đi cùng `dataset_id`, `scope`, `entity` và đơn vị `records`. FE có thể hiển thị `message` với `PENDING`, `NO_DATA` và `PARTIAL`. Analytics mặc định dùng `metric=record_count`. Dùng `dimension_value` với metric dạng `record_count_by_*`.
 
 `quality` đếm các yêu cầu theo `ASSIGNED`, `PENDING_VERIFICATION` và `VERIFIED`. `publication` đếm nguồn theo phạm vi xử lý Gold và đưa riêng số dataset chưa có phạm vi này qua `datasets_without_scope`. `gold_job_failed` đếm nguồn có lượt tạo Gold mới nhất thất bại. `sync_failed` đếm nguồn có Gold hiện hành nhưng tác vụ đồng bộ bảng nghiệp vụ gặp lỗi hoặc bị chặn. `freshness` trả thời điểm công bố Gold hiện hành gần nhất cho mỗi domain, hoặc `null`.

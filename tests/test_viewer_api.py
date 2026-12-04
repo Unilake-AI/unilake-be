@@ -279,6 +279,9 @@ def test_viewer_reports_use_current_gold_and_safe_projections(
                 assert item["message"]
         assert "18500" not in str(overview)
         assert overview["domains"][2]["highlight_metric"]["value"] == 42
+        assert overview["domains"][0]["published_entities"] == ["entity"]
+        assert overview["domains"][1]["published_entities"] == []
+        assert overview["domains"][2]["published_entities"]
 
         academic = get("/domains/academic/analytics")
         assert academic == {"items": [], "total": 0, "limit": 20, "offset": 0}

@@ -199,8 +199,11 @@ def system(monkeypatch):
             assert response.status_code == 202, response.text
             return response.json()["ingestion_job_id"]
 
-        def ingestion():
-            assert asyncio.run(ingest_once(WorkerState(), factory))
+        def ingestion(*, check_all=True):
+            worked = asyncio.run(ingest_once(WorkerState(), factory))
+            if not check_all:
+                return worked
+            assert worked
             with engine.connect() as connection:
                 states = connection.execute(
                     text(

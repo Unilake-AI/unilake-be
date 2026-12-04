@@ -12,8 +12,8 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.exceptions import AppException
-from app.modules.ingestion.business_imports import ImportOptions, contract_for
-from app.modules.users.models import AdmissionYear, Course, Department, Major, Program, Semester
+from app.modules.ingestion.business_imports import ImportOptions, contract_for, normalize_row
+from app.modules.users.contracts import AdmissionYear, Course, Faculty, Major, Program, Semester
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -38,9 +38,11 @@ class CatalogSpec:
 
 
 CATALOGS = {
-    "department": CatalogSpec(Department, "department_code", "Phòng ban", ()),
+    "faculty": CatalogSpec(
+        Faculty, "faculty_code", "Khoa", ("faculty_name",), ("faculty_type", "status")
+    ),
     "major": CatalogSpec(
-        Major, "major_code", "Ngành đào tạo", ("major_name",), ("status",), "department"
+        Major, "major_code", "Ngành đào tạo", ("major_name",), ("status",), "faculty"
     ),
     "program": CatalogSpec(
         Program,
@@ -222,21 +224,35 @@ async def reconcile_catalog(
         for code, row in sorted(rows.items()):
             item = {"label": spec.label, "code": code, "location": row.location}
             target = existing.get(code)
-            if table == "department":
-                if target is None:
-                    result["conflicts"].append(
-                        f"{row.location}: phòng ban {code} chưa có trong UniLake. Cần quản trị cấu hình trước."
-                    )
-                else:
-                    ids[table, code] = target.department_id
-                continue
             if len(code) > key.type.length or "\x00" in code:
                 result["conflicts"].append(f"{row.location}: mã {spec.label} không hợp lệ.")
                 continue
             try:
                 values = normalize_fields(row, spec)
+                if table == "faculty":
+                    contract = contract_for(
+                        ImportOptions(import_type="academic_faculty"), "academic"
+                    )
+                    normalized = normalize_row(
+                        contract,
+                        {**values, "faculty_code": code},
+                        {field: field for field in (*values, "faculty_code")},
+                        ImportOptions(import_type=contract.name),
+                        row.location,
+                    )
+                    values = {
+                        field: value
+                        for field, value in normalized.items()
+                        if field != "faculty_code"
+                    }
             except (ValueError, TypeError, InvalidOperation, KeyError) as exc:
                 result["conflicts"].append(f"{row.location}: trường danh mục không hợp lệ ({exc}).")
+                continue
+            if table == "faculty" and (
+                (target is not None and target.status != "ACTIVE")
+                or values.get("status", "ACTIVE") != "ACTIVE"
+            ):
+                result["conflicts"].append(f"{row.location}: khoa {code} chưa hoạt động.")
                 continue
             if spec.parent and row.parent_code is not None:
                 key_parent = (spec.parent, row.parent_code)

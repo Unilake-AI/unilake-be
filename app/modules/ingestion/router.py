@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any, Literal
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user, require_role
 from app.core.roles import RoleCode
 from app.dependencies import get_db
-from app.modules.ingestion.business_imports import ImportOptions
+from app.modules.ingestion.business_imports import ROW_VALUE_ISSUE_CODES, ImportOptions
 from app.modules.ingestion.schemas import (
     BusinessImportPreview,
     IngestionAttemptRead,
@@ -25,6 +26,13 @@ from app.modules.ingestion.schemas import (
 )
 from app.modules.ingestion.services import jobs as ingestion_service
 from app.modules.ingestion.services import uploads as uploads_service
+from app.modules.ingestion.services.mapping_configuration import MappingSettings, SourceKind  # noqa: TC001
+from app.modules.ingestion.services.value_mapping_requests import (
+    ValueMappingProposal,
+    ValueMappingReview,
+    pending_value_mapping_scopes,
+    value_mapping_requests,
+)
 
 if TYPE_CHECKING:
     from app.modules.ingestion.models import IngestionJob
@@ -79,6 +87,15 @@ async def retry_job(job_id: int, db: DB, user: Admin) -> IngestionJob:
     return await ingestion_service.retry_job(job_id, db, user)
 
 
+@router.post("/jobs/{job_id}/reimport", response_model=IngestionJobRead, status_code=202)
+async def reimport_job(
+    job_id: int, options: ImportOptions, db: DB, user: Admin
+) -> IngestionJobRead:
+    from app.modules.ingestion.services.reimport import reimport_bronze
+
+    return await reimport_bronze(db, user, job_id, options)
+
+
 @router.get("/jobs/{job_id}/attempts", response_model=list[IngestionAttemptRead])
 async def job_attempts(job_id: int, db: DB, user: User) -> list[IngestionAttemptRead]:
     return await ingestion_service.job_attempts(job_id, db, user)
@@ -114,9 +131,8 @@ async def business_import_preview(job_id: int, db: DB, user: User) -> dict[str, 
     status_code=202,
     summary="Tải file lên để kiểm tra và lưu vào Bronze",
     description=(
-        "Chọn bộ dữ liệu đã có bằng dataset_id, hoặc tạo bộ mới bằng dataset_name. "
-        "Với bộ mới, nhân viên có một lĩnh vực không cần nhập domain; hệ thống lấy từ quyền. "
-        "Quản trị hoặc tài khoản nhiều lĩnh vực cần chọn domain hợp lệ. "
+        "Nhân viên chọn bộ dữ liệu đã có bằng dataset_id. "
+        "Data Admin có thể đăng ký bộ mới bằng dataset_name và domain. "
         "Không gửi thông tin tạo bộ mới khi đã chọn dataset_id."
     ),
 )
@@ -137,9 +153,7 @@ async def upload_ingestion(
     ] = None,
     domain: Annotated[
         UploadDomain | None,
-        Form(
-            description="Chỉ cần chọn khi tạo mới và tài khoản có nhiều lĩnh vực hoặc là quản trị"
-        ),
+        Form(description="Lĩnh vực bắt buộc khi Data Admin đăng ký bộ mới"),
     ] = None,
     import_options: Annotated[
         str | None,
@@ -165,10 +179,17 @@ async def upload_ingestion(
 async def import_types(user: User) -> list[dict[str, Any]]:
     from app.modules.ingestion.business_imports import CONTEXT_FIELDS, CONTRACTS
     from app.modules.ingestion.services.access import upload_domains
+    from app.modules.ingestion.services.dataset_policy import workflow_target_available
 
     allowed = upload_domains(user)
     return [
-        {**c.describe(), "context_fields": CONTEXT_FIELDS.get(c.name, ())}
+        {
+            **c.describe(include_validation=True),
+            "enabled": c.enabled and workflow_target_available(c),
+            "context_fields": CONTEXT_FIELDS.get(c.name, ()),
+            "allowed_write_modes": c.allowed_write_modes,
+            "default_write_mode": c.default_write_mode,
+        }
         for c in CONTRACTS.values()
         if allowed is None or c.domain in allowed
     ]
@@ -177,8 +198,13 @@ async def import_types(user: User) -> list[dict[str, Any]]:
 class ImportLayoutRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     domain: UploadDomain
-    columns: list[str] = Field(min_length=1, max_length=500)
+    columns: list[Annotated[str, Field(min_length=1, max_length=500)]] = Field(
+        min_length=1, max_length=500
+    )
+    dataset_id: int | None = Field(default=None, gt=0)
     options: ImportOptions
+    source_type: SourceKind | None = None
+    column_kinds: dict[str, str] = Field(default_factory=dict, max_length=500)
 
 
 @router.post("/imports/academic-workbook", summary="Xem trước workbook Sinh viên, lớp và đăng ký")
@@ -192,27 +218,276 @@ async def academic_workbook(
 
 @router.post("/imports/academic-workbook/confirm", summary="Xác nhận tạo danh mục workbook Đào tạo")
 async def confirm_academic_workbook(
-    db: DB, user: User, file: Annotated[UploadFile, File()], dataset_id: Annotated[int, Form(gt=0)]
+    db: DB,
+    user: User,
+    file: Annotated[UploadFile, File()],
+    destinations: Annotated[str, Form(max_length=1500)],
 ) -> dict[str, Any]:
-    from app.modules.ingestion.services.academic_workbook import preview_workbook
+    from app.modules.ingestion.services.academic_workbook import invalid, preview_workbook
 
-    return await preview_workbook(file, db, user, dataset_id=dataset_id)
+    try:
+        dataset_ids = TypeAdapter(
+            dict[str, Annotated[int, Field(gt=0, strict=True)]]
+        ).validate_json(destinations)
+    except ValidationError:
+        await file.close()
+        raise invalid("Bộ dữ liệu tiếp nhận theo từng bước không hợp lệ.") from None
+    return await preview_workbook(file, db, user, dataset_ids=dataset_ids)
 
 
-@router.post("/imports/file-layout", response_model=UploadFileLayout)
+@router.post(
+    "/imports/file-layout", response_model=UploadFileLayout, response_model_exclude_unset=True
+)
 async def import_file_layout(
     user: User,
+    db: DB,
     file: Annotated[UploadFile, File()],
     domain: Annotated[UploadDomain, Form()],
     parser_options: Annotated[str, Form()] = "{}",
+    import_options: Annotated[str | None, Form()] = None,
+    dataset_id: Annotated[int | None, Form(gt=0)] = None,
 ) -> UploadFileLayout:
-    from app.modules.ingestion.services.upload_layout import inspect_upload_file
+    from app.modules.ingestion.business_imports import ImportValidationError, contract_for
+    from app.modules.ingestion.services.access import upload_domains
+    from app.modules.ingestion.services.dataset_policy import require_upload_workflow
+    from app.modules.ingestion.services.mapping_configuration import (
+        destination_scope,
+        invalid_configuration,
+    )
+    from app.modules.ingestion.services.reference_preview import scan_import_issues
+    from app.modules.ingestion.services.upload_layout import read_upload_layout
+    from app.modules.ingestion.services.upload_parser import file_type, parse_options
+    from app.modules.ingestion.services.value_issue_groups import ValueIssueGroups
+    from app.repositories.import_mapping_repo import revisions
+    from app.shared.async_io import run_io
 
-    return await inspect_upload_file(file, domain, parser_options, user)
+    try:
+        allowed = upload_domains(user)
+        if allowed is not None and domain not in allowed:
+            from app.core.exceptions import AppException
+
+            raise AppException(
+                "Bạn không có quyền trong lĩnh vực này",
+                code="UPLOAD_DOMAIN_FORBIDDEN",
+                status_code=403,
+            )
+        _, source_type = file_type(file.filename)
+        parser = parse_options(parser_options, source_type)
+        options = (
+            ImportOptions.model_validate_json(import_options).intake_defaults()
+            if import_options
+            else None
+        )
+        contract = contract_for(options, domain) if options else None
+        revision = None
+        source_system_id = None
+        if contract is not None:
+            require_upload_workflow(contract)
+        if dataset_id is not None and contract:
+            scope, configured = await destination_scope(
+                db, user, dataset_id, source_type, contract.name
+            )
+            if configured != contract:
+                raise invalid_configuration()
+            source_system_id = scope.source_system_id
+            rows = await revisions(db, scope)
+            revision = rows[0] if rows else None
+        layout = await run_io(
+            read_upload_layout,
+            file.file,
+            source_type,
+            parser,
+            contract=contract,
+            import_options=options,
+            mapping_revision=revision,
+        )
+        if contract is not None and options is not None and layout.columns:
+            issues = []
+            groups = ValueIssueGroups(contract)
+
+            def collect(item: dict[str, Any]) -> None:
+                groups.add(item)
+                if len(issues) < 200:
+                    issues.append(item)
+
+            await scan_import_issues(
+                db,
+                contract,
+                options,
+                layout,
+                revision,
+                stream=file.file,
+                source_type=source_type,
+                parser=parser,
+                source_system_id=source_system_id,
+                on_issue=collect,
+                check_display_bounds=True,
+            )
+            layout.reference_issues = [
+                item for item in issues if item["code"] not in ROW_VALUE_ISSUE_CODES
+            ]
+            layout.value_issues = [item for item in issues if item["code"] in ROW_VALUE_ISSUE_CODES]
+            layout.value_issue_groups = groups.summaries()
+            layout.value_issue_groups_truncated = groups.truncated
+        return layout
+    except (ValidationError, ImportValidationError):
+        raise invalid_configuration() from None
+    finally:
+        await file.close()
+
+
+@router.post("/imports/workbook-plan", summary="Nhận diện và lập kế hoạch nạp workbook")
+async def import_workbook_plan(
+    db: DB,
+    user: User,
+    file: Annotated[UploadFile, File()],
+    parser_options: Annotated[str, Form()] = "{}",
+    dataset_id: Annotated[int | None, Form(gt=0)] = None,
+    selections: Annotated[str | None, Form()] = None,
+    batch_id: Annotated[UUID | None, Form()] = None,
+    plan_digest: Annotated[str | None, Form(pattern=r"^[0-9a-f]{64}$")] = None,
+) -> dict[str, Any]:
+    from app.modules.ingestion.business_imports import CONTRACTS, fingerprint
+    from app.modules.ingestion.services.access import upload_domains
+    from app.modules.ingestion.services.mapping_configuration import destination_scope
+    from app.modules.ingestion.services.upload_parser import file_type, parse_options
+    from app.modules.ingestion.services.workbook_batches import confirm_batch, prepare_batch
+    from app.modules.ingestion.services.workbook_plan import (
+        MAX_SHEETS,
+        WorkbookSelection,
+        discover_workbook,
+        invalid_workbook_plan,
+    )
+    from app.repositories.import_mapping_repo import revisions, workbook_revisions
+    from app.repositories.staff_dataset_repo import get_dataset
+    from app.shared.async_io import run_io
+
+    try:
+        allowed = upload_domains(user)
+        _, source_type = file_type(file.filename)
+        parser = parse_options(parser_options, source_type)
+        parser = {
+            key: value for key, value in parser.items() if key not in {"sheet_name", "sheet_names"}
+        }
+        if selections is not None:
+            if source_type != "EXCEL":
+                raise invalid_workbook_plan("Hãy chọn tệp Excel để lập kế hoạch nhiều sheet.")
+            try:
+                choices = TypeAdapter(
+                    Annotated[list[WorkbookSelection], Field(min_length=1, max_length=MAX_SHEETS)]
+                ).validate_json(selections)
+            except ValidationError:
+                raise invalid_workbook_plan("Kế hoạch chọn sheet không hợp lệ.") from None
+            if batch_id is not None or plan_digest is not None:
+                if batch_id is None or plan_digest is None:
+                    raise invalid_workbook_plan("Cần mã batch và xác nhận kế hoạch.")
+                return await confirm_batch(db, user, file, parser, choices, batch_id, plan_digest)
+            return await prepare_batch(db, user, file, parser, choices)
+        if batch_id is not None or plan_digest is not None:
+            raise invalid_workbook_plan("Cần danh sách sheet đã chọn.")
+        contracts = [c for c in CONTRACTS.values() if allowed is None or c.domain in allowed]
+        configured = {}
+        destination_revisions = None
+        if dataset_id is not None:
+            dataset = await get_dataset(db, dataset_id, allowed)
+            if dataset is None:
+                raise invalid_workbook_plan("Bộ dữ liệu tiếp nhận không khả dụng.")
+            contracts = [
+                c
+                for c in contracts
+                if c.domain == dataset.domain
+                and (dataset.upload_import_types is None or c.name in dataset.upload_import_types)
+            ]
+            for contract in contracts:
+                if contract.enabled:
+                    scope, _ = await destination_scope(
+                        db, user, dataset_id, source_type, contract.name
+                    )
+                    rows = await revisions(db, scope, limit=1)
+                    if rows:
+                        configured[contract.name] = rows[0]
+        else:
+            destination_revisions = await workbook_revisions(
+                db,
+                allowed,
+                {c.name: fingerprint(c.describe()) for c in contracts if c.enabled},
+                source_type,
+            )
+        return await run_io(
+            discover_workbook,
+            file.file,
+            parser,
+            contracts,
+            configured,
+            destination_revisions,
+            source_type,
+            [c for c in CONTRACTS.values() if c.domain not in allowed]
+            if allowed is not None
+            else None,
+        )
+    finally:
+        await file.close()
+
+
+@router.get("/imports/workbook-batches/{batch_id}", summary="Tiến độ batch workbook")
+async def import_workbook_batch_status(batch_id: UUID, db: DB, user: User) -> dict[str, Any]:
+    from app.modules.ingestion.services.workbook_batches import batch_status
+
+    return await batch_status(db, user, batch_id)
+
+
+@router.get("/imports/faculties", summary="Danh mục khoa của luồng nạp Đào tạo")
+async def list_faculties(
+    db: DB,
+    user: User,
+    dataset_id: Annotated[int, Query(gt=0)],
+    workflow: Annotated[Literal["academic_faculty", "academic_major"], Query()],
+    q: Annotated[str, Query(max_length=150)] = "",
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[dict[str, str]]:
+    from sqlalchemy import or_, select
+
+    from app.modules.ingestion.services.mapping_configuration import destination_scope
+    from app.modules.users.contracts import Faculty
+
+    await destination_scope(db, user, dataset_id, "EXCEL", workflow)
+    columns = (Faculty.faculty_code, Faculty.faculty_name, Faculty.status)
+    term = q.strip()
+    stmt = select(*columns).order_by(Faculty.faculty_code).offset(offset).limit(25)
+    if term:
+        stmt = stmt.where(
+            or_(
+                Faculty.faculty_code.icontains(term, autoescape=True),
+                Faculty.faculty_name.icontains(term, autoescape=True),
+            )
+        )
+    return [
+        {"code": code, "name": name, "status": status}
+        for code, name, status in await db.execute(stmt)
+    ]
+
+
+@router.get("/imports/references", summary="Tra cứu danh mục tham chiếu của bộ dữ liệu")
+async def import_reference_catalog(
+    user: User,
+    db: DB,
+    dataset_id: Annotated[int, Query(gt=0)],
+    source_type: SourceKind,
+    workflow: str,
+    field: Annotated[str, Query(max_length=100)],
+    q: Annotated[str, Query(min_length=1, max_length=150)],
+) -> list[dict[str, str]]:
+    from app.modules.ingestion.services.mapping_configuration import destination_scope
+    from app.modules.ingestion.services.reference_preview import search_reference_catalog
+
+    scope, contract = await destination_scope(db, user, dataset_id, source_type, workflow)
+    return await search_reference_catalog(
+        db, contract, field, q, source_system_id=scope.source_system_id
+    )
 
 
 @router.post("/imports/analyze", summary="Kiểm tra ánh xạ tiêu đề, chưa ghi dữ liệu")
-async def analyze_import_layout(request: ImportLayoutRequest, user: User) -> dict[str, Any]:
+async def analyze_import_layout(request: ImportLayoutRequest, user: User, db: DB) -> dict[str, Any]:
     from app.core.exceptions import AppException
     from app.modules.ingestion.business_imports import (
         CONTRACTS,
@@ -228,36 +503,255 @@ async def analyze_import_layout(request: ImportLayoutRequest, user: User) -> dic
         raise AppException(
             "Bạn không có quyền trong lĩnh vực này", code="UPLOAD_DOMAIN_FORBIDDEN", status_code=403
         )
+    dataset_policy = None
+    dataset = None
+    if request.dataset_id is not None:
+        from app.modules.ingestion.services.dataset_policy import resolve_import_type
+        from app.repositories.staff_dataset_repo import get_dataset
+
+        dataset = await get_dataset(db, request.dataset_id, allowed)
+        if dataset is None or dataset.domain != request.domain:
+            raise AppException(
+                "Bộ dữ liệu tiếp nhận không khả dụng.",
+                code="UPLOAD_DATASET_INVALID",
+                status_code=422,
+            )
+        dataset_policy = dataset.upload_import_types
+        resolve_import_type(dataset_policy, request.options.import_type)
     try:
         contract = contract_for(request.options, request.domain)
     except ImportValidationError as exc:
         raise AppException(
             "Cần bổ sung hoặc xác nhận ánh xạ", code=str(exc), status_code=422, details=exc.report()
         ) from None
-    mapping, errors = inspect_layout(contract, request.columns, request.options)
-    if errors:
+    from app.modules.ingestion.mapping_engine import resolve
+    from app.modules.ingestion.services.dataset_policy import require_upload_workflow
+    from app.modules.ingestion.services.mapping_configuration import selected_configuration
+    from app.repositories.import_mapping_repo import MappingScope, revisions
+
+    require_upload_workflow(contract)
+    config = {}
+    if dataset is not None and request.source_type:
+        scope = MappingScope.from_dataset(
+            dataset, request.source_type, contract.name, fingerprint(contract.describe())
+        )
+        rows = await revisions(db, scope)
+        config = selected_configuration(rows[0] if rows else None, request.columns)
+    layout = resolve(
+        contract, request.columns, request.options.intake_defaults(), config, request.column_kinds
+    )
+    mapping, errors = layout.mapping, layout.issues
+    if errors or layout.bronze_only:
         matches = [
             other.label
             for other in CONTRACTS.values()
             if other.domain == request.domain
             and other.enabled
             and other.name != contract.name
+            and (dataset_policy is None or other.name in dataset_policy)
             and not inspect_layout(other, request.columns, ImportOptions(import_type=other.name))[1]
         ]
-        report = ImportValidationError(errors).report()
-        raise AppException(
-            "Cần bổ sung hoặc xác nhận ánh xạ",
-            code=report["code"],
-            status_code=422,
-            details={
-                **report,
-                "field_mapping": mapping,
-                "suggested_workflow": matches[0] if len(matches) == 1 else None,
-            },
-        )
+        if not errors and len(matches) == 1:
+            errors.extend(
+                {"code": "IMPORT_MAPPING_REQUIRED", "field": None, "column": name}
+                for name in layout.bronze_only
+            )
+        if errors:
+            report = ImportValidationError(errors).report()
+            raise AppException(
+                "Cần bổ sung hoặc xác nhận ánh xạ",
+                code=report["code"],
+                status_code=422,
+                details={
+                    **report,
+                    "field_mapping": mapping,
+                    "suggestions": layout.suggestions,
+                    "extensions": layout.extensions,
+                    "bronze_only": layout.bronze_only,
+                    "suggested_workflow": matches[0] if len(matches) == 1 else None,
+                },
+            )
     return {
         "status": "MAPPED",
         "field_mapping": mapping,
-        "contract": contract.describe(),
+        "contract": contract.describe(include_validation=True),
+        "extensions": layout.extensions,
+        "bronze_only": layout.bronze_only,
+        "mapping_revision": config.get("revision"),
         "layout_fingerprint": fingerprint(request.model_dump(mode="json")),
     }
+
+
+class ConfirmMappingProfile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    columns: list[Annotated[str, Field(min_length=1, max_length=500)]] = Field(
+        min_length=1, max_length=500
+    )
+    options: ImportOptions
+    revision: int = Field(ge=0)
+
+
+@router.get("/mapping/{dataset_id}/{source_type}/{workflow}", summary="Lịch sử cấu hình ánh xạ")
+async def mapping_history(
+    dataset_id: int,
+    source_type: SourceKind,
+    workflow: str,
+    db: DB,
+    user: Admin,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[dict[str, Any]]:
+    from app.modules.ingestion.services.mapping_configuration import destination_scope
+    from app.repositories.import_mapping_repo import revisions
+
+    scope, _ = await destination_scope(db, user, dataset_id, source_type, workflow)
+    return await revisions(db, scope, limit=20, offset=offset)
+
+
+@router.get("/mapping/value-requests")
+async def list_pending_value_mapping_scopes(
+    db: DB, user: Admin, offset: Annotated[int, Query(ge=0)] = 0
+) -> list[dict[str, Any]]:
+    return await pending_value_mapping_scopes(db, offset)
+
+
+@router.get("/mapping/{dataset_id}/{source_type}/{workflow}/value-requests")
+async def list_value_mapping_requests(
+    dataset_id: int, source_type: SourceKind, workflow: str, db: DB, user: Admin
+) -> list[dict[str, Any]]:
+    return await value_mapping_requests(db, user, dataset_id, source_type, workflow)
+
+
+@router.post("/mapping/{dataset_id}/{source_type}/{workflow}/value-requests", status_code=201)
+async def propose_value_mapping(
+    dataset_id: int,
+    source_type: SourceKind,
+    workflow: str,
+    request: ValueMappingProposal,
+    db: DB,
+    user: User,
+) -> dict[str, Any]:
+    return await value_mapping_requests(
+        db, user, dataset_id, source_type, workflow, proposal=request
+    )
+
+
+@router.patch("/mapping/{dataset_id}/{source_type}/{workflow}/value-requests/{request_id}")
+async def review_value_mapping(
+    dataset_id: int,
+    source_type: SourceKind,
+    workflow: str,
+    request_id: int,
+    request: ValueMappingReview,
+    db: DB,
+    user: Admin,
+) -> dict[str, Any]:
+    return await value_mapping_requests(
+        db, user, dataset_id, source_type, workflow, review=request, request_id=request_id
+    )
+
+
+@router.put("/mapping/{dataset_id}/{source_type}/{workflow}", summary="Quản trị cấu hình ánh xạ")
+async def update_mapping(
+    dataset_id: int,
+    source_type: SourceKind,
+    workflow: str,
+    request: MappingSettings,
+    db: DB,
+    user: Admin,
+) -> dict[str, int]:
+    from app.modules.ingestion.services.mapping_configuration import (
+        destination_scope,
+        validate_settings,
+    )
+    from app.repositories import import_mapping_repo as repository
+
+    scope, contract = await destination_scope(db, user, dataset_id, source_type, workflow)
+    await repository.lock_configuration(db, scope)
+    rows = await repository.revisions(db, scope)
+    previous = rows[0] if rows else {}
+    check_mapping_revision(request.revision, previous)
+    settings = validate_settings(contract, request, previous.get("configuration", {}))
+    revision = await repository.append_revision(
+        db, scope, settings, str(user["sub"]), request.reason
+    )
+    await db.commit()
+    return {"revision": revision}
+
+
+@router.post(
+    "/mapping/{dataset_id}/{source_type}/{workflow}/profiles",
+    summary="Xác nhận tái sử dụng ánh xạ cột",
+)
+async def confirm_mapping_profile(
+    dataset_id: int,
+    source_type: SourceKind,
+    workflow: str,
+    request: ConfirmMappingProfile,
+    db: DB,
+    user: User,
+) -> dict[str, int]:
+    from app.modules.ingestion.business_imports import (
+        ImportValidationError,
+        contract_for,
+    )
+    from app.modules.ingestion.mapping_engine import (
+        layout_fingerprint,
+        layout_key,
+        normalized_name,
+        resolve,
+    )
+    from app.modules.ingestion.services.mapping_configuration import (
+        destination_scope,
+        invalid_configuration,
+        selected_configuration,
+    )
+    from app.repositories import import_mapping_repo as repository
+
+    scope, contract = await destination_scope(db, user, dataset_id, source_type, workflow)
+    try:
+        if contract_for(request.options, scope.domain) != contract:
+            raise invalid_configuration()
+    except ImportValidationError:
+        raise invalid_configuration() from None
+    keys = layout_key(request.columns)
+    if not all(keys) or len(keys) != len(set(keys)):
+        raise invalid_configuration()
+    await repository.lock_configuration(db, scope)
+    rows = await repository.revisions(db, scope)
+    previous = rows[0] if rows else {}
+    check_mapping_revision(request.revision, previous)
+    config = selected_configuration(previous, request.columns)
+    layout = resolve(contract, request.columns, request.options, config)
+    if layout.issues:
+        raise invalid_configuration()
+    settings = dict(previous.get("configuration", {}))
+    profiles = dict(settings.get("profiles", {}))
+    key = layout_fingerprint(request.columns)
+    ignored = set(config.get("profile_ignored", []))
+    ignored.update(normalized_name(column) for column in request.options.ignored_columns)
+    profiles[key] = {
+        "columns": request.columns,
+        "fields": layout.mapping,
+        "ignored": [
+            column
+            for column in request.columns
+            if normalized_name(column) in ignored and column not in layout.mapping.values()
+        ],
+    }
+    settings["profiles"] = profiles
+    revision = await repository.append_revision(
+        db, scope, settings, str(user["sub"]), "PROFILE_CONFIRMED"
+    )
+    await db.commit()
+    return {"revision": revision}
+
+
+def check_mapping_revision(expected: int, previous: dict[str, Any]) -> None:
+    from app.core.exceptions import AppException
+
+    if expected != previous.get("revision", 0):
+        raise AppException(
+            "Cấu hình đã thay đổi. Hãy kiểm tra lại.",
+            code="IMPORT_CONFIGURATION_STALE",
+            status_code=409,
+        )

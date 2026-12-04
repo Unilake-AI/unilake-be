@@ -70,6 +70,15 @@ class IngestionJob(Base):
         return value if isinstance(value, str) else None
 
     @property
+    def workbook_batch(self) -> dict[str, Any] | None:
+        value = (self.upload_input or {}).get("workbook_batch")
+        return value if isinstance(value, dict) else None
+
+    @property
+    def bronze_only(self) -> bool:
+        return (self.upload_input or {}).get("bronze_only") is True
+
+    @property
     def import_type(self) -> str | None:
         options = (self.upload_input or {}).get("business_import")
         value = options.get("import_type") if isinstance(options, dict) else None

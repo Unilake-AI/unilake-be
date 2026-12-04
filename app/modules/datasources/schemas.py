@@ -115,6 +115,7 @@ class DatasetRead(BaseModel):
     version: str | None = None
     status: str
     description: str | None = None
+    upload_import_types: list[str] | None = None
     created_at: datetime
     updated_at: datetime | None = None
 

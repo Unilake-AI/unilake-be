@@ -351,7 +351,20 @@ def test_withdraw_restore_and_legacy_reconciliation_are_distinct_requests(workfl
 def test_missing_registration_and_revoked_uploader_cannot_write(workflow):
     system = workflow
     register(system)
-    bad = upload(system, result_file(program="UNKNOWN"), "admissions_results")
+    unknown_program = asyncio.run(
+        system["request"](
+            "POST",
+            "/ingestion/uploads",
+            data={
+                "dataset_id": "31",
+                "import_options": json.dumps({"import_type": "admissions_results"}),
+            },
+            files={"file": ("unknown_program.csv", result_file(program="UNKNOWN").encode())},
+        )
+    )
+    assert unknown_program.status_code == 422
+    assert unknown_program.json()["error"]["code"] == "IMPORT_REFERENCE_VALIDATION_FAILED"
+    bad = upload(system, result_file(program="QTKD"), "admissions_results")
     assert bad["status"] == "BLOCKED", bad
     assert bad["error_code"] == "ADMISSION_REGISTRATION_MISSING"
     # Prepare another valid Gold input, then remove the uploader's database role.

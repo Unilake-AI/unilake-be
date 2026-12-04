@@ -125,5 +125,8 @@ class Dataset(Base):
     version: Mapped[str | None] = mapped_column(String(30), nullable=True)
     status: Mapped[str] = mapped_column(String(30), server_default=text("'ACTIVE'"), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    upload_import_types: Mapped[list[str] | None] = mapped_column(
+        JSONB(none_as_null=True), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime | None] = mapped_column(nullable=True)

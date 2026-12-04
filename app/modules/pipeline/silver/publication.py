@@ -526,9 +526,12 @@ class SilverPublicationService:
                         )
                     )
                     extra = self.business_fields.get(entity, {}).get(row.locator, {})
-                    if set(extra) - {"full_name", "_business_import_row"}:
+                    if set(extra) - {"full_name", "_business_import_row", "_import_extensions"}:
                         raise SilverError("GOLD_BUSINESS_FIELDS_NOT_ALLOWED")
-                    if "_business_import_row" in extra and not self.business_import:
+                    if {
+                        "_business_import_row",
+                        "_import_extensions",
+                    } & extra.keys() and not self.business_import:
                         raise SilverError("IMPORT_CONTRACT_EVIDENCE_REQUIRED")
                     if extra:
                         exported_fields.setdefault(entity, {})[record_id] = extra
@@ -624,7 +627,36 @@ class SilverPublicationService:
                     "rows": len(records),
                     "lineage": lineage[entity],
                 }
-                if extras:
+                extensions = {}
+                if previous_artifact.get("extensions_object"):
+                    table = pq.read_table(
+                        BytesIO(
+                            self.storage.get(ObjectRef(**previous_artifact["extensions_object"]))
+                        )
+                    )
+                    extensions = {
+                        row["_source_record_id"]: row["_import_extensions"]
+                        for row in table.to_pylist()
+                    }
+                for record_id, fields in extras.items():
+                    if "_import_extensions" in fields:
+                        extensions[record_id] = fields.pop("_import_extensions")
+                extension_rows = [
+                    {"_source_record_id": record_id, "_import_extensions": extensions[record_id]}
+                    for row in records
+                    if (record_id := str(row["_source_record_id"])) in extensions
+                ]
+                if extension_rows:
+                    output = BytesIO()
+                    pq.write_table(pa.Table.from_pylist(extension_rows), output, compression="zstd")
+                    extension_data = output.getvalue()
+                    extension_ref = self.storage.put(
+                        f"{prefix}/{entity}-extensions-{checksum(extension_data)}.parquet",
+                        extension_data,
+                    )
+                    self.storage.get(extension_ref)
+                    entities[entity]["extensions_object"] = asdict(extension_ref)
+                if any(extras.values()):
                     schema = arrow_schema(specs[entity])
                     for name in {n for fields in extras.values() for n in fields}:
                         if name not in schema.names:

@@ -24,6 +24,16 @@ from app.modules.users import models as business
 if TYPE_CHECKING:
     from sqlalchemy.engine import Connection
 
+
+def requires_value_on_create(column: Column[Any]) -> bool:
+    return (
+        not column.nullable
+        and column.autoincrement is not True
+        and column.server_default is None
+        and column.default is None
+    )
+
+
 IDENTITIES = Table(
     "gold_record_identity",
     Base.metadata,
@@ -42,6 +52,7 @@ MODELS = {
     name: cast("Table", model.__table__)
     for name, model in {
         "department": business.Department,
+        "faculty": business.Faculty,
         "position": business.Position,
         "qualification": business.Qualification,
         "employee": business.Employee,
@@ -56,6 +67,7 @@ MODELS = {
         "applicant": business.Applicant,
         "admission": business.Admission,
         "student": business.Student,
+        "cohort_class": business.CohortClass,
         "lecturer": business.Lecturer,
         "class": business.CourseClass,
         "class_lecturer": business.ClassLecturer,

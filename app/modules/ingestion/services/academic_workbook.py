@@ -91,7 +91,6 @@ def read_plan(
     check_excel_size(stream, min(settings.upload_max_expanded_bytes, 50 * 1024 * 1024))
     signatures = {name: columns for name, (_, columns) in STEPS.items()}
     signatures.update({name: (id_column, code) for name, id_column, code in REFERENCES.values()})
-    required_sheets = set(signatures)
     signatures.update({name: (spec.id_field, spec.key) for name, spec in CATALOGS.items()})
     data: WorkbookRows = {}
     budget = min(settings.upload_max_records, MAX_ROWS)
@@ -161,8 +160,14 @@ def read_plan(
                             raise invalid("Workbook vượt số dòng cho phép.")
                         items.append((number, row))
                 data[kind] = (sheet.title, items)
+    active_steps = [kind for kind in STEPS if kind in data]
+    if not active_steps:
+        raise invalid("Workbook chưa có sheet nghiệp vụ dùng mã liên kết.")
+    required_sheets = {table for kind in active_steps for table in JOINS[kind].values()}
     if missing := required_sheets - data.keys():
-        raise invalid("Thiếu sheet có đúng cấu trúc: " + ", ".join(sorted(missing)) + ".")
+        raise invalid(
+            "Thiếu sheet tham chiếu của công việc đã chọn: " + ", ".join(sorted(missing)) + "."
+        )
 
     indexes_by_table: dict[str, dict[str, str]] = {}
     for table, id_column, code in (
@@ -170,6 +175,8 @@ def read_plan(
         ("student", "student_id", "student_code"),
         ("class", "class_id", "class_code"),
     ):
+        if table not in required_sheets:
+            continue
         title, rows = data[table]
         lookup: dict[str, str] = {}
         codes: set[str] = set()
@@ -190,7 +197,8 @@ def read_plan(
 
     required_catalog: dict[str, dict[str, str]] = {field: {} for field in REFERENCES}
     steps: list[dict[str, Any]] = []
-    for kind, (workflow, _) in STEPS.items():
+    for kind in active_steps:
+        workflow, _ = STEPS[kind]
         title, rows = data[kind]
         if not rows:
             raise invalid(f"Sheet {title} không có dữ liệu.")
@@ -247,7 +255,11 @@ def read_plan(
 
 
 async def preview_workbook(
-    file: UploadFile, db: AsyncSession, user: dict[str, Any], *, dataset_id: int | None = None
+    file: UploadFile,
+    db: AsyncSession,
+    user: dict[str, Any],
+    *,
+    dataset_ids: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     """Confirm creates only missing references and commits before returning prepared rows."""
     try:
@@ -272,13 +284,18 @@ async def preview_workbook(
             ValueError,
         ):
             raise invalid("Không đọc được workbook hoặc tệp vượt giới hạn kiểm tra.") from None
-        if dataset_id is None:
+        if dataset_ids is None:
             # Keep the derived records on the server until confirmation.
             checked = await reconcile_catalog(db, catalog, apply=False)
             return {
                 "steps": [{k: v for k, v in step.items() if k != "csv"} for step in steps],
                 "catalog": checked,
             }
+
+        if set(dataset_ids) != {step["import_type"] for step in steps} or len(
+            set(dataset_ids.values())
+        ) != len(steps):
+            raise invalid("Hãy chọn bộ tiếp nhận riêng cho từng bước trong workbook.")
 
         async with db.begin_nested():
             # The Gold writer uses the same lock, including for shared open admission periods.
@@ -293,11 +310,16 @@ async def preview_workbook(
                     status_code=409,
                     details={"issues": checked["conflicts"]},
                 )
-            _, dataset = await upload_target(
-                db, dataset_id, "CSV", str(user.get("sub", ""))[:100], allowed_domains=allowed
-            )
-            if dataset.domain != "academic":
-                raise invalid("Hãy chọn bộ dữ liệu tiếp nhận Đào tạo.")
+            for workflow, dataset_id in sorted(dataset_ids.items(), key=lambda pair: pair[1]):
+                _, dataset = await upload_target(
+                    db, dataset_id, "CSV", str(user.get("sub", ""))[:100], allowed_domains=allowed
+                )
+                if dataset.domain != "academic" or workflow not in (
+                    dataset.upload_import_types or []
+                ):
+                    raise invalid(
+                        f"Bộ dữ liệu được chọn không hỗ trợ bước {contract_for(ImportOptions(import_type=workflow), 'academic').label}."
+                    )
             checked = await reconcile_catalog(db, catalog, apply=True)
             if checked["conflicts"]:
                 raise AppException(
@@ -307,6 +329,9 @@ async def preview_workbook(
                     details={"issues": checked["conflicts"]},
                 )
         await db.commit()
-        return {"steps": steps, "catalog": checked}
+        return {
+            "steps": [{**step, "dataset_id": dataset_ids[step["import_type"]]} for step in steps],
+            "catalog": checked,
+        }
     finally:
         await file.close()

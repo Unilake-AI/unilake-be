@@ -108,14 +108,24 @@ Table department {
   status varchar(20) [not null, default: 'ACTIVE']
   created_at timestamp [not null, default: `now()` ]
 
-  Note: 'Khoa, Vien, Phong ban dung chung cho Academic va HR'
+  Note: 'Phong ban he thong phuc vu phan quyen va pham vi quan ly'
+}
+
+Table faculty {
+  faculty_id bigint [pk, increment]
+  faculty_code varchar(30) [unique, not null]
+  faculty_name varchar(200) [not null]
+  faculty_type varchar(50) [not null, default: 'Faculty']
+  status varchar(20) [not null, default: 'ACTIVE']
+  created_at timestamp [not null, default: `now()`]
 }
 
 Table major {
   major_id bigint [pk, increment]
   major_code varchar(30) [unique, not null]
   major_name varchar(200) [not null]
-  department_id bigint [not null, ref: > department.department_id]
+  department_id bigint [ref: > department.department_id, note: 'Lien ket lich su']
+  faculty_id bigint [ref: > faculty.faculty_id]
   status varchar(20) [not null, default: 'ACTIVE']
 }
 

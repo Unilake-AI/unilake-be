@@ -44,6 +44,13 @@ IMPORT_DIMENSIONS = {
     ),
     "import_academic_curriculum_v1": ("program_code", "version", "course_type"),
 }
+# The v2 entity names version these dimensions independently of archived v1 imports.
+FACULTY_IMPORT_DIMENSIONS = {
+    "import_academic_faculty_v2": ("status",),
+    "import_academic_major_v2": ("faculty_code", "status"),
+    "import_academic_cohort_class_v1": ("program_code", "year_label", "status"),
+    "import_academic_program_v1": ("major_code", "degree_level", "status"),
+}
 IMPORT_COUNTS = {
     "import_hr_employee_v1": {"distinct_employee_count": ("employee_code",)},
     "import_admissions_registration_v1": {
@@ -117,14 +124,19 @@ def aggregate(
         for metric, fields in (IMPORT_COUNTS.get(entity, {}) if business_imports else {}).items():
             if set(fields) <= set(table.column_names):
                 columns = ",".join(f'"{name}"' for name in fields)
-                value = connection.execute(
+                count = connection.execute(
                     f"SELECT count(*) FROM (SELECT DISTINCT {columns} FROM silver_input)"
-                ).fetchone()[0]
+                ).fetchone()
+                assert count is not None
+                value = count[0]
                 result.append(
                     {"entity": entity, "metric": metric, "dimensions": {}, "value": value}
                 )
         for field in DIMENSIONS[domain].get(
-            entity, IMPORT_DIMENSIONS.get(entity, ()) if business_imports else ()
+            entity,
+            (IMPORT_DIMENSIONS.get(entity) or FACULTY_IMPORT_DIMENSIONS.get(entity, ()))
+            if business_imports
+            else (),
         ):
             if field not in table.column_names:
                 continue

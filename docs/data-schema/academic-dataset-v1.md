@@ -26,6 +26,7 @@ Các file đi kèm:
 | Bảng | Vai trò | Thuộc dataset |
 |---|---|---|
 | `student` | Sinh viên | Academic |
+| `cohort_class` | Lớp sinh hoạt theo chương trình và khóa tuyển sinh. Có thể có cố vấn học tập | Academic |
 | `course` | Học phần | Academic |
 | `curriculum` | Chương trình khung (một phiên bản kế hoạch đào tạo của một chương trình) | Academic |
 | `curriculum_course` | Học phần trong chương trình khung: học kỳ gợi ý, loại, bắt buộc, tiên quyết | Academic |
@@ -39,6 +40,8 @@ Các file đi kèm:
 | `lecturer`, `employee` | Giảng viên | HR |
 
 Trong DB, `student` nằm trong nhóm màu Admissions. Tài liệu vẫn đặc tả `student` ở Academic theo proposal (Academic gồm Student); quan hệ với tuyển sinh thể hiện qua `student.admission_id`, `student.applicant_id`.
+
+Lớp sinh hoạt tham chiếu `program`, `admission_year` và `lecturer`. Ngành và khoa được xác định qua `program.major_id` và `major.faculty_id`. Khóa ngoại ghép kiểm tra lớp được gán cho sinh viên thuộc cùng chương trình và khóa tuyển sinh. Ô mã lớp trống khi nạp danh sách sinh viên giữ nguyên liên kết hiện có. Mã chương trình và khóa tuyển sinh có thể trùng giữa các lớp, nên hệ thống chỉ gán lớp khi có mã lớp sinh hoạt cụ thể.
 
 ## 2. Quy ước đặt tên
 

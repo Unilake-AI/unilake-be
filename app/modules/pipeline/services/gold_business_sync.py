@@ -24,6 +24,7 @@ from app.repositories.business_import_repo import (
     PREPARATION_ENTITIES,
     describe_import_plan,
     plan_import_records,
+    require_import_contract,
 )
 from app.repositories.gold_business_sync_repo import BusinessSyncBlockedError, sync_records
 
@@ -44,6 +45,7 @@ def _prepare(job: dict[str, Any], silver: MinioSilverStore, gold: MinioSilverSto
         or source.get("activation_allowed") is not True
     ):
         raise ValueError("GOLD_SYNC_SOURCE_INVALID")
+    source_binding = (source.get("business_import") or {}).get("source_binding")
     entities = {}
     total_bytes = 0
     total_rows = 0
@@ -81,9 +83,15 @@ def _prepare(job: dict[str, Any], silver: MinioSilverStore, gold: MinioSilverSto
         if not artifact.get("lineage") and artifact["rows"]:
             raise ValueError("GOLD_SYNC_SOURCE_EVIDENCE_REQUIRED")
         for batch in artifact.get("lineage", []):
+            provenance = batch.get("provenance") or {}
             if batch["key"]["domain_id"] != job["domain"] or str(
-                (batch.get("provenance") or {}).get("dataset_id")
+                provenance.get("dataset_id")
             ) != str(job["dataset_id"]):
+                raise ValueError("GOLD_SYNC_SOURCE_EVIDENCE_REQUIRED")
+            if source_binding is not None and any(
+                str(source_binding.get(key)) != str(provenance.get(key))
+                for key in ("dataset_id", "source_system_id", "data_source_id")
+            ):
                 raise ValueError("GOLD_SYNC_SOURCE_EVIDENCE_REQUIRED")
         output = gold.put(prefix + entity + "-" + checksum(data) + ".parquet", data)
         gold.get(output)
@@ -96,6 +104,8 @@ def _prepare(job: dict[str, Any], silver: MinioSilverStore, gold: MinioSilverSto
         "format": "unilake-gold-records-v1",
         "recipe_version": RECIPE,
         "gold_job_id": job["gold_job_id"],
+        "dataset_id": str(job["dataset_id"]),
+        "domain": job["domain"],
         "scope": job["scope"],
         "silver_snapshot_id": job["silver_snapshot_id"],
         "source_manifest": asdict(source_ref),
@@ -118,6 +128,8 @@ def _records(
         or manifest.get("gold_job_id") != job["gold_job_id"]
         or manifest.get("scope") != job["scope"]
         or manifest.get("silver_snapshot_id") != job["silver_snapshot_id"]
+        or manifest.get("dataset_id", str(job["dataset_id"])) != str(job["dataset_id"])
+        or manifest.get("domain", job["domain"]) != job["domain"]
     ):
         raise ValueError("GOLD_SYNC_MANIFEST_INVALID")
     payload = {}
@@ -194,7 +206,8 @@ def _actor(
         try:
             roles = actor_roles(conn, int(row[0]), lock=lock)
             if roles & DATA_WRITE_ROLES or any(
-                UPLOAD_STAFF_DOMAINS.get(role) == job["domain"] for role in roles
+                role in roles and domain == job["domain"]
+                for role, domain in UPLOAD_STAFF_DOMAINS.items()
             ):
                 return None
         except AdmissionRuleError:
@@ -219,9 +232,18 @@ def _prepare_import(
     try:
         with engine.begin() as conn:
             conn.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
+            require_import_contract(entity, job["domain"], prepare=True)
             namespace = str(records[0]["_source_system_id"])
             actor = _actor(conn, job, entity, namespace, lock=False)
-            planner = plan_import_records(conn, entity, records, actor=actor, lock_rows=False)
+            planner = plan_import_records(
+                conn,
+                entity,
+                records,
+                actor=actor,
+                lock_rows=False,
+                domain=job["domain"],
+                dataset_id=job["dataset_id"],
+            )
         buffer = BytesIO()
         with gzip.GzipFile(fileobj=buffer, mode="wb", mtime=0) as archive:
             archive.write((json.dumps(asdict(source_ref), sort_keys=True) + "\n").encode())
@@ -361,6 +383,7 @@ def run_once(engine: Engine) -> bool:
                         payload,
                         job["gold_job_id"],
                         domain=job["domain"],
+                        dataset_id=job["dataset_id"],
                         actor=actor,
                         expected_plan=expected_plan,
                     )

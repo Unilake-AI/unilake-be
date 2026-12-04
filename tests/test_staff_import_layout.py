@@ -167,3 +167,32 @@ def test_analysis_can_keep_one_alias_and_explicitly_ignore_the_other(client):
     response = client.post("/ingestion/imports/analyze", json=request)
     assert response.status_code == 200, response.text
     assert response.json()["field_mapping"]["full_name"] == "Họ Và Tên"
+
+
+def test_analyze_rejects_workflow_from_another_receiving_dataset(client, monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from app.repositories import staff_dataset_repo
+
+    monkeypatch.setattr(
+        staff_dataset_repo,
+        "get_dataset",
+        AsyncMock(
+            return_value=SimpleNamespace(
+                domain="academic", upload_import_types=["academic_student"]
+            )
+        ),
+    )
+    response = client.post(
+        "/ingestion/imports/analyze",
+        json={
+            "dataset_id": 14,
+            "domain": "academic",
+            "columns": ["student_code", "class_code"],
+            "options": {"import_type": "academic_enrollment"},
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "DATASET_WORKFLOW_MISMATCH"
