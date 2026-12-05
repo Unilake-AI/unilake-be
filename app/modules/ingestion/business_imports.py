@@ -101,6 +101,7 @@ class ImportField:
     minimum: int | None = None
     maximum: int | None = None
     additional_aliases: tuple[str, ...] = ()
+    header_v2_aliases: tuple[str, ...] = ()
 
     @property
     def input_aliases(self) -> tuple[str, ...]:
@@ -190,7 +191,9 @@ class ImportContract:
             "fields": [
                 {
                     "name": f.name,
-                    "aliases": f.input_aliases if include_validation else f.aliases,
+                    "aliases": (*f.input_aliases, *f.header_v2_aliases)
+                    if include_validation
+                    else f.aliases,
                     "kind": f.kind,
                     "private": f.private,
                     "accepted_values": (
@@ -272,7 +275,9 @@ REGISTRATION_KEYS = (APPLICANT_CODE, PROGRAM_CODE, YEAR, METHOD)
 STUDENT_CODE = F("student_code", ("Mã sinh viên", "Mã SV", "MSSV"))
 COHORT_CODE = F("cohort_code", ("Mã lớp sinh hoạt",))
 CLASS_CODE = F("class_code", ("Mã lớp học phần", "Mã lớp"))
-COURSE_CODE = F("course_code", ("Mã học phần", "Mã môn", "Mã môn học"))
+COURSE_CODE = F(
+    "course_code", ("Mã học phần", "Mã môn", "Mã môn học"), header_v2_aliases=("Mã HP",)
+)
 SEMESTER_CODE = F("semester_code", ("Mã học kỳ",))
 CLASS_REGISTRATION_KEYS = ("student_code", "class_code")
 ACADEMIC_RECORD_IMPORTS = frozenset(
@@ -580,7 +585,15 @@ CONTRACTS = {
                 COURSE_CODE,
                 F("course_name", ("Tên học phần", "Tên môn", "Tên môn học")),
                 F("credit_hours", ("Số tín chỉ", "Tín chỉ"), "integer"),
-                F("status", ("Trạng thái",)),
+                F(
+                    "status",
+                    ("Trạng thái",),
+                    validation_values={
+                        "dự thảo": "DRAFT",
+                        "đang hoạt động": "ACTIVE",
+                        "ngừng hoạt động": "RETIRED",
+                    },
+                ),
             ),
             ("course_code",),
             ("course",),
@@ -836,7 +849,9 @@ def issue_report_details(issues: list[dict[str, Any]]) -> dict[str, Any]:
         "issue_count": len(issues),
         "issue_groups": [
             {"code": code, "field": field, "count": counts[(code, field)]}
-            for code, field in dict.fromkeys((item["code"], item.get("field")) for item in issues[:200])
+            for code, field in dict.fromkeys(
+                (item["code"], item.get("field")) for item in issues[:200]
+            )
         ],
     }
 

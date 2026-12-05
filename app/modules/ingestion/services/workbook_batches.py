@@ -78,7 +78,13 @@ async def prepare_batch(
         if rows:
             configurations[target, workflow] = rows[0]
     steps = await run_io(
-        build_workbook_steps, file.file, parser, selections, configurations, use_default_order=False
+        build_workbook_steps,
+        file.file,
+        parser,
+        selections,
+        configurations,
+        use_default_order=False,
+        allowed_domains=upload_domains(user),
     )
     await inspect_dependencies(db, file.file, steps, configurations, namespaces)
     steps = dependency_order(steps)
@@ -94,6 +100,13 @@ async def prepare_batch(
     for step in steps:
         step.update(bindings[step["dataset_id"], step["import_type"]])
     return {
+        "kind": (
+            "single"
+            if len(selections) == 1
+            else "same"
+            if len({item.import_type for item in selections}) == 1
+            else "mixed"
+        ),
         "steps": steps,
         "source_sha256": sha,
         "plan_digest": fingerprint([file.filename, sha, steps]),

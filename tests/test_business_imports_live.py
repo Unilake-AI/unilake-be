@@ -8,12 +8,15 @@ import os
 from datetime import date
 from decimal import Decimal
 from io import BytesIO
+from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from sqlalchemy import text
 
 from app.core.config import settings
+from app.infra.minio.bronze import client as bronze_client
 from app.modules.pipeline.repositories.silver import SilverRepository
 from app.modules.pipeline.repositories.silver_storage import MinioSilverStore
 from app.modules.pipeline.services import gold_business_sync, gold_worker
@@ -97,6 +100,441 @@ def publish(system, job_id):
 def import_csv(system, kind, content):
     job = upload(system, content, filename=f"{kind}.csv", options={"import_type": kind})
     return publish(system, job)[2]
+
+
+def test_workbook_guide_and_blank_stay_in_bronze_only(automatic):
+    from uuid import uuid4
+
+    system = automatic
+    filename = "07_Sheet_huong_dan.xlsx"
+    content = (Path(__file__).parent / "fixtures" / "academic" / filename).read_bytes()
+    workflow = "academic_course"
+    with system["engine"].begin() as conn:
+        conn.execute(text("UPDATE app.dataset SET domain='academic' WHERE dataset_id=31"))
+
+    def request(method, path, **kwargs):
+        return asyncio.run(system["request"](method, path, **kwargs))
+
+    files = {"file": (filename, content)}
+    revision_response = request(
+        "PUT",
+        f"/ingestion/mapping/31/EXCEL/{workflow}",
+        json={"revision": 0, "reason": "Kiểm thử workbook"},
+    )
+    assert revision_response.status_code == 200, revision_response.text
+    revision = revision_response.json()["revision"]
+    path = "/ingestion/imports/workbook-plan"
+    discovery = request("POST", path, files=files, data={"dataset_id": 31})
+    assert discovery.status_code == 200, discovery.text
+    assert discovery.json()["summary"] == {
+        "recognized": 1,
+        "skipped": 2,
+        "requires_confirmation": 0,
+    }
+    assert discovery.json()["kind"] == "single"
+    selections = [
+        {"dataset_id": 31, "sheet": sheet["name"], "import_type": workflow}
+        for sheet in discovery.json()["sheets"]
+        if sheet["status"] == "recognized"
+    ]
+    assert [choice["sheet"] for choice in selections] == ["Học phần"]
+
+    for name in ("Hướng dẫn", "Sheet trống"):
+        bad = {**selections[0], "sheet": name}
+        rejected = request(
+            "POST", path, files=files, data={"selections": json.dumps([*selections, bad])}
+        )
+        assert rejected.status_code == 422, rejected.text
+        rejected_upload = request(
+            "POST",
+            "/ingestion/uploads",
+            files=files,
+            data={
+                "dataset_id": 31,
+                "import_options": json.dumps({"import_type": workflow}),
+                "parser_options": json.dumps({"sheet_name": name}),
+            },
+        )
+        assert rejected_upload.status_code == 422, rejected_upload.text
+    with system["engine"].connect() as conn:
+        assert conn.scalar(text("SELECT count(*) FROM app.ingestion_job")) == 0
+
+    data = {"selections": json.dumps(selections)}
+    plan = request("POST", path, files=files, data=data).json()
+    assert plan["can_confirm"], plan
+    assert plan["kind"] == "single"
+    batch_id = str(uuid4())
+    confirmation = request(
+        "POST",
+        path,
+        files=files,
+        data={
+            **data,
+            "batch_id": batch_id,
+            "plan_digest": plan["plan_digest"],
+        },
+    )
+    assert confirmation.status_code == 200, confirmation.text
+    (step,) = confirmation.json()["steps"]
+    job_id = step["job_id"]
+    system["ingestion"]()
+    profile, _, synced = publish(system, job_id)
+    assert synced["status"] == "SYNCED", synced
+    assert synced["result"]["entities"] == {"course": 12}
+    assert profile.business_import["workbook_batch"]["batch_id"] == batch_id
+    assert profile.business_import["mapping_revision"] == revision
+    assert profile.business_import["source_binding"]["sheet_names"] == ["Học phần"]
+    operations = synced["preparation"]["preview"]["operations"]
+    assert {location for item in operations for location in item["source_rows"]} == {
+        f"sheet:Học phần:row:{number}" for number in range(2, 14)
+    }
+    with system["engine"].connect() as conn:
+        evidence = conn.scalar(
+            text("SELECT bronze_output FROM app.ingestion_job WHERE ingestion_job_id=:job"),
+            {"job": job_id},
+        )
+    uri = urlsplit(evidence["uri"])
+    obj = bronze_client().get_object(
+        uri.netloc, uri.path.lstrip("/"), version_id=evidence["version_id"]
+    )
+    try:
+        assert obj.read() == content
+    finally:
+        obj.close()
+        obj.release_conn()
+
+
+def test_unrecognized_workbook_sheet_can_be_mapped_explicitly(automatic):
+    from tests.test_workbook_plan import workbook
+
+    system = automatic
+    filename = "custom-course.xlsx"
+    content = workbook(
+        [
+            (
+                "Chưa đặt tên",
+                (("Mã nội bộ", "Tên hiển thị", "Khối lượng"), ("HP-MANUAL", "Học phần QA", 3)),
+            ),
+            ("Thông tin", (("Ghi chú",), ("Cách đọc tệp",))),
+            ("Dữ liệu khác", (("Mã NV", "Là giảng viên"), ("NV001", True))),
+        ]
+    ).getvalue()
+    with system["engine"].begin() as conn:
+        conn.execute(
+            text("""
+            UPDATE app.dataset SET domain='academic',
+            owner_department_id=(SELECT department_id FROM app.department WHERE department_code='PDT')
+            WHERE dataset_id=31
+        """)
+        )
+    system["user"]["roles"] = ["ACADEMIC_STAFF"]
+    options = {
+        "import_type": "academic_course",
+        "field_mapping": {
+            "course_code": "Mã nội bộ",
+            "course_name": "Tên hiển thị",
+            "credit_hours": "Khối lượng",
+        },
+    }
+    files = {"file": (filename, content)}
+    discovery = asyncio.run(
+        system["request"](
+            "POST",
+            "/ingestion/imports/workbook-plan",
+            files=files,
+            data={"dataset_id": 31},
+        )
+    ).json()
+    assert [sheet["status"] for sheet in discovery["sheets"]] == [
+        "manual",
+        "skipped",
+        "forbidden_domain",
+    ]
+    for sheet_name in ("Dữ liệu khác", "Chưa đặt tên"):
+        response = asyncio.run(
+            system["request"](
+                "POST",
+                "/ingestion/uploads",
+                files=files,
+                data={
+                    "dataset_id": 31,
+                    "import_options": json.dumps(options),
+                    "parser_options": json.dumps({"sheet_name": sheet_name}),
+                },
+            )
+        )
+        assert response.status_code == (403 if sheet_name == "Dữ liệu khác" else 202), response.text
+    job_id = response.json()["ingestion_job_id"]
+    system["ingestion"]()
+    profile, _, synced = publish(system, job_id)
+    assert synced["status"] == "SYNCED", synced
+    assert synced["result"]["entities"] == {"course": 1}
+    assert profile.business_import["source_binding"]["sheet_names"] == ["Chưa đặt tên"]
+
+
+def test_course_alias_workbook_and_staff_header_approval(automatic):
+    system = automatic
+    filename = "06_Alias_va_cot_bo_sung.xlsx"
+    content = (Path(__file__).parent / "fixtures" / "academic" / filename).read_bytes()
+    workflow = "academic_course"
+    base = f"/ingestion/mapping/31/EXCEL/{workflow}"
+    with system["engine"].begin() as conn:
+        conn.execute(
+            text("""
+            UPDATE app.dataset SET domain='academic',
+                owner_department_id=(SELECT department_id FROM app.department WHERE department_code='PDT')
+            WHERE dataset_id=31
+        """)
+        )
+
+    def request(method, path, **kwargs):
+        return asyncio.run(system["request"](method, path, **kwargs))
+
+    def check(data, options):
+        result = request(
+            "POST",
+            "/ingestion/imports/file-layout",
+            data={"domain": "academic", "dataset_id": 31, "import_options": json.dumps(options)},
+            files={"file": (filename, data)},
+        )
+        assert result.status_code == 200, result.text
+        layout = result.json()
+        assert "sample" not in layout
+        return request(
+            "POST",
+            "/ingestion/imports/analyze",
+            json={
+                "domain": "academic",
+                "dataset_id": 31,
+                "source_type": "EXCEL",
+                "columns": layout["columns"],
+                "column_kinds": layout["column_kinds"],
+                "options": options,
+            },
+        )
+
+    options = {"import_type": workflow}
+    configured = request(
+        "PUT", base, json={"revision": 0, "reason": "Kiểm thử", "extensions": ["Ghi chú QA"]}
+    )
+    assert configured.status_code == 200, configured.text
+    first_revision = configured.json()["revision"]
+    system["user"]["roles"] = ["ACADEMIC_STAFF"]
+    verified = check(content, options)
+    assert verified.status_code == 200, verified.text
+    assert verified.json()["field_mapping"]["course_code"] == "Mã HP"
+    assert verified.json()["extensions"] == ["Ghi chú QA"]
+    assert set(verified.json()["bronze_only"]) == {"Mã khoa", "Khoa quản lý"}
+    old_job = upload(
+        system, content, filename=filename, options={**options, "mapping_revision": first_revision}
+    )
+
+    workbook = load_workbook(BytesIO(content))
+    workbook.active["A1"] = "Mã HP nội bộ"
+    changed = BytesIO()
+    workbook.save(changed)
+    workbook.close()
+    custom = changed.getvalue()
+    missing = check(custom, options)
+    assert missing.status_code == 422, missing.text
+    details = missing.json()["error"]["details"]
+    assert details["issues"][0]["field"] == "course_code"
+    assert details["suggestions"]["Mã HP nội bộ"][0]["field"] == "course_code"
+    blocked = request(
+        "POST",
+        "/ingestion/uploads",
+        data={"dataset_id": 31, "import_options": json.dumps(options)},
+        files={"file": (filename, custom)},
+    )
+    assert blocked.status_code == 422
+    assert blocked.json()["error"]["code"] == "IMPORT_COLUMN_REQUIRED"
+    supplied = {**options, "field_mapping": {"course_code": "Mã HP nội bộ"}}
+    confirmed = check(custom, supplied)
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["field_mapping"]["course_code"] == "Mã HP nội bộ"
+    assert confirmed.json()["extensions"] == ["Ghi chú QA"]
+    assert "Mã HP nội bộ" not in confirmed.json()["bronze_only"]
+
+    proposal = {
+        "kind": "HEADER",
+        "field": "course_code",
+        "target_value": "course_code",
+        "source_value": "Mã HP nội bộ",
+    }
+    submitted = request("POST", f"{base}/value-requests", json=proposal)
+    assert submitted.status_code == 201, submitted.text
+    assert check(custom, options).status_code == 422
+    request_id = submitted.json()["request_id"]
+    review = {"decision": "APPROVED", "reason": "Xác nhận tiêu đề của nguồn"}
+    review_path = f"{base}/value-requests/{request_id}"
+    assert request("PATCH", review_path, json=review).status_code == 403
+    system["user"]["roles"] = ["DATA_ADMIN"]
+    approved = request("PATCH", review_path, json=review)
+    assert approved.status_code == 200, approved.text
+    revision = approved.json()["revision"]
+    assert revision > first_revision
+    final = check(custom, options)
+    assert final.status_code == 200, final.text
+    assert final.json()["field_mapping"]["course_code"] == "Mã HP nội bộ"
+
+    profile, _, synced = publish(system, old_job)
+    assert synced["status"] == "SYNCED", synced
+    assert profile.business_import["mapping_revision"] == first_revision
+    assert profile.business_import["field_mapping"]["course_code"] == "Mã HP"
+    assert profile.business_import["extension_columns"] == ["Ghi chú QA"]
+    with system["engine"].connect() as conn:
+        evidence = conn.scalar(
+            text("SELECT bronze_output FROM app.ingestion_job WHERE ingestion_job_id=:id"),
+            {"id": old_job},
+        )
+    uri = urlsplit(evidence["uri"])
+    response = bronze_client().get_object(
+        uri.netloc, uri.path.lstrip("/"), version_id=evidence["version_id"]
+    )
+    try:
+        assert response.read() == content
+    finally:
+        response.close()
+        response.release_conn()
+
+
+@pytest.fixture
+def missing_admissions_program(automatic):
+    filename = "Negative_Thieu_chuong_trinh.xlsx"
+    content = (Path(__file__).parent / "fixtures" / "admissions" / "2026" / filename).read_bytes()
+    with automatic["engine"].begin() as conn:
+        conn.execute(text("UPDATE app.dataset SET domain='admissions' WHERE dataset_id=31"))
+        conn.execute(
+            text("""
+            INSERT INTO app.admission_year(year_label,start_date,end_date,status)
+            VALUES ('2026-2027','2026-01-01','2026-12-31','OPEN');
+            INSERT INTO app.admission_method(method_code,method_name,max_score)
+            VALUES ('QA-THPT','Điểm thi THPT',30)
+        """)
+        )
+        assert conn.scalar(text("SELECT count(*) FROM app.program")) == 0
+    return automatic, filename, content
+
+
+def test_registration_file_cannot_be_imported_as_method_catalog(missing_admissions_program):
+    system, filename, content = missing_admissions_program
+    with system["engine"].begin() as conn:
+        conn.execute(
+            text("""
+            UPDATE app.dataset SET upload_import_types='["admissions_method_catalog"]'::jsonb
+            WHERE dataset_id=31
+        """)
+        )
+    files = {"file": (filename, content)}
+    options = {"import_type": "admissions_method_catalog"}
+    preview = asyncio.run(
+        system["request"](
+            "POST",
+            "/ingestion/imports/file-layout",
+            files=files,
+            data={"domain": "admissions", "dataset_id": 31, "import_options": json.dumps(options)},
+        )
+    )
+    assert preview.status_code == 200, preview.text
+    assert preview.json()["reference_issues"][0]["suggested_workflow"] == "admissions_registration"
+
+    # A dataset with one configured workflow also selects it when the client omits options.
+    result = asyncio.run(
+        system["request"]("POST", "/ingestion/uploads", files=files, data={"dataset_id": 31})
+    )
+    assert result.status_code == 422, result.text
+    assert result.json()["error"]["code"] == "IMPORT_WORKFLOW_LAYOUT_MISMATCH"
+    with system["engine"].connect() as conn:
+        assert conn.scalar(text("SELECT count(*) FROM app.ingestion_job")) == 0
+
+    result = import_csv(
+        system, "admissions_method_catalog", "Mã phương thức,Thang điểm\nQA-THPT,40\n"
+    )
+    assert result["status"] == "SYNCED", result
+
+
+@pytest.mark.parametrize("mode", ["INSERT", "UPDATE", "UPSERT"])
+def test_registration_missing_program_is_blocked_in_every_write_mode(
+    missing_admissions_program, mode
+):
+    system, filename, content = missing_admissions_program
+    options = {"import_type": "admissions_registration", "write_mode": mode}
+    data = {"dataset_id": 31, "import_options": json.dumps(options)}
+    files = {"file": (filename, content)}
+    preview = asyncio.run(
+        system["request"](
+            "POST",
+            "/ingestion/imports/file-layout",
+            data={**data, "domain": "admissions"},
+            files=files,
+        )
+    )
+    assert preview.status_code == 200, preview.text
+    assert preview.json()["value_issues"] == []
+    (reference,) = preview.json()["reference_issues"]
+    assert reference["field"] == "program_code"
+    assert reference["column"] == "Mã chương trình"
+    assert reference["value"] == "QA-NOT-FOUND"
+    assert reference["locator"] == "sheet:Hồ sơ đăng ký:row:2"
+
+    blocked = asyncio.run(system["request"]("POST", "/ingestion/uploads", data=data, files=files))
+    assert blocked.status_code == 422, blocked.text
+    assert blocked.json()["error"]["code"] == "IMPORT_REFERENCE_VALIDATION_FAILED"
+    with system["engine"].connect() as conn:
+        assert conn.scalar(text("SELECT count(*) FROM app.ingestion_job")) == 0
+
+    if mode == "UPSERT":
+        job_id = upload(
+            system,
+            content,
+            filename=filename,
+            options={**options, "processing_mode": "bronze_only"},
+        )
+        status = asyncio.run(
+            system["request"]("GET", f"/ingestion/jobs/{job_id}/business-import")
+        ).json()
+        assert status["bronze_only"] is True
+        assert status["bronze_status"] == "SUCCESS"
+        with system["engine"].connect() as conn:
+            assert conn.scalar(text("SELECT count(*) FROM app.auto_pipeline_job")) == 0
+            evidence = conn.scalar(text("SELECT bronze_output FROM app.ingestion_job"))
+        uri = urlsplit(evidence["uri"])
+        assert (
+            bronze_client()
+            .stat_object(uri.netloc, uri.path.lstrip("/"), version_id=evidence["version_id"])
+            .size
+            > 0
+        )
+
+    # A valid reference at intake can disappear before the Gold transaction.
+    with system["engine"].begin() as conn:
+        conn.execute(
+            text("""
+            WITH major AS (
+                INSERT INTO app.major(major_code,major_name,department_id)
+                SELECT 'QA-MAJOR','QA',department_id FROM app.department WHERE department_code='PDT'
+                RETURNING major_id
+            )
+            INSERT INTO app.program(program_code,program_name,major_id,degree_level)
+            SELECT 'QA-VALID','QA',major_id,'BACHELOR' FROM major
+        """)
+        )
+    workbook = load_workbook(BytesIO(content))
+    workbook.active["F2"] = "QA-VALID"
+    valid = BytesIO()
+    workbook.save(valid)
+    workbook.close()
+    job_id = upload(system, valid.getvalue(), filename=filename, options=options)
+    with system["engine"].begin() as conn:
+        conn.execute(text("DELETE FROM app.program WHERE program_code='QA-VALID'"))
+    profile, _, blocked = publish(system, job_id)
+    assert profile.business_import["field_mapping"]["program_code"] == "Mã chương trình"
+    assert blocked["status"] == "BLOCKED", blocked
+    assert blocked["error_code"] == "IMPORT_REFERENCE_MISSING"
+    assert blocked["error_report"]["issues"][0]["field"] == "program_code"
+    with system["engine"].connect() as conn:
+        for table in ("program", "applicant", "admission", "business_import_change"):
+            assert conn.scalar(text(f"SELECT count(*) FROM app.{table}")) == 0
 
 
 def test_position_value_mapping_request_approval_and_recheck(automatic):

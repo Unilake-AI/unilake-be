@@ -21,7 +21,11 @@ from app.modules.ingestion.business_imports import (
     value_labels,
 )
 from app.modules.ingestion.mapping_engine import resolve, selected_configuration
-from app.modules.ingestion.reference_lookup import reference_fields, resolve_codes
+from app.modules.ingestion.reference_lookup import (
+    reference_fields,
+    reference_workflow_mismatch,
+    resolve_codes,
+)
 from app.modules.ingestion.services.reference_scan import scan_reference_rows
 from app.modules.ingestion.services.write_requirements import missing_create_values
 from app.repositories.business_identity import IDENTITIES, MODELS, canonical
@@ -82,10 +86,21 @@ async def scan_import_issues(
     on_row: Callable[[dict[str, Any], str], None] | None = None,
     on_match: Callable[[str], None] | None = None,
     on_issue: Callable[[dict[str, Any]], None] | None = None,
+    require_layout: bool = False,
 ) -> list[dict[str, Any]]:
     resolved = resolve(
         contract, layout.columns, options, selected_configuration(revision, layout.columns)
     )
+    if require_layout:
+        missing = [item for item in resolved.issues if item["code"] == "IMPORT_COLUMN_REQUIRED"]
+        if missing:
+            return missing
+    mismatch = reference_workflow_mismatch(contract, layout.columns, resolved.mapping)
+    if mismatch is not None:
+        if on_issue is not None:
+            on_issue(mismatch)
+            return []
+        return [mismatch]
     blocked = {item["field"] for item in resolved.issues}
     mapping = {field: column for field, column in resolved.mapping.items() if field not in blocked}
     field_definitions = {field.name: field for field in contract.fields}

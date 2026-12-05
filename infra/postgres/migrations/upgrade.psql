@@ -171,6 +171,9 @@ INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_value_mappin
 \ir 20261204_workbook_batches.sql
 INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_workbook_batches.sql') ON CONFLICT DO NOTHING;
 
+\ir 20261205_column_mapping_requests.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261205_column_mapping_requests.sql') ON CONFLICT DO NOTHING;
+
 DO $$
 DECLARE relation_name text;
 BEGIN
