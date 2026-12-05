@@ -23,6 +23,9 @@ from app.modules.ingestion.mapping_engine import (
     selected_configuration as selected_configuration,
 )
 from app.modules.ingestion.reference_lookup import reference_fields as reference_fields
+from app.modules.ingestion.reference_lookup import (
+    reference_workflow_mismatch as reference_workflow_mismatch,
+)
 from app.modules.ingestion.reference_lookup import resolve_codes as resolve_codes
 from app.modules.ingestion.schemas import UploadFileLayout as UploadFileLayout
 from app.modules.ingestion.services.reference_preview import (

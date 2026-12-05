@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import date
 
 import pytest
@@ -84,6 +85,25 @@ def employee(**changes):
 
 def count(connection, entity):
     return connection.execute(select(func.count()).select_from(MODELS[entity])).scalar_one()
+
+
+def test_gold_blocks_older_catalog_artifact_with_registration_headers(engine):
+    kind = "admissions_method_catalog"
+    entity = CONTRACTS[kind].entity
+    (record,) = payload(kind, [{"method_code": "THPT"}])[entity]
+    encoded = json.loads(record["_business_import_row"])
+    encoded["contract"]["field_mapping"] = {"method_code": "Mã phương thức"}
+    encoded["contract"]["columns"] = [
+        "Mã thí sinh",
+        "Mã chương trình",
+        "Năm tuyển sinh",
+        "Mã phương thức",
+    ]
+    record["_business_import_row"] = packed(encoded)
+    with engine.begin() as conn:
+        with pytest.raises(ImportBlockedError, match="IMPORT_WORKFLOW_LAYOUT_MISMATCH"):
+            plan_import_records(conn, entity, [record], lock_rows=False)
+        assert count(conn, "admission_method") == 0
 
 
 def test_plan_employee_is_read_only_and_rejects_changes_after_preview(engine):

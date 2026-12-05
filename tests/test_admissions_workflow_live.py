@@ -16,7 +16,7 @@ from sqlalchemy.pool import NullPool
 
 from app.dependencies import get_db
 from app.modules.admissions.router import router
-from app.modules.pipeline.services import gold_business_sync, gold_worker, silver_worker
+from app.modules.pipeline.services import gold_business_sync, gold_worker
 from tests.test_auto_pipeline_live import system as system
 from tests.test_default_silver_live import automatic as automatic
 from tests.test_default_silver_live import process
@@ -416,16 +416,18 @@ def test_missing_revision_is_reported_before_database_sync(workflow):
             files={"file": ("no-revision.csv", content.encode())},
         )
     )
-    assert response.status_code == 202
-    system["ingestion"]()
-    assert silver_worker.run_once(system["engine"], "missing-revision-test")
+    assert response.status_code == 422, response.text
+    error = response.json()["error"]
+    assert error["code"] == "IMPORT_COLUMN_REQUIRED"
+    assert any(e["field"] == "expected_revision" for e in error["details"]["issues"])
     with system["engine"].connect() as conn:
-        row = conn.execute(
-            text("SELECT status,result FROM app.auto_pipeline_job WHERE ingestion_job_id=:id"),
-            {"id": response.json()["ingestion_job_id"]},
-        ).one()
-        assert row[0] == "FAILED"
-        assert any(e["field"] == "expected_revision" for e in row[1]["error_report"]["issues"])
+        assert (
+            conn.scalar(
+                text("SELECT count(*) FROM app.ingestion_job WHERE source_table='no-revision.csv'")
+            )
+            == 0
+        )
+        assert conn.scalar(text("SELECT revision FROM app.admission")) == 1
 
 
 def test_scoreless_method_and_staff_cannot_change_a_final_result(workflow):

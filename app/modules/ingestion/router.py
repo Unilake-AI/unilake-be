@@ -386,18 +386,21 @@ async def import_workbook_plan(
         if batch_id is not None or plan_digest is not None:
             raise invalid_workbook_plan("Cần danh sách sheet đã chọn.")
         contracts = [c for c in CONTRACTS.values() if allowed is None or c.domain in allowed]
+        other_contracts = []
         configured = {}
         destination_revisions = None
         if dataset_id is not None:
             dataset = await get_dataset(db, dataset_id, allowed)
             if dataset is None:
                 raise invalid_workbook_plan("Bộ dữ liệu tiếp nhận không khả dụng.")
-            contracts = [
+            scoped_contracts = [
                 c
                 for c in contracts
                 if c.domain == dataset.domain
                 and (dataset.upload_import_types is None or c.name in dataset.upload_import_types)
             ]
+            other_contracts = [c for c in contracts if c not in scoped_contracts]
+            contracts = scoped_contracts
             for contract in contracts:
                 if contract.enabled:
                     scope, _ = await destination_scope(
@@ -424,6 +427,7 @@ async def import_workbook_plan(
             [c for c in CONTRACTS.values() if c.domain not in allowed]
             if allowed is not None
             else None,
+            other_contracts,
         )
     finally:
         await file.close()
@@ -525,6 +529,7 @@ async def analyze_import_layout(request: ImportLayoutRequest, user: User, db: DB
             "Cần bổ sung hoặc xác nhận ánh xạ", code=str(exc), status_code=422, details=exc.report()
         ) from None
     from app.modules.ingestion.mapping_engine import resolve
+    from app.modules.ingestion.reference_lookup import reference_workflow_mismatch
     from app.modules.ingestion.services.dataset_policy import require_upload_workflow
     from app.modules.ingestion.services.mapping_configuration import selected_configuration
     from app.repositories.import_mapping_repo import MappingScope, revisions
@@ -541,6 +546,29 @@ async def analyze_import_layout(request: ImportLayoutRequest, user: User, db: DB
         contract, request.columns, request.options.intake_defaults(), config, request.column_kinds
     )
     mapping, errors = layout.mapping, layout.issues
+    if request.options.processing_mode == "business":
+        supplied = (
+            mapping.keys() | request.options.context.keys() | dict(contract.fixed_values).keys()
+        )
+        errors.extend(
+            {"code": "IMPORT_COLUMN_REQUIRED", "field": field}
+            for field in contract.required_on_intake
+            if field not in supplied and not any(item.get("field") == field for item in errors)
+        )
+    if request.options.processing_mode == "business":
+        mismatch = reference_workflow_mismatch(contract, request.columns, mapping)
+        if mismatch is not None:
+            report = ImportValidationError([mismatch]).report()
+            raise AppException(
+                "Cấu trúc tệp phù hợp với một công việc nghiệp vụ khác.",
+                code=report["code"],
+                status_code=422,
+                details={
+                    **report,
+                    "field_mapping": mapping,
+                    "suggested_workflow": mismatch["suggested_workflow_label"],
+                },
+            )
     if errors or layout.bronze_only:
         matches = [
             other.label
@@ -566,6 +594,7 @@ async def analyze_import_layout(request: ImportLayoutRequest, user: User, db: DB
                     **report,
                     "field_mapping": mapping,
                     "suggestions": layout.suggestions,
+                    "mapping_revision": config.get("revision"),
                     "extensions": layout.extensions,
                     "bronze_only": layout.bronze_only,
                     "suggested_workflow": matches[0] if len(matches) == 1 else None,

@@ -21,6 +21,7 @@ from app.modules.ingestion.business_imports import (
 from app.modules.ingestion.mapping_engine import layout_key, normalized_name, resolve
 from app.modules.ingestion.readers.contract import ReadRequest
 from app.modules.ingestion.readers.excel_reader import ExcelReader
+from app.modules.ingestion.reference_lookup import reference_workflow_mismatch
 from app.modules.ingestion.services.mapping_configuration import selected_configuration
 from app.modules.ingestion.services.upload_layout import read_upload_layout
 from app.modules.ingestion.services.uploads import parse_options
@@ -39,6 +40,76 @@ WORKFLOWS = [
         ("TS001", "CNTT", "2026", "THPT"),
     ),
 ]
+
+
+def test_course_header_alias_preserves_legacy_layout_and_checks_duplicates():
+    contract = CONTRACTS["academic_course"]
+    options = ImportOptions(import_type=contract.name).intake_defaults()
+    headers = ["Mã học phần", "Mã HP", "Tên môn học", "Tín chỉ"]
+    legacy = resolve(contract, headers, options, header_version=1)
+    assert not legacy.issues
+    assert legacy.mapping["course_code"] == "Mã học phần"
+    assert legacy.bronze_only == ["Mã HP"]
+    current = resolve(contract, headers, options)
+    assert any(item["code"] == "IMPORT_MAPPING_AMBIGUOUS" for item in current.issues)
+    assert resolve(contract, headers[1:], options).mapping["course_code"] == "Mã HP"
+
+
+def test_abbreviations_and_sample_types_suggest_without_binding():
+    contract = CONTRACTS["academic_program"]
+    options = ImportOptions(import_type=contract.name).intake_defaults()
+    columns = ["Mã CT", "Tên chương trình", "Mã ngành", "Trình độ"]
+    text_codes = resolve(contract, columns, options, column_kinds={"Mã CT": "identifier"})
+    numeric_codes = resolve(contract, columns, options, column_kinds={"Mã CT": "integer"})
+    assert "program_code" not in text_codes.mapping
+    assert text_codes.issues[0] == {"code": "IMPORT_COLUMN_REQUIRED", "field": "program_code"}
+    assert text_codes.suggestions["Mã CT"][0]["field"] == "program_code"
+    assert (
+        text_codes.suggestions["Mã CT"][0]["score"] > numeric_codes.suggestions["Mã CT"][0]["score"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("selected", "columns", "expected"),
+    [
+        (
+            "hr_position_catalog",
+            ["Mã phân công", "Mã NV", "Mã phòng ban", "Mã chức vụ"],
+            "hr_assignment",
+        ),
+        (
+            "hr_qualification_catalog",
+            ["Mã NV", "Tên bằng cấp"],
+            "hr_qualification",
+        ),
+        (
+            "academic_course",
+            ["Mã lớp", "Mã học phần", "Mã học kỳ"],
+            "academic_class",
+        ),
+        (
+            "admissions_method_catalog",
+            [
+                "Mã thí sinh",
+                "Mã chương trình",
+                "Năm tuyển sinh",
+                "Mã phương thức",
+                "Phiên bản hiện tại",
+                "Kết quả xét tuyển",
+            ],
+            "admissions_results",
+        ),
+    ],
+)
+def test_catalog_mapping_cannot_hide_another_workflows_reference(selected, columns, expected):
+    contract = CONTRACTS[selected]
+    options = ImportOptions(import_type=selected).intake_defaults()
+    configuration = {"extensions": [normalized_name(column) for column in columns]}
+    layout = resolve(contract, columns, options, configuration)
+    mismatch = reference_workflow_mismatch(contract, columns, layout.mapping)
+    assert mismatch is not None
+    assert mismatch["suggested_workflow"] == expected
+    assert mismatch["column"] in layout.extensions
 
 
 def test_missing_enrollment_status_history_counts_all_rows_with_bounded_details():

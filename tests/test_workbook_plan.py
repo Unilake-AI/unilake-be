@@ -12,6 +12,7 @@ from app.modules.ingestion.services.dataset_policy import workflow_target_availa
 from app.modules.ingestion.services.workbook_plan import (
     WorkbookSelection,
     build_workbook_steps,
+    discover_workbook,
     prioritize_workbook_steps,
 )
 from app.repositories import import_mapping_repo
@@ -105,9 +106,144 @@ def test_discovery_preserves_unmatched_and_ambiguous_sheets(client):
     first, guide, unavailable = result["sheets"]
     assert first["status"] == "confirm"
     assert {"admissions_registration", "admissions_results"} <= set(first["candidates"])
-    assert guide["status"] == "unsupported"
+    assert guide["status"] == "skipped"
+    assert guide["reason"] == "documentation"
     assert unavailable["unsupported_workflows"] == []
     assert result["groups"] == []
+
+
+@pytest.mark.parametrize(
+    ("sheets", "kind", "statuses", "groups"),
+    [
+        ([("Khoa", FACULTY), ("Bảng 9", ())], "single", ["recognized", "skipped"], []),
+        (
+            [("Khoa", FACULTY), ("Thông tin", (("Nội dung",), ("Cách sử dụng biểu mẫu",)))],
+            "single",
+            ["recognized", "skipped"],
+            [],
+        ),
+        (
+            [("A", FACULTY), ("B", FACULTY), ("C", (("Ghi chú",), ("Nguồn của tệp",)))],
+            "same",
+            ["recognized", "recognized", "skipped"],
+            [["A", "B"]],
+        ),
+        (
+            [("Khoa", FACULTY), ("Nhân sự", HR), ("A", ())],
+            "mixed",
+            ["recognized", "recognized", "skipped"],
+            [],
+        ),
+        (
+            [("Hướng dẫn", (("Mã nội bộ", "Tên hiển thị"), ("HP001", "Lập trình")))],
+            "needs_review",
+            ["manual"],
+            [],
+        ),
+        (
+            [("Khoa", ()), ("Số liệu", (("Chỉ tiêu", "Số lượng"), ("Tổng", 12)))],
+            "none",
+            ["skipped", "skipped"],
+            [],
+        ),
+    ],
+)
+def test_classifies_only_business_sheets(client, sheets, kind, statuses, groups):
+    response = client.post(
+        "/ingestion/imports/workbook-plan",
+        files={"file": ("classification.xlsx", workbook(sheets).getvalue())},
+    )
+    assert response.status_code == 200, response.text
+    report = response.json()
+    assert report["kind"] == kind
+    assert report["groups"] == groups
+    assert [sheet["status"] for sheet in report["sheets"]] == statuses
+    assert report["summary"] == {
+        "recognized": statuses.count("recognized"),
+        "skipped": statuses.count("skipped"),
+        "requires_confirmation": statuses.count("manual"),
+    }
+
+
+def test_foreign_sheet_does_not_change_business_workbook_kind(client):
+    client.app.dependency_overrides[get_current_user] = lambda: {
+        "sub": "1",
+        "roles": ["ACADEMIC_STAFF"],
+    }
+    source = workbook([("A", FACULTY), ("B", HR), ("C", ())])
+    response = client.post(
+        "/ingestion/imports/workbook-plan", files={"file": ("scoped.xlsx", source.getvalue())}
+    )
+    assert response.status_code == 200
+    report = response.json()
+    assert report["kind"] == "single"
+    assert [sheet["status"] for sheet in report["sheets"]] == [
+        "recognized",
+        "forbidden_domain",
+        "skipped",
+    ]
+
+
+def test_scoped_discovery_does_not_default_to_an_incomplete_catalog_match():
+    source = workbook(
+        [
+            (
+                "Bảng một",
+                (
+                    ("Mã học phần", "Tên học phần", "Số tín chỉ", "Mã khoa"),
+                    ("HP01", "QA", 3, "CNTT"),
+                ),
+            ),
+        ]
+    )
+    report = discover_workbook(
+        source,
+        {"header_row": 1, "skip_rows": 0},
+        [CONTRACTS["academic_faculty"]],
+        {},
+        other_contracts=[CONTRACTS["academic_course"]],
+    )
+    assert report["kind"] == "none"
+    assert report["sheets"][0]["reason"] == "incompatible_destination"
+
+
+def test_course_sheets_with_reordered_headers_use_the_same_workflow(client):
+    headers = ("Mã học phần", "Tên học phần", "Số tín chỉ", "Mã khoa", "Khoa quản lý", "Trạng thái")
+    first = ("HP01", "Nhập môn lập trình", 3, "CNTT", "Khoa Công nghệ thông tin", "Đang hoạt động")
+    second = ("HP02", "Quản trị học", 3, "KTQT", "Khoa Kinh tế và Quản trị", "Đang hoạt động")
+    source = workbook([("Nhóm A", (headers, first)), ("Nhóm B", (headers[::-1], second[::-1]))])
+    response = client.post(
+        "/ingestion/imports/workbook-plan",
+        files={"file": ("doi-thu-tu-cot.xlsx", source.getvalue())},
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["kind"] == "same"
+    assert result["groups"] == [["Nhóm A", "Nhóm B"]]
+    assert [(sheet["status"], sheet["candidates"]) for sheet in result["sheets"]] == [
+        ("recognized", ["academic_course"]),
+        ("recognized", ["academic_course"]),
+    ]
+
+
+def test_registration_discovery_does_not_propose_catalogs_used_as_references(client):
+    headers = (
+        "Mã thí sinh",
+        "Họ và tên",
+        "Mã chương trình",
+        "Năm tuyển sinh",
+        "Mã phương thức",
+        "Trạng thái đăng ký",
+    )
+    row = ("TS01", "Thí sinh QA", "CNTT", "2026", "THPT", "APPLIED")
+    response = client.post(
+        "/ingestion/imports/workbook-plan",
+        files={"file": ("dang-ky.xlsx", workbook([("Đăng ký", (headers, row))]).getvalue())},
+    )
+    assert response.status_code == 200, response.text
+    (sheet,) = response.json()["sheets"]
+    assert sheet["status"] == "recognized"
+    assert sheet["candidates"] == ["admissions_registration"]
 
 
 def test_discovery_uses_destination_alias_before_dataset_selection(client, workbook_profiles):

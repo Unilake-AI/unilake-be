@@ -292,6 +292,27 @@ async def receive_upload(
                 from app.modules.ingestion.services.reference_preview import scan_import_issues
                 from app.modules.ingestion.services.upload_layout import read_upload_layout
 
+                if (
+                    source_type == "EXCEL"
+                    and import_selection.processing_mode == "business"
+                    and workbook_batch is None
+                ):
+                    from app.modules.ingestion.services.workbook_sheets import (
+                        validate_upload_sheets,
+                    )
+
+                    with path.open("rb") as stream:
+                        chosen = await run_io(
+                            validate_upload_sheets,
+                            stream,
+                            options,
+                            contract,
+                            import_selection,
+                            mapping_revision,
+                            allowed_domains,
+                        )
+                    if chosen is not None:
+                        options["sheet_name"] = chosen
                 with path.open("rb") as stream:
                     layout = await run_io(
                         read_upload_layout,
@@ -317,8 +338,23 @@ async def receive_upload(
                             source_type=source_type,
                             parser=options,
                             source_system_id=source.source_system_id,
+                            require_layout=True,
                         )
                     if issues:
+                        if issues[0]["code"] == "IMPORT_COLUMN_REQUIRED":
+                            raise AppException(
+                                "Cần xác nhận ánh xạ cho các trường bắt buộc.",
+                                code=issues[0]["code"],
+                                status_code=422,
+                                details=ImportValidationError(issues).report(),
+                            )
+                        if issues[0]["code"] == "IMPORT_WORKFLOW_LAYOUT_MISMATCH":
+                            raise AppException(
+                                "Cấu trúc tệp phù hợp với một công việc nghiệp vụ khác.",
+                                code=issues[0]["code"],
+                                status_code=422,
+                                details=ImportValidationError(issues).report(),
+                            )
                         raise AppException(
                             "Cần xử lý giá trị chưa hợp lệ trước khi đồng bộ nghiệp vụ.",
                             code=(
@@ -362,6 +398,7 @@ async def receive_upload(
             if import_selection.processing_mode == "bronze_only":
                 reference["bronze_only"] = True
             reference["business_import"] = import_selection.metadata()
+            reference["import_header_version"] = 2
             reference["import_source_binding_version"] = 1
             reference["business_import_contract_fingerprint"] = contract_fingerprint
             if mapping_revision:

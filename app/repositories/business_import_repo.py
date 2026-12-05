@@ -51,7 +51,11 @@ from app.modules.ingestion.business_imports import (
     packed,
     supported_contract_fingerprints,
 )
-from app.modules.ingestion.reference_lookup import reference_fields, resolve_codes
+from app.modules.ingestion.reference_lookup import (
+    reference_fields,
+    reference_workflow_mismatch,
+    resolve_codes,
+)
 from app.repositories.business_identity import (
     IDENTITIES,
     MODELS,
@@ -1349,11 +1353,17 @@ def plan_import_records(
                 raise ValueError("IMPORT_EVIDENCE_INVALID")
             signature = identity
             if planner is None:
+                mapping = evidence["field_mapping"]
+                if "columns" in evidence:
+                    mismatch = reference_workflow_mismatch(contract, evidence["columns"], mapping)
+                    if mismatch is not None:
+                        errors.append(mismatch)
+                        break
                 planner = Planner(
                     connection,
                     namespace,
                     options,
-                    evidence["field_mapping"],
+                    mapping,
                     actor,
                     lock_rows=lock_rows,
                 )

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -18,6 +19,10 @@ class FieldDefinition(Protocol):
     def aliases(self) -> tuple[str, ...]: ...
     @property
     def kind(self) -> str: ...
+    @property
+    def input_aliases(self) -> tuple[str, ...]: ...
+    @property
+    def header_v2_aliases(self) -> tuple[str, ...]: ...
 
 
 class ContractDefinition(Protocol):
@@ -57,12 +62,24 @@ def layout_key(columns: list[str]) -> list[str]:
     return sorted(normalized_name(column) for column in columns)
 
 
+def abbreviations(value: str) -> set[str]:
+    words = [normalized_name(word) for word in re.findall(r"[^\W_]+", value)]
+    if len(words) < 2:
+        return set()
+    return {
+        "".join(word[0] for word in words),
+        words[0] + "".join(word[0] for word in words[1:]),
+    }
+
+
 def resolve(
     contract: ContractDefinition,
     columns: list[str],
     options: MappingOptions,
     configuration: dict[str, Any] | None = None,
     column_kinds: dict[str, str] | None = None,
+    *,
+    header_version: int = 2,
 ) -> Layout:
     config = configuration or {}
     result = Layout()
@@ -109,7 +126,13 @@ def resolve(
     levels = (
         {target: {normalized_name(target)} for target in fields},
         {
-            target: {normalized_name(alias) for alias in item.input_aliases}
+            target: {
+                normalized_name(alias)
+                for alias in (
+                    *item.input_aliases,
+                    *(item.header_v2_aliases if header_version >= 2 else ()),
+                )
+            }
             | {key for key, value in configured.items() if value == target}
             for target, item in fields.items()
         },
@@ -169,6 +192,10 @@ def resolve(
             else:
                 report("IMPORT_COLUMN_REQUIRED", target)
 
+    labels_by_field = {
+        target: (target, *item.input_aliases, *contract.synonyms_for(target))
+        for target, item in fields.items()
+    }
     covered = ignored | set(result.mapping.values())
     for column in columns:
         if column in covered:
@@ -179,12 +206,21 @@ def resolve(
         for target, item in fields.items():
             if target in result.mapping:
                 continue
+            keys = {choice for level in levels for choice in level[target]}
             score = max(
-                SequenceMatcher(None, key, choice, autojunk=False).ratio()
-                for choice in (normalized_name(target), *(normalized_name(a) for a in item.aliases))
+                SequenceMatcher(None, key, choice, autojunk=False).ratio() for choice in keys
             )
-            if kind and kind != item.kind and (kind, item.kind) != ("integer", "decimal"):
+            if any(key in abbreviations(label) for label in labels_by_field[target]):
+                score = max(score, 0.9)
+            sample_kind = "string" if kind == "identifier" else kind
+            if (
+                sample_kind
+                and sample_kind != item.kind
+                and (sample_kind, item.kind) != ("integer", "decimal")
+            ):
                 score *= 0.7
+            elif kind == "identifier" and item.kind == "string" and target.endswith("_code"):
+                score = min(score + 0.08, 1.0)
             if score >= 0.58:
                 candidates_with_scores.append({"field": target, "score": round(score, 3)})
         if candidates_with_scores:

@@ -3,31 +3,37 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from contextlib import closing
 from time import monotonic
 from typing import TYPE_CHECKING, Any, Literal
-from xml.etree.ElementTree import ParseError
-from zipfile import BadZipFile
 
-from openpyxl import load_workbook
-from openpyxl.utils.exceptions import InvalidFileException
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.modules.ingestion.business_imports import CONTRACTS, ImportOptions
-from app.modules.ingestion.mapping_engine import layout_key, resolve, selected_configuration
+from app.modules.ingestion.mapping_engine import (
+    layout_key,
+)
 from app.modules.ingestion.reference_lookup import reference_fields
-from app.modules.ingestion.services.dataset_policy import workflow_target_available
-from app.modules.ingestion.services.input_validator import InputValidationError, check_excel_size
-from app.modules.ingestion.services.upload_layout import read_upload_layout, sheet_layout
+from app.modules.ingestion.services.upload_layout import read_upload_layout
+from app.modules.ingestion.services.workbook_sheets import (
+    MAX_SHEETS as MAX_SHEETS,
+)
+from app.modules.ingestion.services.workbook_sheets import (
+    SheetInspection,
+    documentation_sheet,
+    recognized_contracts,
+    require_business_sheet,
+    workbook_sheets,
+)
+from app.modules.ingestion.services.workbook_sheets import (
+    invalid_workbook_plan as invalid_workbook_plan,
+)
 
 if TYPE_CHECKING:
     from typing import BinaryIO
 
     from app.modules.ingestion.business_imports import ImportContract
-
-MAX_SHEETS = 50
 
 
 class WorkbookSelection(BaseModel):
@@ -39,78 +45,6 @@ class WorkbookSelection(BaseModel):
     write_mode: Literal["INSERT", "UPDATE", "UPSERT"] | None = None
 
 
-def invalid_workbook_plan(message: str) -> AppException:
-    return AppException(message, code="IMPORT_WORKBOOK_PLAN_INVALID", status_code=422)
-
-
-def workbook_sheets(stream: BinaryIO, parser: dict[str, Any]) -> dict[str, list[str]]:
-    size = stream.seek(0, 2)
-    stream.seek(0)
-    if not 0 < size <= settings.upload_max_bytes:
-        raise invalid_workbook_plan("Tệp rỗng hoặc vượt dung lượng cho phép.")
-    deadline = monotonic() + settings.upload_timeout_seconds
-
-    def check_budget() -> None:
-        if monotonic() > deadline:
-            raise AppException(
-                "Tệp vượt thời gian kiểm tra.", code="RESOURCE_LIMIT_EXCEEDED", status_code=422
-            )
-
-    try:
-        check_excel_size(stream, settings.upload_max_expanded_bytes)
-        with closing(load_workbook(stream, read_only=True, data_only=False)) as workbook:
-            if len(workbook.worksheets) > MAX_SHEETS:
-                raise invalid_workbook_plan(f"Tệp có quá {MAX_SHEETS} sheet.")
-            headers = {}
-            for sheet in workbook.worksheets:
-                check_budget()
-                if sheet.sheet_state != "visible":
-                    headers[sheet.title] = []
-                    continue
-                try:
-                    columns, sample, _ = sheet_layout(sheet, parser, check_budget)
-                except AppException as exc:
-                    if exc.code != "UPLOAD_HEADER_CELL_INVALID":
-                        raise
-                    columns, sample = [], []
-                keys = layout_key(columns)
-                headers[sheet.title] = (
-                    columns if sample and keys and all(keys) and len(set(keys)) == len(keys) else []
-                )
-            return headers
-    except (BadZipFile, InputValidationError, InvalidFileException, OSError, ParseError):
-        raise invalid_workbook_plan("Không đọc được cấu trúc workbook.") from None
-
-
-def recognized_contracts(
-    columns: list[str],
-    contracts: list[ImportContract],
-    revisions: dict[str, dict[str, Any]],
-    destination_revisions: dict[str, list[dict[str, Any]]] | None = None,
-) -> tuple[list[ImportContract], list[ImportContract]]:
-    matched, unsupported = [], []
-    if not columns:
-        return matched, unsupported
-    for contract in contracts:
-        options = ImportOptions(import_type=contract.name, unmapped_policy="bronze")
-        configurations = [revisions.get(contract.name)]
-        if destination_revisions:
-            configurations.extend(destination_revisions.get(contract.name, []))
-        # Similarity only suggests mappings. It never identifies a worksheet's workflow.
-        if any(
-            set(contract.anchors)
-            <= resolve(
-                contract, columns, options, selected_configuration(revision, columns)
-            ).mapping.keys()
-            for revision in configurations
-        ):
-            target = (
-                matched if contract.enabled and workflow_target_available(contract) else unsupported
-            )
-            target.append(contract)
-    return matched, unsupported
-
-
 def discover_workbook(
     stream: BinaryIO,
     parser: dict[str, Any],
@@ -119,16 +53,20 @@ def discover_workbook(
     destination_revisions: dict[str, list[dict[str, Any]]] | None = None,
     source_type: str = "EXCEL",
     blocked_contracts: list[ImportContract] | None = None,
+    other_contracts: list[ImportContract] | None = None,
 ) -> dict[str, Any]:
     sheets = []
-    headers = (
+    in_scope = {contract.name for contract in contracts}
+    inspections = (
         workbook_sheets(stream, parser)
         if source_type == "EXCEL"
-        else {"CSV": read_upload_layout(stream, source_type, parser).columns}
+        else {"CSV": SheetInspection(read_upload_layout(stream, source_type, parser).columns, [])}
     )
-    for name, columns in headers.items():
+    for name, inspection in inspections.items():
+        reason = inspection.reason
+        columns = inspection.columns if reason is None else []
         matches, unsupported = recognized_contracts(
-            columns, contracts, revisions, destination_revisions
+            columns, [*contracts, *(other_contracts or ())], revisions, destination_revisions
         )
         matched_names = {contract.name for contract in matches}
         matches = [
@@ -136,37 +74,52 @@ def discover_workbook(
             for contract in matches
             if matched_names.isdisjoint(contract.workbook_superseded_by)
         ]
+        other = [contract for contract in matches if contract.name not in in_scope]
+        matches = [contract for contract in matches if contract.name in in_scope]
+        unsupported = [contract for contract in unsupported if contract.name in in_scope]
         foreign, _ = (
             recognized_contracts(columns, blocked_contracts, {})
             if blocked_contracts and not matches and not unsupported
             else ([], [])
         )
+        status = "unsupported"
+        if matches:
+            status = "recognized" if len(matches) == 1 else "confirm"
+            reason = "multiple_workflows" if len(matches) > 1 else None
+        elif foreign:
+            status, reason = "forbidden_domain", "forbidden_domain"
+        elif other:
+            status, reason = "skipped", "incompatible_destination"
+        elif reason:
+            status = "skipped" if reason != "invalid_header" else "unsupported"
+        elif not unsupported and source_type == "EXCEL":
+            if documentation_sheet(inspection):
+                status, reason = "skipped", "documentation"
+            else:
+                status, reason = "manual", "unrecognized_layout"
         sheets.append(
             {
                 "name": name,
-                "status": "recognized"
-                if len(matches) == 1
-                else "confirm"
-                if matches
-                else "forbidden_domain"
-                if foreign
-                else "unsupported",
+                "status": status,
+                **({"reason": reason} if reason else {}),
                 "candidates": [c.name for c in matches],
                 "unsupported_workflows": [c.name for c in unsupported],
             }
         )
-    workflows = {item["candidates"][0] for item in sheets if item["status"] == "recognized"}
-    unresolved = any(item["status"] == "confirm" for item in sheets)
-    if len(sheets) == 1:
+    recognized_sheets = [item for item in sheets if item["status"] == "recognized"]
+    workflows = {item["candidates"][0] for item in recognized_sheets}
+    pending = sum(
+        item["status"] in {"confirm", "manual"} or item.get("reason") == "invalid_header"
+        for item in sheets
+    )
+    if source_type == "CSV" or len(recognized_sheets) == 1:
         kind = "single"
-    elif len(workflows) > 1 or (
-        workflows and any(s["status"] == "forbidden_domain" for s in sheets)
-    ):
+    elif len(workflows) > 1:
         kind = "mixed"
-    elif workflows and not unresolved:
+    elif workflows:
         kind = "same"
     else:
-        kind = "needs_review"
+        kind = "needs_review" if pending else "none"
     groups: list[list[str]] = []
     if kind == "same":
         workflow = next(iter(workflows))
@@ -190,11 +143,13 @@ def discover_workbook(
     # Excel imports always use the generic classifier and original workbook.
     from app.modules.ingestion.services.academic_workbook import CATALOGS, REFERENCES, STEPS
 
-    source_headers = {name: set(layout_key(columns)) for name, columns in headers.items()}
+    source_headers = {
+        name: set(layout_key(inspection.columns)) for name, inspection in inspections.items()
+    }
     relational_steps = {
         item["name"]
         for item in sheets
-        if item["status"] == "unsupported"
+        if item["status"] in {"unsupported", "manual"}
         and any(
             set(layout_key(list(signature))) <= source_headers[item["name"]]
             for _, signature in STEPS.values()
@@ -209,7 +164,7 @@ def discover_workbook(
         and parser["header_row"] == 1
         and parser["skip_rows"] == 0
         and all(
-            item["status"] == "unsupported"
+            item["status"] in {"unsupported", "manual", "skipped"}
             or any(
                 set(layout_key(signature)) <= source_headers[item["name"]]
                 for signature in catalog_signatures
@@ -226,6 +181,11 @@ def discover_workbook(
         "sheets": sheets,
         "groups": groups,
         "legacy_relational": legacy_relational,
+        "summary": {
+            "recognized": len(recognized_sheets),
+            "skipped": len(sheets) - len(recognized_sheets) - pending,
+            "requires_confirmation": pending,
+        },
     }
 
 
@@ -269,6 +229,7 @@ def build_workbook_steps(
     revisions: dict[tuple[int, str], dict[str, Any]],
     *,
     use_default_order: bool = True,
+    allowed_domains: frozenset[str] | None = None,
 ) -> list[dict[str, Any]]:
     headers = workbook_sheets(stream, parser)
     if not selections or len({item.sheet for item in selections}) != len(selections):
@@ -277,8 +238,11 @@ def build_workbook_steps(
     for item in selections:
         key = (item.dataset_id, item.import_type)
         contract = CONTRACTS[item.import_type]
+        inspection = headers.get(item.sheet)
+        require_business_sheet(inspection, item.sheet, allowed_domains)
+        assert inspection is not None
         matches, _ = recognized_contracts(
-            headers.get(item.sheet, []),
+            inspection.columns,
             [contract],
             {
                 item.import_type: revisions[key],

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import re
 from collections import defaultdict
 from contextlib import closing
 from datetime import date
@@ -300,6 +301,10 @@ def incompatible_sheets() -> AppException:
     )
 
 
+def has_sheet_values(row: tuple[Any, ...]) -> bool:
+    return any(value is not None and (not isinstance(value, str) or value.strip()) for value in row)
+
+
 def sheet_layout(
     sheet: Any, options: dict[str, Any], check_budget: Any
 ) -> tuple[list[str], list[tuple[Any, ...]], list[tuple[str | None, int]]]:
@@ -320,12 +325,14 @@ def sheet_layout(
             )
         columns = excel_column_names(tuple(cell.value for cell in cells))
         first_row = options["skip_rows"] + options["header_row"] + 1
-        for number, row in enumerate(islice(rows, 20), first_row):
+        for number, row in enumerate(rows, first_row):
             check_budget()
             values = tuple(cell.value for cell in row)
-            if any(value is not None for value in values):
+            if has_sheet_values(values):
                 sample.append(values)
                 locations.append((sheet.title, number))
+                if len(sample) == 20:
+                    break
     return columns, sample, locations
 
 
@@ -337,6 +344,12 @@ def column_kinds(columns: list[str], sample: list[tuple[Any, ...]]) -> dict[str,
             return "integer"
         if isinstance(value, float):
             return "decimal"
+        if isinstance(value, str):
+            value = value.strip()
+            if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{2}/[0-9]{2}/[0-9]{4}", value):
+                return "date"
+            if re.fullmatch(r"[\w.-]+", value) and any(char.isdigit() for char in value):
+                return "identifier"
         return "date" if isinstance(value, date) else "string"
 
     observed: dict[str, set[str]] = defaultdict(set)
@@ -344,4 +357,8 @@ def column_kinds(columns: list[str], sample: list[tuple[Any, ...]]) -> dict[str,
         for name, value in zip(columns, row, strict=False):
             if value is not None and value != "":
                 observed[name].add(kind(value))
-    return {name: next(iter(kinds)) for name, kinds in observed.items() if len(kinds) == 1}
+    return {
+        name: "string" if kinds == {"string", "identifier"} else next(iter(kinds))
+        for name, kinds in observed.items()
+        if len(kinds) == 1 or kinds == {"string", "identifier"}
+    }

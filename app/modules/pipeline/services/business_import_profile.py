@@ -18,6 +18,7 @@ from app.modules.ingestion.contracts.business_imports import (
     normalize_value,
     packed,
     reference_fields,
+    reference_workflow_mismatch,
     resolve,
     resolve_codes,
     selected_configuration,
@@ -58,10 +59,19 @@ def build_import_profile(
         )
         raise ImportValidationError([{"code": code}])
     config = selected_configuration(upload_input.get("import_mapping_revision"), parsed.columns)
-    layout = resolve(contract, parsed.columns, options, config)
+    layout = resolve(
+        contract,
+        parsed.columns,
+        options,
+        config,
+        header_version=upload_input.get("import_header_version", 1),
+    )
     if layout.issues:
         raise ImportValidationError(layout.issues)
     mapping = layout.mapping
+    mismatch = reference_workflow_mismatch(contract, parsed.columns, mapping)
+    if mismatch is not None:
+        raise ImportValidationError([mismatch])
     # Operational personal data stays in the separate business artifact.
     analytic = {
         f.name: mapping[f.name]

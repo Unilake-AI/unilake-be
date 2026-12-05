@@ -9,6 +9,9 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import func, select
 
+from app.modules.ingestion.business_imports import CONTRACTS, ImportOptions, issue
+from app.modules.ingestion.mapping_engine import resolve
+
 if TYPE_CHECKING:
     from sqlalchemy.engine import Connection
 
@@ -58,6 +61,48 @@ def reference_fields(
         for field in reference.fields
         if any(item.name == field for item in contract.fields)
     }
+
+
+def reference_workflow_mismatch(
+    contract: ImportContract, columns: list[str], mapping: dict[str, str]
+) -> dict[str, Any] | None:
+    """Detect a business layout whose references would be discarded by the selected workflow."""
+    if not set(contract.anchors) <= mapping.keys() or set(columns) <= set(mapping.values()):
+        return None
+    mismatch = None
+    best_match = 0
+    for candidate in CONTRACTS.values():
+        if candidate.domain != contract.domain or not candidate.enabled:
+            continue
+        # A partial match is decisive only when every selected field also belongs to the
+        # other workflow and its full business key adds a reference the selection would drop.
+        if not set(contract.anchors) < set(candidate.anchors):
+            continue
+        references = reference_fields(candidate, include_compound=True)
+        extra_references = (references.keys() & set(candidate.anchors)) - mapping.keys()
+        if not extra_references:
+            continue
+        alternative = resolve(
+            candidate, columns, ImportOptions(import_type=candidate.name).intake_defaults()
+        )
+        if (
+            alternative.issues
+            or not mapping.items() <= alternative.mapping.items()
+            or len(alternative.mapping) <= best_match
+        ):
+            continue
+        best_match = len(alternative.mapping)
+        field = min(extra_references)
+        mismatch = issue(
+            "IMPORT_WORKFLOW_LAYOUT_MISMATCH",
+            field,
+            column=alternative.mapping[field],
+            catalog=references[field].entity,
+            import_type=contract.name,
+            suggested_workflow=candidate.name,
+            suggested_workflow_label=candidate.label,
+        )
+    return mismatch
 
 
 def resolve_codes(

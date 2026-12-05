@@ -10,7 +10,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
 from app.core.exceptions import AppException
-from app.modules.ingestion.business_imports import value_key, value_labels
+from app.modules.ingestion.business_imports import ImportOptions, value_key, value_labels
+from app.modules.ingestion.mapping_engine import normalized_name, resolve, selected_configuration
 from app.modules.ingestion.services.mapping_configuration import (
     MappingSettings,
     destination_scope,
@@ -30,6 +31,7 @@ class ValueMappingProposal(BaseModel):
     field: str = Field(min_length=1, max_length=100)
     source_value: str = Field(min_length=1, max_length=500)
     target_value: str = Field(min_length=1, max_length=500)
+    kind: Literal["VALUE", "HEADER"] = "VALUE"
 
 
 class ValueMappingReview(BaseModel):
@@ -41,6 +43,8 @@ class ValueMappingReview(BaseModel):
 def merge_alias(
     contract: ImportContract, proposal: ValueMappingProposal, previous: dict[str, Any]
 ) -> dict[str, Any]:
+    if proposal.kind == "HEADER":
+        return merge_header_alias(contract, proposal, previous)
     field = next((f for f in contract.fields if f.name == proposal.field and not f.private), None)
     if field is None or not (field.accepted_values or field.kind == "boolean"):
         raise invalid_configuration()
@@ -78,10 +82,50 @@ def merge_alias(
     )
 
 
+def merge_header_alias(
+    contract: ImportContract, proposal: ValueMappingProposal, previous: dict[str, Any]
+) -> dict[str, Any]:
+    key = normalized_name(proposal.source_value)
+    if not key or "\x00" in proposal.source_value or proposal.field != proposal.target_value:
+        raise invalid_configuration()
+    config = previous.get("configuration", {})
+    aliases = dict(config.get("aliases", {}))
+    configured = selected_configuration(
+        {"revision": previous.get("revision", 0), "configuration": config}
+    )
+    layout = resolve(
+        contract, [proposal.source_value], ImportOptions(import_type=contract.name), configured
+    )
+    owners = set(layout.mapping)
+    owners.update(
+        item["field"] for item in layout.issues if item["code"] == "IMPORT_MAPPING_AMBIGUOUS"
+    )
+    owners.update(
+        target for group in ("aliases", "synonyms") if (target := configured[group].get(key))
+    )
+    if owners - {proposal.field}:
+        raise AppException(
+            "Tên cột đã được dùng cho một trường khác.",
+            code="HEADER_MAPPING_CONFLICT",
+            status_code=409,
+        )
+    if not owners:
+        aliases[proposal.source_value] = proposal.field
+    return validate_settings(
+        contract,
+        MappingSettings(
+            revision=previous.get("revision", 0),
+            reason="Header mapping request",
+            aliases=aliases,
+            synonyms=config.get("synonyms", {}),
+            extensions=config.get("extensions", []),
+        ),
+        config,
+    )
+
+
 SCOPE = "dataset_id=:dataset_id AND source_type=:source_type AND workflow=:workflow AND scope=CAST(:scope AS jsonb)"
-DETAILS = (
-    "request_id, field, source_value, target_value, requested_by, status, revision, created_at"
-)
+DETAILS = "request_id, kind, field, source_value, target_value, requested_by, status, revision, created_at"
 
 
 async def pending_value_mapping_scopes(db: AsyncSession, offset: int) -> list[dict[str, Any]]:
@@ -132,13 +176,18 @@ async def value_mapping_requests(
     previous = rows[0] if rows else {}
     if proposal is not None:
         merge_alias(contract, proposal, previous)
-        params.update(proposal.model_dump(), value_key=value_key(proposal.source_value))
+        key = (
+            "HEADER:" + normalized_name(proposal.source_value)
+            if proposal.kind == "HEADER"
+            else value_key(proposal.source_value)
+        )
+        params.update(proposal.model_dump(), value_key=key)
         existing = (
             (
                 await db.execute(
                     text(f"""
             SELECT {DETAILS} FROM app.value_mapping_request WHERE {SCOPE} AND status='PENDING'
-              AND field=:field AND value_key=:value_key AND requested_by=:actor
+              AND field=:field AND kind=:kind AND value_key=:value_key AND requested_by=:actor
         """),
                     params,
                 )
@@ -158,8 +207,8 @@ async def value_mapping_requests(
             (
                 await db.execute(
                     text(f"""
-            INSERT INTO app.value_mapping_request (dataset_id,source_type,workflow,scope,field,value_key,source_value,target_value,requested_by)
-            VALUES (:dataset_id,:source_type,:workflow,CAST(:scope AS jsonb),:field,:value_key,:source_value,:target_value,:actor)
+            INSERT INTO app.value_mapping_request (dataset_id,source_type,workflow,scope,kind,field,value_key,source_value,target_value,requested_by)
+            VALUES (:dataset_id,:source_type,:workflow,CAST(:scope AS jsonb),:kind,:field,:value_key,:source_value,:target_value,:actor)
             RETURNING {DETAILS}
         """),
                     params,
@@ -192,7 +241,7 @@ async def value_mapping_requests(
         revision = None
         if review.decision == "APPROVED":
             requested = ValueMappingProposal(
-                **{k: pending[k] for k in ("field", "source_value", "target_value")}
+                **{k: pending[k] for k in ("kind", "field", "source_value", "target_value")}
             )
             config = merge_alias(contract, requested, previous)
             revision = await repository.append_revision(
