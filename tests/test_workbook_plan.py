@@ -407,3 +407,61 @@ def test_plan_orders_admission_updates_without_catalog_validation_cycle():
     ]
     ordered = prioritize_workbook_steps([{"import_type": name} for name in names])
     assert [step["import_type"] for step in ordered] == names[::-1]
+
+
+@pytest.mark.parametrize(
+    ("headers", "code"),
+    [
+        (("Mã HP QA", "Tên học phần", "Số tín chỉ", "Mã khoa"), "IMPORT_COLUMN_REQUIRED"),
+        (
+            ("Mã học phần", "Tên học phần", "Số tín chỉ", "Mã khoa", "Mã HP"),
+            "IMPORT_MAPPING_AMBIGUOUS",
+        ),
+    ],
+)
+def test_scoped_course_retains_sheet_for_explicit_mapping(headers, code):
+    stream = workbook([("Dữ liệu", (headers, tuple("QA" for _ in headers)))])
+    result = discover_workbook(
+        stream,
+        {"header_row": 1, "skip_rows": 0},
+        [CONTRACTS["academic_course"]],
+        {},
+        other_contracts=[CONTRACTS["academic_faculty"]],
+        scoped_destination=True,
+    )
+    sheet = result["sheets"][0]
+    assert result["kind"] == "needs_review"
+    assert sheet["status"] == "manual"
+    assert sheet["reason"] == "needs_mapping"
+    assert sheet["candidates"] == ["academic_course"]
+    assert any(
+        item["code"] == code and item["field"] == "course_code"
+        for item in sheet["mapping_issues"]["academic_course"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("workflow", "headers", "required"),
+    [
+        ("hr_position_catalog", ("Mã nội bộ", "Tên chức vụ", "Cấp chức vụ"), "position_code"),
+        (
+            "admissions_method_catalog",
+            ("Mã nội bộ", "Tên phương thức", "Điểm tối đa"),
+            "method_code",
+        ),
+    ],
+)
+def test_scoped_mapping_review_uses_contract_for_each_domain(workflow, headers, required):
+    stream = workbook([("Dữ liệu", (headers, ("QA", "Tên QA", 30)))])
+    result = discover_workbook(
+        stream,
+        {"header_row": 1, "skip_rows": 0},
+        [CONTRACTS[workflow]],
+        {},
+        scoped_destination=True,
+    )
+    sheet = result["sheets"][0]
+    assert result["summary"] == {"recognized": 0, "skipped": 0, "requires_confirmation": 1}
+    assert sheet["mapping_issues"][workflow] == [
+        {"code": "IMPORT_COLUMN_REQUIRED", "field": required}
+    ]

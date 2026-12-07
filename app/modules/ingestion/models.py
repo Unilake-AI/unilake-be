@@ -79,6 +79,10 @@ class IngestionJob(Base):
         return (self.upload_input or {}).get("bronze_only") is True
 
     @property
+    def quality_review(self) -> bool:
+        return (self.upload_input or {}).get("quality_review") is True
+
+    @property
     def import_type(self) -> str | None:
         options = (self.upload_input or {}).get("business_import")
         value = options.get("import_type") if isinstance(options, dict) else None

@@ -59,6 +59,7 @@ from app.repositories.silver_governance_repo import (
     reject,
 )
 from app.repositories.silver_profile_repo import load_source_profile
+from app.shared.quality_policy import QUALITY_POLICY_VERSION, build_quality_evidence
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Connection, Engine
@@ -72,7 +73,9 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def _job_context(engine: Any, ingestion_job_id: int) -> dict[str, Any]:
+def _job_context(
+    engine: Any, ingestion_job_id: int, *, bronze_diagnostics: bool = False
+) -> dict[str, Any]:
     with engine.begin() as connection:
         row = (
             connection.execute(
@@ -127,7 +130,7 @@ def _job_context(engine: Any, ingestion_job_id: int) -> dict[str, Any]:
         context["bronze_ingestion_job_id"] = _validate_reused_bronze(
             context, dict(original) if original is not None else None
         )
-    _validate_job_context(context)
+    _validate_job_context(context, bronze_diagnostics=bronze_diagnostics)
     return context
 
 
@@ -154,11 +157,12 @@ def _validate_reused_bronze(context: dict[str, Any], original: dict[str, Any] | 
     return int(original["ingestion_job_id"])
 
 
-def _validate_job_context(context: dict[str, Any]) -> None:
+def _validate_job_context(context: dict[str, Any], *, bronze_diagnostics: bool = False) -> None:
     if context["status"] != "SUCCESS" or context["job_type"] not in {"EXECUTION_V1", "UPLOAD_V1"}:
         raise ValueError("SUCCESSFUL_BRONZE_JOB_REQUIRED")
-    if (context.get("upload_input") or {}).get("bronze_only") is True:
-        raise ValueError("IMPORT_BRONZE_ONLY")
+    bronze_only = (context.get("upload_input") or {}).get("bronze_only") is True
+    if bronze_only != bronze_diagnostics:
+        raise ValueError("IMPORT_BRONZE_ONLY" if bronze_only else "BRONZE_ONLY_JOB_REQUIRED")
     domain = context["domain"]
     if (
         context["dataset_source_id"] != context["source_system_id"]
@@ -418,11 +422,30 @@ def run_manual_cleaning(
                 "recipe_version": AUTOMATIC_RECIPE_VERSION,
                 "profile_fingerprint": profile.fingerprint,
             }
-        requires_owner = approval_required() and automatic_recipe is None
+        context = _job_context(engine, ingestion_job_id)
+        pilot = (context.get("upload_input") or {}).get("quality_review") is True
+        from app.modules.pipeline.services.publication_safety import (
+            check_publication_keys,
+            require_quality_review,
+        )
+        from app.shared.publication_capabilities import CAPABILITY_VERSION
+
+        capability = require_quality_review(context) if pilot else None
+        if capability:
+            if auto_context is not None or base_snapshot != "active":
+                raise ValueError("QUALITY_MANUAL_ACTIVE_BASE_REQUIRED")
+            if (profile.business_import or {}).get(
+                "quality_policy_version"
+            ) != QUALITY_POLICY_VERSION:
+                raise ValueError("QUALITY_PROFILE_BINDING_REQUIRED")
+            if profile.contracts[profile.domain]["$defs"][profile.entity]["x-primary-key"] != list(
+                capability.key
+            ):
+                raise ValueError("QUALITY_PROFILE_BINDING_REQUIRED")
+        requires_owner = pilot or (approval_required() and automatic_recipe is None)
         if requires_owner:
             with engine.begin() as connection:
                 approvals.append(approved_evidence(connection, profile_id, profile.fingerprint))
-        context = _job_context(engine, ingestion_job_id)
         if auto_context:
             # Chạy lại chỉ được đọc đúng bản Bronze đã xếp hàng, không lấy file mới hơn.
             with engine.begin() as connection:
@@ -434,6 +457,16 @@ def run_manual_cleaning(
             if context["output"] != auto_context["bronze_input"]:
                 raise ValueError("AUTO_PIPELINE_BRONZE_MISMATCH")
         _bind_profile(context, profile)
+        pilot_input = None
+        if pilot:
+            from app.modules.pipeline.services.business_import_profile import build_import_profile
+            from app.modules.pipeline.services.source_schema_builder import load_silver_templates
+
+            pilot_input = read_bronze_snapshot(context)
+            _, templates = load_silver_templates(context["domain"])
+            expected = build_import_profile(context, pilot_input, templates)
+            if expected is None or expected.fingerprint != profile.fingerprint:
+                raise ValueError("QUALITY_PROFILE_BINDING_REQUIRED")
         mapping, identity = _identity_service(engine, profile)
         run_id = repository.start(
             context,
@@ -454,14 +487,43 @@ def run_manual_cleaning(
                 else {"status": "NEEDS_DOMAIN_OWNER_APPROVAL"},
             },
         )
-        cleaning = _read_bronze(context, profile)
+        cleaning = (
+            build_cleaning_task(context, profile, pilot_input)
+            if pilot_input is not None
+            else _read_bronze(context, profile)
+        )
         from app.modules.pipeline.services.business_import_profile import (
             analytic_reference_codes,
             mapped_person_name,
             operational_fields,
         )
 
-        if profile.business_import:
+        contract_quarantine = {}
+        contract_blockers = []
+        contract_normalization = []
+        if pilot:
+            from app.modules.pipeline.services.business_import_profile import (
+                assess_operational_fields,
+            )
+
+            with engine.connect() as connection:
+                assessment = assess_operational_fields(
+                    profile,
+                    cleaning.batch,
+                    connection=connection,
+                    isolate_rows=True,
+                )
+                contract_blockers = check_publication_keys(
+                    connection, profile, cleaning.batch, assessment
+                )
+            business_fields = assessment.fields
+            contract_quarantine = assessment.quarantined
+            contract_normalization = [
+                item
+                for item in assessment.normalization
+                if item["locator"] not in contract_quarantine
+            ]
+        elif profile.business_import:
             with engine.connect() as connection:
                 business_fields = operational_fields(profile, cleaning.batch, connection=connection)
         else:
@@ -478,10 +540,29 @@ def run_manual_cleaning(
                             "full_name": name
                         }
         cleaning_input = cleaning
+        if contract_quarantine or contract_blockers:
+            excluded = set(contract_quarantine) | {
+                issue["locator"] for issue in contract_blockers if issue.get("locator")
+            }
+            kept = [
+                (locator, row)
+                for locator, row in zip(
+                    cleaning.batch.record_locators, cleaning.batch.records, strict=True
+                )
+                if locator not in excluded
+            ]
+            cleaning_input = replace(
+                cleaning,
+                batch=replace(
+                    cleaning.batch,
+                    records=tuple(row for _, row in kept),
+                    record_locators=tuple(locator for locator, _ in kept),
+                ),
+            )
         if profile.business_import:
             with engine.begin() as connection:
-                codes = analytic_reference_codes(connection, profile, cleaning.batch)
-            cleaning_input = replace(cleaning, batch=codes)
+                codes = analytic_reference_codes(connection, profile, cleaning_input.batch)
+            cleaning_input = replace(cleaning_input, batch=codes)
         cleaned = CleaningPipeline().clean(cleaning_input)
         report = cleaned.report
 
@@ -503,10 +584,12 @@ def run_manual_cleaning(
                 for item in issues
             ]
 
-        total_quarantined = report.records_quarantined + len(std_rejected)
+        total_quarantined = (
+            report.records_quarantined + len(std_rejected) + len(contract_quarantine)
+        )
         total_passed = report.records_passed - len(std_rejected)
         counts = {
-            "records_read": report.records_read,
+            "records_read": len(cleaning.batch.records) if pilot else report.records_read,
             "records_passed": total_passed,
             "records_quarantined": total_quarantined,
             "records_collapsed": report.records_collapsed,
@@ -518,7 +601,21 @@ def run_manual_cleaning(
             if total_quarantined:
                 evidence = {
                     **quarantine_source(context, cleaning.batch),
-                    "allowed_columns": profile.source_preview_columns,
+                    "allowed_columns": list(
+                        (profile.business_import or {})["field_mapping"].values()
+                    )
+                    if pilot
+                    else profile.source_preview_columns,
+                    **(
+                        {
+                            "business_key_columns": [
+                                (profile.business_import or {})["field_mapping"][name]
+                                for name in capability.key
+                            ]
+                        }
+                        if capability
+                        else {}
+                    ),
                 }
                 save_quarantine_records(
                     connection,
@@ -527,6 +624,7 @@ def run_manual_cleaning(
                     cleaned,
                     standardized=standardized,
                     field_mapping=profile.field_mapping,
+                    additional_issues=contract_quarantine,
                 )
             repository.update(
                 run_id,
@@ -546,7 +644,13 @@ def run_manual_cleaning(
             "entity": report.entity,
             "input_version": report.input_version,
             **counts,
-            "issues": [*[asdict(issue) for issue in report.issues], *std_issues],
+            "issues": [
+                *[item for issues in contract_quarantine.values() for item in issues],
+                *contract_blockers,
+                *contract_normalization,
+                *[asdict(issue) for issue in report.issues],
+                *std_issues,
+            ],
             "publication": None,
             "quarantine_report": None,
             "profile_id": profile_id,
@@ -561,7 +665,22 @@ def run_manual_cleaning(
             profile.identity_mode == "source"
             and not profile.source_schema["entities"][profile.entity]["primary_key"]
         )
-        if total_quarantined and no_source_key:
+        if pilot and contract_blockers:
+            result["partial_key_check"] = {"status": "BLOCKED", "blockers": contract_blockers}
+        elif pilot and (report.records_quarantined or std_rejected):
+            # A new validator rejected rows outside the approved ImportContract assessment.
+            result["partial_key_check"] = {
+                "status": "BLOCKED",
+                "reason": "QUALITY_UPSTREAM_REJECTION",
+            }
+        elif pilot and total_quarantined:
+            result["partial_key_check"] = {
+                "status": "PASSED",
+                "version": "course-key-v1"
+                if capability.contract == "academic_course"
+                else CAPABILITY_VERSION,
+            }
+        elif total_quarantined and no_source_key:
             # Chưa có cột phân biệt đối tượng thì không thể gộp an toàn phần mới với dữ liệu cũ.
             result["partial_key_check"] = {
                 "status": "BLOCKED",
@@ -571,13 +690,51 @@ def run_manual_cleaning(
             result["partial_key_check"] = partial_key_evidence(
                 cleaning, set(cleaned.quarantined_locators) | std_rejected
             )
+        upload = context.get("upload_input") or {}
+        result["quality_evidence"] = build_quality_evidence(
+            [
+                *result["issues"],
+                *(result.get("partial_key_check", {}).get("blockers", []) if not pilot else []),
+            ],
+            version=upload.get("quality_policy_version", QUALITY_POLICY_VERSION),
+            stage="SILVER_CLEANING",
+            rows_read=counts["records_read"],
+            rows_valid=total_passed,
+            visible_fields=capability.isolatable_fields if capability else frozenset(),
+            binding={
+                "ingestion_job_id": ingestion_job_id,
+                "mapping_revision": (upload.get("import_mapping_revision") or {}).get(
+                    "revision", 0
+                ),
+                "contract_fingerprint": upload.get("business_import_contract_fingerprint"),
+                "bronze_version": context.get("output", {}).get("version_id"),
+                "batch_id": cleaning.batch.batch_id,
+                "workbook_batch_id": (upload.get("workbook_batch") or {}).get("batch_id"),
+            },
+        )
         # Các bảng liên quan dùng chung phạm vi để kiểm tra liên kết trước khi công bố.
         scope = profile.scope
         storage = MinioSilverStore(silver_writer_client(), settings.minio_bucket_silver)
         data = json.dumps(result, sort_keys=True, ensure_ascii=False).encode()
         ref = storage.put(f"silver/reports/{run_id}/report-{checksum(data)}.json", data)
         storage.get(ref)  # Kiểm tra ghi thành công
-        repository.update(run_id, report_ref=asdict(ref))  # Lưu reference của report vào database
+        if pilot:
+            repository.update(
+                run_id,
+                report_ref=asdict(ref),
+                profile_evidence={
+                    "profile_id": profile_id,
+                    "fingerprint": profile.fingerprint,
+                    "rule_version": profile.rule_version,
+                    "definition": profile.model_dump(mode="json"),
+                    "approval": approvals[0],
+                    "quality_evidence": result["quality_evidence"],
+                },
+            )
+        else:
+            repository.update(
+                run_id, report_ref=asdict(ref)
+            )  # Lưu reference của report vào database
         if total_quarantined:
             # [SỬA - Vấn đề 1] Trả về tham chiếu báo cáo cách ly để người gọi/manifest đối chiếu được.
             result["quarantine_report"] = asdict(ref)
@@ -608,14 +765,29 @@ def run_manual_cleaning(
         # 1) Có dòng bị cách ly (ở Cleaning hoặc Standardization) VÀ allow_partial_publication=False, HOẶC
         # 2) Có dòng bị cách ly VÀ không còn dòng sạch nào để công bố (toàn bộ tệp đều lỗi).
         key_blocked = result.get("partial_key_check", {}).get("status") == "BLOCKED"
-        if total_quarantined and (
-            not allow_partial_publication or not publishable_batch.records or key_blocked
+        if key_blocked or (
+            total_quarantined and (not allow_partial_publication or not publishable_batch.records)
         ):
             repository.update(
                 run_id,
                 publication_status="BLOCKED",
                 finished_at=datetime.now(UTC),
-                error_code="SILVER_PARTIAL_KEY_SAFETY_BLOCKED" if key_blocked else None,
+                error_code=(
+                    "SILVER_PARTIAL_KEY_SAFETY_BLOCKED"
+                    if key_blocked
+                    else "PARTIAL_PUBLICATION_NOT_ALLOWED"
+                    if pilot
+                    else None
+                ),
+            )
+            result["quality_evidence"].update(
+                publication="BLOCKED",
+                publication_reason=result.get("partial_key_check", {}).get("reason")
+                or (
+                    "QUALITY_INTEGRITY_BLOCKED"
+                    if key_blocked
+                    else "PARTIAL_PUBLICATION_NOT_ALLOWED"
+                ),
             )
             result["status"] = "QUARANTINED"
             _log_report(requested_by, result)
@@ -646,6 +818,21 @@ def run_manual_cleaning(
                 AutoPipelineRepository.fence(
                     connection, auto_context["job_id"], auto_context["lease_token"]
                 )
+            if pilot:
+                assert connection is not None
+                if base:
+                    synced = connection.execute(
+                        text("""
+                        SELECT EXISTS (
+                            SELECT 1 FROM app.gold_job g JOIN app.gold_sync_job q
+                              ON q.gold_job_id=g.job_id
+                            WHERE g.silver_snapshot_id=:base AND g.scope=:scope AND q.status='SYNCED'
+                        )
+                    """),
+                        {"base": base, "scope": f"production:{scope}"},
+                    ).scalar_one()
+                    if not synced:
+                        raise ValueError("QUALITY_PARENT_SYNC_REQUIRED")
             if requires_owner:
                 if connection is None:
                     with engine.begin() as transaction:
@@ -756,6 +943,9 @@ def run_manual_cleaning(
                 mode="production",
                 profile_approvals=approvals,
                 business_fields=business_fields,
+                business_import=profile.business_import if pilot else None,
+                incremental_batch_id=publishable_batch.batch_id if pilot else None,
+                quality_report=ref if pilot else None,
             )
         # Chuyển đúng các bản ghi đã qua làm sạch + chuẩn hóa và được thống kê trong báo cáo.
         # [SỬA - Vấn đề 1 & 2] Nếu có dòng bị cách ly, truyền kèm quarantine_report để merge giữ dữ liệu cũ
@@ -773,6 +963,9 @@ def run_manual_cleaning(
             quarantine_report=quarantine_ref,
         )
         publication_committed = True
+        result["quality_evidence"].update(
+            publication=published_status, publication_reason="SILVER_CHECKS_PASSED"
+        )
         # Khi dùng lại bộ dữ liệu đã công bố, cần lưu riêng kết quả vì không có lần công bố mới.
         if not publication_recorded:
             record_publication(None, publication.snapshot_id)

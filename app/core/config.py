@@ -27,6 +27,9 @@ class Settings(BaseSettings):
 
     app_name: str = "UniLake AI"
     app_env: str = Field(default="development", alias="ENVIRONMENT")
+    quality_course_pilot_dataset_id: int | None = Field(default=None, gt=0)
+    workbook_key_proof_enabled: bool = False
+    quality_review_datasets: dict[str, list[int]] = Field(default_factory=dict)
     debug: bool = Field(default=False, alias="DEBUG")
     api_v1_prefix: str = Field(default="/api/v1", alias="API_V1_PREFIX")  # MỚI
     cors_origins: str = Field(

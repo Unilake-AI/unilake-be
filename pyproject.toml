@@ -6,6 +6,9 @@ build-backend = "setuptools.build_meta"
 where = ["."]
 include = ["app*"]
 
+[tool.setuptools.package-data]
+"app.modules.manager" = ["report_assets/*"]
+
 [project]
 name = "unilake-ai"
 version = "1.0.0"
@@ -29,6 +32,7 @@ dependencies = [
     "deltalake>=1.0",
     "pyarrow>=17",
     "openpyxl>=3.1",
+    "reportlab>=4.2,<6",
     "psycopg[binary]>=3.2",
     "sqlglot>=25",
     "pyjwt>=2.9",

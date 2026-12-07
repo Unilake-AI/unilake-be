@@ -13,8 +13,11 @@ from app.core.exceptions import AppException
 from app.modules.ingestion.business_imports import CONTRACTS, ImportOptions
 from app.modules.ingestion.mapping_engine import (
     layout_key,
+    resolve,
+    selected_configuration,
 )
 from app.modules.ingestion.reference_lookup import reference_fields
+from app.modules.ingestion.services.dataset_policy import workflow_target_available
 from app.modules.ingestion.services.upload_layout import read_upload_layout
 from app.modules.ingestion.services.workbook_sheets import (
     MAX_SHEETS as MAX_SHEETS,
@@ -29,6 +32,7 @@ from app.modules.ingestion.services.workbook_sheets import (
 from app.modules.ingestion.services.workbook_sheets import (
     invalid_workbook_plan as invalid_workbook_plan,
 )
+from app.shared.publication_capabilities import enabled_capability
 
 if TYPE_CHECKING:
     from typing import BinaryIO
@@ -43,6 +47,7 @@ class WorkbookSelection(BaseModel):
     dataset_id: int = Field(gt=0)
     import_type: str = Field(min_length=1, max_length=100)
     write_mode: Literal["INSERT", "UPDATE", "UPSERT"] | None = None
+    quality_review: bool = False
 
 
 def discover_workbook(
@@ -54,6 +59,7 @@ def discover_workbook(
     source_type: str = "EXCEL",
     blocked_contracts: list[ImportContract] | None = None,
     other_contracts: list[ImportContract] | None = None,
+    scoped_destination: bool = False,
 ) -> dict[str, Any]:
     sheets = []
     in_scope = {contract.name for contract in contracts}
@@ -82,8 +88,52 @@ def discover_workbook(
             if blocked_contracts and not matches and not unsupported
             else ([], [])
         )
+        mapping_needed = {}
+        if scoped_destination and source_type == "EXCEL" and columns and not foreign:
+            other_columns = {
+                column
+                for contract in other
+                for column in resolve(
+                    contract,
+                    columns,
+                    ImportOptions(import_type=contract.name, unmapped_policy="bronze"),
+                ).mapping.values()
+            }
+            for contract in matches or contracts:
+                if not contract.enabled or not workflow_target_available(contract):
+                    continue
+                layout = resolve(
+                    contract,
+                    columns,
+                    ImportOptions(import_type=contract.name, unmapped_policy="bronze"),
+                    selected_configuration(revisions.get(contract.name), columns),
+                )
+                mapped = set(layout.mapping.values())
+                if contract not in matches and (
+                    not mapped or not mapped - other_columns or len(mapped) < 2
+                ):
+                    continue
+                missing = [
+                    field
+                    for field in dict.fromkeys((*contract.anchors, *contract.required_on_intake))
+                    if field not in layout.mapping and field not in dict(contract.fixed_values)
+                ]
+                issues = [
+                    item
+                    for item in layout.issues
+                    if item["code"] in {"IMPORT_COLUMN_REQUIRED", "IMPORT_MAPPING_AMBIGUOUS"}
+                ]
+                issues.extend(
+                    {"code": "IMPORT_COLUMN_REQUIRED", "field": field}
+                    for field in missing
+                    if not any(item["field"] == field for item in issues)
+                )
+                if issues:
+                    mapping_needed[contract.name] = issues
         status = "unsupported"
-        if matches:
+        if mapping_needed and not any(c.name not in mapping_needed for c in matches):
+            status, reason = "manual", "needs_mapping"
+        elif matches:
             status = "recognized" if len(matches) == 1 else "confirm"
             reason = "multiple_workflows" if len(matches) > 1 else None
         elif foreign:
@@ -102,7 +152,10 @@ def discover_workbook(
                 "name": name,
                 "status": status,
                 **({"reason": reason} if reason else {}),
-                "candidates": [c.name for c in matches],
+                "candidates": list(mapping_needed)
+                if reason == "needs_mapping"
+                else [c.name for c in matches],
+                **({"mapping_issues": mapping_needed} if reason == "needs_mapping" else {}),
                 "unsupported_workflows": [c.name for c in unsupported],
             }
         )
@@ -234,7 +287,7 @@ def build_workbook_steps(
     headers = workbook_sheets(stream, parser)
     if not selections or len({item.sheet for item in selections}) != len(selections):
         raise invalid_workbook_plan("Mỗi sheet chỉ được chọn một lần.")
-    assignments: dict[tuple[int, str, str | None], list[str]] = defaultdict(list)
+    assignments: dict[tuple[int, str, str | None, bool], list[str]] = defaultdict(list)
     for item in selections:
         key = (item.dataset_id, item.import_type)
         contract = CONTRACTS[item.import_type]
@@ -257,12 +310,17 @@ def build_workbook_steps(
         mode = item.write_mode or contract.default_write_mode
         if mode not in contract.allowed_write_modes:
             raise invalid_workbook_plan(f"Công việc {contract.label} không hỗ trợ chế độ {mode}.")
-        assignments[(*key, mode)].append(item.sheet)
+        if item.quality_review and not (
+            settings.workbook_key_proof_enabled
+            and enabled_capability(item.import_type, item.dataset_id)
+        ):
+            raise invalid_workbook_plan("Sheet chưa được bật kiểm tra chất lượng workbook.")
+        assignments[(*key, mode, item.quality_review)].append(item.sheet)
 
     steps = []
     deadline = monotonic() + settings.upload_timeout_seconds
     for key, names in assignments.items():
-        dataset_id, workflow, mode = key
+        dataset_id, workflow, mode, quality_review = key
         revision = revisions.get((dataset_id, workflow))
         contract = CONTRACTS[workflow]
         options = ImportOptions(import_type=workflow, unmapped_policy="bronze")
@@ -275,7 +333,7 @@ def build_workbook_steps(
                     status_code=422,
                 )
             selected = pending[:1]
-            if len(pending) > 1:
+            if len(pending) > 1 and not quality_review:
                 layout = read_upload_layout(
                     stream,
                     "EXCEL",
@@ -301,6 +359,7 @@ def build_workbook_steps(
                     "mapping_revision": revision["revision"] if revision else 0,
                     "workbook_step": True,
                     "write_mode": mode,
+                    **({"quality_review": True} if quality_review else {}),
                 }
             )
             pending = [name for name in pending if name not in selected]

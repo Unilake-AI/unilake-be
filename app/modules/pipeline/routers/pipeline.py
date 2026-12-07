@@ -14,6 +14,7 @@ from app.core.deps import require_role
 from app.core.exceptions import AppException
 from app.core.roles import RoleCode
 from app.modules.pipeline.repositories.management_db import management_engine
+from app.modules.pipeline.services.bronze_diagnostics import diagnose_bronze_upload
 from app.modules.pipeline.services.source_cleaning import preview_cleaning, run_manual_cleaning
 
 router = APIRouter(prefix="/pipeline", tags=["pipeline"])
@@ -47,6 +48,7 @@ class ManualCleaningResponse(BaseModel):
     profile_fingerprint: str | None = None
     profile_approval: dict[str, Any] | None = None
     partial_key_check: dict[str, Any] | None = None
+    quality_evidence: dict[str, Any] | None = None
 
 
 Admin = Annotated[dict[str, Any], Depends(require_role(RoleCode.DATA_ADMIN))]
@@ -62,6 +64,12 @@ class CleaningPreviewRequest(BaseModel):
 _CLEANING_ERROR_MESSAGES: dict[str, str] = {
     "CROSSWALK_VERSION_NOT_FOUND": "Không tìm thấy bản đối chiếu mã đã chọn. Hãy tải lại danh sách",
     "CROSSWALK_FINGERPRINT_MISMATCH": "Bản đối chiếu mã không còn khớp nội dung đã lưu. Hãy kiểm tra lại",
+    "QUALITY_REVIEW_UNAVAILABLE": "Lần nạp này chưa được bật chế độ kiểm tra chất lượng.",
+    "QUALITY_PROFILE_BINDING_REQUIRED": "Cần dùng cấu hình kiểm tra chất lượng đã ghim cho lần nạp.",
+    "QUALITY_PARENT_SYNC_REQUIRED": "Chờ bản trước đồng bộ vào PostgreSQL trước khi công bố bản cập nhật.",
+    "QUALITY_MANUAL_ACTIVE_BASE_REQUIRED": "Lần nạp kiểm tra chất lượng cần phê duyệt thủ công trên bản Silver hiện hành.",
+    "IMPORT_BRONZE_ONLY": "Lần nạp này chỉ lưu Bronze. Hãy dùng chức năng kiểm tra Bronze.",
+    "BRONZE_DIAGNOSTIC_CONTRACT_REQUIRED": "Lần nạp chưa có hợp đồng nhập liệu đã xác nhận.",
     "INVALID_INGESTION_JOB_ID": "Mã lần tải dữ liệu không hợp lệ",
     "INVALID_MANUAL_CLEANING_OPTIONS": "Tùy chọn xử lý dữ liệu không hợp lệ",
     "SOURCE_OR_DATASET_INACTIVE": "Nguồn dữ liệu hoặc bộ dữ liệu này đang tạm ngưng hoạt động",
@@ -124,6 +132,8 @@ def _to_cleaning_http_exception(exc: Exception) -> AppException:
     error_code, _, detail = str(exc).partition(":")
     status_code = 409 if error_code == "SUCCESSFUL_BRONZE_JOB_REQUIRED" else 422
     if error_code == "SILVER_PUBLICATION_REJECTED":
+        if detail == "ACTIVE_SNAPSHOT_CHANGED":
+            status_code = 409
         message = _PUBLICATION_ERROR_MESSAGES.get(
             detail,
             "Dữ liệu sau khi làm sạch chưa đạt yêu cầu kiểm tra nên chưa thể lưu lại",
@@ -174,6 +184,81 @@ def run_cleaning_for_ingestion_job(
             base_snapshot=request.base_snapshot,
             allow_partial_publication=request.allow_partial_publication,
         )
+    except (LookupError, SQLAlchemyError, S3Error, ValueError) as exc:
+        raise _to_cleaning_http_exception(exc) from None
+
+
+@router.post("/cleaning/ingestion-jobs/{ingestion_job_id}/diagnostics")
+def diagnose_bronze_only_job(
+    ingestion_job_id: Annotated[int, Path(gt=0)],
+    admin: Admin,
+    db: Annotated[Engine, Depends(management_engine)],
+) -> dict[str, Any]:
+    try:
+        return diagnose_bronze_upload(db, ingestion_job_id, str(admin.get("sub", "")))
+    except (LookupError, SQLAlchemyError, S3Error, ValueError) as exc:
+        raise _to_cleaning_http_exception(exc) from None
+
+
+@router.get("/cleaning/ingestion-jobs/{ingestion_job_id}/quality-profile")
+def get_quality_review_profile(
+    ingestion_job_id: Annotated[int, Path(gt=0)],
+    _admin: Admin,
+    db: Annotated[Engine, Depends(management_engine)],
+) -> dict[str, Any]:
+    from app.modules.pipeline.services.business_import_profile import (
+        assess_operational_fields,
+        build_import_profile,
+    )
+    from app.modules.pipeline.services.cleaning_setup import _capture, _templates
+    from app.modules.pipeline.services.publication_safety import (
+        check_publication_keys,
+        require_quality_review,
+    )
+    from app.modules.pipeline.services.source_cleaning import _job_context, build_cleaning_task
+    from app.shared.quality_policy import build_quality_evidence
+
+    try:
+        capability = require_quality_review(_job_context(db, ingestion_job_id))
+        context, parsed = _capture(db, ingestion_job_id)
+        _, templates = _templates(context["domain"])
+        profile = build_import_profile(context, parsed, templates)
+        if profile is None or profile.business_import is None:
+            raise ValueError("QUALITY_PROFILE_BINDING_REQUIRED")
+        task = build_cleaning_task(context, profile, parsed)
+        with db.connect() as connection:
+            assessment = assess_operational_fields(
+                profile,
+                task.batch,
+                connection=connection,
+                isolate_rows=True,
+            )
+            blockers = check_publication_keys(connection, profile, task.batch, assessment)
+        evidence = build_quality_evidence(
+            [
+                *[issue for group in assessment.quarantined.values() for issue in group],
+                *blockers,
+                *assessment.normalization,
+            ],
+            stage="IMPORT_CONTRACT",
+            rows_read=parsed.rows_read,
+            rows_valid=None if blockers else len(assessment.fields.get(profile.entity, {})),
+            publication="BLOCKED" if blockers else None,
+            visible_fields=capability.isolatable_fields,
+            binding={
+                "bronze_version": context["output"]["version_id"],
+                "contract_fingerprint": profile.business_import["contract_fingerprint"],
+                "mapping_revision": profile.business_import.get("mapping_revision", 0),
+            },
+        )
+        return {
+            "quality_evidence": evidence,
+            "profile_id": (
+                "course-quality-" if capability.contract == "academic_course" else "quality-"
+            )
+            + profile.fingerprint[:32],
+            "definition": profile.model_dump(mode="json"),
+        }
     except (LookupError, SQLAlchemyError, S3Error, ValueError) as exc:
         raise _to_cleaning_http_exception(exc) from None
 

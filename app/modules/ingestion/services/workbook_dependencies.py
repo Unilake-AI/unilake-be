@@ -6,7 +6,13 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from app.modules.ingestion.business_imports import CONTRACTS, ImportOptions, WorkbookKey
+from app.core.config import settings
+from app.modules.ingestion.business_imports import (
+    CONTRACTS,
+    ImportOptions,
+    WorkbookKey,
+    normalize_value,
+)
 from app.modules.ingestion.mapping_engine import resolve, selected_configuration
 from app.modules.ingestion.reference_lookup import REFERENCES, resolve_codes
 from app.modules.ingestion.services.compound_targets import existing_compound_keys
@@ -14,8 +20,11 @@ from app.modules.ingestion.services.reference_preview import scan_import_issues
 from app.modules.ingestion.services.upload_layout import read_upload_layout
 from app.modules.ingestion.services.value_issue_groups import ValueIssueGroups
 from app.modules.ingestion.services.workbook_plan import invalid_workbook_plan
-from app.repositories.business_identity import MODELS
+from app.repositories.business_identity import MODELS, text_column_lengths
+from app.repositories.workbook_key_proof import KEY_FIELDS, PROOF_VERSION, read_catalog_rows
 from app.shared.async_io import run_io
+from app.shared.publication_capabilities import enabled_capability
+from app.shared.quality_policy import row_can_be_isolated
 
 if TYPE_CHECKING:
     from typing import BinaryIO
@@ -137,6 +146,7 @@ async def inspect_dependencies(
     configurations: dict[tuple[int, str], dict[str, Any]],
     namespaces: dict[tuple[int, str], int],
 ) -> list[dict[str, Any]]:
+    quarantine_candidates: dict[tuple[str, str], list[tuple[int, str]]] = defaultdict(list)
     by_code: dict[tuple[str, str], set[Provider]] = defaultdict(set)
     by_name: dict[tuple[str, str], set[Provider]] = defaultdict(set)
     unresolved: dict[int, dict[tuple[Any, ...], list[dict[str, Any]]]] = defaultdict(
@@ -151,8 +161,17 @@ async def inspect_dependencies(
         namespace = namespaces[key]
         contract = CONTRACTS[key[1]]
         value_groups = ValueIssueGroups(contract)
+        capability = (
+            enabled_capability(contract.name, step["dataset_id"])
+            if step.get("quality_review")
+            else None
+        )
         parser = {"sheet_name": None, **step["parser_options"]}
-        options = ImportOptions(import_type=contract.name, unmapped_policy="bronze")
+        options = ImportOptions(
+            import_type=contract.name,
+            unmapped_policy="bronze",
+            write_mode=step.get("write_mode") if settings.workbook_key_proof_enabled else None,
+        )
         step.update(
             step_id=index,
             depends_on=[],
@@ -160,6 +179,8 @@ async def inspect_dependencies(
             issues=[],
             reference_counts={"existing": 0, "planned": 0, "missing": 0, "ambiguous": 0},
         )
+        if settings.workbook_key_proof_enabled:
+            step["dependency_proof"] = {"version": PROOF_VERSION, "requirements": []}
         layout = await run_io(
             read_upload_layout,
             stream,
@@ -228,14 +249,51 @@ async def inspect_dependencies(
                 if label:
                     by_name[catalog, label.lower()].add(item)
 
+        quarantinable = set()
+
+        def collect_invalid(
+            raw,
+            issues,
+            locator,
+            *,
+            capability=capability,
+            contract=contract,
+            mapped=mapped,
+            options=options,
+            index=index,
+            quarantinable=quarantinable,
+        ):
+            if capability is None or not all(
+                row_can_be_isolated(issue, capability.isolatable_fields) for issue in issues
+            ):
+                return
+            name = capability.key[0]
+            field = next(field for field in contract.fields if field.name == name)
+            try:
+                code = normalize_value(field, raw.get(mapped.mapping[name]), options.date_format)
+            except (ValueError, KeyError):
+                return
+            if not code or len(code) > MODELS[capability.target].c[name].type.length:
+                return
+            quarantine_candidates[capability.target, code].append((index, locator))
+            quarantinable.add(locator)
+
         def collect_issue(
             item: dict[str, Any],
             *,
             index: int = index,
             step: dict[str, Any] = step,
+            capability=capability,
+            quarantinable=quarantinable,
             value_groups: ValueIssueGroups = value_groups,
         ) -> None:
             value_groups.add(item)
+            if (
+                capability
+                and item.get("locator") in quarantinable
+                and row_can_be_isolated(item, capability.isolatable_fields)
+            ):
+                return
             if item["code"] == MISSING:
                 token = (item["catalog"], item["value"], item.get("qualification_type"))
                 unresolved[index][token].append(item)
@@ -249,6 +307,12 @@ async def inspect_dependencies(
         def count_match(_catalog: str, *, step: dict[str, Any] = step) -> None:
             step["reference_counts"]["existing"] += 1
 
+        def collect_existing(catalog, code, field, locator, *, step=step):
+            if catalog in KEY_FIELDS:
+                step["dependency_proof"]["requirements"].append(
+                    {"catalog": catalog, "code": code, "field": field, "locator": locator}
+                )
+
         await scan_import_issues(
             db,
             contract,
@@ -260,9 +324,12 @@ async def inspect_dependencies(
             parser=parser,
             source_system_id=namespace,
             on_row=collect_row,
+            on_invalid_row=collect_invalid if capability else None,
             on_match=count_match,
+            on_key_match=collect_existing if settings.workbook_key_proof_enabled else None,
             on_issue=collect_issue,
             check_display_bounds=True,
+            text_limits=text_column_lengths(capability.target) if capability else None,
         )
         step["value_issue_groups"] = value_groups.summaries()
         step["value_issue_groups_truncated"] = value_groups.truncated
@@ -294,8 +361,39 @@ async def inspect_dependencies(
             if len(matches) == 1:
                 (provider,) = matches
                 depends_on.add(provider.step)
+                if settings.workbook_key_proof_enabled and catalog in KEY_FIELDS:
+                    step["dependency_proof"]["requirements"].extend(
+                        {
+                            "catalog": catalog,
+                            "code": provider.code,
+                            "field": item["field"],
+                            "locator": item["locator"],
+                            "provider_step": provider.step,
+                        }
+                        for item in items
+                    )
                 step["reference_counts"]["planned"] += len(
                     {(i["locator"], i["field"]) for i in items}
+                )
+            elif (
+                settings.workbook_key_proof_enabled
+                and not matches
+                and (candidates := quarantine_candidates.get((catalog, raw)))
+                and len(candidates) == 1
+                and candidates[0][0] != index
+            ):
+                provider_step, provider_locator = candidates[0]
+                depends_on.add(provider_step)
+                step["dependency_proof"]["requirements"].extend(
+                    {
+                        "catalog": catalog,
+                        "code": raw,
+                        "field": item["field"],
+                        "locator": item["locator"],
+                        "provider_step": provider_step,
+                        "provider_locator": provider_locator,
+                    }
+                    for item in items
                 )
             else:
                 ambiguous = len(matches) > 1
@@ -307,6 +405,24 @@ async def inspect_dependencies(
                 session.connection(), steps, compounds, namespaces, by_code, by_name, problems
             )
         )
+    if settings.workbook_key_proof_enabled:
+        existing = defaultdict(set)
+        for step in steps:
+            for item in step["dependency_proof"]["requirements"]:
+                if "provider_step" not in item:
+                    existing[item["catalog"]].add(item["code"])
+        targets = await db.run_sync(
+            lambda session: read_catalog_rows(session.connection(), existing, lock=False)
+        )
+        for step in steps:
+            for item in step["dependency_proof"]["requirements"]:
+                if "provider_step" not in item:
+                    item["target_id"] = targets.get((item["catalog"], item["code"]), {}).get("id")
+                    candidates = quarantine_candidates.get((item["catalog"], item["code"]), [])
+                    if len(candidates) == 1 and candidates[0][0] != step["step_id"]:
+                        provider_step, provider_locator = candidates[0]
+                        item.update(provider_step=provider_step, provider_locator=provider_locator)
+                        step["depends_on"] = sorted({*step["depends_on"], provider_step})
     for step in steps:
         references = problems[step["step_id"]]
         step["reference_problems"] = references.summary()

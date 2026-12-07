@@ -1,0 +1,2010 @@
+{
+  "contract": "academic_faculty",
+  "dataset_id": 64,
+  "approval": {
+    "revision": 1,
+    "decision": {
+      "status": "APPROVED"
+    }
+  },
+  "initial": {
+    "job_id": 129,
+    "silver": {
+      "run_id": "cd34b121-baad-4c31-82b7-9e00a4fcbaf1",
+      "status": "PUBLISHED_WITH_QUARANTINE",
+      "ingestion_job_id": 129,
+      "requested_by": "2",
+      "domain": "academic",
+      "entity": "import_academic_faculty_v2",
+      "input_version": "sha256:6069909cf3d25f0f33d13aef828799dae62a7f131cbb4e8b9c104b91f465577e",
+      "records_read": 4,
+      "records_passed": 3,
+      "records_quarantined": 1,
+      "records_collapsed": 0,
+      "issues": [
+        {
+          "code": "IMPORT_VALUE_REQUIRED",
+          "field": "Tên khoa",
+          "locator": "sheet:Catalog QA:row:5",
+          "column": "Tên khoa",
+          "target_field": "faculty_name",
+          "value": "None",
+          "severity": "error",
+          "disposition": "QUARANTINED",
+          "stage": "IMPORT_CONTRACT"
+        }
+      ],
+      "publication": {
+        "status": "PUBLISHED_WITH_QUARANTINE",
+        "snapshot_id": "cfbeaa01-43fc-4c42-ad1b-4a7088aef62e",
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "mode": "production",
+        "reused": false,
+        "records_published": 3,
+        "base_snapshot": null,
+        "entity": "import_academic_faculty_v2"
+      },
+      "quarantine_report": {
+        "key": "silver/reports/cd34b121-baad-4c31-82b7-9e00a4fcbaf1/report-761c397e2c454d43dbee94a9815d93a9e871260be22415a6964d29e99b7b6dc3.json",
+        "sha256": "761c397e2c454d43dbee94a9815d93a9e871260be22415a6964d29e99b7b6dc3",
+        "size": 2875,
+        "version_id": null
+      },
+      "profile_id": "quality-6e3c442a5cb64ecbe3e052d5567a4133",
+      "profile_fingerprint": "6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+      "profile_approval": {
+        "status": "APPROVED",
+        "profile_id": "quality-6e3c442a5cb64ecbe3e052d5567a4133",
+        "revision": 1,
+        "fingerprint": "6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+        "rule_version": "auto-source-v1:6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+        "grant_id": "615b1bdc-75b3-40f3-9543-b97c27461458",
+        "approved_by": "6",
+        "approved_at": "2026-12-06T09:19:47.801880+00:00",
+        "evidence": "Verified catalogue key isolation in the QA fixture.",
+        "allow_partial_publication": true,
+        "mapping_key": {
+          "source_system_id": "6",
+          "domain_id": "academic",
+          "entity": "import_academic_faculty_v2",
+          "source_schema_version": "source-1",
+          "mapping_id": "source-19-dataset-64",
+          "mapping_version": "auto-source-v1:6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+          "target_schema_version": "source-1"
+        },
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "schema_fingerprint": "3628ca7405e2e7c08f4c15606a2544183acaeafd68423c3f4fe71adc0e1d1c9a"
+      },
+      "partial_key_check": {
+        "status": "PASSED",
+        "version": "publication-safety-v1"
+      },
+      "quality_evidence": {
+        "version": "quality-v1",
+        "binding": {
+          "ingestion_job_id": 129,
+          "mapping_revision": 0,
+          "contract_fingerprint": "19701b2dc1cb4077ea288fbcdf7b2d9c6939ef0baa950be2f2cb7ed662ff019c",
+          "bronze_version": "fc3e1c4a-1f32-4db7-b27b-ca70516a7b5c",
+          "batch_id": "job-129-da2091be104d4dbab15d096ddcdf42a9",
+          "workbook_batch_id": null
+        },
+        "counts": {
+          "source_rows": 4,
+          "valid_rows": 3,
+          "normalized_rows": 0,
+          "quarantined_rows": 1,
+          "blocked_rows": 0,
+          "blocking_groups": 0,
+          "affected_rows": 1
+        },
+        "severity": {
+          "CRITICAL": 0,
+          "ERROR": 1,
+          "WARNING": 0,
+          "INFO": 0
+        },
+        "groups": [
+          {
+            "rule_id": "IMPORT_VALUE_REQUIRED",
+            "rule_version": "quality-v1",
+            "severity": "ERROR",
+            "scope": "ROW",
+            "action": "QUARANTINE",
+            "reason": "IMPORT_VALUE_REQUIRED",
+            "field": "faculty_name",
+            "stage": "IMPORT_CONTRACT",
+            "occurrences": 1,
+            "locations": [
+              {
+                "locator": "sheet:Catalog QA:row:5",
+                "sheet": "Catalog QA",
+                "row_number": 5,
+                "value": "None"
+              }
+            ],
+            "affected_rows": 1
+          }
+        ],
+        "groups_truncated": false,
+        "publication": "PUBLISHED_WITH_QUARANTINE",
+        "publication_reason": "SILVER_CHECKS_PASSED"
+      }
+    },
+    "gold": {
+      "job_id": "e836784f-91ae-4d8c-a2b4-b8cce814ad41",
+      "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+      "dataset_id": 64,
+      "domain": "academic",
+      "generation": 1,
+      "silver_snapshot_id": "cfbeaa01-43fc-4c42-ad1b-4a7088aef62e",
+      "recipe_version": "group-counts-v2",
+      "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+      "status": "SUCCEEDED",
+      "attempt_number": 1,
+      "max_attempts": 3,
+      "lease_until": null,
+      "worker_id": "58d640065d2d",
+      "next_attempt_at": "2026-12-06T16:19:48.184355+07:00",
+      "error_code": null,
+      "manifest_ref": {
+        "key": "gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/e836784f-91ae-4d8c-a2b4-b8cce814ad41/manifest-42272bf9dd46a04edfca3d42ccfd1d571a8254710cff69667b194981c7032a1d.json",
+        "size": 2915,
+        "sha256": "42272bf9dd46a04edfca3d42ccfd1d571a8254710cff69667b194981c7032a1d",
+        "version_id": null
+      },
+      "result": {
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "domain": "academic",
+        "format": "unilake-gold-v1",
+        "object": {
+          "key": "gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/e836784f-91ae-4d8c-a2b4-b8cce814ad41/aggregate-35026bcabd07d3973c8a7e37f4c10783e9781244dcb15652ff9dfbc96d474e4a.parquet",
+          "size": 1504,
+          "sha256": "35026bcabd07d3973c8a7e37f4c10783e9781244dcb15652ff9dfbc96d474e4a",
+          "version_id": null
+        },
+        "lineage": {
+          "mode": "production",
+          "run_ref": "e836784f-91ae-4d8c-a2b4-b8cce814ad41",
+          "derivations": [
+            {
+              "inputs": [
+                {
+                  "uri": "s3://silver/silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/cfbeaa01-43fc-4c42-ad1b-4a7088aef62e/manifest-2a6631aeaa53367e6257cd8c49427386ef0979473cb1a813f9cef665abb58bfe.json",
+                  "layer": "SILVER",
+                  "domain": "academic",
+                  "version": "cfbeaa01-43fc-4c42-ad1b-4a7088aef62e",
+                  "asset_id": "silver:production:quality-5c1307c3c02164c11c85746dc9d8",
+                  "checksum": "2a6631aeaa53367e6257cd8c49427386ef0979473cb1a813f9cef665abb58bfe",
+                  "producer_run_ref": null
+                }
+              ],
+              "output": {
+                "uri": "s3://gold/gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/e836784f-91ae-4d8c-a2b4-b8cce814ad41/aggregate-35026bcabd07d3973c8a7e37f4c10783e9781244dcb15652ff9dfbc96d474e4a.parquet",
+                "layer": "GOLD",
+                "domain": "academic",
+                "version": "e836784f-91ae-4d8c-a2b4-b8cce814ad41",
+                "asset_id": "gold:production:quality-5c1307c3c02164c11c85746dc9d8",
+                "checksum": "35026bcabd07d3973c8a7e37f4c10783e9781244dcb15652ff9dfbc96d474e4a",
+                "producer_run_ref": "e836784f-91ae-4d8c-a2b4-b8cce814ad41"
+              },
+              "transformations": [
+                {
+                  "name": "GROUPED_RECORD_COUNTS",
+                  "version": "group-counts-v2",
+                  "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+                }
+              ]
+            }
+          ],
+          "parent_snapshot": null,
+          "contract_version": "dataset-lineage-v1"
+        },
+        "dataset_id": 64,
+        "generation": 1,
+        "records_read": 3,
+        "aggregate_rows": 2,
+        "recipe_version": "group-counts-v2",
+        "source_objects": [
+          {
+            "rows": 3,
+            "entity": "import_academic_faculty_v2",
+            "object": {
+              "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/cfbeaa01-43fc-4c42-ad1b-4a7088aef62e/import_academic_faculty_v2-cc5461e1c1eccecc620c9ac5d60c8ca28c08be09a9d60b62ec1e6f7da5d2842b.parquet",
+              "size": 4471,
+              "sha256": "cc5461e1c1eccecc620c9ac5d60c8ca28c08be09a9d60b62ec1e6f7da5d2842b",
+              "version_id": null
+            }
+          }
+        ],
+        "silver_manifest": {
+          "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/cfbeaa01-43fc-4c42-ad1b-4a7088aef62e/manifest-2a6631aeaa53367e6257cd8c49427386ef0979473cb1a813f9cef665abb58bfe.json",
+          "size": 12051,
+          "sha256": "2a6631aeaa53367e6257cd8c49427386ef0979473cb1a813f9cef665abb58bfe",
+          "version_id": null
+        },
+        "gold_snapshot_id": "e836784f-91ae-4d8c-a2b4-b8cce814ad41",
+        "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+        "silver_snapshot_id": "cfbeaa01-43fc-4c42-ad1b-4a7088aef62e"
+      },
+      "created_at": "2026-12-06T16:19:48.184355+07:00",
+      "finished_at": "2026-12-06T16:19:49.282091+07:00",
+      "silver_manifest_ref": {
+        "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/cfbeaa01-43fc-4c42-ad1b-4a7088aef62e/manifest-2a6631aeaa53367e6257cd8c49427386ef0979473cb1a813f9cef665abb58bfe.json",
+        "size": 12051,
+        "sha256": "2a6631aeaa53367e6257cd8c49427386ef0979473cb1a813f9cef665abb58bfe",
+        "version_id": null
+      },
+      "database_sync_status": "SYNCED",
+      "database_sync_error": null,
+      "database_sync_report": null,
+      "database_sync_result": {
+        "atomic": true,
+        "source": "GOLD",
+        "tables": {
+          "faculty": {
+            "updated": 0,
+            "inserted": 3,
+            "unchanged": 0
+          }
+        },
+        "entities": {
+          "faculty": 3
+        },
+        "input_rows": 3,
+        "recipe_version": "gold-business-records-v1",
+        "records_synced": 3
+      },
+      "business_import_preparation": {
+        "status": "READY",
+        "tables": {
+          "faculty": {
+            "updated": 0,
+            "inserted": 3,
+            "unchanged": 0
+          }
+        },
+        "context": {},
+        "input_rows": 3,
+        "operations": [
+          {
+            "table": "faculty",
+            "action": "inserted",
+            "fields": [
+              "faculty_code",
+              "faculty_name",
+              "faculty_type",
+              "status"
+            ],
+            "source_rows": [
+              "sheet:Catalog QA:row:2"
+            ],
+            "operation_id": 1,
+            "source_row_count": 1
+          },
+          {
+            "table": "faculty",
+            "action": "inserted",
+            "fields": [
+              "faculty_code",
+              "faculty_name",
+              "faculty_type",
+              "status"
+            ],
+            "source_rows": [
+              "sheet:Catalog QA:row:3"
+            ],
+            "operation_id": 2,
+            "source_row_count": 1
+          },
+          {
+            "table": "faculty",
+            "action": "inserted",
+            "fields": [
+              "faculty_code",
+              "faculty_name",
+              "faculty_type",
+              "status"
+            ],
+            "source_rows": [
+              "sheet:Catalog QA:row:4"
+            ],
+            "operation_id": 3,
+            "source_row_count": 1
+          }
+        ],
+        "import_type": "academic_faculty",
+        "prepared_at": "2026-12-06T09:19:49.326992+00:00",
+        "attempt_number": 1,
+        "format_version": 1,
+        "operation_count": 3,
+        "contract_version": "1",
+        "silver_snapshot_id": "cfbeaa01-43fc-4c42-ad1b-4a7088aef62e"
+      }
+    }
+  },
+  "bronze": {
+    "sha256": "6069909cf3d25f0f33d13aef828799dae62a7f131cbb4e8b9c104b91f465577e",
+    "locator": "sheet:Catalog QA:row:5"
+  },
+  "major_id": 2,
+  "faculty_dependency": {
+    "job_id": 130,
+    "report": {
+      "run_id": "852a692d-0e49-4fc5-aa01-d200151eb028",
+      "status": "QUARANTINED",
+      "ingestion_job_id": 130,
+      "requested_by": "2",
+      "domain": "academic",
+      "entity": "import_academic_faculty_v2",
+      "input_version": "sha256:15b129aef84fdfeb588428b3932d964f08a23121976f8278676ec6e58e1b2111",
+      "records_read": 1,
+      "records_passed": 0,
+      "records_quarantined": 0,
+      "records_collapsed": 0,
+      "issues": [
+        {
+          "code": "QUALITY_FACULTY_DEPENDENTS",
+          "field": "faculty_code",
+          "locator": "sheet:Catalog QA:row:2",
+          "severity": "CRITICAL"
+        }
+      ],
+      "publication": null,
+      "quarantine_report": null,
+      "profile_id": "quality-6e3c442a5cb64ecbe3e052d5567a4133",
+      "profile_fingerprint": "6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+      "profile_approval": {
+        "status": "APPROVED",
+        "profile_id": "quality-6e3c442a5cb64ecbe3e052d5567a4133",
+        "revision": 1,
+        "fingerprint": "6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+        "rule_version": "auto-source-v1:6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+        "grant_id": "615b1bdc-75b3-40f3-9543-b97c27461458",
+        "approved_by": "6",
+        "approved_at": "2026-12-06T09:19:47.801880+00:00",
+        "evidence": "Verified catalogue key isolation in the QA fixture.",
+        "allow_partial_publication": true,
+        "mapping_key": {
+          "source_system_id": "6",
+          "domain_id": "academic",
+          "entity": "import_academic_faculty_v2",
+          "source_schema_version": "source-1",
+          "mapping_id": "source-19-dataset-64",
+          "mapping_version": "auto-source-v1:6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+          "target_schema_version": "source-1"
+        },
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "schema_fingerprint": "3628ca7405e2e7c08f4c15606a2544183acaeafd68423c3f4fe71adc0e1d1c9a"
+      },
+      "partial_key_check": {
+        "status": "BLOCKED",
+        "blockers": [
+          {
+            "code": "QUALITY_FACULTY_DEPENDENTS",
+            "field": "faculty_code",
+            "locator": "sheet:Catalog QA:row:2",
+            "severity": "CRITICAL"
+          }
+        ]
+      },
+      "quality_evidence": {
+        "version": "quality-v1",
+        "binding": {
+          "ingestion_job_id": 130,
+          "mapping_revision": 0,
+          "contract_fingerprint": "19701b2dc1cb4077ea288fbcdf7b2d9c6939ef0baa950be2f2cb7ed662ff019c",
+          "bronze_version": "64593650-ccd3-4c53-b45c-04b4a7f95f3d",
+          "batch_id": "job-130-d5851cb82d0a419aa9e24d0e5d942340",
+          "workbook_batch_id": null
+        },
+        "counts": {
+          "source_rows": 1,
+          "valid_rows": 0,
+          "normalized_rows": 0,
+          "quarantined_rows": 0,
+          "blocked_rows": 1,
+          "blocking_groups": 1,
+          "affected_rows": 1
+        },
+        "severity": {
+          "CRITICAL": 1,
+          "ERROR": 0,
+          "WARNING": 0,
+          "INFO": 0
+        },
+        "groups": [
+          {
+            "rule_id": "QUALITY_FACULTY_DEPENDENTS",
+            "rule_version": "quality-v1",
+            "severity": "CRITICAL",
+            "scope": "DEPENDENCY",
+            "action": "BLOCK",
+            "reason": "QUALITY_FACULTY_DEPENDENTS",
+            "field": "faculty_code",
+            "stage": "SILVER_CLEANING",
+            "occurrences": 1,
+            "locations": [
+              {
+                "locator": "sheet:Catalog QA:row:2",
+                "sheet": "Catalog QA",
+                "row_number": 2
+              }
+            ],
+            "affected_rows": 1
+          }
+        ],
+        "groups_truncated": false,
+        "publication": "BLOCKED",
+        "publication_reason": "QUALITY_INTEGRITY_BLOCKED"
+      }
+    }
+  },
+  "upsert": {
+    "job_id": 131,
+    "silver": {
+      "run_id": "98c63490-c6c4-450c-81ef-22b340d25360",
+      "status": "PUBLISHED_WITH_QUARANTINE",
+      "ingestion_job_id": 131,
+      "requested_by": "2",
+      "domain": "academic",
+      "entity": "import_academic_faculty_v2",
+      "input_version": "sha256:72dccfead66ff363ab056206613dc27ff885df4f7787c75f330da089ebb863d2",
+      "records_read": 2,
+      "records_passed": 1,
+      "records_quarantined": 1,
+      "records_collapsed": 0,
+      "issues": [
+        {
+          "code": "IMPORT_VALUE_REQUIRED",
+          "field": "Tên khoa",
+          "locator": "sheet:Catalog QA:row:3",
+          "column": "Tên khoa",
+          "target_field": "faculty_name",
+          "value": "None",
+          "severity": "error",
+          "disposition": "QUARANTINED",
+          "stage": "IMPORT_CONTRACT"
+        }
+      ],
+      "publication": {
+        "status": "PUBLISHED_WITH_QUARANTINE",
+        "snapshot_id": "a908519f-b71e-4fe9-b4c0-7a4a30316ba2",
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "mode": "production",
+        "reused": false,
+        "records_published": 1,
+        "base_snapshot": "cfbeaa01-43fc-4c42-ad1b-4a7088aef62e",
+        "entity": "import_academic_faculty_v2"
+      },
+      "quarantine_report": {
+        "key": "silver/reports/98c63490-c6c4-450c-81ef-22b340d25360/report-127a1694a32e87219fa7b0d2aa0823078b2d910d04d2ed3b3b256c9286661667.json",
+        "sha256": "127a1694a32e87219fa7b0d2aa0823078b2d910d04d2ed3b3b256c9286661667",
+        "size": 2875,
+        "version_id": null
+      },
+      "profile_id": "quality-6e3c442a5cb64ecbe3e052d5567a4133",
+      "profile_fingerprint": "6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+      "profile_approval": {
+        "status": "APPROVED",
+        "profile_id": "quality-6e3c442a5cb64ecbe3e052d5567a4133",
+        "revision": 1,
+        "fingerprint": "6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+        "rule_version": "auto-source-v1:6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+        "grant_id": "615b1bdc-75b3-40f3-9543-b97c27461458",
+        "approved_by": "6",
+        "approved_at": "2026-12-06T09:19:47.801880+00:00",
+        "evidence": "Verified catalogue key isolation in the QA fixture.",
+        "allow_partial_publication": true,
+        "mapping_key": {
+          "source_system_id": "6",
+          "domain_id": "academic",
+          "entity": "import_academic_faculty_v2",
+          "source_schema_version": "source-1",
+          "mapping_id": "source-19-dataset-64",
+          "mapping_version": "auto-source-v1:6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+          "target_schema_version": "source-1"
+        },
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "schema_fingerprint": "3628ca7405e2e7c08f4c15606a2544183acaeafd68423c3f4fe71adc0e1d1c9a"
+      },
+      "partial_key_check": {
+        "status": "PASSED",
+        "version": "publication-safety-v1"
+      },
+      "quality_evidence": {
+        "version": "quality-v1",
+        "binding": {
+          "ingestion_job_id": 131,
+          "mapping_revision": 0,
+          "contract_fingerprint": "19701b2dc1cb4077ea288fbcdf7b2d9c6939ef0baa950be2f2cb7ed662ff019c",
+          "bronze_version": "aa431e1d-3c61-4577-8ecb-49bebc16a083",
+          "batch_id": "job-131-3b465c0d22864606b3b0bf86d3285aae",
+          "workbook_batch_id": null
+        },
+        "counts": {
+          "source_rows": 2,
+          "valid_rows": 1,
+          "normalized_rows": 0,
+          "quarantined_rows": 1,
+          "blocked_rows": 0,
+          "blocking_groups": 0,
+          "affected_rows": 1
+        },
+        "severity": {
+          "CRITICAL": 0,
+          "ERROR": 1,
+          "WARNING": 0,
+          "INFO": 0
+        },
+        "groups": [
+          {
+            "rule_id": "IMPORT_VALUE_REQUIRED",
+            "rule_version": "quality-v1",
+            "severity": "ERROR",
+            "scope": "ROW",
+            "action": "QUARANTINE",
+            "reason": "IMPORT_VALUE_REQUIRED",
+            "field": "faculty_name",
+            "stage": "IMPORT_CONTRACT",
+            "occurrences": 1,
+            "locations": [
+              {
+                "locator": "sheet:Catalog QA:row:3",
+                "sheet": "Catalog QA",
+                "row_number": 3,
+                "value": "None"
+              }
+            ],
+            "affected_rows": 1
+          }
+        ],
+        "groups_truncated": false,
+        "publication": "PUBLISHED_WITH_QUARANTINE",
+        "publication_reason": "SILVER_CHECKS_PASSED"
+      }
+    },
+    "gold": {
+      "job_id": "8b1d429c-ede0-4f7e-bae5-8008955d25c2",
+      "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+      "dataset_id": 64,
+      "domain": "academic",
+      "generation": 2,
+      "silver_snapshot_id": "a908519f-b71e-4fe9-b4c0-7a4a30316ba2",
+      "recipe_version": "group-counts-v2",
+      "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+      "status": "SUCCEEDED",
+      "attempt_number": 1,
+      "max_attempts": 3,
+      "lease_until": null,
+      "worker_id": "58d640065d2d",
+      "next_attempt_at": "2026-12-06T16:19:53.885408+07:00",
+      "error_code": null,
+      "manifest_ref": {
+        "key": "gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/8b1d429c-ede0-4f7e-bae5-8008955d25c2/manifest-c18e1421f8d01ae9a0613357e4ce05eb3f965da2272d5d9e4967b04a65df49ab.json",
+        "size": 2915,
+        "sha256": "c18e1421f8d01ae9a0613357e4ce05eb3f965da2272d5d9e4967b04a65df49ab",
+        "version_id": null
+      },
+      "result": {
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "domain": "academic",
+        "format": "unilake-gold-v1",
+        "object": {
+          "key": "gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/8b1d429c-ede0-4f7e-bae5-8008955d25c2/aggregate-35026bcabd07d3973c8a7e37f4c10783e9781244dcb15652ff9dfbc96d474e4a.parquet",
+          "size": 1504,
+          "sha256": "35026bcabd07d3973c8a7e37f4c10783e9781244dcb15652ff9dfbc96d474e4a",
+          "version_id": null
+        },
+        "lineage": {
+          "mode": "production",
+          "run_ref": "8b1d429c-ede0-4f7e-bae5-8008955d25c2",
+          "derivations": [
+            {
+              "inputs": [
+                {
+                  "uri": "s3://silver/silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/a908519f-b71e-4fe9-b4c0-7a4a30316ba2/manifest-c1f20f76fb5c8c3aad2a785a2d6b5669ec1d0b546a521ad83615fe4a173db73c.json",
+                  "layer": "SILVER",
+                  "domain": "academic",
+                  "version": "a908519f-b71e-4fe9-b4c0-7a4a30316ba2",
+                  "asset_id": "silver:production:quality-5c1307c3c02164c11c85746dc9d8",
+                  "checksum": "c1f20f76fb5c8c3aad2a785a2d6b5669ec1d0b546a521ad83615fe4a173db73c",
+                  "producer_run_ref": null
+                }
+              ],
+              "output": {
+                "uri": "s3://gold/gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/8b1d429c-ede0-4f7e-bae5-8008955d25c2/aggregate-35026bcabd07d3973c8a7e37f4c10783e9781244dcb15652ff9dfbc96d474e4a.parquet",
+                "layer": "GOLD",
+                "domain": "academic",
+                "version": "8b1d429c-ede0-4f7e-bae5-8008955d25c2",
+                "asset_id": "gold:production:quality-5c1307c3c02164c11c85746dc9d8",
+                "checksum": "35026bcabd07d3973c8a7e37f4c10783e9781244dcb15652ff9dfbc96d474e4a",
+                "producer_run_ref": "8b1d429c-ede0-4f7e-bae5-8008955d25c2"
+              },
+              "transformations": [
+                {
+                  "name": "GROUPED_RECORD_COUNTS",
+                  "version": "group-counts-v2",
+                  "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+                }
+              ]
+            }
+          ],
+          "parent_snapshot": null,
+          "contract_version": "dataset-lineage-v1"
+        },
+        "dataset_id": 64,
+        "generation": 2,
+        "records_read": 3,
+        "aggregate_rows": 2,
+        "recipe_version": "group-counts-v2",
+        "source_objects": [
+          {
+            "rows": 3,
+            "entity": "import_academic_faculty_v2",
+            "object": {
+              "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/a908519f-b71e-4fe9-b4c0-7a4a30316ba2/import_academic_faculty_v2-9d1f51a752930b6282a6d9c282264086665979dc7bbc70cfbfc5f49e42da0df7.parquet",
+              "size": 4594,
+              "sha256": "9d1f51a752930b6282a6d9c282264086665979dc7bbc70cfbfc5f49e42da0df7",
+              "version_id": null
+            }
+          }
+        ],
+        "silver_manifest": {
+          "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/a908519f-b71e-4fe9-b4c0-7a4a30316ba2/manifest-c1f20f76fb5c8c3aad2a785a2d6b5669ec1d0b546a521ad83615fe4a173db73c.json",
+          "size": 18573,
+          "sha256": "c1f20f76fb5c8c3aad2a785a2d6b5669ec1d0b546a521ad83615fe4a173db73c",
+          "version_id": null
+        },
+        "gold_snapshot_id": "8b1d429c-ede0-4f7e-bae5-8008955d25c2",
+        "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+        "silver_snapshot_id": "a908519f-b71e-4fe9-b4c0-7a4a30316ba2"
+      },
+      "created_at": "2026-12-06T16:19:53.885408+07:00",
+      "finished_at": "2026-12-06T16:19:55.389544+07:00",
+      "silver_manifest_ref": {
+        "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/a908519f-b71e-4fe9-b4c0-7a4a30316ba2/manifest-c1f20f76fb5c8c3aad2a785a2d6b5669ec1d0b546a521ad83615fe4a173db73c.json",
+        "size": 18573,
+        "sha256": "c1f20f76fb5c8c3aad2a785a2d6b5669ec1d0b546a521ad83615fe4a173db73c",
+        "version_id": null
+      },
+      "database_sync_status": "SYNCED",
+      "database_sync_error": null,
+      "database_sync_report": null,
+      "database_sync_result": {
+        "atomic": true,
+        "source": "GOLD",
+        "tables": {
+          "faculty": {
+            "updated": 1,
+            "inserted": 0,
+            "unchanged": 0
+          }
+        },
+        "entities": {
+          "faculty": 1
+        },
+        "input_rows": 1,
+        "recipe_version": "gold-business-records-v1",
+        "records_synced": 1
+      },
+      "business_import_preparation": {
+        "status": "READY",
+        "tables": {
+          "faculty": {
+            "updated": 1,
+            "inserted": 0,
+            "unchanged": 0
+          }
+        },
+        "context": {},
+        "input_rows": 1,
+        "operations": [
+          {
+            "table": "faculty",
+            "action": "updated",
+            "fields": [
+              "faculty_name"
+            ],
+            "source_rows": [
+              "sheet:Catalog QA:row:2"
+            ],
+            "operation_id": 1,
+            "source_row_count": 1
+          }
+        ],
+        "import_type": "academic_faculty",
+        "prepared_at": "2026-12-06T09:19:55.409510+00:00",
+        "attempt_number": 1,
+        "format_version": 1,
+        "operation_count": 1,
+        "contract_version": "1",
+        "silver_snapshot_id": "a908519f-b71e-4fe9-b4c0-7a4a30316ba2"
+      }
+    }
+  },
+  "collision": {
+    "run_id": "c57769d4-bb7d-4cb8-82e4-356710b93333",
+    "status": "QUARANTINED",
+    "ingestion_job_id": 132,
+    "requested_by": "2",
+    "domain": "academic",
+    "entity": "import_academic_faculty_v2",
+    "input_version": "sha256:2ab80964751168a185a9442030338061416a336bfd14bec89212f75ea7cd8743",
+    "records_read": 2,
+    "records_passed": 0,
+    "records_quarantined": 1,
+    "records_collapsed": 0,
+    "issues": [
+      {
+        "code": "IMPORT_VALUE_REQUIRED",
+        "field": "Tên khoa",
+        "locator": "sheet:Catalog QA:row:3",
+        "column": "Tên khoa",
+        "target_field": "faculty_name",
+        "value": "None",
+        "severity": "error",
+        "disposition": "QUARANTINED",
+        "stage": "IMPORT_CONTRACT"
+      },
+      {
+        "code": "QUALITY_FACULTY_KEY_COLLISION",
+        "field": "faculty_code",
+        "locator": "sheet:Catalog QA:row:2",
+        "severity": "CRITICAL"
+      },
+      {
+        "code": "QUALITY_FACULTY_KEY_COLLISION",
+        "field": "faculty_code",
+        "locator": "sheet:Catalog QA:row:3",
+        "severity": "CRITICAL"
+      }
+    ],
+    "publication": null,
+    "quarantine_report": {
+      "key": "silver/reports/c57769d4-bb7d-4cb8-82e4-356710b93333/report-6fc837e408fdca06da0dcd875653a99a4e8e07d341856f80b022ec965c49e5d0.json",
+      "sha256": "6fc837e408fdca06da0dcd875653a99a4e8e07d341856f80b022ec965c49e5d0",
+      "size": 3819,
+      "version_id": null
+    },
+    "profile_id": "quality-6e3c442a5cb64ecbe3e052d5567a4133",
+    "profile_fingerprint": "6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+    "profile_approval": {
+      "status": "APPROVED",
+      "profile_id": "quality-6e3c442a5cb64ecbe3e052d5567a4133",
+      "revision": 1,
+      "fingerprint": "6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+      "rule_version": "auto-source-v1:6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+      "grant_id": "615b1bdc-75b3-40f3-9543-b97c27461458",
+      "approved_by": "6",
+      "approved_at": "2026-12-06T09:19:47.801880+00:00",
+      "evidence": "Verified catalogue key isolation in the QA fixture.",
+      "allow_partial_publication": true,
+      "mapping_key": {
+        "source_system_id": "6",
+        "domain_id": "academic",
+        "entity": "import_academic_faculty_v2",
+        "source_schema_version": "source-1",
+        "mapping_id": "source-19-dataset-64",
+        "mapping_version": "auto-source-v1:6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+        "target_schema_version": "source-1"
+      },
+      "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+      "schema_fingerprint": "3628ca7405e2e7c08f4c15606a2544183acaeafd68423c3f4fe71adc0e1d1c9a"
+    },
+    "partial_key_check": {
+      "status": "BLOCKED",
+      "blockers": [
+        {
+          "code": "QUALITY_FACULTY_KEY_COLLISION",
+          "field": "faculty_code",
+          "locator": "sheet:Catalog QA:row:2",
+          "severity": "CRITICAL"
+        },
+        {
+          "code": "QUALITY_FACULTY_KEY_COLLISION",
+          "field": "faculty_code",
+          "locator": "sheet:Catalog QA:row:3",
+          "severity": "CRITICAL"
+        }
+      ]
+    },
+    "quality_evidence": {
+      "version": "quality-v1",
+      "binding": {
+        "ingestion_job_id": 132,
+        "mapping_revision": 0,
+        "contract_fingerprint": "19701b2dc1cb4077ea288fbcdf7b2d9c6939ef0baa950be2f2cb7ed662ff019c",
+        "bronze_version": "c06c19ee-24d2-43b4-94c7-116f179205df",
+        "batch_id": "job-132-5ea1fec4de294c7588b181af0df225e6",
+        "workbook_batch_id": null
+      },
+      "counts": {
+        "source_rows": 2,
+        "valid_rows": 0,
+        "normalized_rows": 0,
+        "quarantined_rows": 1,
+        "blocked_rows": 2,
+        "blocking_groups": 1,
+        "affected_rows": 2
+      },
+      "severity": {
+        "CRITICAL": 2,
+        "ERROR": 1,
+        "WARNING": 0,
+        "INFO": 0
+      },
+      "groups": [
+        {
+          "rule_id": "IMPORT_VALUE_REQUIRED",
+          "rule_version": "quality-v1",
+          "severity": "ERROR",
+          "scope": "ROW",
+          "action": "QUARANTINE",
+          "reason": "IMPORT_VALUE_REQUIRED",
+          "field": "faculty_name",
+          "stage": "IMPORT_CONTRACT",
+          "occurrences": 1,
+          "locations": [
+            {
+              "locator": "sheet:Catalog QA:row:3",
+              "sheet": "Catalog QA",
+              "row_number": 3,
+              "value": "None"
+            }
+          ],
+          "affected_rows": 1
+        },
+        {
+          "rule_id": "QUALITY_FACULTY_KEY_COLLISION",
+          "rule_version": "quality-v1",
+          "severity": "CRITICAL",
+          "scope": "DEPENDENCY",
+          "action": "BLOCK",
+          "reason": "QUALITY_FACULTY_KEY_COLLISION",
+          "field": "faculty_code",
+          "stage": "SILVER_CLEANING",
+          "occurrences": 2,
+          "locations": [
+            {
+              "locator": "sheet:Catalog QA:row:2",
+              "sheet": "Catalog QA",
+              "row_number": 2
+            },
+            {
+              "locator": "sheet:Catalog QA:row:3",
+              "sheet": "Catalog QA",
+              "row_number": 3
+            }
+          ],
+          "affected_rows": 2
+        }
+      ],
+      "groups_truncated": false,
+      "publication": "BLOCKED",
+      "publication_reason": "QUALITY_INTEGRITY_BLOCKED"
+    }
+  },
+  "insert": {
+    "version": "quality-v1",
+    "binding": {
+      "bronze_version": "74333813-4963-4981-96db-abc6444a36fb",
+      "contract_fingerprint": "19701b2dc1cb4077ea288fbcdf7b2d9c6939ef0baa950be2f2cb7ed662ff019c",
+      "mapping_revision": 0
+    },
+    "counts": {
+      "source_rows": 1,
+      "valid_rows": null,
+      "normalized_rows": 0,
+      "quarantined_rows": 0,
+      "blocked_rows": 1,
+      "blocking_groups": 1,
+      "affected_rows": 1
+    },
+    "severity": {
+      "CRITICAL": 1,
+      "ERROR": 0,
+      "WARNING": 0,
+      "INFO": 0
+    },
+    "groups": [
+      {
+        "rule_id": "QUALITY_WRITE_MODE_CONFLICT",
+        "rule_version": "quality-v1",
+        "severity": "CRITICAL",
+        "scope": "DEPENDENCY",
+        "action": "BLOCK",
+        "reason": "QUALITY_WRITE_MODE_CONFLICT",
+        "field": "faculty_code",
+        "stage": "IMPORT_CONTRACT",
+        "occurrences": 1,
+        "locations": [
+          {
+            "locator": "sheet:Catalog QA:row:2",
+            "sheet": "Catalog QA",
+            "row_number": 2
+          }
+        ],
+        "affected_rows": 1
+      }
+    ],
+    "groups_truncated": false,
+    "publication": "BLOCKED"
+  },
+  "update": {
+    "version": "quality-v1",
+    "binding": {
+      "bronze_version": "c55878ab-0dd8-4242-ba2d-b5d3517cd106",
+      "contract_fingerprint": "19701b2dc1cb4077ea288fbcdf7b2d9c6939ef0baa950be2f2cb7ed662ff019c",
+      "mapping_revision": 0
+    },
+    "counts": {
+      "source_rows": 1,
+      "valid_rows": null,
+      "normalized_rows": 0,
+      "quarantined_rows": 0,
+      "blocked_rows": 1,
+      "blocking_groups": 1,
+      "affected_rows": 1
+    },
+    "severity": {
+      "CRITICAL": 1,
+      "ERROR": 0,
+      "WARNING": 0,
+      "INFO": 0
+    },
+    "groups": [
+      {
+        "rule_id": "QUALITY_WRITE_MODE_CONFLICT",
+        "rule_version": "quality-v1",
+        "severity": "CRITICAL",
+        "scope": "DEPENDENCY",
+        "action": "BLOCK",
+        "reason": "QUALITY_WRITE_MODE_CONFLICT",
+        "field": "faculty_code",
+        "stage": "IMPORT_CONTRACT",
+        "occurrences": 1,
+        "locations": [
+          {
+            "locator": "sheet:Catalog QA:row:2",
+            "sheet": "Catalog QA",
+            "row_number": 2
+          }
+        ],
+        "affected_rows": 1
+      }
+    ],
+    "groups_truncated": false,
+    "publication": "BLOCKED"
+  },
+  "concurrent_retry": {
+    "responses": [
+      200,
+      409
+    ],
+    "conflict": {
+      "code": "SILVER_PUBLICATION_REJECTED",
+      "message": "Dữ liệu đang sử dụng vừa được người khác cập nhật, vui lòng tải lại và thực hiện lại",
+      "details": {},
+      "request_id": "be722ae1-c2a2-4d40-b928-3c8b51866b72"
+    },
+    "initial_head": "a908519f-b71e-4fe9-b4c0-7a4a30316ba2",
+    "head_after_conflict": "a97ce1ae-aeb7-4f44-aa5f-2939d103b461",
+    "retry": {
+      "run_id": "32fe0744-6d80-4141-8467-aed8c5d3beb9",
+      "status": "PUBLISHED_WITH_QUARANTINE",
+      "ingestion_job_id": 131,
+      "requested_by": "2",
+      "domain": "academic",
+      "entity": "import_academic_faculty_v2",
+      "input_version": "sha256:72dccfead66ff363ab056206613dc27ff885df4f7787c75f330da089ebb863d2",
+      "records_read": 2,
+      "records_passed": 1,
+      "records_quarantined": 1,
+      "records_collapsed": 0,
+      "issues": [
+        {
+          "code": "IMPORT_VALUE_REQUIRED",
+          "field": "Tên khoa",
+          "locator": "sheet:Catalog QA:row:3",
+          "column": "Tên khoa",
+          "target_field": "faculty_name",
+          "value": "None",
+          "severity": "error",
+          "disposition": "QUARANTINED",
+          "stage": "IMPORT_CONTRACT"
+        }
+      ],
+      "publication": {
+        "status": "PUBLISHED_WITH_QUARANTINE",
+        "snapshot_id": "bca13e5b-62b0-48b0-a6f5-cad0f74fc5e2",
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "mode": "production",
+        "reused": false,
+        "records_published": 1,
+        "base_snapshot": "a97ce1ae-aeb7-4f44-aa5f-2939d103b461",
+        "entity": "import_academic_faculty_v2"
+      },
+      "quarantine_report": {
+        "key": "silver/reports/32fe0744-6d80-4141-8467-aed8c5d3beb9/report-b27a1c28e30d6b17229c59d0893cf8dbb9c4192314cf5ac1c31dc946d0486bf4.json",
+        "sha256": "b27a1c28e30d6b17229c59d0893cf8dbb9c4192314cf5ac1c31dc946d0486bf4",
+        "size": 2875,
+        "version_id": null
+      },
+      "profile_id": "quality-6e3c442a5cb64ecbe3e052d5567a4133",
+      "profile_fingerprint": "6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+      "profile_approval": {
+        "status": "APPROVED",
+        "profile_id": "quality-6e3c442a5cb64ecbe3e052d5567a4133",
+        "revision": 1,
+        "fingerprint": "6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+        "rule_version": "auto-source-v1:6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+        "grant_id": "615b1bdc-75b3-40f3-9543-b97c27461458",
+        "approved_by": "6",
+        "approved_at": "2026-12-06T09:19:47.801880+00:00",
+        "evidence": "Verified catalogue key isolation in the QA fixture.",
+        "allow_partial_publication": true,
+        "mapping_key": {
+          "source_system_id": "6",
+          "domain_id": "academic",
+          "entity": "import_academic_faculty_v2",
+          "source_schema_version": "source-1",
+          "mapping_id": "source-19-dataset-64",
+          "mapping_version": "auto-source-v1:6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+          "target_schema_version": "source-1"
+        },
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "schema_fingerprint": "3628ca7405e2e7c08f4c15606a2544183acaeafd68423c3f4fe71adc0e1d1c9a"
+      },
+      "partial_key_check": {
+        "status": "PASSED",
+        "version": "publication-safety-v1"
+      },
+      "quality_evidence": {
+        "version": "quality-v1",
+        "binding": {
+          "ingestion_job_id": 131,
+          "mapping_revision": 0,
+          "contract_fingerprint": "19701b2dc1cb4077ea288fbcdf7b2d9c6939ef0baa950be2f2cb7ed662ff019c",
+          "bronze_version": "aa431e1d-3c61-4577-8ecb-49bebc16a083",
+          "batch_id": "job-131-38f0f4886dcb4f1f815875aae247ba76",
+          "workbook_batch_id": null
+        },
+        "counts": {
+          "source_rows": 2,
+          "valid_rows": 1,
+          "normalized_rows": 0,
+          "quarantined_rows": 1,
+          "blocked_rows": 0,
+          "blocking_groups": 0,
+          "affected_rows": 1
+        },
+        "severity": {
+          "CRITICAL": 0,
+          "ERROR": 1,
+          "WARNING": 0,
+          "INFO": 0
+        },
+        "groups": [
+          {
+            "rule_id": "IMPORT_VALUE_REQUIRED",
+            "rule_version": "quality-v1",
+            "severity": "ERROR",
+            "scope": "ROW",
+            "action": "QUARANTINE",
+            "reason": "IMPORT_VALUE_REQUIRED",
+            "field": "faculty_name",
+            "stage": "IMPORT_CONTRACT",
+            "occurrences": 1,
+            "locations": [
+              {
+                "locator": "sheet:Catalog QA:row:3",
+                "sheet": "Catalog QA",
+                "row_number": 3,
+                "value": "None"
+              }
+            ],
+            "affected_rows": 1
+          }
+        ],
+        "groups_truncated": false,
+        "publication": "PUBLISHED_WITH_QUARANTINE",
+        "publication_reason": "SILVER_CHECKS_PASSED"
+      }
+    },
+    "retry_gold": {
+      "job_id": "bced5340-e387-469c-986f-18f2f20ef373",
+      "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+      "dataset_id": 64,
+      "domain": "academic",
+      "generation": 4,
+      "silver_snapshot_id": "bca13e5b-62b0-48b0-a6f5-cad0f74fc5e2",
+      "recipe_version": "group-counts-v2",
+      "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+      "status": "SUCCEEDED",
+      "attempt_number": 1,
+      "max_attempts": 3,
+      "lease_until": null,
+      "worker_id": "58d640065d2d",
+      "next_attempt_at": "2026-12-06T16:20:04.251775+07:00",
+      "error_code": null,
+      "manifest_ref": {
+        "key": "gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/bced5340-e387-469c-986f-18f2f20ef373/manifest-dc55e04dac363fdca73aea50cd1e2b56f99605f225bd68041c88bf47422efeff.json",
+        "size": 2915,
+        "sha256": "dc55e04dac363fdca73aea50cd1e2b56f99605f225bd68041c88bf47422efeff",
+        "version_id": null
+      },
+      "result": {
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "domain": "academic",
+        "format": "unilake-gold-v1",
+        "object": {
+          "key": "gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/bced5340-e387-469c-986f-18f2f20ef373/aggregate-35026bcabd07d3973c8a7e37f4c10783e9781244dcb15652ff9dfbc96d474e4a.parquet",
+          "size": 1504,
+          "sha256": "35026bcabd07d3973c8a7e37f4c10783e9781244dcb15652ff9dfbc96d474e4a",
+          "version_id": null
+        },
+        "lineage": {
+          "mode": "production",
+          "run_ref": "bced5340-e387-469c-986f-18f2f20ef373",
+          "derivations": [
+            {
+              "inputs": [
+                {
+                  "uri": "s3://silver/silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/bca13e5b-62b0-48b0-a6f5-cad0f74fc5e2/manifest-4c7ad57d81eeac695526b993e7f53e4ad84da30a22fe09a6223c896c7ac7f411.json",
+                  "layer": "SILVER",
+                  "domain": "academic",
+                  "version": "bca13e5b-62b0-48b0-a6f5-cad0f74fc5e2",
+                  "asset_id": "silver:production:quality-5c1307c3c02164c11c85746dc9d8",
+                  "checksum": "4c7ad57d81eeac695526b993e7f53e4ad84da30a22fe09a6223c896c7ac7f411",
+                  "producer_run_ref": null
+                }
+              ],
+              "output": {
+                "uri": "s3://gold/gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/bced5340-e387-469c-986f-18f2f20ef373/aggregate-35026bcabd07d3973c8a7e37f4c10783e9781244dcb15652ff9dfbc96d474e4a.parquet",
+                "layer": "GOLD",
+                "domain": "academic",
+                "version": "bced5340-e387-469c-986f-18f2f20ef373",
+                "asset_id": "gold:production:quality-5c1307c3c02164c11c85746dc9d8",
+                "checksum": "35026bcabd07d3973c8a7e37f4c10783e9781244dcb15652ff9dfbc96d474e4a",
+                "producer_run_ref": "bced5340-e387-469c-986f-18f2f20ef373"
+              },
+              "transformations": [
+                {
+                  "name": "GROUPED_RECORD_COUNTS",
+                  "version": "group-counts-v2",
+                  "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+                }
+              ]
+            }
+          ],
+          "parent_snapshot": null,
+          "contract_version": "dataset-lineage-v1"
+        },
+        "dataset_id": 64,
+        "generation": 4,
+        "records_read": 3,
+        "aggregate_rows": 2,
+        "recipe_version": "group-counts-v2",
+        "source_objects": [
+          {
+            "rows": 3,
+            "entity": "import_academic_faculty_v2",
+            "object": {
+              "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/bca13e5b-62b0-48b0-a6f5-cad0f74fc5e2/import_academic_faculty_v2-e0b48414e499a041f8ed96ca2594b93b9cf9bed833eadca431e97c4ad69256a3.parquet",
+              "size": 4594,
+              "sha256": "e0b48414e499a041f8ed96ca2594b93b9cf9bed833eadca431e97c4ad69256a3",
+              "version_id": null
+            }
+          }
+        ],
+        "silver_manifest": {
+          "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/bca13e5b-62b0-48b0-a6f5-cad0f74fc5e2/manifest-4c7ad57d81eeac695526b993e7f53e4ad84da30a22fe09a6223c896c7ac7f411.json",
+          "size": 18573,
+          "sha256": "4c7ad57d81eeac695526b993e7f53e4ad84da30a22fe09a6223c896c7ac7f411",
+          "version_id": null
+        },
+        "gold_snapshot_id": "bced5340-e387-469c-986f-18f2f20ef373",
+        "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+        "silver_snapshot_id": "bca13e5b-62b0-48b0-a6f5-cad0f74fc5e2"
+      },
+      "created_at": "2026-12-06T16:20:04.251775+07:00",
+      "finished_at": "2026-12-06T16:20:05.510397+07:00",
+      "silver_manifest_ref": {
+        "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/bca13e5b-62b0-48b0-a6f5-cad0f74fc5e2/manifest-4c7ad57d81eeac695526b993e7f53e4ad84da30a22fe09a6223c896c7ac7f411.json",
+        "size": 18573,
+        "sha256": "4c7ad57d81eeac695526b993e7f53e4ad84da30a22fe09a6223c896c7ac7f411",
+        "version_id": null
+      },
+      "database_sync_status": "SYNCED",
+      "database_sync_error": null,
+      "database_sync_report": null,
+      "database_sync_result": {
+        "atomic": true,
+        "source": "GOLD",
+        "tables": {
+          "faculty": {
+            "updated": 0,
+            "inserted": 0,
+            "unchanged": 1
+          }
+        },
+        "entities": {
+          "faculty": 1
+        },
+        "input_rows": 1,
+        "recipe_version": "gold-business-records-v1",
+        "records_synced": 1
+      },
+      "business_import_preparation": {
+        "status": "READY",
+        "tables": {
+          "faculty": {
+            "updated": 0,
+            "inserted": 0,
+            "unchanged": 1
+          }
+        },
+        "context": {},
+        "input_rows": 1,
+        "operations": [
+          {
+            "table": "faculty",
+            "action": "unchanged",
+            "fields": [],
+            "source_rows": [
+              "sheet:Catalog QA:row:2"
+            ],
+            "operation_id": 1,
+            "source_row_count": 1
+          }
+        ],
+        "import_type": "academic_faculty",
+        "prepared_at": "2026-12-06T09:20:05.530234+00:00",
+        "attempt_number": 1,
+        "format_version": 1,
+        "operation_count": 1,
+        "contract_version": "1",
+        "silver_snapshot_id": "bca13e5b-62b0-48b0-a6f5-cad0f74fc5e2"
+      }
+    }
+  },
+  "successful_modes": {
+    "INSERT": {
+      "job_id": 135,
+      "silver": {
+        "run_id": "55082593-1924-4b47-8a06-b01fb24a0f8b",
+        "status": "PUBLISHED",
+        "ingestion_job_id": 135,
+        "requested_by": "2",
+        "domain": "academic",
+        "entity": "import_academic_faculty_v2",
+        "input_version": "sha256:233dbaf1a9eb008a3180373a23d8e06d6542ca1aaa7f0eb5fc6acdec7ca34a13",
+        "records_read": 1,
+        "records_passed": 1,
+        "records_quarantined": 0,
+        "records_collapsed": 0,
+        "issues": [],
+        "publication": {
+          "status": "PUBLISHED",
+          "snapshot_id": "2268a9b8-a0b7-43ef-b6e1-31237b77d1a9",
+          "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+          "mode": "production",
+          "reused": false,
+          "records_published": 1,
+          "base_snapshot": "bca13e5b-62b0-48b0-a6f5-cad0f74fc5e2",
+          "entity": "import_academic_faculty_v2"
+        },
+        "quarantine_report": null,
+        "profile_id": "quality-73ea9550d87ad8876564637c977ea3f7",
+        "profile_fingerprint": "73ea9550d87ad8876564637c977ea3f794b33a0ccb89f0e10029a86824d2e532",
+        "profile_approval": {
+          "status": "APPROVED",
+          "profile_id": "quality-73ea9550d87ad8876564637c977ea3f7",
+          "revision": 1,
+          "fingerprint": "73ea9550d87ad8876564637c977ea3f794b33a0ccb89f0e10029a86824d2e532",
+          "rule_version": "auto-source-v1:73ea9550d87ad8876564637c977ea3f794b33a0ccb89f0e10029a86824d2e532",
+          "grant_id": "615b1bdc-75b3-40f3-9543-b97c27461458",
+          "approved_by": "6",
+          "approved_at": "2026-12-06T09:20:07.915950+00:00",
+          "evidence": "Verified catalogue key isolation in the QA fixture.",
+          "allow_partial_publication": true,
+          "mapping_key": {
+            "source_system_id": "6",
+            "domain_id": "academic",
+            "entity": "import_academic_faculty_v2",
+            "source_schema_version": "source-1",
+            "mapping_id": "source-19-dataset-64",
+            "mapping_version": "auto-source-v1:73ea9550d87ad8876564637c977ea3f794b33a0ccb89f0e10029a86824d2e532",
+            "target_schema_version": "source-1"
+          },
+          "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+          "schema_fingerprint": "3628ca7405e2e7c08f4c15606a2544183acaeafd68423c3f4fe71adc0e1d1c9a"
+        },
+        "partial_key_check": null,
+        "quality_evidence": {
+          "version": "quality-v1",
+          "binding": {
+            "ingestion_job_id": 135,
+            "mapping_revision": 0,
+            "contract_fingerprint": "19701b2dc1cb4077ea288fbcdf7b2d9c6939ef0baa950be2f2cb7ed662ff019c",
+            "bronze_version": "5d4a14fd-cf3e-4675-b74d-7e8f79fc0436",
+            "batch_id": "job-135-0c3f04d5eb674ac4b5a98495069868e3",
+            "workbook_batch_id": null
+          },
+          "counts": {
+            "source_rows": 1,
+            "valid_rows": 1,
+            "normalized_rows": 0,
+            "quarantined_rows": 0,
+            "blocked_rows": 0,
+            "blocking_groups": 0,
+            "affected_rows": 0
+          },
+          "severity": {
+            "CRITICAL": 0,
+            "ERROR": 0,
+            "WARNING": 0,
+            "INFO": 0
+          },
+          "groups": [],
+          "groups_truncated": false,
+          "publication": "PUBLISHED",
+          "publication_reason": "SILVER_CHECKS_PASSED"
+        }
+      },
+      "gold": {
+        "job_id": "b21e173e-83b6-4319-9959-d926243c60ce",
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "dataset_id": 64,
+        "domain": "academic",
+        "generation": 5,
+        "silver_snapshot_id": "2268a9b8-a0b7-43ef-b6e1-31237b77d1a9",
+        "recipe_version": "group-counts-v2",
+        "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+        "status": "SUCCEEDED",
+        "attempt_number": 1,
+        "max_attempts": 3,
+        "lease_until": null,
+        "worker_id": "58d640065d2d",
+        "next_attempt_at": "2026-12-06T16:20:08.113841+07:00",
+        "error_code": null,
+        "manifest_ref": {
+          "key": "gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/b21e173e-83b6-4319-9959-d926243c60ce/manifest-3a348f016c6287eed1475768b81e2e92be5372e742590ba1766d1fd3e5cf7bf9.json",
+          "size": 2915,
+          "sha256": "3a348f016c6287eed1475768b81e2e92be5372e742590ba1766d1fd3e5cf7bf9",
+          "version_id": null
+        },
+        "result": {
+          "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+          "domain": "academic",
+          "format": "unilake-gold-v1",
+          "object": {
+            "key": "gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/b21e173e-83b6-4319-9959-d926243c60ce/aggregate-984d0b6215ba411a0462c1e99df2b9b5058b32ad35f7ce08f02c2edade50deb3.parquet",
+            "size": 1504,
+            "sha256": "984d0b6215ba411a0462c1e99df2b9b5058b32ad35f7ce08f02c2edade50deb3",
+            "version_id": null
+          },
+          "lineage": {
+            "mode": "production",
+            "run_ref": "b21e173e-83b6-4319-9959-d926243c60ce",
+            "derivations": [
+              {
+                "inputs": [
+                  {
+                    "uri": "s3://silver/silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/2268a9b8-a0b7-43ef-b6e1-31237b77d1a9/manifest-0798f483e38357b25988f144e978c5fcb7886d5a760ceb9159de5b92ff0e26ee.json",
+                    "layer": "SILVER",
+                    "domain": "academic",
+                    "version": "2268a9b8-a0b7-43ef-b6e1-31237b77d1a9",
+                    "asset_id": "silver:production:quality-5c1307c3c02164c11c85746dc9d8",
+                    "checksum": "0798f483e38357b25988f144e978c5fcb7886d5a760ceb9159de5b92ff0e26ee",
+                    "producer_run_ref": null
+                  }
+                ],
+                "output": {
+                  "uri": "s3://gold/gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/b21e173e-83b6-4319-9959-d926243c60ce/aggregate-984d0b6215ba411a0462c1e99df2b9b5058b32ad35f7ce08f02c2edade50deb3.parquet",
+                  "layer": "GOLD",
+                  "domain": "academic",
+                  "version": "b21e173e-83b6-4319-9959-d926243c60ce",
+                  "asset_id": "gold:production:quality-5c1307c3c02164c11c85746dc9d8",
+                  "checksum": "984d0b6215ba411a0462c1e99df2b9b5058b32ad35f7ce08f02c2edade50deb3",
+                  "producer_run_ref": "b21e173e-83b6-4319-9959-d926243c60ce"
+                },
+                "transformations": [
+                  {
+                    "name": "GROUPED_RECORD_COUNTS",
+                    "version": "group-counts-v2",
+                    "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+                  }
+                ]
+              }
+            ],
+            "parent_snapshot": null,
+            "contract_version": "dataset-lineage-v1"
+          },
+          "dataset_id": 64,
+          "generation": 5,
+          "records_read": 4,
+          "aggregate_rows": 2,
+          "recipe_version": "group-counts-v2",
+          "source_objects": [
+            {
+              "rows": 4,
+              "entity": "import_academic_faculty_v2",
+              "object": {
+                "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/2268a9b8-a0b7-43ef-b6e1-31237b77d1a9/import_academic_faculty_v2-6e4178eb6f3912b256ce8cb22cc25ec89cfbbca77c28e83409465bbdba6e86ff.parquet",
+                "size": 4829,
+                "sha256": "6e4178eb6f3912b256ce8cb22cc25ec89cfbbca77c28e83409465bbdba6e86ff",
+                "version_id": null
+              }
+            }
+          ],
+          "silver_manifest": {
+            "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/2268a9b8-a0b7-43ef-b6e1-31237b77d1a9/manifest-0798f483e38357b25988f144e978c5fcb7886d5a760ceb9159de5b92ff0e26ee.json",
+            "size": 25573,
+            "sha256": "0798f483e38357b25988f144e978c5fcb7886d5a760ceb9159de5b92ff0e26ee",
+            "version_id": null
+          },
+          "gold_snapshot_id": "b21e173e-83b6-4319-9959-d926243c60ce",
+          "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+          "silver_snapshot_id": "2268a9b8-a0b7-43ef-b6e1-31237b77d1a9"
+        },
+        "created_at": "2026-12-06T16:20:08.113841+07:00",
+        "finished_at": "2026-12-06T16:20:09.606548+07:00",
+        "silver_manifest_ref": {
+          "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/2268a9b8-a0b7-43ef-b6e1-31237b77d1a9/manifest-0798f483e38357b25988f144e978c5fcb7886d5a760ceb9159de5b92ff0e26ee.json",
+          "size": 25573,
+          "sha256": "0798f483e38357b25988f144e978c5fcb7886d5a760ceb9159de5b92ff0e26ee",
+          "version_id": null
+        },
+        "database_sync_status": "SYNCED",
+        "database_sync_error": null,
+        "database_sync_report": null,
+        "database_sync_result": {
+          "atomic": true,
+          "source": "GOLD",
+          "tables": {
+            "faculty": {
+              "updated": 0,
+              "inserted": 1,
+              "unchanged": 0
+            }
+          },
+          "entities": {
+            "faculty": 1
+          },
+          "input_rows": 1,
+          "recipe_version": "gold-business-records-v1",
+          "records_synced": 1
+        },
+        "business_import_preparation": {
+          "status": "READY",
+          "tables": {
+            "faculty": {
+              "updated": 0,
+              "inserted": 1,
+              "unchanged": 0
+            }
+          },
+          "context": {},
+          "input_rows": 1,
+          "operations": [
+            {
+              "table": "faculty",
+              "action": "inserted",
+              "fields": [
+                "faculty_code",
+                "faculty_name",
+                "faculty_type",
+                "status"
+              ],
+              "source_rows": [
+                "sheet:Catalog QA:row:2"
+              ],
+              "operation_id": 1,
+              "source_row_count": 1
+            }
+          ],
+          "import_type": "academic_faculty",
+          "prepared_at": "2026-12-06T09:20:09.629337+00:00",
+          "attempt_number": 1,
+          "format_version": 1,
+          "operation_count": 1,
+          "contract_version": "1",
+          "silver_snapshot_id": "2268a9b8-a0b7-43ef-b6e1-31237b77d1a9"
+        }
+      }
+    },
+    "UPDATE": {
+      "job_id": 136,
+      "silver": {
+        "run_id": "80e541cd-163b-47b3-8c02-f75c9422447b",
+        "status": "PUBLISHED",
+        "ingestion_job_id": 136,
+        "requested_by": "2",
+        "domain": "academic",
+        "entity": "import_academic_faculty_v2",
+        "input_version": "sha256:298484b488c5fd5a70679d2bf4ba8cc31acb3ddd5f90446098544f3afafd8327",
+        "records_read": 1,
+        "records_passed": 1,
+        "records_quarantined": 0,
+        "records_collapsed": 0,
+        "issues": [],
+        "publication": {
+          "status": "PUBLISHED",
+          "snapshot_id": "d8929f03-70ac-490d-927b-ef5b970251f9",
+          "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+          "mode": "production",
+          "reused": false,
+          "records_published": 1,
+          "base_snapshot": "2268a9b8-a0b7-43ef-b6e1-31237b77d1a9",
+          "entity": "import_academic_faculty_v2"
+        },
+        "quarantine_report": null,
+        "profile_id": "quality-d49a263acfcf7fde2d6c10ebe9d0f80f",
+        "profile_fingerprint": "d49a263acfcf7fde2d6c10ebe9d0f80f24fcae73bfa1f04bfb33764714775859",
+        "profile_approval": {
+          "status": "APPROVED",
+          "profile_id": "quality-d49a263acfcf7fde2d6c10ebe9d0f80f",
+          "revision": 1,
+          "fingerprint": "d49a263acfcf7fde2d6c10ebe9d0f80f24fcae73bfa1f04bfb33764714775859",
+          "rule_version": "auto-source-v1:d49a263acfcf7fde2d6c10ebe9d0f80f24fcae73bfa1f04bfb33764714775859",
+          "grant_id": "615b1bdc-75b3-40f3-9543-b97c27461458",
+          "approved_by": "6",
+          "approved_at": "2026-12-06T09:20:12.095732+00:00",
+          "evidence": "Verified catalogue key isolation in the QA fixture.",
+          "allow_partial_publication": true,
+          "mapping_key": {
+            "source_system_id": "6",
+            "domain_id": "academic",
+            "entity": "import_academic_faculty_v2",
+            "source_schema_version": "source-1",
+            "mapping_id": "source-19-dataset-64",
+            "mapping_version": "auto-source-v1:d49a263acfcf7fde2d6c10ebe9d0f80f24fcae73bfa1f04bfb33764714775859",
+            "target_schema_version": "source-1"
+          },
+          "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+          "schema_fingerprint": "3628ca7405e2e7c08f4c15606a2544183acaeafd68423c3f4fe71adc0e1d1c9a"
+        },
+        "partial_key_check": null,
+        "quality_evidence": {
+          "version": "quality-v1",
+          "binding": {
+            "ingestion_job_id": 136,
+            "mapping_revision": 0,
+            "contract_fingerprint": "19701b2dc1cb4077ea288fbcdf7b2d9c6939ef0baa950be2f2cb7ed662ff019c",
+            "bronze_version": "6ac2774c-e427-4d9b-b3fe-cac77070ac87",
+            "batch_id": "job-136-738f872f0f7c46a39f4b17e7f64ec7ce",
+            "workbook_batch_id": null
+          },
+          "counts": {
+            "source_rows": 1,
+            "valid_rows": 1,
+            "normalized_rows": 0,
+            "quarantined_rows": 0,
+            "blocked_rows": 0,
+            "blocking_groups": 0,
+            "affected_rows": 0
+          },
+          "severity": {
+            "CRITICAL": 0,
+            "ERROR": 0,
+            "WARNING": 0,
+            "INFO": 0
+          },
+          "groups": [],
+          "groups_truncated": false,
+          "publication": "PUBLISHED",
+          "publication_reason": "SILVER_CHECKS_PASSED"
+        }
+      },
+      "gold": {
+        "job_id": "38674d30-3e44-4d65-a51d-4d0f3dcdd499",
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "dataset_id": 64,
+        "domain": "academic",
+        "generation": 6,
+        "silver_snapshot_id": "d8929f03-70ac-490d-927b-ef5b970251f9",
+        "recipe_version": "group-counts-v2",
+        "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+        "status": "SUCCEEDED",
+        "attempt_number": 1,
+        "max_attempts": 3,
+        "lease_until": null,
+        "worker_id": "58d640065d2d",
+        "next_attempt_at": "2026-12-06T16:20:12.376380+07:00",
+        "error_code": null,
+        "manifest_ref": {
+          "key": "gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/38674d30-3e44-4d65-a51d-4d0f3dcdd499/manifest-cb81ce4697629323effbf034674cdb67946fc030b9c4dea2bbe17775ea30a50e.json",
+          "size": 2915,
+          "sha256": "cb81ce4697629323effbf034674cdb67946fc030b9c4dea2bbe17775ea30a50e",
+          "version_id": null
+        },
+        "result": {
+          "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+          "domain": "academic",
+          "format": "unilake-gold-v1",
+          "object": {
+            "key": "gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/38674d30-3e44-4d65-a51d-4d0f3dcdd499/aggregate-984d0b6215ba411a0462c1e99df2b9b5058b32ad35f7ce08f02c2edade50deb3.parquet",
+            "size": 1504,
+            "sha256": "984d0b6215ba411a0462c1e99df2b9b5058b32ad35f7ce08f02c2edade50deb3",
+            "version_id": null
+          },
+          "lineage": {
+            "mode": "production",
+            "run_ref": "38674d30-3e44-4d65-a51d-4d0f3dcdd499",
+            "derivations": [
+              {
+                "inputs": [
+                  {
+                    "uri": "s3://silver/silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/d8929f03-70ac-490d-927b-ef5b970251f9/manifest-d44506e0ce1a3fa264acde78dfce31648435b07d64824e98e5c081ee870065c0.json",
+                    "layer": "SILVER",
+                    "domain": "academic",
+                    "version": "d8929f03-70ac-490d-927b-ef5b970251f9",
+                    "asset_id": "silver:production:quality-5c1307c3c02164c11c85746dc9d8",
+                    "checksum": "d44506e0ce1a3fa264acde78dfce31648435b07d64824e98e5c081ee870065c0",
+                    "producer_run_ref": null
+                  }
+                ],
+                "output": {
+                  "uri": "s3://gold/gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/38674d30-3e44-4d65-a51d-4d0f3dcdd499/aggregate-984d0b6215ba411a0462c1e99df2b9b5058b32ad35f7ce08f02c2edade50deb3.parquet",
+                  "layer": "GOLD",
+                  "domain": "academic",
+                  "version": "38674d30-3e44-4d65-a51d-4d0f3dcdd499",
+                  "asset_id": "gold:production:quality-5c1307c3c02164c11c85746dc9d8",
+                  "checksum": "984d0b6215ba411a0462c1e99df2b9b5058b32ad35f7ce08f02c2edade50deb3",
+                  "producer_run_ref": "38674d30-3e44-4d65-a51d-4d0f3dcdd499"
+                },
+                "transformations": [
+                  {
+                    "name": "GROUPED_RECORD_COUNTS",
+                    "version": "group-counts-v2",
+                    "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+                  }
+                ]
+              }
+            ],
+            "parent_snapshot": null,
+            "contract_version": "dataset-lineage-v1"
+          },
+          "dataset_id": 64,
+          "generation": 6,
+          "records_read": 4,
+          "aggregate_rows": 2,
+          "recipe_version": "group-counts-v2",
+          "source_objects": [
+            {
+              "rows": 4,
+              "entity": "import_academic_faculty_v2",
+              "object": {
+                "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/d8929f03-70ac-490d-927b-ef5b970251f9/import_academic_faculty_v2-aa28b5ababf00ff3e35c600983cb77d8bf9e74dccef602cf3230aa5e8dd2a5f8.parquet",
+                "size": 4876,
+                "sha256": "aa28b5ababf00ff3e35c600983cb77d8bf9e74dccef602cf3230aa5e8dd2a5f8",
+                "version_id": null
+              }
+            }
+          ],
+          "silver_manifest": {
+            "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/d8929f03-70ac-490d-927b-ef5b970251f9/manifest-d44506e0ce1a3fa264acde78dfce31648435b07d64824e98e5c081ee870065c0.json",
+            "size": 26509,
+            "sha256": "d44506e0ce1a3fa264acde78dfce31648435b07d64824e98e5c081ee870065c0",
+            "version_id": null
+          },
+          "gold_snapshot_id": "38674d30-3e44-4d65-a51d-4d0f3dcdd499",
+          "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+          "silver_snapshot_id": "d8929f03-70ac-490d-927b-ef5b970251f9"
+        },
+        "created_at": "2026-12-06T16:20:12.376380+07:00",
+        "finished_at": "2026-12-06T16:20:13.753725+07:00",
+        "silver_manifest_ref": {
+          "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/d8929f03-70ac-490d-927b-ef5b970251f9/manifest-d44506e0ce1a3fa264acde78dfce31648435b07d64824e98e5c081ee870065c0.json",
+          "size": 26509,
+          "sha256": "d44506e0ce1a3fa264acde78dfce31648435b07d64824e98e5c081ee870065c0",
+          "version_id": null
+        },
+        "database_sync_status": "SYNCED",
+        "database_sync_error": null,
+        "database_sync_report": null,
+        "database_sync_result": {
+          "atomic": true,
+          "source": "GOLD",
+          "tables": {
+            "faculty": {
+              "updated": 1,
+              "inserted": 0,
+              "unchanged": 0
+            }
+          },
+          "entities": {
+            "faculty": 1
+          },
+          "input_rows": 1,
+          "recipe_version": "gold-business-records-v1",
+          "records_synced": 1
+        },
+        "business_import_preparation": {
+          "status": "READY",
+          "tables": {
+            "faculty": {
+              "updated": 1,
+              "inserted": 0,
+              "unchanged": 0
+            }
+          },
+          "context": {},
+          "input_rows": 1,
+          "operations": [
+            {
+              "table": "faculty",
+              "action": "updated",
+              "fields": [
+                "faculty_name"
+              ],
+              "source_rows": [
+                "sheet:Catalog QA:row:2"
+              ],
+              "operation_id": 1,
+              "source_row_count": 1
+            }
+          ],
+          "import_type": "academic_faculty",
+          "prepared_at": "2026-12-06T09:20:13.775483+00:00",
+          "attempt_number": 1,
+          "format_version": 1,
+          "operation_count": 1,
+          "contract_version": "1",
+          "silver_snapshot_id": "d8929f03-70ac-490d-927b-ef5b970251f9"
+        }
+      }
+    }
+  },
+  "faculty_concurrent_dependency": {
+    "job_id": 137,
+    "silver": {
+      "run_id": "a218afb0-3891-4c30-97cd-384caf1df65d",
+      "status": "PUBLISHED",
+      "ingestion_job_id": 137,
+      "requested_by": "2",
+      "domain": "academic",
+      "entity": "import_academic_faculty_v2",
+      "input_version": "sha256:3a009e2308ab2c46a57894ae27d52061ca8b1224c6f6a06818111aa42acbcc71",
+      "records_read": 1,
+      "records_passed": 1,
+      "records_quarantined": 0,
+      "records_collapsed": 0,
+      "issues": [],
+      "publication": {
+        "status": "PUBLISHED",
+        "snapshot_id": "f3f711ea-50ae-4f67-a26d-bfd1520349ff",
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "mode": "production",
+        "reused": false,
+        "records_published": 1,
+        "base_snapshot": "d8929f03-70ac-490d-927b-ef5b970251f9",
+        "entity": "import_academic_faculty_v2"
+      },
+      "quarantine_report": null,
+      "profile_id": "quality-6e3c442a5cb64ecbe3e052d5567a4133",
+      "profile_fingerprint": "6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+      "profile_approval": {
+        "status": "APPROVED",
+        "profile_id": "quality-6e3c442a5cb64ecbe3e052d5567a4133",
+        "revision": 1,
+        "fingerprint": "6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+        "rule_version": "auto-source-v1:6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+        "grant_id": "615b1bdc-75b3-40f3-9543-b97c27461458",
+        "approved_by": "6",
+        "approved_at": "2026-12-06T09:19:47.801880+00:00",
+        "evidence": "Verified catalogue key isolation in the QA fixture.",
+        "allow_partial_publication": true,
+        "mapping_key": {
+          "source_system_id": "6",
+          "domain_id": "academic",
+          "entity": "import_academic_faculty_v2",
+          "source_schema_version": "source-1",
+          "mapping_id": "source-19-dataset-64",
+          "mapping_version": "auto-source-v1:6e3c442a5cb64ecbe3e052d5567a4133192505c1ffbae8094b493879512f5406",
+          "target_schema_version": "source-1"
+        },
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "schema_fingerprint": "3628ca7405e2e7c08f4c15606a2544183acaeafd68423c3f4fe71adc0e1d1c9a"
+      },
+      "partial_key_check": null,
+      "quality_evidence": {
+        "version": "quality-v1",
+        "binding": {
+          "ingestion_job_id": 137,
+          "mapping_revision": 0,
+          "contract_fingerprint": "19701b2dc1cb4077ea288fbcdf7b2d9c6939ef0baa950be2f2cb7ed662ff019c",
+          "bronze_version": "3e585c7c-5c27-4a24-8621-57d415084267",
+          "batch_id": "job-137-dad711c5580a4824b85bfb1377f95d1e",
+          "workbook_batch_id": null
+        },
+        "counts": {
+          "source_rows": 1,
+          "valid_rows": 1,
+          "normalized_rows": 0,
+          "quarantined_rows": 0,
+          "blocked_rows": 0,
+          "blocking_groups": 0,
+          "affected_rows": 0
+        },
+        "severity": {
+          "CRITICAL": 0,
+          "ERROR": 0,
+          "WARNING": 0,
+          "INFO": 0
+        },
+        "groups": [],
+        "groups_truncated": false,
+        "publication": "PUBLISHED",
+        "publication_reason": "SILVER_CHECKS_PASSED"
+      }
+    },
+    "gold": {
+      "job_id": "ea242784-d6fc-4a43-8c54-6fca534b51e8",
+      "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+      "dataset_id": 64,
+      "domain": "academic",
+      "generation": 7,
+      "silver_snapshot_id": "f3f711ea-50ae-4f67-a26d-bfd1520349ff",
+      "recipe_version": "group-counts-v2",
+      "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+      "status": "SUCCEEDED",
+      "attempt_number": 1,
+      "max_attempts": 3,
+      "lease_until": null,
+      "worker_id": "58d640065d2d",
+      "next_attempt_at": "2026-12-06T16:20:17.799406+07:00",
+      "error_code": null,
+      "manifest_ref": {
+        "key": "gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/ea242784-d6fc-4a43-8c54-6fca534b51e8/manifest-8fa1a017dc5c306182eb31c2537a614d3171dbd1358908da2d9e3c1f21cc51e2.json",
+        "size": 2915,
+        "sha256": "8fa1a017dc5c306182eb31c2537a614d3171dbd1358908da2d9e3c1f21cc51e2",
+        "version_id": null
+      },
+      "result": {
+        "scope": "production:quality-5c1307c3c02164c11c85746dc9d8",
+        "domain": "academic",
+        "format": "unilake-gold-v1",
+        "object": {
+          "key": "gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/ea242784-d6fc-4a43-8c54-6fca534b51e8/aggregate-67273d7aabd5a59f09ea7e40f1ac4b79b80122b9d3a686b59e75ccda18236bf9.parquet",
+          "size": 1534,
+          "sha256": "67273d7aabd5a59f09ea7e40f1ac4b79b80122b9d3a686b59e75ccda18236bf9",
+          "version_id": null
+        },
+        "lineage": {
+          "mode": "production",
+          "run_ref": "ea242784-d6fc-4a43-8c54-6fca534b51e8",
+          "derivations": [
+            {
+              "inputs": [
+                {
+                  "uri": "s3://silver/silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/f3f711ea-50ae-4f67-a26d-bfd1520349ff/manifest-79da1fb6261785e79d43c755fa1a5119a656a67f80d6e3a4d917f37fb2c64696.json",
+                  "layer": "SILVER",
+                  "domain": "academic",
+                  "version": "f3f711ea-50ae-4f67-a26d-bfd1520349ff",
+                  "asset_id": "silver:production:quality-5c1307c3c02164c11c85746dc9d8",
+                  "checksum": "79da1fb6261785e79d43c755fa1a5119a656a67f80d6e3a4d917f37fb2c64696",
+                  "producer_run_ref": null
+                }
+              ],
+              "output": {
+                "uri": "s3://gold/gold/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/ea242784-d6fc-4a43-8c54-6fca534b51e8/aggregate-67273d7aabd5a59f09ea7e40f1ac4b79b80122b9d3a686b59e75ccda18236bf9.parquet",
+                "layer": "GOLD",
+                "domain": "academic",
+                "version": "ea242784-d6fc-4a43-8c54-6fca534b51e8",
+                "asset_id": "gold:production:quality-5c1307c3c02164c11c85746dc9d8",
+                "checksum": "67273d7aabd5a59f09ea7e40f1ac4b79b80122b9d3a686b59e75ccda18236bf9",
+                "producer_run_ref": "ea242784-d6fc-4a43-8c54-6fca534b51e8"
+              },
+              "transformations": [
+                {
+                  "name": "GROUPED_RECORD_COUNTS",
+                  "version": "group-counts-v2",
+                  "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+                }
+              ]
+            }
+          ],
+          "parent_snapshot": null,
+          "contract_version": "dataset-lineage-v1"
+        },
+        "dataset_id": 64,
+        "generation": 7,
+        "records_read": 4,
+        "aggregate_rows": 3,
+        "recipe_version": "group-counts-v2",
+        "source_objects": [
+          {
+            "rows": 4,
+            "entity": "import_academic_faculty_v2",
+            "object": {
+              "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/f3f711ea-50ae-4f67-a26d-bfd1520349ff/import_academic_faculty_v2-bd483a9e0a224430d4e2246dae48f9b21e9786a1a0df8512a833fd50589167af.parquet",
+              "size": 4967,
+              "sha256": "bd483a9e0a224430d4e2246dae48f9b21e9786a1a0df8512a833fd50589167af",
+              "version_id": null
+            }
+          }
+        ],
+        "silver_manifest": {
+          "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/f3f711ea-50ae-4f67-a26d-bfd1520349ff/manifest-79da1fb6261785e79d43c755fa1a5119a656a67f80d6e3a4d917f37fb2c64696.json",
+          "size": 32652,
+          "sha256": "79da1fb6261785e79d43c755fa1a5119a656a67f80d6e3a4d917f37fb2c64696",
+          "version_id": null
+        },
+        "gold_snapshot_id": "ea242784-d6fc-4a43-8c54-6fca534b51e8",
+        "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+        "silver_snapshot_id": "f3f711ea-50ae-4f67-a26d-bfd1520349ff"
+      },
+      "created_at": "2026-12-06T16:20:17.799406+07:00",
+      "finished_at": "2026-12-06T16:20:20.130094+07:00",
+      "silver_manifest_ref": {
+        "key": "silver/production/20710d0c4ef10f99c662c4bd3698f44f51c74330de991350a531098249abfec1/f3f711ea-50ae-4f67-a26d-bfd1520349ff/manifest-79da1fb6261785e79d43c755fa1a5119a656a67f80d6e3a4d917f37fb2c64696.json",
+        "size": 32652,
+        "sha256": "79da1fb6261785e79d43c755fa1a5119a656a67f80d6e3a4d917f37fb2c64696",
+        "version_id": null
+      },
+      "database_sync_status": "BLOCKED",
+      "database_sync_error": "QUALITY_FACULTY_DEPENDENTS",
+      "database_sync_report": {
+        "code": "QUALITY_FACULTY_DEPENDENTS",
+        "field": null,
+        "entity": "import",
+        "issues": [
+          {
+            "code": "QUALITY_FACULTY_DEPENDENTS",
+            "locator": "sheet:Catalog QA:row:2"
+          }
+        ],
+        "issue_count": 1,
+        "issue_groups": [
+          {
+            "code": "QUALITY_FACULTY_DEPENDENTS",
+            "count": 1,
+            "field": null
+          }
+        ]
+      },
+      "database_sync_result": null,
+      "business_import_preparation": {
+        "status": "READY",
+        "tables": {
+          "faculty": {
+            "updated": 1,
+            "inserted": 0,
+            "unchanged": 0
+          }
+        },
+        "context": {},
+        "input_rows": 1,
+        "operations": [
+          {
+            "table": "faculty",
+            "action": "updated",
+            "fields": [
+              "status"
+            ],
+            "source_rows": [
+              "sheet:Catalog QA:row:2"
+            ],
+            "operation_id": 1,
+            "source_row_count": 1
+          }
+        ],
+        "import_type": "academic_faculty",
+        "prepared_at": "2026-12-06T09:20:20.154277+00:00",
+        "attempt_number": 1,
+        "format_version": 1,
+        "operation_count": 1,
+        "contract_version": "1",
+        "silver_snapshot_id": "f3f711ea-50ae-4f67-a26d-bfd1520349ff"
+      }
+    }
+  },
+  "postgresql": [
+    "QA4AE18E25440|Approved modified catalog name",
+    "QA4AE18E25441|Governed catalog QA4AE18E25441",
+    "QA4AE18E25442|Governed catalog QA4AE18E25442"
+  ]
+}

@@ -235,6 +235,31 @@ async def confirm_academic_workbook(
     return await preview_workbook(file, db, user, dataset_ids=dataset_ids)
 
 
+@router.get("/imports/quality-review/{dataset_id}")
+async def quality_review_availability(
+    dataset_id: int, db: DB, user: User, workflow: str = "academic_course"
+) -> dict[str, bool | list[str]]:
+    from app.modules.ingestion.services.access import upload_domains
+    from app.repositories.staff_dataset_repo import get_dataset
+    from app.shared.publication_capabilities import enabled_capability
+
+    domains = upload_domains(user)
+    capability = enabled_capability(workflow, dataset_id)
+    if capability is None:
+        return {"eligible": False}
+    dataset = await get_dataset(db, dataset_id, domains)
+    eligible = (
+        dataset is not None
+        and dataset.domain == capability.domain
+        and (dataset.upload_import_types is None or workflow in dataset.upload_import_types)
+    )
+    return (
+        {"eligible": True, "isolatable_fields": sorted(capability.isolatable_fields)}
+        if eligible
+        else {"eligible": False}
+    )
+
+
 @router.post(
     "/imports/file-layout", response_model=UploadFileLayout, response_model_exclude_unset=True
 )
@@ -247,7 +272,11 @@ async def import_file_layout(
     import_options: Annotated[str | None, Form()] = None,
     dataset_id: Annotated[int | None, Form(gt=0)] = None,
 ) -> UploadFileLayout:
-    from app.modules.ingestion.business_imports import ImportValidationError, contract_for
+    from app.modules.ingestion.business_imports import (
+        ImportValidationError,
+        contract_for,
+        fingerprint,
+    )
     from app.modules.ingestion.services.access import upload_domains
     from app.modules.ingestion.services.dataset_policy import require_upload_workflow
     from app.modules.ingestion.services.mapping_configuration import (
@@ -260,6 +289,7 @@ async def import_file_layout(
     from app.modules.ingestion.services.value_issue_groups import ValueIssueGroups
     from app.repositories.import_mapping_repo import revisions
     from app.shared.async_io import run_io
+    from app.shared.quality_policy import QualityEvidenceBuilder
 
     try:
         allowed = upload_domains(user)
@@ -304,13 +334,25 @@ async def import_file_layout(
         if contract is not None and options is not None and layout.columns:
             issues = []
             groups = ValueIssueGroups(contract)
+            evidence = QualityEvidenceBuilder(
+                stage="PREFLIGHT",
+                visible_fields=frozenset(
+                    field.name for field in contract.fields if not field.private
+                ),
+            )
+            rows_seen = 0
+
+            def count_record() -> None:
+                nonlocal rows_seen
+                rows_seen += 1
 
             def collect(item: dict[str, Any]) -> None:
                 groups.add(item)
+                evidence.add(item)
                 if len(issues) < 200:
                     issues.append(item)
 
-            await scan_import_issues(
+            returned_issues = await scan_import_issues(
                 db,
                 contract,
                 options,
@@ -321,7 +363,20 @@ async def import_file_layout(
                 parser=parser,
                 source_system_id=source_system_id,
                 on_issue=collect,
+                on_record=count_record,
                 check_display_bounds=True,
+            )
+            for item in returned_issues:
+                collect(item)
+            layout.quality_evidence = evidence.report(
+                rows_read=rows_seen if rows_seen else None,
+                rows_valid=rows_seen - len(evidence.actions.get("QUARANTINE", set()))
+                if rows_seen and not evidence.blocking_groups
+                else None,
+                binding={
+                    "mapping_revision": revision.get("revision", 0) if revision else 0,
+                    "contract_fingerprint": fingerprint(contract.describe()),
+                },
             )
             layout.reference_issues = [
                 item for item in issues if item["code"] not in ROW_VALUE_ISSUE_CODES
@@ -428,6 +483,7 @@ async def import_workbook_plan(
             if allowed is not None
             else None,
             other_contracts,
+            scoped_destination=dataset_id is not None,
         )
     finally:
         await file.close()
@@ -546,7 +602,7 @@ async def analyze_import_layout(request: ImportLayoutRequest, user: User, db: DB
         contract, request.columns, request.options.intake_defaults(), config, request.column_kinds
     )
     mapping, errors = layout.mapping, layout.issues
-    if request.options.processing_mode == "business":
+    if request.options.processing_mode != "bronze_only":
         supplied = (
             mapping.keys() | request.options.context.keys() | dict(contract.fixed_values).keys()
         )
@@ -555,7 +611,7 @@ async def analyze_import_layout(request: ImportLayoutRequest, user: User, db: DB
             for field in contract.required_on_intake
             if field not in supplied and not any(item.get("field") == field for item in errors)
         )
-    if request.options.processing_mode == "business":
+    if request.options.processing_mode != "bronze_only":
         mismatch = reference_workflow_mismatch(contract, request.columns, mapping)
         if mismatch is not None:
             report = ImportValidationError([mismatch]).report()

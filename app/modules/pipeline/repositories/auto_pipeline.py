@@ -91,7 +91,10 @@ class AutoPipelineRepository:
                     UPDATE app.auto_pipeline_job j SET status='CANCELLED',
                         error_code='AUTO_PIPELINE_POLICY_CHANGED', finished_at=now()
                     WHERE j.status IN ('QUEUED','RETRY_WAIT') AND (
-                        (j.policy->>'mode'='automatic' AND EXISTS (
+                        EXISTS (SELECT 1 FROM app.ingestion_job i
+                            WHERE i.ingestion_job_id=j.ingestion_job_id
+                            AND i.upload_input->'quality_review'='true'::jsonb)
+                        OR (j.policy->>'mode'='automatic' AND EXISTS (
                             SELECT 1 FROM app.auto_pipeline_policy p WHERE p.dataset_id=j.dataset_id AND NOT p.enabled))
                         OR (coalesce(j.policy->>'mode','custom')<>'automatic' AND NOT EXISTS (
                         SELECT 1 FROM app.auto_pipeline_policy p WHERE p.dataset_id=j.dataset_id

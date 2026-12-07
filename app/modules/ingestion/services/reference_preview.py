@@ -51,6 +51,7 @@ async def reference_issues(
     source_system_id: int | None = None,
     mapping: dict[str, str] | None = None,
     on_match: Callable[[str], None] | None = None,
+    on_key_match: Callable[[str, str, str, str], None] | None = None,
 ) -> list[dict[str, Any]]:
     checks_applicant = "admission" in contract.lookups and any(
         field.name == "applicant_code" for field in contract.fields
@@ -67,6 +68,7 @@ async def reference_issues(
             source_system_id=source_system_id,
             mapping=mapping,
             on_match=on_match,
+            on_key_match=on_key_match,
         )
     )
 
@@ -83,8 +85,12 @@ async def scan_import_issues(
     parser: dict[str, Any],
     source_system_id: int | None,
     check_display_bounds: bool = False,
+    text_limits: dict[str, int] | None = None,
     on_row: Callable[[dict[str, Any], str], None] | None = None,
+    on_record: Callable[[], None] | None = None,
+    on_invalid_row: Callable[[dict[str, Any], list[dict[str, Any]], str], None] | None = None,
     on_match: Callable[[str], None] | None = None,
+    on_key_match: Callable[[str, str, str, str], None] | None = None,
     on_issue: Callable[[dict[str, Any]], None] | None = None,
     require_layout: bool = False,
 ) -> list[dict[str, Any]]:
@@ -118,6 +124,8 @@ async def scan_import_issues(
                 normalized_rows = []
                 locations = {}
                 for raw, (sheet, number) in zip(batch.sample, batch.sample_locations, strict=True):
+                    if on_record is not None:
+                        on_record()
                     row = dict(zip(batch.columns, raw, strict=False))
                     locator = f"sheet:{sheet}:row:{number}" if sheet else f"line:{number}"
                     try:
@@ -130,8 +138,11 @@ async def scan_import_issues(
                             dictionaries,
                             require_intake_fields=True,
                             check_display_bounds=check_display_bounds,
+                            text_limits=text_limits,
                         )
                     except ImportValidationError as exc:
+                        if on_invalid_row is not None:
+                            on_invalid_row(row, exc.issues, locator)
                         for item in exc.issues:
                             if item["field"] in blocked:
                                 continue
@@ -193,6 +204,7 @@ async def scan_import_issues(
                     source_system_id=source_system_id,
                     mapping=mapping,
                     on_match=on_match,
+                    on_key_match=on_key_match,
                 )
                 if on_issue is not None:
                     for item in (*result, *batch_issues):
@@ -221,6 +233,7 @@ def evaluate_reference_sample(
     source_system_id: int | None = None,
     mapping: dict[str, str] | None = None,
     on_match: Callable[[str], None] | None = None,
+    on_key_match: Callable[[str, str, str, str], None] | None = None,
 ) -> list[dict[str, Any]]:
     if mapping is None:
         mapping = resolve(
@@ -273,6 +286,7 @@ def evaluate_reference_sample(
             if isinstance(text, str) and text.strip()
         }
         counts: dict[str, int] = {}
+        matches: dict[str, tuple[str, ...]] = {}
         candidates: dict[str, list[str]] = {}
         if ref is None:
             known = set()
@@ -321,16 +335,18 @@ def evaluate_reference_sample(
                 )
             else:
                 count = counts.get(key or "", 0)
-            if count == 1:
-                if on_match is not None:
-                    on_match(catalog)
-                continue
             sheet, number = (
                 layout.sample_locations[index]
                 if index < len(layout.sample_locations)
                 else (layout.sheet_name, index + 2)
             )
             locator = f"sheet:{sheet}:row:{number}" if sheet else f"line:{number}"
+            if count == 1:
+                if on_match is not None:
+                    on_match(catalog)
+                if on_key_match is not None and key in matches:
+                    on_key_match(catalog, matches[key][0], field, locator)
+                continue
             code = (
                 "IMPORT_REFERENCE_SAMPLE_AMBIGUOUS"
                 if count > 1

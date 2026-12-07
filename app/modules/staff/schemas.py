@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
@@ -222,3 +223,50 @@ class IssueComparisonResponse(BaseModel):
     records: list[ComparisonRecordItem]
     manual_verification_required: bool = True
     note: str
+
+
+StaffFileStatus = Literal[
+    "PROCESSING", "AWAITING_REVIEW", "RECEIVED", "COMPLETED", "FAILED", "NEEDS_FIX", "NO_DATA"
+]
+
+
+class StaffFile(BaseModel):
+    job_id: int
+    root_job_id: int
+    filename: str
+    dataset_id: int
+    dataset: str
+    import_type: str | None
+    status: str
+    uploader: str | None
+    uploaded_at: datetime | None
+    rows: int | None
+    size_bytes: int | None
+    sha256: str | None
+    bronze_version: str | None
+    batch_id: str | None
+    sheets: list[str]
+    sheet_count: int | None
+    mapping_revision: int | None
+    quality_policy_version: str | None
+    source_type: str | None
+    can_download: bool
+    processing_status: StaffFileStatus | None = None
+    cleaning_status: str | None = None
+    review_status: str | None = None
+    summary_status: str | None = None
+    update_status: str | None = None
+    valid_rows: int | None = None
+    merged_rows: int | None = None
+    rows_to_fix: int | None = None
+    processing_error: str | None = None
+
+
+class StaffFilePage(BaseModel):
+    items: list[StaffFile]
+    total: int
+
+
+class StaffFileDetail(BaseModel):
+    file: StaffFile
+    jobs: list[StaffFile]

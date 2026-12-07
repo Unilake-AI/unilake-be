@@ -11,7 +11,9 @@ from app.core.exceptions import AppException
 from app.modules.manager import ai, exploration, history
 from app.modules.manager.access import ManagerAccess
 from app.modules.manager.schemas import ManagerContext, ReportFilters
-from tests.test_manager_api import environment  # noqa: F401
+from tests.test_manager_api import environment as manager_environment
+
+environment = manager_environment
 
 
 def manager():
@@ -55,38 +57,38 @@ def test_executes_real_scoped_aggregates_without_inventing_answers():
         "SELECT dataset_id,scope,entity,value FROM manager_metrics WHERE entity='employee' AND metric='record_count'"
     )
     rows = [
-        dict(
-            dataset_id=31,
-            dataset_name="HR",
-            domain="hr",
-            scope="source-a",
-            entity="employee",
-            metric="record_count",
-            group_field=None,
-            group_value=None,
-            value=12,
-            finished_at="2026-11-17",
-        )
+        {
+            "dataset_id": 31,
+            "dataset_name": "HR",
+            "domain": "hr",
+            "scope": "source-a",
+            "entity": "employee",
+            "metric": "record_count",
+            "group_field": None,
+            "group_value": None,
+            "value": 12,
+            "finished_at": "2026-11-17",
+        }
     ]
     result, truncated = ai.execute(sql, rows)
-    assert result == [dict(dataset_id=31, scope="source-a", entity="employee", value=12)]
+    assert result == [{"dataset_id": 31, "scope": "source-a", "entity": "employee", "value": 12}]
     assert not truncated
     assert ai.execute(sql, [])[0] == []
 
 
 def test_result_bound_is_enforced_even_if_model_omits_limit():
-    row = dict(
-        dataset_id=31,
-        dataset_name="HR",
-        domain="hr",
-        scope="s",
-        entity="employee",
-        metric="record_count",
-        group_field=None,
-        group_value=None,
-        value=0,
-        finished_at="2026-11-17",
-    )
+    row = {
+        "dataset_id": 31,
+        "dataset_name": "HR",
+        "domain": "hr",
+        "scope": "s",
+        "entity": "employee",
+        "metric": "record_count",
+        "group_field": None,
+        "group_value": None,
+        "value": 0,
+        "finished_at": "2026-11-17",
+    }
     result, truncated = ai.execute(
         ai.validate_sql("SELECT * FROM manager_metrics LIMIT 999999"), [row] * 202
     )

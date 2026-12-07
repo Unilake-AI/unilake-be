@@ -105,6 +105,8 @@ class SilverPublicationService:
     business_gate: BusinessGate | None
     business_fields: dict[str, dict[str, dict[str, str]]]
     business_import: dict[str, Any] | None
+    incremental_batch_id: str | None
+    quality_report: ObjectRef | None
 
     def __init__(
         self,
@@ -119,6 +121,8 @@ class SilverPublicationService:
         automatic_recipe: dict[str, Any] | None = None,
         business_fields: dict[str, dict[str, dict[str, str]]] | None = None,
         business_import: dict[str, Any] | None = None,
+        incremental_batch_id: str | None = None,
+        quality_report: ObjectRef | None = None,
     ) -> None:
         if (
             mode not in {"production", "test"}
@@ -163,12 +167,19 @@ class SilverPublicationService:
                     **({"profile_approvals": profile_approvals} if profile_approvals else {}),
                     **({"automatic_recipe": automatic_recipe} if automatic_recipe else {}),
                     **({"business_import": business_import} if business_import else {}),
+                    **(
+                        {"incremental_batch_id": incremental_batch_id}
+                        if incremental_batch_id
+                        else {}
+                    ),
                 },
                 sort_keys=True,
             ),
             "business_gate": business_gate,
             "business_fields": deepcopy(business_fields or {}),
             "business_import": deepcopy(business_import),
+            "incremental_batch_id": incremental_batch_id,
+            "quality_report": quality_report,
         }.items():
             object.__setattr__(self, name, value)
 
@@ -340,6 +351,13 @@ class SilverPublicationService:
     ) -> PublicationReceipt:
         if not results:
             raise SilverError("NO_INPUT_BATCHES")
+        if self.incremental_batch_id is not None and (
+            len(results) != 1
+            or results[0].batch_id != self.incremental_batch_id
+            or self.quality_report is None
+            or (self.business_import or {}).get("quality_policy_version") is None
+        ):
+            raise SilverError("SILVER_INCREMENTAL_EVIDENCE_REQUIRED")
         partial_check = None
         if quarantine_report is not None:
             # [SỬA - Vấn đề 1] Cho phép xuất bản một phần (kèm báo cáo cách ly) ở cả production và test.
@@ -352,8 +370,10 @@ class SilverPublicationService:
                 raise SilverError("PARTIAL_PUBLICATION_NOT_ALLOWED")
             # Phải đọc được báo cáo cách ly trước khi gắn báo cáo vào bộ dữ liệu.
             report_bytes = self.storage.get(quarantine_report)
-            if approval_required():
+            if approval_required() or self.incremental_batch_id:
                 partial_check = json.loads(report_bytes).get("partial_key_check")
+            if self.incremental_batch_id and (partial_check or {}).get("status") != "PASSED":
+                raise SilverError("SILVER_INCREMENTAL_EVIDENCE_REQUIRED")
         # Không coi thời điểm ghi nhận và mã lô mới là thay đổi của dữ liệu đầu vào.
         inputs: list[dict[str, Any]] = []
         for result in results:
@@ -396,6 +416,9 @@ class SilverPublicationService:
         }
         if quarantine_report is not None:
             request["quarantine_report_sha256"] = quarantine_report.sha256
+        if self.quality_report is not None:
+            self.storage.get(self.quality_report)
+            request["quality_report_sha256"] = self.quality_report.sha256
         if self.business_fields:
             request["gold_business_export"] = {
                 "version": "gold-business-fields-v1",
@@ -550,10 +573,16 @@ class SilverPublicationService:
                     meta["record_locators"].append(
                         {"source_record_id": record_id, "locator": row.locator}
                     )
-            if quarantine_report is not None:
+            if quarantine_report is not None or self.incremental_batch_id:
                 # Gộp các bản ghi đạt yêu cầu và giữ thông tin nguồn gốc của các bản ghi được giữ lại.
                 entity = results[0].key.entity
                 primary_key = specs[entity]["x-primary-key"]
+                if self.incremental_batch_id:
+                    from app.shared.publication_capabilities import manifest_capability
+
+                    capability = manifest_capability(entity, self.business_import or {})
+                    if capability is None or primary_key != list(capability.key):
+                        raise SilverError("SILVER_INCREMENTAL_KEY_REQUIRED")
                 incoming_keys = {
                     tuple(row[field] for field in primary_key) for row in updates[entity]
                 }
@@ -599,6 +628,9 @@ class SilverPublicationService:
                     manifest["partial_key_check"] = partial_check
             if self.business_import:
                 manifest["business_import"] = self.business_import
+            if self.incremental_batch_id:
+                manifest["business_sync_batch_id"] = self.incremental_batch_id
+                manifest["quality_report"] = asdict(self.quality_report)
             # Kiểm tra điều kiện phê duyệt và chất lượng trước khi lưu tệp; nguồn gốc của dữ liệu mới đã được ghi nhận.
             manifest["business_issues"] = [asdict(issue) for issue in self._gate(tables, manifest)]
             prefix = f"silver/{self.mode}/{checksum(self.scope.encode())}/{run_id}"

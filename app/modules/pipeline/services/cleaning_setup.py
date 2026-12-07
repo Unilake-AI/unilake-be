@@ -13,7 +13,6 @@ from copy import deepcopy
 from dataclasses import asdict
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, NoReturn
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -42,13 +41,13 @@ from app.modules.pipeline.services.source_schema_builder import (
     generic_schema,
     source_contract,
 )
+from app.modules.pipeline.services.source_schema_builder import load_silver_templates as _templates
 from app.modules.pipeline.standardization.duckdb_engine import DuckDBStandardizationEngine
 from app.repositories.silver_profile_repo import active_reference_sources
 
 if TYPE_CHECKING:
     from app.modules.ingestion.contracts.readers import ReadResult
 
-ROOT = Path(__file__).resolve().parents[4]
 DATE_FORMATS = {"YMD": "%Y-%m-%d", "DMY": "%d/%m/%Y", "MDY": "%m/%d/%Y"}
 
 
@@ -89,29 +88,6 @@ def _name(value: str) -> str:
     # Chỉ gợi ý từ tên cột tương ứng; không suy đoán ý nghĩa từ vài giá trị trong file.
     normalized = unicodedata.normalize("NFKC", value).casefold()
     return re.sub(r"[\W_]+", "", normalized)
-
-
-def _templates(domain: str) -> tuple[dict[str, Any], dict[str, Any]]:
-    if domain not in {"hr", "academic", "admissions"}:
-        _reject("Lĩnh vực này chưa có quy định cấu trúc Silver để đối chiếu")
-    source = json.loads((ROOT / f"docs/data-schema/{domain}_v1.schema.json").read_text())
-    contracts = {
-        name: json.loads((ROOT / f"docs/standardization/silver-schemas/{name}.json").read_text())
-        for name in ("hr", "academic", "admissions")
-    }
-    # Cấu trúc Silver đã quy định chỉ lấy năm sinh và bỏ một số thông tin cá nhân.
-    # Chuẩn bị quy tắc cho các trường sẽ lưu; cột bị bỏ vẫn cần được người dùng xác nhận.
-    processing = deepcopy(source)
-    for entity, schema in processing["entities"].items():
-        if entity not in contracts[domain]["$defs"]:
-            continue
-        source_columns = {column["name"]: column for column in schema["columns"]}
-        schema["columns"] = [
-            {**source_columns[spec.get("x-derived-from", name)], "name": name}
-            for name, spec in contracts[domain]["$defs"][entity]["properties"].items()
-            if not name.startswith("_")
-        ]
-    return processing, contracts
 
 
 def _capture(engine: Engine, job_id: int) -> tuple[dict[str, Any], ReadResult]:

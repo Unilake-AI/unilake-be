@@ -16,6 +16,7 @@ from app.modules.manager import access
 from app.modules.manager.router import router
 from app.modules.manager.schemas import MetricPage, SourceStats
 from app.modules.staff.schemas import IssueStats
+from app.repositories import manager_business_repo
 from app.repositories import manager_report_repo as repository
 
 
@@ -138,6 +139,7 @@ def test_overview_exposes_readiness_without_inventing_zero_kpis(
     )
     monkeypatch.setattr(repository, "source_stats", AsyncMock(return_value=SourceStats(**counts)))
     monkeypatch.setattr(repository, "last_updated", AsyncMock(return_value=None))
+    monkeypatch.setattr(manager_business_repo, "hr_headcounts", AsyncMock(return_value=None))
     monkeypatch.setattr(
         repository,
         "issue_stats",

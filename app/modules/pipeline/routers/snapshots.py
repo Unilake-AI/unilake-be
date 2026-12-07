@@ -138,6 +138,12 @@ def activate_snapshot(
     snapshot_id: UUID, request: ActivateSnapshot, db: DB, admin: Admin, profile_id: ProfileID
 ) -> dict[str, Any]:
     publisher = publisher_for(db, profile_id)
+    if publisher.describe_snapshot(str(snapshot_id)).get("business_sync_batch_id"):
+        raise AppException(
+            "Bản cập nhật tăng dần giữ lại để đối chiếu lịch sử. Hãy nạp bản sửa mới để thay đổi dữ liệu.",
+            code="QUALITY_INCREMENTAL_ACTIVATION_UNSUPPORTED",
+            status_code=409,
+        )
     tables = publisher.read_snapshot(str(snapshot_id))
     profile = load_source_profile(db, settings.silver_profiles_path, profile_id)
     specs = {

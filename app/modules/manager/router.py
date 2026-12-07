@@ -6,23 +6,34 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Path, Query
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse, Response
+from starlette.concurrency import run_in_threadpool
 
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.responses import COMMON_ERROR_RESPONSES
-from app.modules.manager import dataset_summary, exploration, history
+from app.modules.manager import dataset_summary, exploration, history, report_center, report_exports
 from app.modules.manager.dependencies import DB as DB  # noqa: TC001
 from app.modules.manager.dependencies import Manager as Manager  # noqa: TC001
 from app.modules.manager.dependencies import current_manager as current_manager
 from app.modules.manager.schemas import (
     AnalyticsFilters,
+    BusinessStatisticsFilters,
+    BusinessStatisticsPage,
+    CenterFilters,
+    Domain,
+    ManagerCatalogFilters,
     ManagerContext,
+    ManagerIssue,
+    ManagerIssueDetail,
     ManagerIssueFilters,
     ManagerOverview,
     MetricPage,
     ReportFilters,
 )
 from app.modules.staff.contracts import schemas as staff_schemas
+from app.repositories import manager_business_repo
 from app.repositories import manager_report_repo as repository
 
 router = APIRouter(prefix="/manager", tags=["manager"], responses=COMMON_ERROR_RESPONSES)
@@ -60,6 +71,11 @@ async def overview(
         last_updated_at=await repository.last_updated(db, manager, filters),
         kpis=kpis,
         issues=stats,
+        hr_headcounts=(
+            await manager_business_repo.hr_headcounts(db, manager, filters.dataset_id)
+            if (filters.domain or manager.context.default_domain) == "hr"
+            else None
+        ),
     )
 
 
@@ -70,10 +86,54 @@ async def analytics(
     return await repository.metrics(db, manager, filters)
 
 
-@router.get("/issues", response_model=list[staff_schemas.IssueRead])
+@router.get("/business-statistics/{domain}/{report}", response_model=BusinessStatisticsPage)
+async def business_report(
+    domain: Domain,
+    report: str,
+    db: DB,
+    manager: Manager,
+    filters: Annotated[BusinessStatisticsFilters, Query()],
+):
+    return await manager_business_repo.read(db, manager, domain, report, filters)
+
+
+@router.get("/reports/{domain}")
+async def report_catalog(domain: Domain, db: DB, manager: Manager, analysis: bool = False):
+    return await report_center.available(db, manager, domain, analysis=analysis)
+
+
+@router.get("/reports/{domain}/{code}")
+async def reporting_center(
+    domain: Domain,
+    code: Annotated[str, Path(pattern=r"^[a-z][a-z0-9-]{0,60}$")],
+    db: DB,
+    manager: Manager,
+    filters: Annotated[CenterFilters, Query()],
+):
+    report = await report_center.build(db, manager, domain, code, filters)
+    if filters.format == "preview":
+        return JSONResponse(jsonable_encoder(report), headers={"Cache-Control": "no-store"})
+    if filters.format == "pdf":
+        render = report_exports.pdf
+        media_type = "application/pdf"
+    else:
+        render = report_exports.excel
+        media_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    content = await run_in_threadpool(render, report)
+    return Response(
+        content,
+        media_type=media_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="unilake-{domain}-{code}.{filters.format}"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get("/issues", response_model=list[ManagerIssue])
 async def issues(
     db: DB, manager: Manager, filters: Annotated[ManagerIssueFilters, Query()]
-) -> list[staff_schemas.IssueRead]:
+) -> list[ManagerIssue]:
     return await repository.issues(db, manager, filters)
 
 
@@ -84,8 +144,8 @@ async def issue_stats(
     return await repository.issue_stats(db, manager, filters)
 
 
-@router.get("/issues/{issue_id}", response_model=staff_schemas.IssueDetail)
-async def issue_detail(issue_id: UUID, db: DB, manager: Manager) -> staff_schemas.IssueDetail:
+@router.get("/issues/{issue_id}", response_model=ManagerIssueDetail)
+async def issue_detail(issue_id: UUID, db: DB, manager: Manager) -> ManagerIssueDetail:
     result = await repository.issue_detail(db, manager, issue_id)
     if result is None:
         raise AppException(
@@ -96,9 +156,9 @@ async def issue_detail(issue_id: UUID, db: DB, manager: Manager) -> staff_schema
 
 @router.get("/catalog", response_model=exploration.ExplorerPage)
 async def catalog(
-    db: DB, manager: Manager, filters: Annotated[ReportFilters, Query()]
+    db: DB, manager: Manager, filters: Annotated[ManagerCatalogFilters, Query()]
 ) -> exploration.ExplorerPage:
-    return await exploration.catalog(db, manager, filters)
+    return await exploration.catalog(db, manager, filters, search=filters.search)
 
 
 @router.get("/catalog/{dataset_id}", response_model=exploration.ExplorerDataset)

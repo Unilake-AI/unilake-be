@@ -79,6 +79,14 @@ MODELS = {
 }
 
 
+def text_column_lengths(entity: str) -> dict[str, int]:
+    return {
+        column.name: column.type.length
+        for column in MODELS[entity].c
+        if isinstance(column.type, String) and column.type.length is not None
+    }
+
+
 class BusinessSyncBlockedError(ValueError):
     def __init__(self, code: str, entity: str, field: str | None = None) -> None:
         super().__init__(code)

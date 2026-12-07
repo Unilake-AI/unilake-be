@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Mapping
 from copy import deepcopy
+from pathlib import Path
 from typing import Any
+
+from app.core.exceptions import AppException
 
 
 def column_names(names: list[str]) -> dict[str, str]:
@@ -114,3 +118,31 @@ def generic_schema(
     template = {"type": "object", "additionalProperties": False, "properties": props}
     contract = source_contract(domain, entity, source, template, identifiers, primary_key)
     return source, contract
+
+
+def load_silver_templates(domain: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    root = Path(__file__).resolve().parents[4]
+    if domain not in {"hr", "academic", "admissions"}:
+        raise AppException(
+            "Lĩnh vực này chưa có quy định cấu trúc Silver để đối chiếu",
+            code="CLEANING_SETUP_INVALID",
+            status_code=422,
+        )
+    source = json.loads((root / f"docs/data-schema/{domain}_v1.schema.json").read_text())
+    contracts = {
+        name: json.loads((root / f"docs/standardization/silver-schemas/{name}.json").read_text())
+        for name in ("hr", "academic", "admissions")
+    }
+    # Cấu trúc Silver đã quy định chỉ lấy năm sinh và bỏ một số thông tin cá nhân.
+    # Chuẩn bị quy tắc cho các trường sẽ lưu; cột bị bỏ vẫn cần được người dùng xác nhận.
+    processing = deepcopy(source)
+    for entity, schema in processing["entities"].items():
+        if entity not in contracts[domain]["$defs"]:
+            continue
+        source_columns = {column["name"]: column for column in schema["columns"]}
+        schema["columns"] = [
+            {**source_columns[spec.get("x-derived-from", name)], "name": name}
+            for name, spec in contracts[domain]["$defs"][entity]["properties"].items()
+            if not name.startswith("_")
+        ]
+    return processing, contracts

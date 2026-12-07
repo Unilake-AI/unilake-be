@@ -31,10 +31,13 @@ from app.modules.ingestion.services.dataset_policy import (
 )
 from app.modules.ingestion.services.upload_parser import UploadParser, file_type, parse_options
 from app.providers import upload_writer_client
+from app.repositories.business_identity import text_column_lengths
 from app.repositories.import_mapping_repo import MappingScope, revisions
 from app.repositories.ingestion_repo import UPLOAD_JOB_TYPE, IngestionRepository
 from app.repositories.upload_repo import create_upload_target, upload_target
 from app.shared.async_io import run_io
+from app.shared.publication_capabilities import CAPABILITY_VERSION, enabled_capability
+from app.shared.quality_policy import QUALITY_POLICY_VERSION, row_can_be_isolated
 
 if TYPE_CHECKING:
     from fastapi import UploadFile
@@ -174,6 +177,7 @@ async def receive_upload(
     contract = None
     contract_fingerprint = None
     mapping_revision = None
+    quality_review = False
     if import_options is not None:
         try:
             import_selection = ImportOptions.model_validate_json(import_options).intake_defaults()
@@ -241,7 +245,30 @@ async def receive_upload(
                         or ImportOptions(import_type=resolved_type).intake_defaults()
                     )
                     contract = contract_for(import_selection, dataset.domain)
-                    if import_selection.processing_mode == "business":
+                    quality_review = import_selection.processing_mode == "quality_review"
+                    review_capability = enabled_capability(contract.name, dataset_id)
+                    if quality_review and (
+                        destination.dataset_id is None
+                        or review_capability is None
+                        or (
+                            (workbook_batch is not None or import_selection.workbook_step)
+                            and not (
+                                settings.workbook_key_proof_enabled
+                                and workbook_batch
+                                and workbook_batch.get("proof_version") == 1
+                                and import_selection.workbook_step
+                            )
+                        )
+                        or len(options.get("sheet_names") or ()) > 1
+                        or quality_issue_id is not None
+                        or replay_of_job_id is not None
+                    ):
+                        raise AppException(
+                            "Chế độ kiểm tra chất lượng chưa khả dụng cho lần nạp này.",
+                            code="QUALITY_REVIEW_UNAVAILABLE",
+                            status_code=422,
+                        )
+                    if import_selection.processing_mode != "bronze_only":
                         require_upload_workflow(contract)
                     contract_fingerprint = fingerprint(contract.describe())
 
@@ -294,7 +321,7 @@ async def receive_upload(
 
                 if (
                     source_type == "EXCEL"
-                    and import_selection.processing_mode == "business"
+                    and import_selection.processing_mode != "bronze_only"
                     and workbook_batch is None
                 ):
                     from app.modules.ingestion.services.workbook_sheets import (
@@ -326,7 +353,35 @@ async def receive_upload(
                     )
                 if options.get("sheet_names"):
                     options["sheet_layouts"] = layout.sheet_layouts
-                if import_selection.processing_mode == "business" and workbook_batch is None:
+                if import_selection.processing_mode != "bronze_only" and workbook_batch is None:
+                    blocking_issues: list[dict[str, Any]] = []
+
+                    def record_blocker(item: dict[str, Any]) -> None:
+                        if (
+                            review_capability is None
+                            or not row_can_be_isolated(item, review_capability.isolatable_fields)
+                        ) and len(blocking_issues) < 200:
+                            blocking_issues.append(item)
+
+                    if quality_review:
+                        from app.modules.ingestion.mapping_engine import (
+                            resolve,
+                            selected_configuration,
+                        )
+
+                        resolved = resolve(
+                            contract,
+                            layout.columns,
+                            import_selection,
+                            selected_configuration(mapping_revision, layout.columns),
+                        )
+                        if resolved.issues:
+                            raise AppException(
+                                "Cần xác nhận ánh xạ trước khi gửi kiểm tra chất lượng.",
+                                code=resolved.issues[0]["code"],
+                                status_code=422,
+                                details=ImportValidationError(resolved.issues).report(),
+                            )
                     with path.open("rb") as stream:
                         issues = await scan_import_issues(
                             db,
@@ -339,7 +394,18 @@ async def receive_upload(
                             parser=options,
                             source_system_id=source.source_system_id,
                             require_layout=True,
+                            **(
+                                {
+                                    "on_issue": record_blocker,
+                                    "check_display_bounds": True,
+                                    "text_limits": text_column_lengths(review_capability.target),
+                                }
+                                if quality_review and review_capability
+                                else {}
+                            ),
                         )
+                    if quality_review:
+                        issues = issues or blocking_issues
                     if issues:
                         if issues[0]["code"] == "IMPORT_COLUMN_REQUIRED":
                             raise AppException(
@@ -390,6 +456,10 @@ async def receive_upload(
             # Chỉ luồng sửa lỗi đã kiểm tra người phụ trách mới được gắn yêu cầu vào file.
             reference["quality_issue_id"] = quality_issue_id
         reference["import_reference_guard_version"] = 1
+        reference["quality_policy_version"] = QUALITY_POLICY_VERSION
+        if quality_review:
+            reference["quality_review"] = True
+            reference["publication_capability_version"] = CAPABILITY_VERSION
         if replay_of_job_id is not None:
             reference["replay_of_job_id"] = replay_of_job_id
         if workbook_batch is not None:

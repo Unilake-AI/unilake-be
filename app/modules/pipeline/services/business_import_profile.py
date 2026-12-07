@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import unicodedata
-from dataclasses import replace
-from datetime import UTC
+from dataclasses import dataclass, replace
+from dataclasses import field as dc_field
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 from app.modules.ingestion.contracts.business_imports import (
@@ -28,7 +29,9 @@ from app.modules.ingestion.contracts.business_imports import (
 from app.modules.pipeline.contracts.automation import AUTOMATIC_RECIPE_VERSION
 from app.modules.pipeline.services.source_profiles import SourceProfile
 from app.modules.pipeline.services.source_schema_builder import audit_properties, generic_schema
-from app.repositories.business_identity import MODELS
+from app.repositories.business_identity import MODELS, text_column_lengths
+from app.shared.publication_capabilities import CAPABILITIES, manifest_capability
+from app.shared.quality_policy import row_can_be_isolated
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Connection
@@ -78,9 +81,14 @@ def build_import_profile(
         for f in contract.fields
         if f.name in mapping and f.kind == "string" and not f.private
     }
+    pilot = upload_input.get("quality_review") is True
+    capability = CAPABILITIES.get(contract.name) if pilot else None
+    if pilot and capability is None:
+        raise ValueError("QUALITY_REVIEW_UNAVAILABLE")
+    key_fields = list(capability.key) if capability else []
     audit = audit_properties(contracts[context["domain"]])
     source, schema = generic_schema(
-        context["domain"], contract.entity, analytic, {}, set(), set(), [], audit
+        context["domain"], contract.entity, analytic, {}, set(), set(key_fields), key_fields, audit
     )
     dictionaries = {
         field.name: aliases
@@ -138,6 +146,33 @@ def build_import_profile(
             }
         )[:28]
     )
+    if pilot:
+        scope = (
+            "course-quality-"
+            + fingerprint(
+                {
+                    "dataset": context["dataset_id"],
+                    "source": context["data_source_id"],
+                }
+            )[:24]
+        )
+        evidence["quality_policy_version"] = upload_input["quality_policy_version"]
+        if contract.name != "academic_course":
+            scope = (
+                "quality-"
+                + fingerprint(
+                    {
+                        "dataset": context["dataset_id"],
+                        "source": context["data_source_id"],
+                        "contract": contract.name,
+                    }
+                )[:28]
+            )
+            evidence["publication_capability_version"] = upload_input.get(
+                "publication_capability_version"
+            )
+            if manifest_capability(contract.entity, evidence) is None:
+                raise ValueError("QUALITY_REVIEW_UNAVAILABLE")
     return SourceProfile(
         data_source_id=context["data_source_id"],
         dataset_id=context["dataset_id"],
@@ -153,34 +188,59 @@ def build_import_profile(
         contracts={context["domain"]: schema},
         field_mapping=analytic,
         ignored_columns=[c for c in parsed.columns if c not in analytic.values()],
-        format_options={name: {"trim": True, "unicode_nfc": True} for name in analytic},
+        format_options={
+            name: {"trim": True, "unicode_nfc": True} for name in analytic if name not in key_fields
+        },
         dictionaries=dictionaries,
         identity_mode="source",
-        effective_at=context["created_at"].replace(tzinfo=UTC),
+        effective_at=datetime(1970, 1, 1, tzinfo=UTC)
+        if pilot
+        else context["created_at"].replace(tzinfo=UTC),
+        source_preview_columns=list(analytic.values()) if pilot else [],
         business_import=evidence,
     )
 
 
-def operational_fields(
-    profile: SourceProfile, batch: Any, *, connection: Connection | None = None
-) -> dict[str, dict[str, dict[str, str]]]:
+@dataclass
+class OperationalAssessment:
+    fields: dict[str, dict[str, dict[str, str]]] = dc_field(default_factory=dict)
+    quarantined: dict[str, list[dict[str, Any]]] = dc_field(default_factory=dict)
+    blockers: list[dict[str, Any]] = dc_field(default_factory=list)
+    normalization: list[dict[str, Any]] = dc_field(default_factory=list)
+
+
+def assess_operational_fields(
+    profile: SourceProfile,
+    batch: Any,
+    *,
+    connection: Connection | None = None,
+    isolate_rows: bool = False,
+) -> OperationalAssessment:
     evidence = profile.business_import
     if evidence is None:
-        return {}
+        return OperationalAssessment()
     options = ImportOptions.model_validate(evidence["options"])
     contract = contract_for(options, profile.domain)
     if evidence["contract_fingerprint"] not in supported_contract_fingerprints(contract):
         raise ValueError("IMPORT_CONTRACT_VERSION_CHANGED")
+    capability = manifest_capability(profile.entity, evidence) if isolate_rows else None
+    if isolate_rows and capability is None:
+        raise ValueError("QUALITY_REVIEW_UNAVAILABLE")
     mapping = evidence["field_mapping"]
     dictionaries = {
         f.name: value_labels(f, evidence.get("value_aliases", {}).get(f.name))
         for f in contract.fields
         if f.accepted_values or f.kind == "boolean"
     }
+    text_limits = text_column_lengths(capability.target) if capability else None
     result = {}
+    assessment = OperationalAssessment()
     errors = []
     normalized = []
+    raw_by_locator = {}
     for locator, raw in zip(batch.record_locators, batch.records, strict=True):
+        if isolate_rows:
+            raw_by_locator[locator] = raw
         supplemented: dict[str, Any] = {}
         try:
             values = normalize_row(
@@ -192,10 +252,27 @@ def operational_fields(
                 dictionaries,
                 supplemented=supplemented,
                 require_intake_fields=True,
+                check_display_bounds=isolate_rows,
+                text_limits=text_limits,
             )
         except ImportValidationError as exc:
             errors.extend(exc.issues)
             continue
+        if isolate_rows:
+            for name, value in values.items():
+                column = mapping.get(name)
+                if column is not None and value is not None and value != raw.get(column):
+                    assessment.normalization.append(
+                        {
+                            "code": "IMPORT_VALUE_NORMALIZED",
+                            "field": name,
+                            "column": column,
+                            "locator": locator,
+                            "stage": "IMPORT_CONTRACT",
+                            "severity": "INFO",
+                            "disposition": "NORMALIZED",
+                        }
+                    )
         normalized.append((locator, values))
         result[locator] = {
             "_business_import_row": packed(
@@ -213,10 +290,41 @@ def operational_fields(
                 {column: raw.get(column) for column in extension_columns}
             )
     if connection is not None:
-        errors.extend(missing_create_values(connection, contract, options, normalized, mapping))
-    if errors:
-        raise ImportValidationError(errors)
-    return {profile.entity: result}
+        write_options = (
+            options.model_copy(update={"write_mode": "INSERT"}) if isolate_rows else options
+        )
+        errors.extend(
+            missing_create_values(connection, contract, write_options, normalized, mapping)
+        )
+    for item in errors:
+        if capability and row_can_be_isolated(item, capability.isolatable_fields):
+            assessment.quarantined.setdefault(item["locator"], []).append(
+                {
+                    **item,
+                    "target_field": item["field"],
+                    "value": str(raw_by_locator[item["locator"]].get(item.get("column")))[:150]
+                    if item.get("column")
+                    else None,
+                    "field": item.get("column") or item["field"],
+                    "severity": "error",
+                    "disposition": "QUARANTINED",
+                    "stage": "IMPORT_CONTRACT",
+                }
+            )
+            result.pop(item["locator"], None)
+        else:
+            assessment.blockers.append(item)
+    assessment.fields = {profile.entity: result}
+    return assessment
+
+
+def operational_fields(
+    profile: SourceProfile, batch: Any, *, connection: Connection | None = None
+) -> dict[str, dict[str, dict[str, str]]]:
+    assessment = assess_operational_fields(profile, batch, connection=connection)
+    if assessment.blockers:
+        raise ImportValidationError(assessment.blockers)
+    return assessment.fields
 
 
 def analytic_reference_codes(
@@ -227,10 +335,18 @@ def analytic_reference_codes(
         return batch
     options = ImportOptions.model_validate(profile.business_import["options"])
     contract = contract_for(options, profile.domain)
+    capability = manifest_capability(profile.entity, profile.business_import)
     records = [dict(row) for row in batch.records]
     for field in contract.fields:
         column = profile.field_mapping.get(field.name)
-        if column is not None and field.accepted_values:
+        if column is not None and (
+            field.accepted_values
+            or (
+                capability
+                and options.processing_mode == "quality_review"
+                and field.name in capability.key
+            )
+        ):
             labels = value_labels(
                 field, profile.business_import.get("value_aliases", {}).get(field.name)
             )
