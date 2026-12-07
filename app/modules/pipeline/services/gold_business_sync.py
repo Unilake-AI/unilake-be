@@ -10,6 +10,7 @@ from io import BytesIO
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
+import pyarrow.compute as pc
 import pyarrow.parquet as pq
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -46,6 +47,7 @@ def _prepare(job: dict[str, Any], silver: MinioSilverStore, gold: MinioSilverSto
     ):
         raise ValueError("GOLD_SYNC_SOURCE_INVALID")
     source_binding = (source.get("business_import") or {}).get("source_binding")
+    delta_batch = source.get("business_sync_batch_id")
     entities = {}
     total_bytes = 0
     total_rows = 0
@@ -93,11 +95,32 @@ def _prepare(job: dict[str, Any], silver: MinioSilverStore, gold: MinioSilverSto
                 for key in ("dataset_id", "source_system_id", "data_source_id")
             ):
                 raise ValueError("GOLD_SYNC_SOURCE_EVIDENCE_REQUIRED")
+        rows = artifact["rows"]
+        if delta_batch is not None:
+            from app.shared.publication_capabilities import manifest_capability
+            from app.shared.quality_policy import SUPPORTED_QUALITY_POLICY_VERSIONS
+
+            business = source.get("business_import") or {}
+            if (
+                len(source["entities"]) != 1
+                or manifest_capability(entity, business) is None
+                or business.get("quality_policy_version") not in SUPPORTED_QUALITY_POLICY_VERSIONS
+                or not artifact.get("business_object")
+            ):
+                raise ValueError("GOLD_SYNC_DELTA_EVIDENCE_INVALID")
+            table = pq.read_table(BytesIO(data))
+            table = table.filter(pc.equal(table["_batch_id"], delta_batch))
+            rows = table.num_rows
+            if not rows or table["_business_import_row"].null_count:
+                raise ValueError("GOLD_SYNC_DELTA_EVIDENCE_INVALID")
+            buffer = BytesIO()
+            pq.write_table(table, buffer)
+            data = buffer.getvalue()
         output = gold.put(prefix + entity + "-" + checksum(data) + ".parquet", data)
         gold.get(output)
         entities[entity] = {
             "object": asdict(output),
-            "rows": artifact["rows"],
+            "rows": rows,
             "source": asdict(input_ref),
         }
     manifest = {
@@ -378,6 +401,15 @@ def run_once(engine: Engine) -> bool:
             try:
                 with conn.begin_nested():
                     actor = _actor(conn, job, entity if namespace is not None else None, namespace)
+                    if entity is not None:
+                        from app.modules.pipeline.services.publication_safety import (
+                            recheck_publication_dependencies,
+                        )
+                        from app.repositories.business_import_repo import ImportBlockedError
+
+                        conflicts = recheck_publication_dependencies(conn, entity, payload[entity])
+                        if conflicts:
+                            raise ImportBlockedError(conflicts)
                     counts = sync_records(
                         conn,
                         payload,

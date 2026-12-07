@@ -555,6 +555,16 @@ async def verify_issue(
         # Admin đối chiếu theo khóa nghiệp vụ. Locator cũ chỉ đúng trong phiên bản Bronze cũ.
         if confirmed != set(await _linked_ids(db, str(issue_id))):
             raise _error("VERIFICATION_RECORDS_INCOMPLETE", "Cần xác nhận đủ các hồ sơ liên quan")
+        if run["publication_status"] == "PUBLISHED_WITH_QUARANTINE":
+            comparison = await compare_issue(
+                issue_id, db, actor, cleaning_run_id=request.cleaning_run_id
+            )
+            if comparison.summary.resolved != comparison.summary.total:
+                raise _error(
+                    "VERIFICATION_RECORDS_UNRESOLVED",
+                    "Cần xử lý hết các dòng lỗi trong yêu cầu trước khi xác minh",
+                    409,
+                )
     elif confirmed:
         raise _error("VERIFICATION_RECORDS_UNEXPECTED", "Không gửi hồ sơ đã xác nhận khi từ chối")
     return await _transition(

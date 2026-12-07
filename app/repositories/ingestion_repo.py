@@ -14,6 +14,7 @@ from app.modules.datasources.models import DataLayer, Dataset, DataSource, Sourc
 from app.modules.ingestion.models import IngestionJob, IngestionWorkerHeartbeat
 from app.modules.pipeline.models import PIPELINE_LINEAGE
 from app.repositories.datasource_repo import DataSourceRepository
+from app.repositories.workbook_key_proof import WORKBOOK_PROVIDER_RECEIPT
 
 if TYPE_CHECKING:
     from app.modules.ingestion.validation import ValidationReport
@@ -385,15 +386,22 @@ class IngestionRepository:
                 ),
             )
             .where(
-                text("""
+                text(f"""
                 NOT EXISTS (
-                    SELECT 1 FROM app.workbook_batch_step st
+                    SELECT 1 FROM app.workbook_batch_step consumer
                     JOIN app.workbook_batch_dependency dep
-                      ON dep.batch_id=st.batch_id AND dep.step_id=st.step_id
-                    JOIN app.workbook_batch_step_state previous
-                      ON previous.batch_id=dep.batch_id AND previous.step_id=dep.prerequisite_id
-                    WHERE st.root_job_id=app.ingestion_job.root_job_id
-                      AND previous.status <> 'SYNCED'
+                      ON dep.batch_id=consumer.batch_id AND dep.step_id=consumer.step_id
+                    JOIN app.workbook_batch_step_state st
+                      ON st.batch_id=dep.batch_id AND st.step_id=dep.prerequisite_id
+                    WHERE consumer.root_job_id=app.ingestion_job.root_job_id
+                      AND st.status <> 'SYNCED'
+                      AND NOT (
+                          coalesce(st.configuration->>'quality_review','false')='true'
+                          AND EXISTS (
+                              SELECT 1 FROM ({WORKBOOK_PROVIDER_RECEIPT}) receipt
+                              WHERE receipt.status='SYNCED'
+                          )
+                      )
                 )
             """)
             )

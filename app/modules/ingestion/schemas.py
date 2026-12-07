@@ -46,6 +46,7 @@ class IngestionJobRead(BaseModel):
     quality_issue_id: str | None = None
     import_type: str | None = None
     bronze_only: bool = False
+    quality_review: bool = False
     workbook_batch: dict[str, Any] | None = None
 
 
@@ -56,6 +57,7 @@ class UploadFileLayout(BaseModel):
     sheet_groups: list[list[str]] = Field(default_factory=list)
     sheet_layouts: dict[str, list[str]] = Field(default_factory=dict, exclude=True)
     column_kinds: dict[str, str] = Field(default_factory=dict)
+    quality_evidence: dict[str, Any] | None = None
     reference_issues: list[dict[str, Any]] = Field(default_factory=list)
     value_issues: list[dict[str, Any]] = Field(default_factory=list)
     value_issue_groups: list[dict[str, Any]] = Field(default_factory=list)

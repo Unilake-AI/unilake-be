@@ -26,6 +26,7 @@ from app.modules.ingestion.services.workbook_plan import build_workbook_steps, i
 from app.repositories.admission_workflow_repo import dataset_scope as admission_scope
 from app.repositories.import_mapping_repo import revisions
 from app.repositories.upload_repo import upload_target
+from app.repositories.workbook_key_proof import WORKBOOK_PROVIDER_RECEIPT
 from app.shared.async_io import run_io
 
 if TYPE_CHECKING:
@@ -137,9 +138,16 @@ async def batch_status(db: AsyncSession, user: dict[str, Any], batch_id: UUID) -
     records = (
         (
             await db.execute(
-                text("""
-        SELECT step_id,job_id,status,error_code,configuration
-        FROM app.workbook_batch_step_state WHERE batch_id=:batch ORDER BY step_id
+                text(f"""
+        SELECT st.step_id,st.job_id,
+               CASE WHEN receipt.status='SYNCED' THEN 'SYNCED'
+                    WHEN receipt.status IN ('FAILED','BLOCKED','SUPERSEDED') THEN 'FAILED'
+                    ELSE st.status END AS status,
+               st.error_code,st.configuration
+        FROM app.workbook_batch_step_state st
+        LEFT JOIN LATERAL ({WORKBOOK_PROVIDER_RECEIPT}) receipt
+          ON st.configuration->>'quality_review'='true'
+        WHERE st.batch_id=:batch ORDER BY st.step_id
     """),
                 params,
             )
@@ -256,6 +264,7 @@ async def confirm_batch(
             mapping_revision=step["mapping_revision"],
             unmapped_policy="bronze",
             write_mode=step.get("write_mode"),
+            processing_mode="quality_review" if step.get("quality_review") else "business",
         )
         try:
             job = await receive_upload(
@@ -266,7 +275,19 @@ async def confirm_batch(
                 user,
                 import_options=options.model_dump_json(),
                 replay_source_system_id=step["source_system_id"],
-                workbook_batch={"batch_id": str(batch_id), "step_id": step["step_id"]},
+                workbook_batch={
+                    "batch_id": str(batch_id),
+                    "step_id": step["step_id"],
+                    **(
+                        {
+                            "proof_version": step["dependency_proof"]["version"],
+                            "plan_digest": plan_digest,
+                        "source_sha256": plan["source_sha256"],
+                        }
+                        if "dependency_proof" in step
+                        else {}
+                    ),
+                },
                 close_file=False,
             )
         except (OSError, HTTPError, MinioException, ValueError):

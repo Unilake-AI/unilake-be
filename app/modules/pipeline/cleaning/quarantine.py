@@ -25,7 +25,7 @@ from app.modules.pipeline.models import QUARANTINE_RECORDS
 from app.providers import bronze_reader_client
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Mapping, Sequence
 
     from sqlalchemy.engine import Connection
 
@@ -40,7 +40,7 @@ SOURCE_READ_SECONDS = 15
 
 _PARSER_KEYS = {
     "CSV": ("delimiter", "encoding", "has_header", "quote_char", "skip_rows"),
-    "EXCEL": ("sheet_name", "header_row", "skip_rows"),
+    "EXCEL": ("sheet_name", "sheet_names", "header_row", "skip_rows"),
 }
 
 
@@ -49,7 +49,7 @@ def file_parser_options(source_type: str, configuration: dict[str, Any]) -> dict
     return {key: configuration[key] for key in _PARSER_KEYS[source_type] if key in configuration}
 
 
-def quarantine_source(context: dict[str, Any], batch: BronzeBatch) -> dict[str, Any]:
+def quarantine_source(context: dict[str, Any], batch: BronzeBatch | ReadResult) -> dict[str, Any]:
     if batch.provenance is None:
         raise ValueError("BRONZE_PROVENANCE_REQUIRED")
     output = context["output"]
@@ -60,7 +60,9 @@ def quarantine_source(context: dict[str, Any], batch: BronzeBatch) -> dict[str, 
         "size_bytes": output["size_bytes"],
         "source_type": context["source_type"],
         "file_name": context["source_table"],
-        "parser_options": file_parser_options(context["source_type"], context["configuration"]),
+        "parser_options": file_parser_options(
+            context["source_type"], context.get("parser_options", context["configuration"])
+        ),
         "parser_fingerprint": batch.provenance.parser_fingerprint,
         "columns_fingerprint": batch.provenance.columns_fingerprint,
         "source_system_id": batch.provenance.source_system_id,
@@ -146,6 +148,7 @@ def save_quarantine_records(
     *,
     standardized: IdentityResult | None = None,
     field_mapping: Mapping[str, str] | None = None,
+    additional_issues: Mapping[str, list[dict[str, Any]]] | None = None,
 ) -> None:
     # Một hồ sơ cho một dòng, dù bước kiểm tra phát hiện nhiều lỗi ở Cleaning hay Standardization.
     by_locator: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -163,22 +166,33 @@ def save_quarantine_records(
         std_issues = collect_standardization_issues(standardized, field_mapping=field_mapping)
         for locator, issues in std_issues.items():
             by_locator[locator].extend(issues)
-    all_quarantined = set(by_locator)
-    conn.execute(
-        insert(QUARANTINE_RECORDS),
-        [
-            {
-                "record_id": str(uuid4()),
-                "cleaning_run_id": run_id,
-                "locator": locator,
-                "record_position": position,
-                "issues": by_locator[locator],
-                "error_codes": sorted({issue["code"] for issue in by_locator[locator]}),
-            }
-            for position, locator in enumerate(original.record_locators, start=1)
-            if locator in all_quarantined
-        ],
-    )
+    for locator, issues in (additional_issues or {}).items():
+        by_locator[locator].extend(issues)
+    save_quarantine_issues(conn, run_id, original.record_locators, by_locator)
+
+
+def save_quarantine_issues(
+    conn: Connection,
+    run_id: str,
+    record_locators: Sequence[str],
+    by_locator: Mapping[str, list[dict[str, Any]]],
+) -> None:
+    records = [
+        {
+            "record_id": str(uuid4()),
+            "cleaning_run_id": run_id,
+            "locator": locator,
+            "record_position": position,
+            "issues": by_locator[locator],
+            "error_codes": sorted({issue["code"] for issue in by_locator[locator]}),
+        }
+        for position, locator in enumerate(record_locators, start=1)
+        if locator in by_locator
+    ]
+    if len(records) != len(by_locator):
+        raise ValueError("QUARANTINE_RECORDS_INCOMPLETE")
+    if records:
+        conn.execute(insert(QUARANTINE_RECORDS), records)
 
 
 class SourceReadLimitError(ValueError):

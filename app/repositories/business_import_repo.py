@@ -64,6 +64,7 @@ from app.repositories.business_identity import (
     canonical,
     requires_value_on_create,
 )
+from app.repositories.workbook_key_proof import KEY_FIELDS, verify_workbook_keys
 
 if TYPE_CHECKING:
     from gzip import GzipFile
@@ -195,6 +196,8 @@ class Planner:
         self.origin: dict[str, Any] = {}
         self.lookup_cache: dict[str, Any] = {}
         self.row_checks: dict[str, Any] = {}
+        self.workbook_key_decisions: list[dict] = []
+        self.workbook_binding: dict = {}
 
         self.inactive_admission_methods: set[int] = set()
         self.actor = actor
@@ -260,6 +263,54 @@ class Planner:
                 result[tuple(row[name] for name in fields)] = row
         return result
 
+    def resolve_program_targets(self, operations: list[Operation]) -> None:
+        # The input anchors identify an Excel layout. Only program_code identifies a Program.
+        table = MODELS["program"]
+        by_code = {op.values["program_code"]: op for op in operations}
+        identity_keys = IDENTITIES.c.source_key
+        # Legacy descriptors used {"natural": [code, name, major_code, degree]}.
+        # Validate each historical binding against the unique code; preserve the old rows.
+        bindings: dict[str, list[Any]] = defaultdict(list)
+        remaining = iter(sorted(by_code))
+        while codes := list(islice(remaining, 200)):
+            targets: dict[str, list[Any]] = defaultdict(list)
+            query = (
+                select(table).where(table.c.program_code.in_(codes)).order_by(table.c.program_id)
+            )
+            for record in self.connection.execute(self.lock(query)).mappings():
+                targets[record["program_code"]].append(record)
+            exact_keys = [by_code[code].source_key for code in codes]
+            prefixes = [canonical({"natural": [code]})[:-2] + "," for code in codes]
+            identities = select(identity_keys, IDENTITIES.c.target_key).where(
+                IDENTITIES.c.namespace == self.namespace,
+                IDENTITIES.c.entity == "program",
+                or_(
+                    identity_keys.in_(exact_keys),
+                    *(identity_keys.startswith(prefix, autoescape=True) for prefix in prefixes),
+                ),
+            )
+            for identity in self.connection.execute(self.lock(identities, shared=True)).mappings():
+                code = json.loads(identity["source_key"])["natural"][0]
+                bindings[code].append(identity["target_key"])
+            for code in codes:
+                op = by_code[code]
+                self.origin = op.origins[0]
+                matches = targets[code]
+                if len(matches) > 1:
+                    self.error("IMPORT_TARGET_AMBIGUOUS", "program", "program_code")
+                    continue
+                target = matches[0] if matches else None
+                if bindings[code] and (
+                    target is None
+                    or any(
+                        binding != {"program_id": target["program_id"]}
+                        for binding in bindings[code]
+                    )
+                ):
+                    self.error("IMPORT_PROGRAM_IDENTITY_CONFLICT", "program", "program_code")
+                    continue
+                op.target = target
+
     def resolve_existing(self, contract: ImportContract) -> None:
         by_entity: dict[str, list[Operation]] = defaultdict(list)
         for op in self.operations.values():
@@ -267,6 +318,9 @@ class Planner:
         for entity in contract.writes:
             operations = by_entity[entity]
             if not operations:
+                continue
+            if entity == "program":
+                self.resolve_program_targets(operations)
                 continue
             table = MODELS[entity]
             pk = tuple(col.name for col in table.primary_key)
@@ -669,11 +723,15 @@ class Planner:
                     message="Mã khoa không khớp với khoa quản lý ngành đào tạo.",
                 )
                 return
-        natural = (
-            contract.anchors
-            if all(field in MODELS[entity].c for field in contract.anchors)
-            else tuple(foreign_keys)
-        )
+        if entity == "program":
+            key = [row["program_code"]]
+            natural = ("program_code",)
+        else:
+            natural = (
+                contract.anchors
+                if all(field in MODELS[entity].c for field in contract.anchors)
+                else tuple(foreign_keys)
+            )
         self.operation(entity, {"natural": key}, {**values, **foreign_keys}, natural)
 
     def catalog_foreign_keys(
@@ -1242,6 +1300,14 @@ class Planner:
                                     if op.target
                                     else {},
                                     "after": changed,
+                                    **(
+                                        {
+                                            "workbook_batch": self.workbook_binding,
+                                            "business_key": values.get(KEY_FIELDS[op.entity]),
+                                        }
+                                        if self.workbook_binding and op.entity in KEY_FIELDS
+                                        else {}
+                                    ),
                                 }
                             )
                         ),
@@ -1323,6 +1389,7 @@ def plan_import_records(
         raise ImportBlockedError([issue("IMPORT_WORKFLOW_TARGET_UNAVAILABLE", entity=entity)])
     planner = None
     signature = None
+    workbook_evidence = {}
     errors: list[dict[str, Any]] = []
     rows: list[tuple[str, dict[str, Any]]] = []
     for record in records:
@@ -1353,6 +1420,7 @@ def plan_import_records(
                 raise ValueError("IMPORT_EVIDENCE_INVALID")
             signature = identity
             if planner is None:
+                workbook_evidence = evidence
                 mapping = evidence["field_mapping"]
                 if "columns" in evidence:
                     mismatch = reference_workflow_mismatch(contract, evidence["columns"], mapping)
@@ -1387,6 +1455,16 @@ def plan_import_records(
         raise ImportBlockedError(errors or [issue("IMPORT_EVIDENCE_INVALID")])
     planner.errors.extend(errors)
     resolved_rows = planner.resolve_reference_names(expected, rows)
+    binding = workbook_evidence.get("workbook_batch") or {}
+    if binding.get("proof_version"):
+        planner.workbook_binding = binding
+    workbook_errors, planner.workbook_key_decisions = verify_workbook_keys(
+        connection,
+        workbook_evidence,
+        resolved_rows,
+        lock=lock_rows,
+    )
+    planner.errors.extend(workbook_errors)
     planner.preload_catalogs(expected, [row for _, row in resolved_rows])
     if expected.name == "academic_enrollment_grade":
         planner.preload_grade_enrollments([row for _, row in resolved_rows])
@@ -1415,6 +1493,11 @@ def describe_import_plan(
         "contract_version": planner.options.version,
         "context": planner.options.context,
         "input_rows": input_rows,
+        **(
+            {"workbook_key_decisions": planner.workbook_key_decisions}
+            if planner.workbook_key_decisions
+            else {}
+        ),
     }
 
     def append(record: dict[str, Any]) -> None:
@@ -1495,4 +1578,7 @@ def sync_import_records(
         observed = describe_import_plan(planner, len(records))["plan_fingerprint"]
         if observed != expected_plan:
             raise ImportBlockedError([issue("IMPORT_PLAN_STALE")])
-    return planner.execute(job_id, len(records))
+    result = planner.execute(job_id, len(records))
+    if planner.workbook_key_decisions:
+        result.report["workbook_key_decisions"] = planner.workbook_key_decisions
+    return result

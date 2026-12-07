@@ -28,13 +28,15 @@ def governance(environment):  # noqa: F811 - imported pytest fixture
     client, engine, user = environment
     with engine.begin() as connection:
         connection.exec_driver_sql(
-            "CREATE TABLE app_user (app_user_id INTEGER PRIMARY KEY, is_active BOOLEAN, employee_id INTEGER)"
+            "CREATE TABLE app_user (app_user_id INTEGER PRIMARY KEY, is_active BOOLEAN, employee_id INTEGER, username TEXT)"
         )
         connection.exec_driver_sql(
             "CREATE TABLE role (role_id INTEGER PRIMARY KEY, role_code TEXT)"
         )
         connection.exec_driver_sql("CREATE TABLE user_role (app_user_id INTEGER, role_id INTEGER)")
-        connection.exec_driver_sql("INSERT INTO app_user VALUES (1, 1, 1), (2, 1, 2), (3, 1, 3)")
+        connection.exec_driver_sql(
+            "INSERT INTO app_user VALUES (1, 1, 1, 'admin'), (2, 1, 2, 'hr-lead'), (3, 1, 3, 'academic-lead') "
+        )
         connection.exec_driver_sql(
             "INSERT INTO role VALUES (1, 'HR_MANAGER'), (2, 'ACADEMIC_MANAGER')"
         )
@@ -45,6 +47,7 @@ def governance(environment):  # noqa: F811 - imported pytest fixture
             "INSERT INTO employee VALUES (1, 'ACTIVE'), (2, 'ACTIVE'), (3, 'ACTIVE')",
             "INSERT INTO department (department_id, department_code, department_name, department_type, status) VALUES (1, 'PNS', 'HR', 'ROOM', 'ACTIVE'), (2, 'PDT', 'Academic', 'ROOM', 'ACTIVE')",
             "INSERT INTO assignment VALUES (1, 1, 'ACTIVE', '2000-01-01', NULL), (2, 1, 'ACTIVE', '2000-01-01', NULL), (3, 2, 'ACTIVE', '2000-01-01', NULL)",
+            "UPDATE dataset SET owner_department_id=1 WHERE dataset_id=31",
         ):
             connection.exec_driver_sql(statement)
     created = create_profile(client)
@@ -230,6 +233,81 @@ def test_staff_cannot_delegate_or_review(governance):
     )
 
 
+@pytest.mark.parametrize(
+    ("domain", "role", "department"),
+    [
+        ("hr", "HR_MANAGER", "PNS"),
+        ("academic", "ACADEMIC_MANAGER", "PDT"),
+        ("admissions", "ADMISSIONS_MANAGER", "PTS"),
+    ],
+)
+def test_approval_permission_tracks_active_assignment(governance, domain, role, department):
+    client, engine, user, _, _ = governance
+    with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "INSERT INTO department (department_id, department_code, department_name, department_type, status) "
+            "VALUES (3, 'PTS', 'Tuyển sinh', 'ROOM', 'ACTIVE')"
+        )
+        connection.exec_driver_sql("INSERT INTO app_user VALUES (9, 1, 9, 'manager.qa')")
+        connection.exec_driver_sql("INSERT INTO employee VALUES (9, 'ACTIVE')")
+        connection.exec_driver_sql("INSERT INTO role VALUES (9, '" + role + "')")
+        connection.exec_driver_sql("INSERT INTO user_role VALUES (9, 9)")
+        connection.exec_driver_sql(
+            "INSERT INTO assignment SELECT 9, department_id, 'ACTIVE', '2000-01-01', NULL "
+            "FROM department WHERE department_code='" + department + "'"
+        )
+    queue_path = "/pipeline/profiles/review-queue?pending_only=true"
+    mgmt_path = "/pipeline/profiles/owners/management"
+    grants_path = "/pipeline/profiles/owners/grants"
+    grant_request = {"domain": domain, "user_id": 9, "reason": "Phụ trách duyệt quy tắc dữ liệu"}
+    user.update(sub="9", roles=[role])
+    assert client.get(queue_path).json() == {"grants": [], "items": []}
+    assert client.get(mgmt_path).status_code == 403
+    assert client.post(grants_path, json=grant_request).status_code == 403
+    user.update(sub="1", roles=["ADMIN"])
+    assert any(
+        row["username"] == "manager.qa" and row["domain"] == domain and row["role"] == role
+        for row in client.get(mgmt_path).json()["candidates"]
+    )
+    wrong_domain = "academic" if domain == "hr" else "hr"
+    assert (
+        client.post(grants_path, json=grant_request | {"domain": wrong_domain}).status_code == 403
+    )
+    granted = client.post(grants_path, json=grant_request)
+    assert granted.status_code == 201, granted.text
+    assert client.post(grants_path, json=grant_request).json() == granted.json()
+    grant_id = granted.json()["grant_id"]
+    user.update(sub="9", roles=[role])
+    queue = client.get(queue_path).json()
+    assert queue["grants"] == [{"domain": domain, "grant_id": grant_id}]
+    if domain != "hr":
+        assert queue["items"] == []
+    with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "UPDATE assignment SET end_date='2000-01-02' WHERE employee_id=9"
+        )
+    assert client.get(queue_path).json() == {"grants": [], "items": []}
+    user.update(sub="1", roles=["ADMIN"])
+    management = client.get(mgmt_path).json()
+    assert all(row["user_id"] != 9 for row in management["candidates"])
+    assert (
+        next(row for row in management["grants"] if row["grant_id"] == grant_id)["effective"]
+        is False
+    )
+    revoked = client.post(
+        f"{grants_path}/{grant_id}/revoke", json={"reason": "Phân công đã kết thúc"}
+    )
+    assert revoked.status_code == 200
+    with engine.begin() as connection:
+        connection.exec_driver_sql("UPDATE assignment SET end_date=NULL WHERE employee_id=9")
+    renewed = client.get(mgmt_path).json()
+    candidate = next(row for row in renewed["candidates"] if row["user_id"] == 9)
+    assert candidate["previously_revoked"]
+    assert all(row["user_id"] != 9 for row in renewed["grants"])
+    user.update(sub="9", roles=[role])
+    assert client.get(queue_path).json() == {"grants": [], "items": []}
+
+
 def test_owner_grant_audit_survives_revocation(governance):
     client, engine, user, _, review = governance
     user.update(sub="1", roles=["ADMIN"])
@@ -248,6 +326,15 @@ def test_owner_grant_audit_survives_revocation(governance):
     assert all(
         row["actor_id"] == "1" and row["user_id"] == 2 and row["outcome"] == "SUCCESS"
         for row in audit.json()
+    )
+    detailed = client.get("/pipeline/profiles/owners/grants/audit?include_details=true")
+    assert detailed.status_code == 200
+    assert {row["reason"] for row in detailed.json()} == {
+        "Retain original delegation evidence",
+        "Synthetic delegation for governance test",
+    }
+    assert all(
+        row["actor_name"] == "admin" and row["user_name"] == "hr-lead" for row in detailed.json()
     )
     user.update(sub="1", roles=["DATA_ADMIN"])
     assert client.get("/pipeline/profiles/owners/grants/audit").status_code == 403
@@ -429,6 +516,11 @@ def test_manager_review_queue_requires_active_grant_and_matching_role(governance
     assert queue["items"][0]["status"] == "APPROVED"
     assert queue["items"][0]["can_revoke"]
     assert not queue["items"][0]["can_approve"]
+    assert client.get("/pipeline/profiles/review-queue?pending_only=true").json()["items"] == []
+    history = client.get("/pipeline/profiles/review-queue?history=true")
+    assert history.status_code == 200, history.text
+    assert history.json()["items"][0]["status"] == "APPROVED"
+    assert history.json()["items"][0]["proposed_by"] == "admin"
     user.update(sub="3", roles=["ACADEMIC_MANAGER"])
     assert client.get("/pipeline/profiles/review-queue").json() == {"grants": [], "items": []}
     user.update(sub="1", roles=["ADMIN"])
@@ -438,6 +530,17 @@ def test_manager_review_queue_requires_active_grant_and_matching_role(governance
     )
     user.update(sub="2", roles=["HR_MANAGER"])
     assert client.get("/pipeline/profiles/review-queue").json() == {"grants": [], "items": []}
+
+
+def test_grant_does_not_cover_profile_owned_by_another_department(governance):
+    client, engine, _, _, review = governance
+    with engine.begin() as connection:
+        connection.exec_driver_sql("UPDATE dataset SET owner_department_id=2 WHERE dataset_id=31")
+    queue = client.get("/pipeline/profiles/review-queue").json()
+    assert queue["grants"]
+    assert queue["items"] == []
+    assert client.get("/pipeline/profiles/positions/revisions").status_code == 403
+    assert client.post("/pipeline/profiles/positions/approve", json=review).status_code == 403
 
 
 def test_domain_owner_listing_and_mutation_use_separate_roles(governance):

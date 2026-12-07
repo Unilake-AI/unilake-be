@@ -44,3 +44,4 @@ python-dotenv>=1.0.0
 # Authentication runtime
 pyjwt>=2.9
 pwdlib[argon2]>=0.2
+reportlab>=4.2,<6

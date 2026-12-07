@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from app.modules.ingestion.business_imports import CONTRACTS
 from app.modules.ingestion.business_imports import PERSON as PERSON
+from app.modules.ingestion.business_imports import ROW_VALUE_ISSUE_CODES as ROW_VALUE_ISSUE_CODES
 from app.modules.ingestion.business_imports import VALUE_ALIASES as VALUE_ALIASES
 from app.modules.ingestion.business_imports import ImportOptions as ImportOptions
 from app.modules.ingestion.business_imports import ImportValidationError as ImportValidationError
@@ -28,9 +30,18 @@ from app.modules.ingestion.reference_lookup import (
 )
 from app.modules.ingestion.reference_lookup import resolve_codes as resolve_codes
 from app.modules.ingestion.schemas import UploadFileLayout as UploadFileLayout
+from app.modules.ingestion.services.dataset_policy import workflow_target_available
 from app.modules.ingestion.services.reference_preview import (
     evaluate_reference_sample as evaluate_reference_sample,
 )
 from app.modules.ingestion.services.write_requirements import (
     missing_create_values as missing_create_values,
 )
+
+
+def available_workflows(domain: str) -> frozenset[str]:
+    return frozenset(
+        contract.name
+        for contract in CONTRACTS.values()
+        if contract.domain == domain and contract.enabled and workflow_target_available(contract)
+    )

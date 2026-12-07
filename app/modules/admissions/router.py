@@ -54,6 +54,11 @@ async def registrations(
     offset: Annotated[int, Query(ge=0)] = 0,
     applicant_code: Annotated[str | None, Query(max_length=200)] = None,
     program_code: Annotated[str | None, Query(max_length=30)] = None,
+    search: Annotated[str | None, Query(max_length=150)] = None,
+    status: Annotated[str | None, Query(max_length=50)] = None,
+    enrollment_status: Annotated[str | None, Query(max_length=50)] = None,
+    workflow: Literal["results", "enrollment"] | None = None,
+    descending: bool = False,
 ) -> Any:
     return await _run(
         db,
@@ -65,6 +70,11 @@ async def registrations(
             offset=offset,
             applicant_code=applicant_code,
             program_code=program_code,
+            search=search,
+            status=status,
+            enrollment_status=enrollment_status,
+            workflow=workflow,
+            descending=descending,
         ),
     )
 

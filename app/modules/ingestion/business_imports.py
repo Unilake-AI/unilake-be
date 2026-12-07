@@ -44,7 +44,7 @@ class ImportOptions(BaseModel):
     write_mode: Literal["INSERT", "UPDATE", "UPSERT"] | None = None
     reference_confirmations: dict[str, str] = Field(default_factory=dict, max_length=32)
     unmapped_policy: Literal["review", "bronze"] = "review"
-    processing_mode: Literal["business", "bronze_only"] = "business"
+    processing_mode: Literal["business", "bronze_only", "quality_review"] = "business"
 
     def metadata(self) -> dict[str, Any]:
         # Keep historical v1 job signatures unchanged when no context was supplied.
@@ -999,6 +999,7 @@ def normalize_row(
     *,
     require_intake_fields: bool = False,
     check_display_bounds: bool = False,
+    text_limits: dict[str, int] | None = None,
     supplemented: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     result, errors = {}, []
@@ -1025,6 +1026,15 @@ def normalize_row(
                     (field.minimum is not None and value < field.minimum)
                     or (field.maximum is not None and value > field.maximum)
                 )
+            ):
+                errors.append(
+                    issue("IMPORT_VALUE_OUT_OF_RANGE", field.name, locator=locator, column=column)
+                )
+            if (
+                text_limits
+                and isinstance(value, str)
+                and field.name in text_limits
+                and len(value) > text_limits[field.name]
             ):
                 errors.append(
                     issue("IMPORT_VALUE_OUT_OF_RANGE", field.name, locator=locator, column=column)

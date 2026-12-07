@@ -1,0 +1,20 @@
+BEGIN
+|app.program|program_pkey|PRIMARY KEY (program_id)
+|app.program|program_program_code_key|UNIQUE (program_code)
+|app."position"|position_pkey|PRIMARY KEY (position_id)
+|app."position"|position_position_code_key|UNIQUE (position_code)
+|app.faculty|ck_faculty_not_system_department|CHECK ((upper(btrim((faculty_code)::text)) <> ALL (ARRAY['PDT'::text, 'PNS'::text, 'PTS'::text])))
+|app.faculty|ck_faculty_type|CHECK (((faculty_type)::text = 'Faculty'::text))
+|app.faculty|faculty_faculty_code_key|UNIQUE (faculty_code)
+|app.faculty|faculty_pkey|PRIMARY KEY (faculty_id)
+app."position"|app.assignment|assignment_position_id_fkey|FOREIGN KEY (position_id) REFERENCES app."position"(position_id)
+app.faculty|app.major|major_faculty_id_fkey|FOREIGN KEY (faculty_id) REFERENCES app.faculty(faculty_id)
+app.major|app.program|program_major_id_fkey|FOREIGN KEY (major_id) REFERENCES app.major(major_id)
+app.program|app.admission|admission_program_id_fkey|FOREIGN KEY (program_id) REFERENCES app.program(program_id)
+app.program|app.student|student_program_id_fkey|FOREIGN KEY (program_id) REFERENCES app.program(program_id)
+app.program|app.curriculum|curriculum_program_id_fkey|FOREIGN KEY (program_id) REFERENCES app.program(program_id)
+app.program|app.cohort_class|cohort_class_program_id_fkey|FOREIGN KEY (program_id) REFERENCES app.program(program_id)
+major_with_multiple_programs|0
+CREATE UNIQUE INDEX program_pkey ON app.program USING btree (program_id)
+CREATE UNIQUE INDEX program_program_code_key ON app.program USING btree (program_code)
+COMMIT

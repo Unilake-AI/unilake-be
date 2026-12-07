@@ -33,6 +33,43 @@ async def import_report(job_id: int, db: Any, user: dict[str, Any]) -> dict[str,
         .first()
     )
     result = dict(row) if row is not None else {}
+    if ingestion.quality_review:
+        result = {
+            "quality_review": True,
+            **(
+                (
+                    await db.execute(
+                        text("""
+                    SELECT c.publication_status AS silver_status, c.error_code AS silver_error,
+                           c.profile_evidence->'quality_evidence' AS quality_evidence,
+                           g.status AS gold_status, g.job_id AS gold_job_id, g.error_code AS gold_error,
+                           q.status AS database_status, q.error_code AS database_error,
+                           q.error_report, q.result AS database_result, q.preparation->'preview' AS preparation
+                    FROM app.cleaning_run c
+                    LEFT JOIN app.gold_job g ON g.silver_snapshot_id=c.silver_snapshot_id
+                    LEFT JOIN app.gold_sync_job q ON q.gold_job_id=g.job_id
+                    WHERE c.ingestion_job_id=:id
+                    ORDER BY c.started_at DESC, g.created_at DESC LIMIT 1
+                """),
+                        {"id": job_id},
+                    )
+                )
+                .mappings()
+                .first()
+                or {}
+            ),
+        }
+        if isinstance(result.get("quality_evidence"), dict):
+            result["quality_evidence"] = {
+                **result["quality_evidence"],
+                "publication": result.get("silver_status"),
+                "publication_reason": result.get("silver_error")
+                or (
+                    "SILVER_CHECKS_PASSED"
+                    if result.get("silver_status") in {"PUBLISHED", "PUBLISHED_WITH_QUARANTINE"}
+                    else None
+                ),
+            }
     silver_result = result.pop("silver_result", None) or {}
     result["ingestion_job_id"] = job_id
     result["bronze_status"] = ingestion.status

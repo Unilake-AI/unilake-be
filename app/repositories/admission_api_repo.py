@@ -24,6 +24,7 @@ from app.repositories.admission_workflow_repo import (
     dataset_scope,
     evidence_for,
     method_max_score,
+    require_unambiguous_admissions_source,
     scoped_target,
     write_changes,
 )
@@ -43,6 +44,10 @@ def registrations(
     applicant_code: str | None = None,
     program_code: str | None = None,
     workflow: str | None = None,
+    search: str | None = None,
+    status: str | None = None,
+    enrollment_status: str | None = None,
+    descending: bool = False,
 ) -> dict[str, Any]:
     actor = api_actor(connection, user, dataset_id)
     query = """
@@ -60,10 +65,19 @@ def registrations(
     """
     if workflow == "enrollment":
         query += " AND upper(a.admission_status)='ACCEPTED' AND a.enrollment_status IN ('PENDING','CONFIRMED','DECLINED')"
+    if search:
+        query += " AND (strpos(lower(p.program_code), lower(:search))>0 OR strpos(lower(i.source_key), lower(:search))>0)"
+    if status:
+        query += " AND upper(a.admission_status)=upper(:status)"
+    if enrollment_status:
+        query += " AND upper(a.enrollment_status)=upper(:enrollment_status)"
     params = {
         "namespace": actor.namespace,
         "applicant_key": canonical([applicant_code]) if applicant_code else None,
         "program": program_code,
+        "search": search,
+        "status": status,
+        "enrollment_status": enrollment_status,
         "limit": limit,
         "offset": offset,
     }
@@ -72,7 +86,8 @@ def registrations(
         text(
             "SELECT a.*,p.program_code,y.year_label,m.method_code,i.source_key "
             + query
-            + " ORDER BY a.admission_id LIMIT :limit OFFSET :offset"
+            + (" ORDER BY a.admission_id DESC" if descending else " ORDER BY a.admission_id")
+            + " LIMIT :limit OFFSET :offset"
         ),
         params,
     ).mappings()
@@ -90,6 +105,8 @@ def registrations(
                     "year_label",
                     "method_code",
                     "admission_score",
+                    "preference_rank",
+                    "application_date",
                     "admission_status",
                     "enrollment_status",
                     "enrollment_date",
@@ -105,6 +122,10 @@ def _require_manager(actor: AdmissionActor, connection: Any) -> None:
     if actor.roles.isdisjoint(CORRECTION_ROLES):
         raise AdmissionRuleError("ADMISSION_CORRECTION_FORBIDDEN")
     dataset_scope(connection, actor.dataset_id, actor.roles - {"DATA_ADMIN"})
+    if not actor.roles.isdisjoint(CORRECTION_ROLES) and actor.roles.intersection(
+        {"ADMISSIONS_STAFF", "DATA_ADMIN"}
+    ):
+        require_unambiguous_admissions_source(connection, actor.namespace)
 
 
 def _planned(

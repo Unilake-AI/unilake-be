@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.datasources.models import DataLayer, Dataset, SourceSystem
@@ -49,3 +49,9 @@ async def get_dataset(
         _available_query(domains).where(Dataset.dataset_id == dataset_id)
     )
     return dataset
+
+
+async def count_active_datasets(db: AsyncSession) -> int:
+    return int(
+        await db.scalar(select(func.count()).select_from(_available_query(None).subquery())) or 0
+    )

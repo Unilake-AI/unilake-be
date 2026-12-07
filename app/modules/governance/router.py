@@ -11,6 +11,7 @@ from app.core.deps import require_role
 from app.core.responses import COMMON_ERROR_RESPONSES, ErrorResponse
 from app.core.roles import RoleCode
 from app.dependencies import get_db
+from app.modules.governance import reports
 from app.modules.governance.catalog_service import CatalogService
 from app.modules.governance.repository import LineageRepository, build_lineage_graph
 from app.modules.governance.schemas import (
@@ -84,3 +85,8 @@ async def get_lineage(
     repo = LineageRepository(db)
     rows = await repo.list(domain_id=domain_id, layer=layer, search=search)
     return build_lineage_graph(rows)
+
+
+# Operational reports share the workspace's Data Admin permission.
+router.add_api_route("/reports", reports.catalog, methods=["GET"])
+router.add_api_route("/reports/{code}", reports.read_report, methods=["GET"])

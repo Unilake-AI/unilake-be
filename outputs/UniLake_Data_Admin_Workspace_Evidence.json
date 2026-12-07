@@ -1,0 +1,56 @@
+{
+  "environment": "Docker QA / Chrome local",
+  "written_business_data": false,
+  "report_preview_row_counts": {
+    "overview": 4,
+    "department-quality": 3,
+    "dataset-quality": 19,
+    "errors": 0,
+    "quarantine": 0,
+    "corrections": 0,
+    "performance": 4,
+    "publications": 83,
+    "synchronization": 83,
+    "synchronization-status": 3,
+    "approvals": 0
+  },
+  "ingestion_attempts_by_domain": {
+    "hr": 10,
+    "academic": 71,
+    "admissions": 10
+  },
+  "export_evidence": {
+    "preview_rows": 4,
+    "xlsx_validated": true,
+    "pdf_header_validated": true
+  },
+  "chrome_job_91": {
+    "filename": "03_Trung_lap.xlsx",
+    "uploader": "duc",
+    "uploaded_at_display": "19:33 05-12",
+    "source_rows": 13,
+    "sheet_count": 1,
+    "technical_details_default_open": false
+  },
+  "tests": {
+    "backend": {
+      "passed": 1917,
+      "skipped": 161
+    },
+    "targeted_backend_regression": {
+      "passed": 146,
+      "skipped": 3
+    },
+    "full_vitest": {
+      "passed": 271,
+      "failed": 5
+    },
+    "governance_live_replayed": false,
+    "quality_pilot_live_replayed": false
+  },
+  "screenshots": [
+    "UniLake_Data_Admin_Reports.jpg",
+    "UniLake_Data_Admin_Dataset.jpg",
+    "UniLake_Data_Admin_File.jpg"
+  ]
+}
