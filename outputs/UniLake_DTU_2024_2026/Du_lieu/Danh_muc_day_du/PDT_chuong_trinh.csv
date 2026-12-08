@@ -1,0 +1,41 @@
+﻿program_code,program_name,major_code,degree_level,duration_years,status
+QA-CT001,Công nghệ thông tin,7480201,Bachelor,4.0,ACTIVE
+QA-CT002,Kỹ thuật phần mềm,7480103,Bachelor,4.0,ACTIVE
+QA-CT003,Khoa học máy tính,7480101,Bachelor,4.0,ACTIVE
+QA-CT004,An toàn thông tin,7480202,Bachelor,4.0,ACTIVE
+QA-CT005,Mạng máy tính và truyền thông dữ liệu,7480102,Bachelor,4.0,ACTIVE
+QA-CT006,"Công nghệ kỹ thuật điện, điện tử",7510301,Bachelor,4.0,ACTIVE
+QA-CT007,Kỹ thuật điện tử - viễn thông,7520207,Bachelor,4.0,ACTIVE
+QA-CT008,Kỹ thuật xây dựng,7580201,Bachelor,4.0,ACTIVE
+QA-CT009,Quản trị kinh doanh,7340101,Bachelor,4.0,ACTIVE
+QA-CT010,Marketing,7340115,Bachelor,4.0,ACTIVE
+QA-CT011,Kinh doanh quốc tế,7340120,Bachelor,4.0,ACTIVE
+QA-CT012,Tài chính - Ngân hàng,7340201,Bachelor,4.0,ACTIVE
+QA-CT013,Kế toán,7340301,Bachelor,4.0,ACTIVE
+QA-CT014,Kiểm toán,7340302,Bachelor,4.0,ACTIVE
+QA-CT015,Thương mại điện tử,7340122,Bachelor,4.0,ACTIVE
+QA-CT016,Logistics và quản lý chuỗi cung ứng,7510605,Bachelor,4.0,ACTIVE
+QA-CT017,Ngôn ngữ Anh,7220201,Bachelor,4.0,ACTIVE
+QA-CT018,Ngôn ngữ Trung Quốc,7220204,Bachelor,4.0,ACTIVE
+QA-CT019,Ngôn ngữ Nhật,7220209,Bachelor,4.0,ACTIVE
+QA-CT020,Ngôn ngữ Hàn Quốc,7220210,Bachelor,4.0,ACTIVE
+QA-CT021,Quản trị dịch vụ du lịch và lữ hành,7810103,Bachelor,4.0,ACTIVE
+QA-CT022,Quản trị khách sạn,7810201,Bachelor,4.0,ACTIVE
+QA-CT023,Quản trị nhà hàng và dịch vụ ăn uống,7810202,Bachelor,4.0,ACTIVE
+QA-CT024,Y khoa,7720101,Bachelor,6.0,ACTIVE
+QA-CT025,Dược học,7720201,Bachelor,5.0,ACTIVE
+QA-CT026,Điều dưỡng,7720301,Bachelor,4.0,ACTIVE
+QA-CT027,Răng - Hàm - Mặt,7720501,Bachelor,6.0,ACTIVE
+QA-CT028,Kỹ thuật xét nghiệm y học,7720601,Bachelor,4.0,ACTIVE
+DTU-7510205,Công nghệ Kỹ thuật Ô tô,7510205,Bachelor,4,ACTIVE
+DTU-7340404,Quản trị Nhân lực,7340404,Bachelor,4,ACTIVE
+DTU-7340405,Hệ thống Thông tin Quản lý,7340405,Bachelor,4,ACTIVE
+DTU-7320104,Truyền thông đa phương tiện,7320104,Bachelor,4,ACTIVE
+DTU-7380107,Luật Kinh tế,7380107,Bachelor,4,ACTIVE
+DTU-7420201,Công nghệ Sinh học,7420201,Bachelor,4,ACTIVE
+DTU-7540101,Công nghệ Thực phẩm,7540101,Bachelor,4,ACTIVE
+DTU-102-CMU,Công nghệ Phần mềm chuẩn CMU,7480103,Bachelor,4,ACTIVE
+DTU-116-CMU,An ninh Mạng chuẩn CMU,7480202,Bachelor,4,ACTIVE
+DTU-400-PSU,Quản trị Kinh doanh chuẩn PSU,7340101,Bachelor,4,ACTIVE
+DTU-404-PSU,Tài chính - Ngân hàng chuẩn PSU,7340201,Bachelor,4,ACTIVE
+DTU-105-CSU,Xây dựng Dân dụng & Công nghiệp chuẩn CSU,7580201,Bachelor,4,ACTIVE

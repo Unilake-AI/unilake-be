@@ -1,0 +1,233 @@
+from __future__ import annotations
+
+from unittest.mock import AsyncMock, Mock
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from app.core.deps import get_current_user
+from app.core.exceptions import AppException, app_exception_handler
+from app.dependencies import get_db
+from app.modules.manager import access, ai, decisions, history
+from app.modules.manager.router import router as manager_router
+from app.modules.nlq.dependencies import get_business_executor
+from app.modules.nlq.router import router as nlq_router
+from app.repositories.manager_report_repo import dataset_scope
+from app.shared.reporting import ReportFilters
+
+DEPARTMENTS = [
+    {"department_id": 1, "department_code": "PNS", "department_name": "Nhân sự"},
+    {"department_id": 2, "department_code": "PDT", "department_name": "Đào tạo"},
+    {"department_id": 3, "department_code": "PTS", "department_name": "Tuyển sinh"},
+]
+
+
+@pytest.fixture
+def api(monkeypatch):
+    app = FastAPI()
+    app.add_exception_handler(AppException, app_exception_handler)
+    app.include_router(nlq_router)
+    app.include_router(manager_router)
+    user = {"sub": "12", "roles": ["HR_MANAGER"]}
+    db = AsyncMock()
+    app.dependency_overrides[get_current_user] = lambda: user
+    app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_business_executor] = lambda: db.run_business_query
+    monkeypatch.setattr(
+        access, "active_roles", AsyncMock(side_effect=lambda *args: set(user["roles"]))
+    )
+    monkeypatch.setattr(access, "active_departments", AsyncMock(return_value=DEPARTMENTS))
+    monkeypatch.setattr(access, "active_department_choices", AsyncMock(return_value=[]))
+    monkeypatch.setattr(history, "record", AsyncMock(return_value="example-query"))
+    return TestClient(app), user, db
+
+
+@pytest.mark.parametrize(
+    ("role", "allowed", "denied"),
+    [
+        ("HR_MANAGER", "hr", "academic"),
+        ("ACADEMIC_MANAGER", "academic", "admissions"),
+        ("ADMISSIONS_MANAGER", "admissions", "hr"),
+    ],
+)
+def test_manager_cannot_expand_scope_using_payload(api, monkeypatch, role, allowed, denied):
+    client, user, db = api
+    user["roles"] = [role]
+    plan = AsyncMock(return_value=ai.QueryPlan(action="unsupported"))
+    monkeypatch.setattr(ai, "plan_query", plan)
+    assert (
+        client.post("/nlq/ask", json={"question": "Bao nhiêu?", "domain": denied}).status_code
+        == 403
+    )
+    plan.assert_not_awaited()
+    assert client.post("/nlq/ask", json={"question": "Bao nhiêu?"}).status_code == 422
+    plan.assert_awaited_once_with("Bao nhiêu?", [allowed], chat=None)
+    db.run_business_query.assert_not_awaited()
+
+
+@pytest.mark.parametrize("action", ["out_of_scope", "sql"])
+def test_outside_department_is_rejected_without_querying_postgres(api, monkeypatch, action):
+    client, _, db = api
+    sql = "SELECT COUNT(*) FROM nlq_academic.students" if action == "sql" else None
+    plan = AsyncMock(return_value=ai.QueryPlan(action=action, sql=sql, domains=["academic"]))
+    monkeypatch.setattr(ai, "plan_query", plan)
+    response = client.post("/nlq/ask", json={"question": "Trường có bao nhiêu sinh viên?"})
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "NLQ_SCOPE_REQUIRED"
+    db.run_business_query.assert_not_awaited()
+
+
+def test_staff_role_requires_matching_active_assignment(api):
+    client, user, _ = api
+    user["roles"] = ["ACADEMIC_STAFF"]
+    assignments = access.active_department_choices
+    assignments.return_value = [DEPARTMENTS[0]]
+    assert client.get("/manager/ai-capabilities").status_code == 403
+    assignments.return_value = [DEPARTMENTS[0], DEPARTMENTS[1]]
+    assert client.get("/manager/ai-capabilities").json()["domains"] == ["academic"]
+    assert (
+        client.post("/nlq/ask", json={"question": "Bao nhiêu?", "domain": "hr"}).status_code == 403
+    )
+
+
+def test_viewer_queries_all_domains_without_gaining_other_manager_endpoints(api, monkeypatch):
+    client, user, db = api
+    user["roles"] = ["VIEWER"]
+    sql = " UNION ALL ".join(
+        f"SELECT '{domain}' AS domain, COUNT(*) AS total FROM nlq_{domain}.{view}"
+        for domain, view in (
+            ("hr", "employees"),
+            ("academic", "students"),
+            ("admissions", "applications"),
+        )
+    )
+    plan = AsyncMock(return_value=ai.QueryPlan(action="sql", sql=sql))
+    monkeypatch.setattr(ai, "plan_query", plan)
+    db.execute.return_value = [(1, "hr"), (2, "academic"), (3, "admissions")]
+    db.run_business_query.return_value = [
+        {"domain": domain, "total": 42} for _, domain in db.execute.return_value
+    ]
+    assert client.get("/manager/context").status_code == 403
+    assert client.get("/manager/ai-capabilities").json()["domains"] == [
+        "hr",
+        "academic",
+        "admissions",
+    ]
+    response = client.post("/nlq/ask", json={"question": "Tổng hợp theo phòng"})
+    assert response.status_code == 200
+    assert {row["domain"] for row in response.json()["rows"]} == {"hr", "academic", "admissions"}
+    plan.assert_awaited_once_with(
+        "Tổng hợp theo phòng", ["hr", "academic", "admissions"], chat=None
+    )
+    db.run_business_query.assert_awaited_once_with(
+        response.json()["sql"], ("academic", "admissions", "hr"), [1, 2, 3]
+    )
+    query = str(db.execute.await_args.args[0])
+    assert "d.status='ACTIVE'" in query
+    assert "owner_department_id" not in query
+
+
+def test_forbidden_dataset_cannot_reach_model(api, monkeypatch):
+    client, _, db = api
+    db.scalar.return_value = None
+    plan = AsyncMock()
+    monkeypatch.setattr(ai, "plan_query", plan)
+    response = client.post("/nlq/ask", json={"question": "Bao nhiêu?", "dataset_id": 90})
+    assert response.status_code == 404
+    query, bindings = db.scalar.await_args.args
+    assert "d.owner_department_id=:department_0" in str(query)
+    assert bindings["department_0"] == 1
+    assert bindings["dataset"] == 90
+    plan.assert_not_awaited()
+
+
+def test_grade_plan_cannot_read_academic_data_as_hr(api, monkeypatch):
+    client, user, _ = api
+    plan = AsyncMock(
+        return_value=ai.QueryPlan(action="grade_review", semester_code="HK1-2026-2027")
+    )
+    report = AsyncMock(
+        return_value=([{"course_code": "CS 226", "needs_review": True}], [91], False, "Quy tắc mẫu")
+    )
+    monkeypatch.setattr(ai, "plan_query", plan)
+    monkeypatch.setattr(decisions, "grade_review", report)
+    payload = {"question": "Môn nào có tỷ lệ F cao trong HK1-2026-2027?"}
+    assert client.post("/nlq/ask", json=payload).status_code == 403
+    report.assert_not_awaited()
+
+    user["roles"] = ["ACADEMIC_MANAGER"]
+    response = client.post("/nlq/ask", json=payload)
+    assert response.status_code == 200
+    assert response.json()["sql"] == ""
+    assert response.json()["rows"][0]["needs_review"]
+    assert history.record.await_args.args[3:5] == ("academic", [91])
+
+
+@pytest.mark.asyncio
+async def test_ollama_uses_structured_plan_and_rejects_extra_fields(monkeypatch):
+    monkeypatch.setattr(ai.settings, "llm_provider", "ollama")
+    monkeypatch.setattr(ai.settings, "llm_model", "qwen2.5-coder:7b")
+    intent = '{"domains":["academic"]}'
+    chat = Mock(side_effect=[intent, '{"review_semester":"HK1-2026-2027"}'])
+    plan = await ai.plan_query("Tỷ lệ F HK1-2026-2027", ["academic"], chat=chat)
+    assert plan.semester_code == "HK1-2026-2027"
+    assert chat.call_args.kwargs["schema"]["additionalProperties"] is False
+    assert "nlq_academic.students" in chat.call_args.kwargs["instructions"]
+    assert "nlq_hr.employees" not in chat.call_args.kwargs["instructions"]
+    assert "nlq_admissions.applications" not in chat.call_args.kwargs["instructions"]
+    chat.side_effect = [
+        intent,
+        '{"review_semester":"HK1-2026-2027","min_count":1}',
+    ]
+    with pytest.raises(AppException) as error:
+        await ai.plan_query("Tỷ lệ F HK1-2026-2027", ["academic"], chat=chat)
+    assert error.value.code == "NLQ_INVALID_PLAN"
+
+
+@pytest.mark.asyncio
+async def test_ollama_classifies_mixed_department_question_before_receiving_catalog(monkeypatch):
+    monkeypatch.setattr(ai.settings, "llm_provider", "ollama")
+    monkeypatch.setattr(ai.settings, "llm_model", "qwen2.5-coder:7b")
+    chat = Mock(return_value='{"domains":["academic","hr"]}')
+    plan = await ai.plan_query("Cho tôi tổng số sinh viên và nhân viên", ["academic"], chat=chat)
+    assert plan.action == "out_of_scope"
+    chat.assert_called_once()
+    assert "nlq_academic.students" not in chat.call_args.kwargs["instructions"]
+
+
+@pytest.mark.asyncio
+async def test_postgres_query_scopes_datasets_to_authorized_department(monkeypatch):
+    db = AsyncMock()
+    monkeypatch.setattr(ai.settings, "llm_provider", "ollama")
+    monkeypatch.setattr(ai.settings, "llm_model", "qwen2.5-coder:7b")
+    monkeypatch.setattr(access, "active_roles", AsyncMock(return_value={"HR_MANAGER"}))
+    monkeypatch.setattr(access, "active_departments", AsyncMock(return_value=DEPARTMENTS))
+    reader = await access.query_access(db, {"sub": "12", "roles": ["HR_MANAGER"]})
+    db.execute.return_value = [(5, "hr"), (6, "academic")]
+    assert await ai.query_dataset_ids(db, reader, ReportFilters(), ("hr",)) == [5]
+    query, params = db.execute.await_args.args
+    assert "d.owner_department_id=:department_0" in str(query)
+    assert params["domain_0"] == "hr"
+
+
+@pytest.mark.asyncio
+async def test_viewer_history_hides_old_datasets_after_viewer_role_is_removed(monkeypatch):
+    db = AsyncMock()
+    current_roles = AsyncMock(return_value={"VIEWER", "HR_MANAGER"})
+    monkeypatch.setattr(access, "active_roles", current_roles)
+    monkeypatch.setattr(access, "active_departments", AsyncMock(return_value=DEPARTMENTS))
+    user = {"sub": "12", "roles": ["VIEWER", "HR_MANAGER"]}
+    viewer_scope, viewer_params = history.history_scope(
+        await access.query_access(db, user), ReportFilters()
+    )
+    assert "h.app_user_id=:user" in viewer_scope
+    assert "owner_department_id" not in viewer_scope
+    assert viewer_params["user"] == 12
+
+    current_roles.return_value = {"HR_MANAGER"}
+    reader = await access.query_access(db, user)
+    restricted_scope, restricted_params = history.history_scope(reader, ReportFilters())
+    assert "d.owner_department_id=:department_0" in restricted_scope
+    assert restricted_params["department_0"] == 1
+    assert dataset_scope(reader, ReportFilters())[1]["domain_0"] == "hr"

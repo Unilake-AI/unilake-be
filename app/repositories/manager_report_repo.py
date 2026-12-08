@@ -59,9 +59,15 @@ def dataset_scope(access: ManagerAccess, filters: ReportFilters) -> tuple[str, d
         clauses.append(f"(d.domain=:domain_{index} AND d.owner_department_id=:department_{index})")
         params[f"domain_{index}"] = domain
         params[f"department_{index}"] = department
+    domain_scope = (
+        "d.domain IN ('hr', 'academic', 'admissions')"
+        if access.all_datasets
+        else "(" + " OR ".join(clauses) + ")"
+    )
     return (
-        "d.status='ACTIVE' AND (" + " OR ".join(clauses) + ")"
-        " AND (CAST(:dataset AS bigint) IS NULL OR d.dataset_id=:dataset)"
+        "d.status='ACTIVE' AND "
+        + domain_scope
+        + " AND (CAST(:dataset AS bigint) IS NULL OR d.dataset_id=:dataset)"
         " AND (CAST(:domain AS text) IS NULL OR d.domain=:domain)",
         params,
     )

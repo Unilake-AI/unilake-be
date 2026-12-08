@@ -1,0 +1,631 @@
+﻿course_code,course_name,source_subject_prefix,host_unit,exam_rows,name_variants,source_row,credit_hours
+ACC 201,Nguyên Lý Kế Toán 1,ACC,Kế Toán,2,1,192,3
+ACC 202,Nguyên Lý Kế Toán 2,ACC,Kế Toán,1,1,269,3
+ACC 301,Kế Toán Quản Trị 1,ACC,Kế Toán,1,1,159,3
+ACC 303,Kế Toán Quản Trị 2,ACC,Kế Toán,1,1,83,3
+ACC 304,Kế Toán Tài Chính 2,ACC,Kế Toán,1,1,305,3
+ACC 403,Kế Toán Máy,ACC,Kế Toán,1,1,233,3
+ACC 411,Phân Tích Hoạt Động Kinh Doanh,ACC,Kế Toán,1,1,357,3
+ACC 421,Phân Tích Báo Cáo Tài Chính,ACC,Kế Toán,1,1,191,3
+ACC 452,Kế Toán Tài Chính Nâng Cao,ACC,Kế Toán,1,1,107,3
+AES 251,Đại Cương Mỹ Học,AES,KHXH & NV,1,1,415,3
+AET 301,Lý Thuyết Ô Tô,AET,Cơ Khí,1,1,547,3
+AET 302,Nguyên Lý Động Cơ Đốt Trong,AET,Cơ Khí,1,1,497,3
+AET 323,Kết Cấu & Tính Toán Động Cơ Đốt Trong,AET,Cơ Khí,1,1,723,3
+AET 347,Đồ án CDIO,AET,Cơ Khí,4,1,164,3
+AET 383,Ô Tô Điện,AET,Cơ Khí,1,1,363,3
+AET 385,Ô Tô Hybrid,AET,Cơ Khí,1,1,49,3
+AET 414,Điều Hòa Không Khí trên Ô Tô,AET,Cơ Khí,1,1,313,3
+AET 431,Trang Bị Điện Ô Tô,AET,Cơ Khí,1,1,471,3
+AET 432,Hệ Thống Điện Động Cơ Ô Tô,AET,Cơ Khí,1,1,439,3
+AET 441,Bảo Dưỡng - Sửa Chữa Khung Gầm Ô Tô,AET,Cơ Khí,1,1,351,3
+AET 443,Công Nghệ Chế Tạo & Lắp Ráp Ô Tô,AET,Cơ Khí,1,1,308,3
+AET 447,Đồ án CDIO,AET,Cơ Khí,4,1,96,3
+AET 464,Nhiên Liệu & Năng Lượng Mới Trong Ô Tô,AET,Cơ Khí,1,1,477,3
+AHI 101,Lịch Sử Nghệ Thuật Đại Cương,AHI,Nghệ Thuật,1,1,88,3
+AHI 392,Lịch Sử Kiến Trúc Phương Tây,AHI,Kiến Trúc,1,1,572,3
+ANA 201,Giải Phẫu Học 1,ANA,Y,1,1,642,3
+ANA 203,Mô Phôi,ANA,Y,2,1,653,3
+ANA 251,Giải Phẫu Y Khoa 1,ANA,Y,1,1,627,3
+ANA 301,Mô Phôi Cho Y Khoa,ANA,Y,1,1,116,3
+ANA 556,Phẫu Thuật Hàm Mặt 1,ANA,Răng - Hàm - Mặt,1,1,208,3
+ANA 607,Phẫu Thuật Miệng 2,ANA,Răng - Hàm - Mặt,1,1,151,3
+APY 251,Đại Cương Nhân Chủng Học,APY,KHXH & NV,1,1,33,3
+ARC 100,Kiến Trúc Nhập Môn,ARC,Kiến Trúc,1,1,229,3
+ARC 111,Hình Họa 1,ARC,Xây Dựng,1,1,705,3
+ARC 272,Kiến Trúc Nhà Công Cộng,ARC,Kiến Trúc,1,1,575,3
+ART 161,Định Luật Xa Gần trong Đồ Họa,ART,Mỹ thuật Ứng dụng,1,1,315,3
+ART 205,Design Creativity & Cognition,ART,Mỹ thuật Ứng dụng,1,1,634,3
+ART 224,Giải Phẫu Tạo Hình,ART,Mỹ thuật Ứng dụng,1,1,352,3
+AUD 351,Kiểm Toán Căn Bản,AUD,Kế Toán,1,1,371,3
+AUD 403,Tổ Chức Công Tác Kiểm Toán,AUD,Kế Toán,1,1,112,3
+AUD 404,Kiểm Toán Tài Chính 2,AUD,Kế Toán,1,1,321,3
+AVI 303,Vận Hành và Quản Trị Hàng Không,AVI,Trường Du Lịch,1,1,331,3
+BIO 101,Sinh Học Đại Cương,BIO,MT & KHTN,3,1,684,3
+BIO 205,Nhập Môn Công Nghệ Sinh Học,BIO,Kỹ Thuật Y Học,1,1,606,3
+BIO 213,Sinh Lý Học,BIO,Y,1,1,292,3
+BIO 220,Cơ Sở Di Truyền Học,BIO,Y,1,1,688,3
+BIO 221,Di Truyền Học,BIO,Y,1,1,718,3
+BIO 252,Sinh Học Phân Tử,BIO,Y,1,1,403,3
+BIO 352,Chẩn Đoán Phân Tử,BIO,Kỹ Thuật Y Học,1,1,681,3
+BIO 361,Công Nghệ Lên Men,BIO,Kỹ Thuật Y Học,1,1,87,3
+BIO 457,Công Nghệ Sinh Học cho Dược,BIO,Kỹ Thuật Y Học,1,1,515,3
+BME 201,Nhập Môn Ngành Kỹ Thuật Y Sinh,BME,Kỹ Thuật Y Học,1,1,48,3
+BNK 354,Thanh Toán Quốc Tế,BNK,Kinh tế - Tài chính,1,1,715,3
+BNK 404,Nghiệp Vụ Ngân Hàng Thương Mại,BNK,Kinh tế - Tài chính,1,1,459,3
+BNK 405,Nghiệp Vụ Bảo Hiểm,BNK,Kinh tế - Tài chính,1,1,601,3
+CHE 101,Hóa Học Đại Cương,CHE,MT & KHTN,1,1,325,3
+CHE 273,Hóa Hữu Cơ cho Dược,CHE,Dược,1,1,432,3
+CHE 373,Hóa Dược 2,CHE,Dược,1,1,344,3
+CHI 101,Trung Ngữ Sơ Cấp 1,CHI,Tiếng Trung,1,1,9,3
+CHI 105,Ngữ Âm & Chữ Viết Tiếng Trung,CHI,Tiếng Trung,2,1,203,3
+CHI 116,Nói (tiếng Trung) 1,CHI,Tiếng Trung,2,1,16,3
+CHI 118,Nghe (tiếng Trung) 1,CHI,Tiếng Trung,2,1,469,3
+CHI 151,Tiếng Trung Quốc Tổng Hợp 1,CHI,Tiếng Trung,1,1,244,3
+CHI 166,Nói (tiếng Trung) 2,CHI,Tiếng Trung,1,1,370,3
+CHI 167,Viết (tiếng Trung) 2,CHI,Tiếng Trung,1,1,555,3
+CHI 168,Nghe (tiếng Trung) 2,CHI,Tiếng Trung,1,1,457,3
+CHI 169,Đọc (tiếng Trung) 2,CHI,Tiếng Trung,1,1,411,3
+CHI 201,Trung Ngữ Trung Cấp 1,CHI,Tiếng Trung,1,1,378,3
+CHI 202,Trung Ngữ Trung Cấp 2,CHI,Tiếng Trung,1,1,566,3
+CHI 216,Nói (tiếng Trung) 3,CHI,Tiếng Trung,1,1,194,3
+CHI 217,Viết (tiếng Trung) 3,CHI,Tiếng Trung,1,1,218,3
+CHI 219,Đọc (tiếng Trung) 3,CHI,Tiếng Trung,1,1,418,3
+CHI 231,Tiếng Trung Thương Mại,CHI,Tiếng Trung,1,1,622,3
+CHI 251,Tiếng Trung Quốc Tổng Hợp 3,CHI,Tiếng Trung,1,1,480,3
+CHI 252,Tiếng Trung Quốc Tổng Hợp 4,CHI,Tiếng Trung,1,1,353,3
+CHI 263,Ngữ Pháp Hán Ngữ Hiện Đại 2,CHI,Tiếng Trung,1,1,544,3
+CHI 266,Nói (tiếng Trung) 4,CHI,Tiếng Trung,1,1,489,3
+CHI 267,Viết (tiếng Trung) 4,CHI,Tiếng Trung,1,1,34,3
+CHI 268,Nghe (tiếng Trung) 4,CHI,Tiếng Trung,1,1,460,3
+CHI 301,Trung Ngữ Cao Cấp 1,CHI,Tiếng Trung,1,1,377,3
+CHI 355,Ngôn Ngữ Học Đối Chiếu (Tiếng Trung),CHI,Tiếng Trung,1,1,31,3
+CHI 371,Phiên Dịch (Tiếng Trung),CHI,Tiếng Trung,1,1,163,3
+CHI 376,Biên Dịch (Tiếng Trung),CHI,Tiếng Trung,1,1,306,3
+CHI 414,Ngữ Pháp cho Khảo Sát HSK,CHI,Tiếng Trung,1,1,638,3
+CHI 420,Biên - Phiên Dịch (Tiếng Trung) Nâng Cao,CHI,Tiếng Trung,1,1,289,3
+CHI 422,Tiếng Trung trong Nghiệp Vụ Lữ Hành,CHI,Tiếng Trung,1,1,149,3
+CHI 424,Phiên Dịch Tiếng Trung trong Du Lịch,CHI,Tiếng Trung,1,1,273,3
+CHI 438,Dịch Thuật trong Tin Tức – Thời Sự,CHI,Tiếng Trung,1,1,206,3
+CHI 483,Tiếng Trung trong Nghiệp Vụ Xuất Nhập Khẩu,CHI,Tiếng Trung,1,1,598,3
+CIE 111,Vẽ Kỹ Thuật & CAD,CIE,Xây Dựng,1,1,236,3
+CIE 376,Kết Cấu Bê Tông Cốt Thép,CIE,Xây Dựng,1,1,576,3
+CIE 378,Kết Cấu Thép,CIE,Xây Dựng,1,1,338,3
+CIE 383,Nghiệp Vụ Đấu Thầu,CIE,Xây Dựng,1,1,81,3
+CIE 404,Tổ Chức Thi Công,CIE,Xây Dựng,1,1,82,3
+CIE 416,Thiết Kế Cầu Bê Tông Cốt Thép,CIE,Xây Dựng,1,1,288,3
+CIE 433,Tổ Chức Thi Công Công Trình Dân Dụng & Công Nghiệp,CIE,Xây Dựng,1,1,108,3
+CIE 450,An Toàn Lao Động,CIE,Xây Dựng,1,1,265,3
+CIE 475,Kết Cấu Nhà Cao Tầng,CIE,Xây Dựng,1,1,287,3
+CIE 481,Quản Lý Hồ Sơ & Hợp Đồng Xây Dựng,CIE,Xây Dựng,1,1,270,3
+CMU-CS 252,Introduction to Network & Telecommunications Technology,CMU-CS,Đào Tạo Quốc Tế,1,1,498,3
+CMU-CS 303,Fundamentals of Computing 1,CMU-CS,Đào Tạo Quốc Tế,1,1,362,3
+CMU-CS 316,Fundamentals of Computing 2,CMU-CS,Đào Tạo Quốc Tế,1,1,691,3
+CMU-CS 376,Elements of Network Security,CMU-CS,Đào Tạo Quốc Tế,1,1,699,3
+CMU-CS 429,Incident Response,CMU-CS,Đào Tạo Quốc Tế,1,1,708,3
+CMU-CS 480,Security Architecture,CMU-CS,Đào Tạo Quốc Tế,1,1,359,3
+CMU-IS 100,Introduction to Information Systems,CMU-IS,Đào Tạo Quốc Tế,1,1,295,3
+CMU-IS 401,Information System Applications,CMU-IS,Đào Tạo Quốc Tế,1,1,508,3
+CMU-IS 432,Software Project Management,CMU-IS,Đào Tạo Quốc Tế,1,1,707,3
+CMU-IS 482,Business Value & Relationship Management,CMU-IS,Đào Tạo Quốc Tế,1,1,239,3
+CMU-SE 100,Introduction to Software Engineering,CMU-SE,Đào Tạo Quốc Tế,1,1,452,3
+CMU-SE 214,Requirements Engineering,CMU-SE,Đào Tạo Quốc Tế,1,1,619,3
+CMU-SE 252,Computer Science for Practicing Engineers (Software Construction),CMU-SE,Đào Tạo Quốc Tế,1,1,662,3
+CMU-SE 303,Software Testing (Verification & Validation),CMU-SE,Đào Tạo Quốc Tế,1,1,647,3
+CMU-SE 403,Software Architecture & Design,CMU-SE,Đào Tạo Quốc Tế,1,1,554,3
+CMU-SE 433,Software Process & Quality Management,CMU-SE,Đào Tạo Quốc Tế,1,1,641,3
+COM 201,Nhập Môn Truyền Thông,COM,KHXH & NV,1,1,90,3
+COM 332,Biên Tập Nội Dung Truyền Thông,COM,QHQT & QHCC,1,1,394,3
+COM 335,Tổ Chức Sự Kiện,COM,KHXH & NV,1,1,139,3
+COM 344,Nghi Lễ & Nghi Thức PR,COM,QHQT & QHCC,1,1,60,3
+COM 413,Kỹ Năng Dẫn Chương Trình,COM,KHXH & NV,1,1,225,3
+COM 423,Điều Tra và Phóng Sự,COM,KHXH & NV,1,1,29,3
+COM 424,Copywriting,COM,QHQT & QHCC,1,1,59,3
+COM 435,Quan Hệ Công Chúng,COM,QHQT & QHCC,1,1,74,3
+COM 443,Quản Lý Chiến Dịch Truyền Thông,COM,QHQT & QHCC,1,1,257,3
+CR 100,Giới Thiệu về Kỹ Nghệ Máy Tính,CR,Điện - Điện Tử,1,1,228,3
+CR 151,Introduction to Electrical and Computer Engineering Technology,CR,Điện - Điện Tử,1,1,45,3
+CR 200,Giới Thiệu về Thiết Kế Vi Mạch & Bán Dẫn,CR,Điện - Điện Tử,1,1,39,3
+CR 210,Lắp Ráp & Bảo Trì Hệ Thống,CR,Điện - Điện Tử,1,1,19,3
+CR 250,Nền Tảng Hệ Thống Máy Tính,CR,KTMMT & TT,1,1,657,3
+CR 251,Kiến Trúc Máy Tính & Hệ Điều Hành,CR,Điện - Điện Tử,1,1,492,3
+CR 332,Nhập Môn Lập Trình Vi Điều Khiển,CR,Điện - Điện Tử,1,1,595,3
+CR 347,Đồ án CDIO,CR,Điện - Điện Tử,1,1,725,3
+CR 384,Ngôn Ngữ Mô Tả Phần Cứng VHDL,CR,Điện - Điện Tử,1,1,104,3
+CR 424,Lập Trình Ứng Dụng cho các Thiết Bị Di Động,CR,CNTT,1,1,529,3
+CS 201,Tin Học Ứng Dụng,CS,CNTT,9,1,51,3
+CS 211,Lập Trình Cơ Sở,CS,CNTT,3,1,89,3
+CS 226,Hệ Điều Hành Unix / Linux,CS,KTMMT & TT,1,1,549,3
+CS 252,Mạng Máy Tính,CS,KTMMT & TT,1,1,579,3
+CS 303,Phân Tích & Thiết Kế Hệ Thống,CS,CNTT,1,1,495,3
+CS 311,Lập Trình Hướng Đối Tượng,CS,CNTT,2,1,280,3
+CS 312,Thiết Kế Web,CS,CNTT,1,1,210,3
+CS 314,Lập Trình C trong UNIX/Linux,CS,CNTT,1,1,376,3
+CS 316,Giới Thiệu Cấu Trúc Dữ Liệu & Giải Thuật,CS,CNTT,1,1,669,3
+CS 341,Tin Học Trong Cơ Khí,CS,Cơ Khí,1,1,349,3
+CS 376,Giới Thiệu An Ninh Mạng,CS,KTMMT & TT,2,1,255,3
+CS 403,Công Nghệ Phần Mềm,CS,CNTT,2,1,374,3
+CS 417,Trí Tuệ Nhân Tạo (Biểu Diễn & Giải Thuật),CS,CNTT,2,1,685,3
+CS 420,"Hệ Phân Tán (J2EE, .NET)",CS,CNTT,1,1,442,3
+CS 421,Thiết Kế Mạng,CS,KTMMT & TT,1,1,551,3
+CS 429,Phản Ứng Tình Huống Tấn Công Mạng,CS,KTMMT & TT,1,1,345,3
+CS 430,Kỹ Nghệ Bảo Mật,CS,KTMMT & TT,1,1,70,3
+CS 434,Công Cụ & Phương Pháp Thiết Kế - Quản Lý (Phần Mềm),CS,CNTT,1,1,646,3
+CS 445,Đồ Án Chuyên Ngành: Tích Hợp Hệ Thống (COTS),CS,CNTT,1,1,160,3
+CS 446,Đồ Án Chuyên Ngành: Kỹ Thuật Mạng,CS,KTMMT & TT,1,1,166,3
+CS 462,Kiểm Thử & Đảm Bảo Chất Lượng Phần Mềm,CS,CNTT,1,1,589,3
+CS 466,Perl & Python,CS,KTMMT & TT,1,1,467,3
+CS 467,Trí Tuệ Nhân Tạo Nâng Cao,CS,KHMT,1,1,534,3
+CS 475,Trí Tuệ Nhân Tạo trong An Toàn Thông Tin,CS,KTMMT & TT,1,1,465,3
+CS 479,Điều Tra & Pháp Chứng Kỹ Thuật Số,CS,KTMMT & TT,1,1,670,3
+CSN 161,Ẩm Thực Việt Nam - Lý Thuyết & Thực Hành,CSN,Trường Du Lịch,1,1,178,2
+CSU-ARC 200,Lý Thuyết Kiến Trúc,CSU-ARC,Đào Tạo Quốc Tế,1,1,185,3
+CSU-CHE 101,Hoá Học Đại Cương,CSU-CHE,MT & KHTN,1,1,26,3
+CSU-CIE 111,Vẽ Kỹ Thuật & CAD,CSU-CIE,Đào Tạo Quốc Tế,1,1,296,3
+CSU-MEC 201,Cơ Lý Thuyết 1,CSU-MEC,Đào Tạo Quốc Tế,1,1,496,3
+CSU-MEC 306,Cơ Học Kết Cấu 1 (gồm SAP),CSU-MEC,Đào Tạo Quốc Tế,1,1,479,3
+CSU-MEC 316,Cơ Học Đất,CSU-MEC,Đào Tạo Quốc Tế,1,1,240,3
+CUL 213,Phân Vùng Văn Hóa Việt Nam,CUL,KHXH & NV,1,1,227,3
+CUL 251,Cơ Sở Văn Hóa Việt Nam,CUL,KHXH & NV,1,1,350,3
+CUL 325,Văn Hóa Doanh Nghiệp Hàn Quốc,CUL,Tiếng Hàn,1,1,205,3
+CUL 378,Văn Hóa Mỹ,CUL,Tiếng Anh,1,1,37,3
+CUL 420,Văn Hóa Champa,CUL,KHXH & NV,1,1,15,3
+DEN 471,Nội Nha & Chữa Răng 1,DEN,Răng - Hàm - Mặt,1,1,146,3
+DEN 481,Nha Chu 1,DEN,Răng - Hàm - Mặt,1,1,683,3
+DEN 591,Chỉnh Hình Răng - Mặt 1,DEN,Răng - Hàm - Mặt,1,1,327,3
+DEN 593,Phục Hình 2,DEN,Răng - Hàm - Mặt,1,1,610,3
+DEN 614,Răng Trẻ Em 2,DEN,Răng - Hàm - Mặt,1,1,505,3
+DEN 634,Nha Khoa Cấy Ghép,DEN,Răng - Hàm - Mặt,1,1,674,3
+DEN 663,Nhân Học Răng & Pháp Nha,DEN,Răng - Hàm - Mặt,1,1,504,3
+DEN 664,Điều Trị Loạn Năng Hệ Thống Nhai,DEN,Răng - Hàm - Mặt,1,1,698,3
+DEN 685,Nha Khoa Phục Hồi Tổng Quát 2,DEN,Răng - Hàm - Mặt,1,1,558,3
+DEN 713,Tổ Chức Hành Nghề Bác Sĩ Răng Hàm Mặt,DEN,Răng - Hàm - Mặt,1,1,703,3
+DEN 736,Nha Khoa Dự Phòng và Phát Triển,DEN,Răng - Hàm - Mặt,1,1,147,3
+DS 103,Các Ứng Dụng AI (Artificial Intelligence) Cơ Bản,DS,KHMT,3,1,134,3
+DS 321,Machine Learning 1,DS,KHMT,1,1,69,3
+DS 347,Đồ Án CDIO,DS,KHMT,2,1,212,3
+DS 441,Blockchain: Theory & Practices,DS,KHMT,1,1,533,3
+DS 445,Đồ Án Chuyên Ngành: Khoa Học Dữ Liệu,DS,KHMT,2,1,99,3
+DS 447,Đồ Án CDIO,DS,KHMT,1,1,413,3
+DTE-CS 231,Asia Community with IT,DTE-CS,Đào Tạo Quốc Tế,1,1,567,3
+ECO 151,Căn Bản Kinh Tế Vi Mô,ECO,QTKD,2,1,502,3
+ECO 152,Căn Bản Kinh Tế Vĩ Mô,ECO,QTKD,1,1,410,3
+ECO 302,Kinh Tế Trong Quản Trị,ECO,QTKD,1,1,307,3
+EE 200,Mạch và Linh Kiện Điện Tử,EE,Điện - Điện Tử,1,1,712,3
+EE 201,Điện Tử Tương Tự,EE,Điện - Điện Tử,1,1,102,3
+EE 219,Các Nguồn Năng Lượng Tái Tạo,EE,Điện - Điện Tử,1,1,317,3
+EE 222,PCB Layout Design,EE,Điện - Điện Tử,1,1,43,3
+EE 242,Ngôn Ngữ Lập Trình cho Tự Động Hóa,EE,Điện - Điện Tử,1,1,491,3
+EE 251,Kỹ Thuật Điện,EE,Điện - Điện Tử,1,1,466,3
+EE 252,Kỹ Thuật Số,EE,Điện - Điện Tử,1,1,482,3
+EE 271,Thiết Kế & Mô Phỏng Mạch Điện Tử bằng Máy Tính,EE,Điện - Điện Tử,1,1,475,3
+EE 302,Lý Thuyết Mạch,EE,Điện - Điện Tử,1,1,343,3
+EE 314,Kỹ Thuật Điện Cao Áp,EE,Điện - Điện Tử,1,1,21,3
+EE 320,Điện Tử Công Suất,EE,Điện - Điện Tử,1,1,726,3
+EE 347,Đồ án CDIO,EE,Điện - Điện Tử,5,1,94,3
+EE 364,Nhà Máy Điện & Trạm Biến Áp,EE,Điện - Điện Tử,1,1,406,3
+EE 365,Máy Điện,EE,Điện - Điện Tử,1,1,666,3
+EE 384,Kỹ Thuật Truyền Số Liệu,EE,Điện - Điện Tử,1,1,217,3
+EE 391,Lý Thuyết Điều Khiển Tự Động,EE,Điện - Điện Tử,1,1,659,3
+EE 401,Truyền Động Điện,EE,Điện - Điện Tử,1,1,20,3
+EE 413,Mạng Điện,EE,Điện - Điện Tử,1,1,580,3
+EE 414,Thiết Bị Điện,EE,Điện - Điện Tử,1,1,106,3
+EE 442,Điều Khiển Logic & PLC (Programmable Logic Control),EE,Điện - Điện Tử,1,1,314,3
+EE 447,Đồ án CDIO,EE,Điện - Điện Tử,3,1,279,3
+ENG 104,Ngữ Pháp Anh Văn Căn Bản,ENG,Tiếng Anh,1,1,241,3
+ENG 105,Luyện Âm (tiếng Anh),ENG,Tiếng Anh,1,1,105,3
+ENG 106,Đọc 1,ENG,Tiếng Anh,1,1,282,3
+ENG 107,Viết 1,ENG,Tiếng Anh,1,1,172,3
+ENG 116,Reading - Level 1,ENG,TT Ngoại Ngữ,1,1,7,3
+ENG 117,Writing - Level 1,ENG,TT Ngoại Ngữ,2,1,174,3
+ENG 118,Listening - Level 1,ENG,TT Ngoại Ngữ,2,1,426,3
+ENG 119,Speaking - Level 1,ENG,TT Ngoại Ngữ,3,1,73,3
+ENG 126,Reading - Level 1 (International School),ENG,Trường Du Lịch,2,1,177,3
+ENG 127,Writing - Level 1 (International School),ENG,Tiếng Anh,2,1,443,3
+ENG 128,Listening - Level 1 (International School),ENG,Tiếng Anh,2,1,153,3
+ENG 129,Speaking - Level 1 (International School),ENG,Trường Du Lịch,4,1,268,3
+ENG 135,Anh Văn Cho Y và Sinh,ENG,TTTH Mô phỏng Y khoa,1,1,541,3
+ENG 166,Reading - Level 2,ENG,Tiếng Anh,2,1,286,3
+ENG 167,Writing - Level 2,ENG,Tiếng Anh,2,1,173,3
+ENG 168,Listening - Level 2,ENG,Tiếng Anh,2,1,61,3
+ENG 169,Speaking - Level 2,ENG,Tiếng Anh,3,1,245,3
+ENG 204,Ngữ Pháp Anh Văn Nâng Cao,ENG,Tiếng Anh,1,1,243,3
+ENG 206,Đọc 2,ENG,Tiếng Anh,1,1,124,3
+ENG 207,Viết 2,ENG,Tiếng Anh,1,1,390,3
+ENG 208,Nghe 2,ENG,Tiếng Anh,1,1,445,3
+ENG 209,Nói 2,ENG,Tiếng Anh,1,1,266,3
+ENG 216,Reading - Level 3,ENG,Tiếng Anh,2,1,380,3
+ENG 217,Writing - Level 3,ENG,Tiếng Anh,2,1,180,3
+ENG 218,Listening - Level 3,ENG,Tiếng Anh,2,1,76,3
+ENG 219,Speaking - Level 3,ENG,Tiếng Anh,2,1,562,3
+ENG 220,Lý Thuyết Dịch Anh Văn,ENG,Tiếng Anh,1,1,336,3
+ENG 226,Reading - Level 2 (International School),ENG,Tiếng Anh,2,1,389,3
+ENG 227,Writing - Level 2 (International School),ENG,Trường Du Lịch,2,1,187,3
+ENG 228,Listening - Level 2 (International School),ENG,Trường Du Lịch,1,1,333,3
+ENG 229,Speaking - Level 2 (International School),ENG,Trường Du Lịch,4,1,267,3
+ENG 235,Anh Văn Y Khoa 1,ENG,TTTH Mô phỏng Y khoa,1,1,493,3
+ENG 236,Anh Văn Y Khoa 2,ENG,TTTH Mô phỏng Y khoa,1,1,602,3
+ENG 266,Reading - Level 4,ENG,Tiếng Anh,1,1,388,3
+ENG 269,Speaking - Level 4,ENG,Tiếng Anh,1,1,486,3
+ENG 271,Biên Dịch 1,ENG,Tiếng Anh,1,1,420,3
+ENG 276,Phiên Dịch 1,ENG,Tiếng Anh,1,1,271,3
+ENG 301,Anh Ngữ Cao Cấp 1,ENG,Tiếng Anh,1,1,339,3
+ENG 330,Anh Văn Chuyên Ngành Xây Dựng,ENG,Xây Dựng,1,1,535,3
+ENG 331,Anh Văn Chuyên Ngành Môi Trường,ENG,MT & KHTN,1,1,586,3
+ENG 332,Anh Văn Chuyên Ngành Điện-Điện Tử,ENG,Điện - Điện Tử,1,1,649,3
+ENG 333,Anh Văn Chuyên Ngành cho Công Nghệ Sinh Học 1,ENG,Kỹ Thuật Y Học,1,1,605,3
+ENG 356,Đọc 4,ENG,Tiếng Anh,1,1,219,3
+ENG 357,Viết 4,ENG,Tiếng Anh,1,1,484,3
+ENG 358,Nghe 4,ENG,Tiếng Anh,1,1,448,3
+ENG 359,Nói 4,ENG,Tiếng Anh,1,1,152,3
+ENG 372,Dịch Báo Cáo Văn Hóa - Xã Hội,ENG,Tiếng Anh,1,1,621,3
+ENG 382,Anh Văn Chuyên Ngành Điện-Điện Tử Nâng Cao,ENG,Điện - Điện Tử,1,1,42,3
+ENG 428,Thời Sự Quốc Tế - Anh-Việt,ENG,Tiếng Anh,1,1,658,3
+ENG 430,Dịch Hội Nghị,ENG,Tiếng Anh,1,1,170,3
+ENG 431,Anh Văn Thương Mại,ENG,Tiếng Anh,1,1,700,3
+ENG 432,Anh Văn Thư Tín Thương Mại,ENG,Tiếng Anh,1,1,310,3
+ENG 434,Anh Văn Đàm Phán,ENG,Tiếng Anh,1,1,483,3
+ENG 471,Biên Dịch Nâng Cao,ENG,Tiếng Anh,1,1,171,3
+ENG 476,Phiên Dịch Nâng Cao,ENG,Tiếng Anh,1,1,148,3
+ESL 101,ESL Level 1,ESL,Trường Du Lịch,1,1,463,3
+ESL 102,ESL Level 2,ESL,Trường Du Lịch,1,1,500,3
+ESL 201,ESL Level 3,ESL,Trường Du Lịch,1,1,560,3
+EVR 205,Sức Khỏe Môi Trường,EVR,MT & KHTN,1,1,587,3
+EVR 350,ISO 14000 & Kiểm Toán Môi Trường,EVR,MT & KHTN,1,1,24,3
+EVR 405,Quản Lý Môi Trường Đô Thị & Công Nghiệp,EVR,MT & KHTN,1,1,25,3
+EVR 413,Quản Lý Tài Nguyên Khoáng Sản,EVR,MT & KHTN,1,1,162,3
+EVR 415,Quản Lý Tài Nguyên Rừng,EVR,MT & KHTN,1,1,543,3
+EVR 434,"Kỹ Thuật Kiểm Soát Ô Nhiễm Không Khí, Tiếng Ồn & Phóng Xạ",EVR,MT & KHTN,1,1,123,3
+EVR 450,Đánh Giá Tác Động Môi Trường & Rủi Ro,EVR,MT & KHTN,1,1,509,3
+EVR 455,Mô Hình Hóa Môi Trường,EVR,MT & KHTN,1,1,421,3
+EVR 457,Quản Lý Môi Trường Biển,EVR,MT & KHTN,1,1,424,3
+EVT 201,Giới Thiệu về Quản Trị Sự Kiện,EVT,Trường Du Lịch,1,1,608,3
+EVT 305,Quản Trị Dự Án Sự Kiện & Giải Trí,EVT,Trường Du Lịch,1,1,573,3
+EVT 362,Quản Trị Sự Kiện Thể Thao,EVT,Trường Du Lịch,1,1,501,3
+FIN 271,Nhập Môn Tài Chính Tiền Tệ 1,FIN,Kinh tế - Tài chính,1,1,436,3
+FIN 301,Quản Trị Tài Chính 1,FIN,Kinh tế - Tài chính,1,1,216,3
+FIN 302,Quản Trị Tài Chính 2,FIN,Kinh tế - Tài chính,1,1,72,3
+FIN 373,Mô Hình Hóa Tài Chính,FIN,Kinh tế - Tài chính,1,1,320,3
+FIN 380,Tài Chính Công,FIN,Kinh tế - Tài chính,1,1,65,3
+FIN 402,Tài Chính Đầu Tư,FIN,Kinh tế - Tài chính,1,1,251,3
+FIN 406,Thẩm Định Dự Án Đầu Tư,FIN,Kinh tế - Tài chính,1,1,409,3
+FIN 425,Công Nghệ Tài Chính (FinTech),FIN,Kinh tế - Tài chính,1,1,56,3
+FIN 444,Định Giá Đầu Tư Bất Động Sản,FIN,Kinh tế - Tài chính,1,1,250,3
+FIN 473,Quản Trị Rủi Ro,FIN,Kinh tế - Tài chính,1,1,211,3
+FSE 101,Đại Cương Khoa Học và Công Nghệ Thực Phẩm,FSE,MT & KHTN,1,1,121,3
+FSE 302,Quy Trình & Thiết Bị trong Công Nghệ Thực Phẩm 1,FSE,MT & KHTN,1,1,120,3
+FSE 406,Công Nghệ Chế Biến Thủy Hải Sản,FSE,MT & KHTN,1,1,423,3
+FSE 408,Công Nghệ Chế Biến Rau Củ Quả,FSE,MT & KHTN,1,1,122,3
+FSE 452,Công Nghệ Sản Phẩm Lên Men và Đồ Uống,FSE,MT & KHTN,1,1,510,3
+FSH 110,Nhân Trắc Học May Mặc,FSH,Mỹ thuật Ứng dụng,1,1,110,3
+FSH 123,Vật Liệu May & Xử Lý Bề Mặt Vải,FSH,Mỹ thuật Ứng dụng,1,1,284,3
+FSH 443,Quản Lý Chất Lượng Sản Phẩm May,FSH,Mỹ thuật Ứng dụng,1,1,283,3
+FST 414,Tổ Chức Công Tác Kế Toán,FST,Kế Toán,1,1,18,3
+GEO 372,Địa Lý Kinh Tế Xã Hội Thế Giới,GEO,QHQT & QHCC,1,1,387,3
+HIS 161,Tổng Quan Lịch Sử Việt Nam,HIS,QHQT & QHCC,1,1,32,3
+HIS 213,Lịch Sử Nhà Nước và Pháp Luật Việt Nam,HIS,Luật,1,1,6,3
+HIS 218,Lịch Sử Trang Phục,HIS,Mỹ thuật Ứng dụng,1,1,346,3
+HIS 221,Lịch Sử Văn Minh Thế Giới 1,HIS,QHQT & QHCC,2,1,201,3
+HIS 222,Lịch Sử Văn Minh Thế Giới 2,HIS,QHQT & QHCC,1,1,525,3
+HIS 314,Lịch Sử Quan Hệ Đối Ngoại của Việt Nam,HIS,QHQT & QHCC,1,1,200,3
+HIS 362,Lịch Sử Đảng Cộng Sản Việt Nam,HIS,KHXH & NV,2,1,118,3
+HIS 374,Lịch Sử Quan Hệ Quốc Tế,HIS,QHQT & QHCC,1,1,62,3
+HOS 151,Tổng Quan Ngành Lưu Trú,HOS,Trường Du Lịch,1,1,397,3
+HOS 200,Xây Dựng Hình Ảnh Bản Thân,HOS,Trường Du Lịch,1,1,396,3
+HOS 250,Tài Nguyên Du Lịch,HOS,Trường Du Lịch,1,1,253,3
+HRM 301,Quản Trị Nhân Lực,HRM,QTKD,1,1,679,3
+HRM 303,Quản Trị Nhân Lực Trong Du Lịch,HRM,Trường Du Lịch,1,1,135,3
+IB 351,Thương Mại Quốc Tế,IB,QTKD,1,1,539,3
+IB 404,Nghiệp Vụ Xuất Nhập Khẩu,IB,QTKD,1,1,692,3
+ID 431,Thiết Kế Mỹ Thuật Công Nghiệp trong Cơ Khí,ID,Cơ Khí,1,1,404,3
+IE 151,Introduction to Engineering Technology,IE,Cơ Khí,1,1,50,3
+IMD 251,Nội Cơ Sở 1,IMD,Y,1,1,434,3
+IMD 413,Huyết Học,IMD,Y,2,1,115,3
+IMD 506,Nội Bệnh Lý cho Răng - Hàm - Mặt,IMD,Y,1,1,516,3
+IMD 508,Nội Bệnh Lý I,IMD,Y,1,1,131,3
+IMD 708,Nội Bệnh Lý III,IMD,Y,1,1,141,3
+IMD 709,Nội Bệnh Lý IV,IMD,Y,1,1,142,3
+INR 301,Nhập Môn Quan Hệ Quốc Tế,INR,QHQT & QHCC,1,1,259,3
+INR 450,Các Vấn Đề Toàn Cầu,INR,QHQT & QHCC,1,1,57,3
+IS 251,Hệ Thống Thông Tin Quản Lý,IS,CNTT,1,1,672,3
+IS 252,Hệ Thống Thông Tin Kế Toán,IS,CNTT,1,1,109,3
+IS 253,Hệ Thống Thông Tin Du Lịch,IS,Trường Du Lịch,1,1,367,3
+IS 301,Cơ Sở Dữ Liệu,IS,CNTT,1,1,594,3
+IS 356,Hệ Thống Thông Tin Bệnh Viện,IS,Y,1,1,132,3
+IS 381,Thương Mại Điện Tử,IS,Marketing,1,1,438,3
+IS 385,Kỹ Thuật Thương Mại Điện Tử,IS,CNTT,2,1,100,3
+IS 401,Hệ Quản Trị Cơ Sở Dữ Liệu,IS,CNTT,1,1,47,3
+IS 402,Hệ Hỗ Trợ Ra Quyết Định,IS,CNTT,1,1,158,3
+IS 425,Search Engine Optimization (SEO),IS,CNTT,1,1,588,3
+IS 434,Hệ Thống Hoạch Định Nguồn Lực Doanh Nghiệp (ERP),IS,Marketing,1,1,38,3
+IS 437,Hệ Thống Thông Tin Quản Lý Dược Khoa,IS,Dược,1,1,719,3
+IS 484,Hệ Thống Thông Tin Quản Lý Khách Sạn,IS,CNTT,1,1,86,3
+IS-ACC 301,Managerial Accounting,IS-ACC,ADP,1,1,400,3
+IS-CS 101,Basic Computer Skills,IS-CS,ADP,1,1,372,3
+IS-CS 211,Basics of Programming (Java),IS-CS,ADP,1,1,644,3
+IS-CS 466,Introduction to Data Science in Python,IS-CS,Đào Tạo Quốc Tế,1,1,184,3
+IS-CS 468,Artificial Intelligence (for Business),IS-CS,Đào Tạo Quốc Tế,1,1,584,3
+IS-ECO 152,Introduction to Macroeconomics,IS-ECO,ADP,1,1,176,3
+IS-ENG 136,English for International School - Level 1,IS-ENG,Đào Tạo Quốc Tế,1,1,694,3
+IS-ENG 181,IELTS - Level 2,IS-ENG,ADP,2,1,632,3
+IS-ENG 236,English for International School - Level 5,IS-ENG,Đào Tạo Quốc Tế,1,1,724,3
+IS-HIS 221,Lịch Sử Văn Minh Thế Giới 1,IS-HIS,ADP,1,1,301,3
+IS-IS 301,Database,IS-IS,ADP,1,1,128,3
+IS-LIT 121,World Literature Before 1660,IS-LIT,ADP,1,1,196,3
+IS-LIT 378,American Literature,IS-LIT,ADP,1,1,611,3
+IS-MGT 200,Principles of Management,IS-MGT,ADP,1,1,157,3
+IS-MKT 251,Principles of Marketing,IS-MKT,ADP,1,1,197,3
+IS-MTH 101,Advanced Mathematics C1,IS-MTH,ADP,1,1,678,3
+IS-MTH 103,Advanced Mathematics A1,IS-MTH,ADP,1,1,360,3
+IS-MTH 254,Discrete Math & Statistical Applications,IS-MTH,ADP,1,1,665,3
+IS-PHY 101,Introduction to Physics,IS-PHY,ADP,1,1,490,3
+IS-STA 151,Principles of Statistics & Probabilities,IS-STA,ADP,1,1,633,3
+IS-STA 271,Thống Kê Kinh Tế,IS-STA,Đào Tạo Quốc Tế,1,1,631,3
+ITD 201,Cơ Sở Thiết Kế Nội Thất,ITD,Kiến Trúc,1,1,570,3
+ITD 403,Vật Liệu Thiết Kế Nội Thất,ITD,Kiến Trúc,1,1,571,3
+ITD 405,Lịch Sử Thiết Kế Nội Thất,ITD,Kiến Trúc,1,1,337,3
+JAP 101,Nhật Ngữ Sơ Cấp 1,JAP,Tiếng Nhật,1,1,513,3
+JAP 102,Nhật Ngữ Sơ Cấp 2,JAP,Tiếng Nhật,1,1,596,3
+JAP 151,Tiếng Nhật Tổng Hợp 1,JAP,Tiếng Nhật,1,1,95,3
+JAP 152,Tiếng Nhật Tổng Hợp 2,JAP,Tiếng Nhật,1,1,303,3
+JAP 181,Tiếng Nhật Cơ Bản 1,JAP,Viện KT & CN Việt - Nhật,1,1,630,3
+JAP 183,Tiếng Nhật Cơ Bản 3,JAP,Viện KT & CN Việt - Nhật,1,1,260,3
+JAP 201,Nhật Ngữ Trung Cấp 1,JAP,Tiếng Nhật,1,1,98,3
+JAP 206,Đọc 1,JAP,Tiếng Nhật,1,1,597,3
+JAP 207,Viết 1,JAP,Tiếng Nhật,1,1,302,3
+JAP 251,Tiếng Nhật Tổng Hợp 5,JAP,Tiếng Nhật,1,1,356,3
+JAP 252,Tiếng Nhật Tổng Hợp 6,JAP,Tiếng Nhật,1,1,592,3
+JAP 282,Tiếng Nhật Nâng Cao 2,JAP,Viện KT & CN Việt - Nhật,1,1,312,3
+JAP 296,Tranh tài giải pháp PBL,JAP,Tiếng Nhật,1,1,433,3
+JAP 302,Nhật Ngữ Cao Cấp 2,JAP,Tiếng Nhật,1,1,429,3
+JAP 351,Tiếng Nhật Tổng Hợp 9,JAP,Tiếng Nhật,1,1,430,3
+JAP 354,Đối Chiếu Ngôn Ngữ Nhật – Việt,JAP,Tiếng Nhật,1,1,355,3
+JAP 400,Đất Nước Học Nhật Bản,JAP,Tiếng Nhật,1,1,354,3
+JAP 431,Giao Dịch Thương Mại Tiếng Nhật,JAP,Tiếng Nhật,1,1,304,3
+JAP 435,Tiếng Nhật Văn Phòng,JAP,Tiếng Nhật,1,1,431,3
+JAP 472,Phiên Dịch Nâng Cao (Tiếng Nhật),JAP,Tiếng Nhật,1,1,97,3
+JOU 251,Cơ Sở Lý Luận Báo Chí,JOU,KHXH & NV,1,1,322,3
+JOU 335,Báo In,JOU,KHXH & NV,1,1,193,3
+JOU 412,Quan Hệ Báo Giới,JOU,QHQT & QHCC,1,1,202,3
+JOU 435,Báo Điện Tử,JOU,KHXH & NV,1,1,36,3
+JOU 439,Truyền Hình,JOU,KHXH & NV,1,1,138,3
+KC-LA 101,Music Appreciation,KC-LA,ADP,1,1,643,3
+KOR 101,Hàn Ngữ Sơ Cấp 1,KOR,Tiếng Hàn,1,1,80,3
+KOR 102,Hàn Ngữ Sơ Cấp 2,KOR,Tiếng Hàn,1,1,316,3
+KOR 106,Đọc 1,KOR,Tiếng Hàn,1,1,154,3
+KOR 107,Viết 1,KOR,Tiếng Hàn,1,1,224,3
+KOR 108,Nghe 1,KOR,Tiếng Hàn,1,1,364,3
+KOR 109,Nói 1,KOR,Tiếng Hàn,1,1,93,3
+KOR 162,Từ Vựng Tiếng Hàn,KOR,Tiếng Hàn,1,1,277,3
+KOR 301,Hàn Ngữ Cao Cấp 1,KOR,Tiếng Hàn,1,1,395,3
+KOR 306,Đọc 3,KOR,Tiếng Hàn,1,1,481,3
+KOR 307,Viết 3,KOR,Tiếng Hàn,1,1,398,3
+KOR 308,Nghe 3,KOR,Tiếng Hàn,1,1,318,3
+KOR 309,Nói 3,KOR,Tiếng Hàn,2,1,167,3
+KOR 371,Biên Dịch 1 (Tiếng Hàn),KOR,Tiếng Hàn,1,1,155,3
+KOR 372,Phiên Dịch 1 (Tiếng Hàn),KOR,Tiếng Hàn,1,1,523,3
+KOR 408,Nghe 5,KOR,Tiếng Hàn,1,1,92,3
+KOR 409,Nói 5,KOR,Tiếng Hàn,2,1,412,3
+KOR 421,Biên Dịch 2 (Tiếng Hàn),KOR,Tiếng Hàn,1,1,326,3
+KOR 422,Phiên Dịch 2 (Tiếng Hàn),KOR,Tiếng Hàn,1,1,275,3
+KOR 434,Tiếng Hàn trong Hướng Dẫn Du Lịch,KOR,Tiếng Hàn,1,1,137,3
+KOR 436,Hội Thoại Thương Mại Tiếng Hàn Nâng Cao,KOR,Tiếng Hàn,1,1,78,3
+KOR 472,Phiên Dịch Nâng Cao,KOR,Tiếng Hàn,1,1,165,3
+KOR 476,Biên Dịch Nâng Cao,KOR,Tiếng Hàn,1,1,79,3
+LAW 105,Lý Luận Chung về Nhà Nước và Pháp Luật,LAW,Luật,1,1,531,3
+LAW 201,Pháp Luật Đại Cương,LAW,Luật,1,1,145,3
+LAW 203,Luật Hiến Pháp,LAW,Luật,1,1,126,3
+LAW 207,Luật Thương Mại 1,LAW,Luật,1,1,663,3
+LAW 230,Luật Hành Chính,LAW,Luật,1,1,125,3
+LAW 241,Luật Hình Sự I,LAW,Luật,1,1,263,3
+LAW 261,Xây Dựng Văn Bản Pháp Luật,LAW,Luật,1,1,35,3
+LAW 283,Luật Lao Động,LAW,Luật,1,1,425,3
+LAW 308,Luật Dân Sự 2,LAW,Luật,1,1,129,3
+LAW 327,Luật Biển,LAW,Luật,1,1,628,3
+LAW 336,Luật Tố Tụng Dân Sự,LAW,Luật,1,1,652,3
+LAW 341,Luật Xây Dựng,LAW,Xây Dựng,1,1,111,3
+LAW 352,Luật Pháp Quốc Tế,LAW,Luật,1,1,14,3
+LAW 358,Luật Dân Sự 3,LAW,Luật,1,1,262,3
+LAW 389,Kỹ Năng Tham Gia Giải Quyết Các Vụ Án Hình Sự,LAW,Luật,1,1,11,3
+LAW 392,Pháp Chế Dược,LAW,Dược,1,1,695,3
+LAW 403,Cơ Sở Luật Kinh Tế,LAW,Luật,1,1,656,3
+LAW 413,Pháp Luật Du Lịch (Việt Nam),LAW,Luật,1,1,435,3
+LAW 425,Luật Chứng Khoán,LAW,Luật,1,1,249,3
+LAW 458,Áp Dụng Pháp Luật Thi Hành Án Dân Sự,LAW,Luật,1,1,532,3
+LAW 476,Luật Thương Mại Quốc tế,LAW,Luật,1,1,591,3
+LIN 150,Dẫn Luận Ngôn Ngữ Học,LIN,KHXH & NV,1,1,427,3
+LIT 301,Lý Luận Văn Học 1,LIT,KHXH & NV,1,1,195,3
+LIT 372,Văn Học Phương Tây,LIT,KHXH & NV,1,1,311,3
+LIT 376,Văn Học Anh,LIT,Tiếng Anh,1,1,603,3
+LIT 378,Văn Học Mỹ,LIT,Tiếng Anh,1,1,55,3
+LIT 412,Văn Học Việt Nam từ 1945 đến nay,LIT,KHXH & NV,1,1,10,3
+MCC 201,Thực Vật Dược,MCC,Dược,1,1,27,3
+MCH 507,Phụ Sản II,MCH,Y,1,1,416,3
+MCH 509,Nhi Khoa II,MCH,Y,1,1,706,3
+MCH 706,Phụ Sản III,MCH,Y,1,1,384,3
+MCH 708,Nhi Khoa III,MCH,Y,1,1,609,3
+MEC 111,Vẽ Kỹ Thuật Cơ Khí,MEC,Cơ Khí,1,1,246,3
+MEC 201,Cơ Lý Thuyết 1,MEC,Xây Dựng,1,1,690,3
+MEC 202,Cơ Lý Thuyết 2,MEC,Xây Dựng,1,1,582,3
+MEC 205,Nguyên Lý Máy,MEC,Cơ Khí,1,1,526,3
+MEC 210,Sức Bền Vật Liệu,MEC,Cơ Khí,1,1,485,3
+MEC 211,Sức Bền Vật Liệu 1,MEC,Xây Dựng,1,1,335,3
+MEC 305,Cơ Học Kết Cấu,MEC,Xây Dựng,1,1,651,3
+MED 362,Y Học Cổ Truyền,MED,Y,1,1,329,3
+MED 410,Tiền Lâm Sàng 2,MED,Y,1,1,207,3
+MED 415,Quản Lý Thiết Bị Y Tế,MED,Kỹ Thuật Y Học,1,1,453,3
+MED 709,Y Học Thảm Họa,MED,Y,1,1,704,3
+MET 447,Đồ án CDIO,MET,Cơ Khí,1,1,414,3
+MGO 301,Quản Trị Hoạt Động & Sản Xuất,MGO,Marketing,1,1,639,3
+MGO 403,Các Mô Hình Ra Quyết Định,MGO,Marketing,1,1,365,3
+MGT 201,Quản Trị Học,MGT,QTKD,1,1,494,3
+MGT 392,Quản Trị Kinh Doanh Dược Phẩm,MGT,Dược,1,1,546,3
+MGT 402,Quản Trị Dự Án Đầu Tư,MGT,QTKD,1,1,408,3
+MGT 403,Quản Trị Chiến Lược,MGT,QTKD,2,1,468,3
+MGT 406,Khởi Sự Doanh Nghiệp,MGT,QTKD,1,1,136,3
+MGT 433,Quản Lý Điều Dưỡng,MGT,Điều Dưỡng,1,1,391,3
+MIB 251,Căn Bản Vi Sinh Học,MIB,Y,2,1,143,3
+MIB 253,Ký Sinh Trùng,MIB,Y,1,1,640,3
+MKT 251,Tiếp Thị Căn Bản,MKT,Marketing,1,1,476,3
+MKT 253,Tiếp Thị Du Lịch,MKT,Trường Du Lịch,3,1,381,3
+MKT 364,Quảng Cáo & Chiêu Thị,MKT,Marketing,1,1,478,3
+MKT 379,Truyền Thông Xã Hội và Tiếp Thị Di Động,MKT,Marketing,1,1,293,3
+MKT 401,Quản Trị Thu Mua,MKT,Marketing,1,1,40,3
+MKT 402,Quản Trị Bán Hàng,MKT,Marketing,1,1,17,3
+MKT 404,Hành Vi Tiêu Dùng,MKT,Marketing,1,1,599,3
+MKT 406,Quản Trị Phát Triển Sản Phẩm,MKT,Marketing,1,1,44,3
+MKT 423,Tiếp Thị & Truyền Thông trong Sự Kiện & Giải Trí,MKT,Trường Du Lịch,1,1,66,3
+MKT 424,Hành Vi Tiêu Dùng Trong Du Lịch,MKT,Trường Du Lịch,1,1,281,3
+MKT 425,Digital Marketing,MKT,Marketing,1,1,379,3
+MKT 474,Hành Vi Giải Trí & Du Lịch,MKT,Trường Du Lịch,1,1,618,3
+MMT 223,Dung Sai & Kỹ Thuật Đo,MMT,Cơ Khí,1,1,441,3
+MMT 301,Thiết Kế Máy,MMT,Cơ Khí,1,1,401,3
+MMT 347,Đồ Án CDIO,MMT,Cơ Khí,1,1,615,3
+MMT 364,Nguyên Lý & Dụng Cụ Cắt,MMT,Cơ Khí,1,1,499,3
+MMT 421,Công Nghệ CAE,MMT,Cơ Khí,1,1,247,3
+MMT 447,Đồ Án CDIO,MMT,Cơ Khí,1,1,214,3
+MTH 100,Toán Cao Cấp C,MTH,MT & KHTN,1,1,520,3
+MTH 101,Toán Cao Cấp C1,MTH,MT & KHTN,2,1,713,3
+MTH 103,Toán Cao Cấp A1,MTH,MT & KHTN,2,1,161,3
+MTH 104,Toán Cao Cấp A2,MTH,MT & KHTN,1,1,231,3
+MTH 135,Toán Giải Tích cho Y-Dược,MTH,MT & KHTN,1,1,507,3
+MTH 254,Toán Rời Rạc & Ứng Dụng,MTH,CNTT,1,1,85,3
+MTH 292,Toán Ứng Dụng cho Điện – Điện Tử,MTH,MT & KHTN,1,1,119,3
+MTH 296,Toán Ứng Dụng Cho Cơ Khí,MTH,MT & KHTN,1,1,198,3
+MUS 101,Lý Thuyết Âm Nhạc 1,MUS,Nghệ Thuật,1,1,637,3
+MUS 242,Hòa Thanh 1,MUS,Nghệ Thuật,1,1,368,3
+MUS 243,Dân Ca Việt Nam,MUS,Nghệ Thuật,1,1,559,3
+NTR 413,Tiết chế,NTR,Y,1,1,545,3
+NTR 431,Thực Phẩm Chức Năng,NTR,Dược,1,1,156,3
+OB 251,Tổng Quan Hành Vi Tổ Chức,OB,Marketing,1,1,593,3
+OB 253,Tổng Quan Hành Vi Tổ Chức trong Du Lịch,OB,Trường Du Lịch,2,1,449,3
+OB 408,Nghệ Thuật Lãnh Đạo trong Du Lịch - Dịch Vụ,OB,ADP,1,1,127,3
+PHC 351,Bào Chế & Sinh Dược Học 1,PHC,Dược,1,1,462,3
+PHC 401,Công Nghệ Sản Xuất Dược Phẩm 1,PHC,Dược,1,1,399,3
+PHI 150,Triết Học Marx - Lenin,PHI,KHXH & NV,2,1,91,3
+PHI 306,Logic Học,PHI,KHXH & NV,1,1,30,3
+PHI 321,Tư Tưởng Phương Đông,PHI,KHXH & NV,1,1,223,3
+PHI 461,Phương Pháp Nghiên Cứu Khoa Hoc Trong Y Học,PHI,Y,1,1,514,3
+PHM 447,Thực Hành Dược Khoa I,PHM,Dược,4,1,470,2
+PHY 101,Vật Lý Đại Cương 1,PHY,MT & KHTN,2,1,140,3
+PHY 102,Vật Lý Đại Cương 2,PHY,MT & KHTN,6,1,28,3
+PMY 302,Dược Lý Căn Bản 1,PMY,Dược,1,1,720,3
+PMY 400,Dược Lý Học Nâng Cao cho Y,PMY,Y,1,1,347,3
+PMY 443,Mỹ Phẩm,PMY,Dược,1,1,604,3
+PNU-CR 363,Operating System with Embedded System Design,PNU-CR,Điện - Điện Tử,1,1,204,3
+PNU-CS 211,Structured C++ Programming for Electromechanical Systems,PNU-CS,Điện - Điện Tử,1,1,668,3
+PNU-EE 302,AC Circuits and Analysis,PNU-EE,Điện - Điện Tử,1,1,46,3
+PNU-EE 320,Power Electronics,PNU-EE,Điện - Điện Tử,1,1,41,3
+PNU-EE 391,Introduction to Process Control,PNU-EE,Cơ Khí,1,1,722,3
+PNU-EE 442,Programmable Logic Controllers,PNU-EE,Điện - Điện Tử,1,1,569,3
+PNU-HYD 301,Fluid Power,PNU-HYD,Cơ Khí,1,1,402,3
+PNU-IE 211,Production Drawing & CAD,PNU-IE,Cơ Khí,1,1,84,3
+PNU-IE 230,Manufacturing Processes,PNU-IE,Cơ Khí,1,1,248,3
+PNU-IE 432,Machine Elements,PNU-IE,Cơ Khí,1,1,334,3
+PNU-MEC 202,Dynamics,PNU-MEC,Cơ Khí,1,1,440,3
+POS 151,Kinh Tế Chính Trị Marx - Lenin,POS,KHXH & NV,1,1,294,3
+POS 351,Chủ Nghĩa Xã Hội Khoa Học,POS,KHXH & NV,2,1,324,3
+POS 361,Tư Tưởng Hồ Chí Minh,POS,KHXH & NV,1,1,226,3
+PSU-ACC 201,Nguyên Lý Kế Toán 1,PSU-ACC,Đào Tạo Quốc Tế,1,1,77,3
+PSU-ACC 202,Nguyên Lý Kế Toán 2,PSU-ACC,Đào Tạo Quốc Tế,1,1,454,3
+PSU-ACC 300,Kế Toán Tài Chính 1,PSU-ACC,Đào Tạo Quốc Tế,1,1,512,3
+PSU-ACC 301,Kế Toán Quản Trị 1,PSU-ACC,Đào Tạo Quốc Tế,1,1,237,3
+PSU-ACC 405,Kế Toán Quốc Tế,PSU-ACC,Đào Tạo Quốc Tế,1,1,553,3
+PSU-ACC 421,Phân Tích Báo Cáo Tài Chính,PSU-ACC,Đào Tạo Quốc Tế,1,1,186,3
+PSU-AUD 351,Kiểm Toán Căn Bản,PSU-AUD,Đào Tạo Quốc Tế,1,1,358,3
+PSU-ECO 151,Căn Bản Kinh Tế Vi Mô,PSU-ECO,Đào Tạo Quốc Tế,1,1,258,3
+PSU-ECO 152,Căn Bản Kinh Tế Vĩ Mô,PSU-ECO,Đào Tạo Quốc Tế,2,1,182,3
+PSU-ENG 130,Anh Văn Chuyên Ngành cho Sinh Viên PSU 1,PSU-ENG,Đào Tạo Quốc Tế,1,1,291,3
+PSU-ENG 133,Anh Văn Chuyên Ngành cho Sinh Viên PSU Du Lịch 1,PSU-ENG,Trường Du Lịch,1,1,332,3
+PSU-FIN 271,Nhập Môn Tài Chính Tiền Tệ 1,PSU-FIN,Đào Tạo Quốc Tế,1,1,506,3
+PSU-FIN 301,Quản Trị Tài Chính 1,PSU-FIN,Đào Tạo Quốc Tế,2,1,675,3
+PSU-FIN 302,Quản Trị Tài Chính 2,PSU-FIN,Đào Tạo Quốc Tế,1,1,565,3
+PSU-FIN 373,Giới Thiệu về Mô Hình Hóa Tài Chính,PSU-FIN,Đào Tạo Quốc Tế,1,1,168,3
+PSU-FIN 402,Tài Chính Đầu Tư,PSU-FIN,Đào Tạo Quốc Tế,1,1,238,3
+PSU-HOS 151,Tổng Quan Ngành Lưu Trú,PSU-HOS,Trường Du Lịch,1,1,189,3
+PSU-HOS 401,Quản Trị Nhà Hàng,PSU-HOS,Trường Du Lịch,1,1,285,3
+PSU-HOS 403,Quản Trị Cơ Sở Vật Chất Khách Sạn,PSU-HOS,Trường Du Lịch,1,1,68,3
+PSU-HOS 464,Làm Đồ Ăn & Phục Vụ Ăn Uống Nâng Cao,PSU-HOS,Trường Du Lịch,1,1,188,3
+PSU-HRM 301,Quản Trị Nhân Lực,PSU-HRM,Đào Tạo Quốc Tế,1,1,297,3
+PSU-MGT 201,Quản Trị Học,PSU-MGT,Đào Tạo Quốc Tế,1,1,361,3
+PSU-MGT 296,Tranh Tài Giải Pháp PBL,PSU-MGT,Đào Tạo Quốc Tế,1,1,169,3
+PSU-MGT 403,Quản Trị Chiến Lược,PSU-MGT,Đào Tạo Quốc Tế,1,1,428,3
+PSU-MKT 251,Tiếp Thị Căn Bản,PSU-MKT,Đào Tạo Quốc Tế,1,1,620,3
+PSU-MKT 364,Quảng Cáo & Chiêu Thị,PSU-MKT,Đào Tạo Quốc Tế,1,1,488,3
+PSU-MKT 403,Điều Nghiên Tiếp Thị,PSU-MKT,Đào Tạo Quốc Tế,1,1,583,3
+PSU-TOU 151,Giới Thiệu về Du Lịch & Giải Trí Thương Mại,PSU-TOU,Trường Du Lịch,1,1,150,3
+PSU-TOU 414,Meetings & Events (Intermediate),PSU-TOU,Trường Du Lịch,1,1,612,3
+PSU-TOU 443,Commercial Recreation Management,PSU-TOU,Trường Du Lịch,1,1,272,3
+PSY 151,Đại Cương Tâm Lý Học,PSY,QHQT & QHCC,1,1,52,3
+PSY 324,Tâm Lý Học Nhân Sự,PSY,QHQT & QHCC,1,1,53,3
+PTH 456,Bệnh Học Miệng & Hàm Mặt 1,PTH,Răng - Hàm - Mặt,1,1,503,3
+PTH 603,Da Liễu 1,PTH,Y,1,1,385,3
+PTH 604,Thần Kinh (Bệnh Học),PTH,Y,1,1,626,3
+PTH 655,Lao 1,PTH,Y,1,1,209,3
+PTY 601,Tâm Thần 1,PTY,Y,1,1,629,3
+SCM 400,Quản Trị Kênh Phân Phối,SCM,Marketing,1,1,578,3
+SCM-A 201,Giới Thiệu Logistics & Quản lý Chuỗi cung Ứng,SCM-A,Kinh tế - Tài chính,1,1,456,3
+SCM-A 231,Quản trị Cảng,SCM-A,Kinh tế - Tài chính,1,1,714,3
+SCM-A 330,Kinh Tế Vận Tải,SCM-A,Kinh tế - Tài chính,1,1,319,3
+SCM-A 355,Hệ thống Thông tin Cảng & Logistics,SCM-A,Kinh tế - Tài chính,1,1,661,3
+SCM-A 402,Quản Trị Dự Án & Logistics,SCM-A,Kinh tế - Tài chính,1,1,215,3
+SCM-A 405,Quản Trị Nhà Máy & Sản Xuất Thông minh,SCM-A,Kinh tế - Tài chính,1,1,530,3
+SCM-A 413,Quản Trị Rủi Ro trong Logistics,SCM-A,Kinh tế - Tài chính,1,1,590,3
+SCM-A 425,Quản Trị Vận tải & Hàng Hóa,SCM-A,Kinh tế - Tài chính,1,1,422,3
+SE 243,Game Design Tools & Processes,SE,CNTT,1,1,261,3
+SE 347,Đồ Án CDIO,SE,CNTT,1,1,472,3
+SE 444,VR/AR Development for Games,SE,CNTT,1,1,373,3
+SE 445,Tích Hợp Hệ Thống,SE,CNTT,1,1,540,3
+SE 447,Đồ Án CDIO,SE,CNTT,1,1,221,3
+SE 490,Game Architecture & Design,SE,CNTT,1,1,278,3
+SMI-ECO 151,Căn Bản Kinh Tế Vi Mô,SMI-ECO,Quản Lý Nam Khuê,1,1,548,3
+SMI-ECO 152,Căn Bản Kinh Tế Vĩ Mô,SMI-ECO,Quản Lý Nam Khuê,1,1,537,3
+SMI-ECO 302,Kinh Tế Trong Quản Trị,SMI-ECO,Quản Lý Nam Khuê,1,1,63,3
+SMI-ENG 130,Anh Văn Chuyên Ngành cho Sinh Viên SMI,SMI-ENG,Quản Lý Nam Khuê,1,1,655,3
+SMI-FIN 301,Quản Trị Tài Chính 1,SMI-FIN,Quản Lý Nam Khuê,1,1,552,3
+SMI-FIN 473,Quản Trị Rủi Ro,SMI-FIN,Quản Lý Nam Khuê,1,1,299,3
+SMI-IB 351,Thương Mại Quốc Tế,SMI-IB,Quản Lý Nam Khuê,1,1,58,3
+SMI-IS 251,Hệ Thống Thông Tin Quản Lý,SMI-IS,Quản Lý Nam Khuê,1,1,511,3
+SMI-LAW 403,Cơ Sở Luật Kinh Tế,SMI-LAW,Quản Lý Nam Khuê,1,1,446,3
+SMI-MGO 301,Quản Trị Hoạt Động & Sản Xuất,SMI-MGO,Quản Lý Nam Khuê,1,1,444,3
+SMI-MGT 201,Quản Trị Học,SMI-MGT,Quản Lý Nam Khuê,2,1,458,3
+SMI-MGT 402,Quản Trị Dự Án Đầu Tư,SMI-MGT,Quản Lý Nam Khuê,1,1,64,3
+SMI-MGT 403,Quản Trị Chiến Lược,SMI-MGT,Quản Lý Nam Khuê,1,1,230,3
+SMI-MKT 251,Tiếp Thị Căn Bản,SMI-MKT,Quản Lý Nam Khuê,2,1,581,3
+SMI-MKT 402,Quản Trị Bán Hàng,SMI-MKT,Quản Lý Nam Khuê,1,1,635,3
+SMI-MKT 404,Hành Vi Tiêu Dùng,SMI-MKT,Quản Lý Nam Khuê,1,1,298,3
+SMI-MKT 425,Digital Marketing,SMI-MKT,Quản Lý Nam Khuê,1,1,393,3
+SMI-OB 251,Tổng Quan Hành Vi Tổ Chức,SMI-OB,Quản Lý Nam Khuê,1,1,636,3
+SMI-SCM 201,Introduction to Logistics & Supply Chain Management,SMI-SCM,Quản Lý Nam Khuê,1,1,328,3
+SMI-SCM 335,Smart Port Cities,SMI-SCM,Quản Lý Nam Khuê,1,1,574,3
+SMI-SCM 341,Digital Marketing for Logistics,SMI-SCM,Quản Lý Nam Khuê,1,1,407,3
+SMI-SCM 344,"Product Quality, Packing and Handling of Materials",SMI-SCM,Quản Lý Nam Khuê,1,1,54,3
+SMI-SCM 400,Quản Trị Kênh Phân Phối,SMI-SCM,Quản Lý Nam Khuê,1,1,75,3
+SMI-SCM 413,Port Logistics Risk Management,SMI-SCM,Quản Lý Nam Khuê,1,1,175,3
+SMI-SCM 425,Shipping & Cargo Management,SMI-SCM,Quản Lý Nam Khuê,1,1,300,3
+SOC 151,Đại Cương Xã Hội Học,SOC,KHXH & NV,1,1,234,3
+SOC 323,Dân Số Học - Kế Hoạch Hóa Gia Đình - Sức Khỏe Gia Đình,SOC,Y,1,1,451,3
+SOC 404,Tội Phạm Học,SOC,Luật,1,1,600,3
+SPM 200,Truyền Thông & Giáo Dục Sức Khỏe,SPM,Y,1,1,557,3
+SPM 302,Dịch Tễ Học,SPM,Y,1,1,625,3
+SPM 413,Tổ Chức Y Tế - Chương Trình Y Tế Quốc Gia,SPM,Y,1,1,711,3
+SPM 616,Nha Khoa Công Cộng,SPM,Răng - Hàm - Mặt,1,1,673,3
+STA 151,Lý Thuyết Xác Suất & Thống Kê Toán,STA,MT & KHTN,2,1,660,3
+STA 155,Xác Suất Thống Kê Cho Y - Dược,STA,MT & KHTN,1,1,682,3
+STA 271,Nguyên Lý Thống Kê Kinh Tế (với SPSS),STA,Kinh tế - Tài chính,1,1,392,3
+STA 277,Xác Suất Thống Kê cho Môi Trường,STA,MT & KHTN,1,1,22,3
+STA 285,"Probability Theory, Random Processes and Statistical Inference",STA,KHMT,1,1,114,3
+STA 312,Toán Xác Suất cho Điện – Điện Tử,STA,MT & KHTN,1,1,23,3
+STA 423,Phân Tích Thống Kê Du Lịch,STA,Trường Du Lịch,1,1,366,3
+SUR 251,Ngoại Cơ Sở 1,SUR,Y,1,1,133,3
+SUR 506,Ngọai Bệnh Lý cho Răng - Hàm - Mặt,SUR,Y,1,1,664,3
+SUR 508,Ngoại Bệnh Lý I,SUR,Y,1,1,556,3
+SUR 708,Ngoại Bệnh Lý III,SUR,Y,1,1,607,3
+SUR 709,Ngoại Bệnh Lý IV,SUR,Y,1,1,717,3
+THE 311,Tín Ngưỡng của Các Dân Tộc ở Việt Nam,THE,KHXH & NV,1,1,323,3
+TOU 151,Tổng Quan Du Lịch,TOU,Trường Du Lịch,1,1,67,3
+TOU 362,Nguyên Lý Điều Hành Tour Du Lịch Nước Ngoài,TOU,Trường Du Lịch,1,1,8,3
+TOU 364,Nghiệp Vụ Hướng Dẫn Du Lịch,TOU,Trường Du Lịch,1,1,536,3
+TOU 404,Quản Trị Kinh Doanh Lữ Hành,TOU,Trường Du Lịch,1,1,13,3
+TOU 431,Tuyến Điểm Du Lịch Việt Nam,TOU,Trường Du Lịch,1,1,103,3
+TOU 481,Tuyến Điểm Du Lịch Việt Nam Nâng Cao,TOU,Trường Du Lịch,1,1,12,3

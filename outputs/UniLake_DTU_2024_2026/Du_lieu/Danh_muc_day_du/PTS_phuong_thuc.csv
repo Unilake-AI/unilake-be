@@ -1,0 +1,4 @@
+﻿method_code,method_name,max_score,description,is_active
+QA-THPT,Điểm thi THPT,30,"Tổng điểm tổ hợp mẫu, thang 30",true
+DTU-HOCBA,Điểm học bạ THPT,30,"Tổng điểm học bạ mẫu, thang 30",true
+DTU-SAT,Điểm SAT,1600,"SAT quốc tế, thang 400–1600. Kịch bản dữ liệu UniLake.",true

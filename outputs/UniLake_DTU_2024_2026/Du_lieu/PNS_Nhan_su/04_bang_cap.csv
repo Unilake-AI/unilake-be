@@ -1,0 +1,361 @@
+﻿employee_code,qualification_name,qualification_type,institution,year_obtained
+DTU-NV-0001,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2010
+DTU-NV-0002,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2020
+DTU-NV-0003,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2012
+DTU-NV-0004,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2015
+DTU-NV-0005,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2008
+DTU-NV-0006,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2014
+DTU-NV-0007,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2022
+DTU-NV-0008,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2015
+DTU-NV-0009,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2016
+DTU-NV-0010,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2008
+DTU-NV-0011,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2022
+DTU-NV-0012,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2010
+DTU-NV-0013,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2019
+DTU-NV-0014,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2019
+DTU-NV-0015,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2014
+DTU-NV-0016,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2019
+DTU-NV-0017,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2010
+DTU-NV-0018,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2019
+DTU-NV-0019,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2017
+DTU-NV-0020,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2022
+DTU-NV-0021,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2022
+DTU-NV-0022,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2015
+DTU-NV-0023,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2009
+DTU-NV-0024,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2023
+DTU-NV-0025,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2015
+DTU-NV-0026,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2018
+DTU-NV-0027,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0028,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2020
+DTU-NV-0029,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2017
+DTU-NV-0030,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2014
+DTU-NV-0031,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2011
+DTU-NV-0032,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2011
+DTU-NV-0033,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2022
+DTU-NV-0034,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2011
+DTU-NV-0035,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2008
+DTU-NV-0036,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0037,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2015
+DTU-NV-0038,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2019
+DTU-NV-0039,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2020
+DTU-NV-0040,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2007
+DTU-NV-0041,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2019
+DTU-NV-0042,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2022
+DTU-NV-0043,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2015
+DTU-NV-0044,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0045,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2015
+DTU-NV-0046,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2010
+DTU-NV-0047,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2008
+DTU-NV-0048,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2016
+DTU-NV-0049,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0050,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2020
+DTU-NV-0051,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2020
+DTU-NV-0052,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2023
+DTU-NV-0053,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0054,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0055,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2022
+DTU-NV-0056,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2018
+DTU-NV-0057,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2021
+DTU-NV-0058,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2021
+DTU-NV-0059,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2017
+DTU-NV-0060,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2010
+DTU-NV-0061,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2012
+DTU-NV-0062,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2020
+DTU-NV-0063,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2020
+DTU-NV-0064,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2015
+DTU-NV-0065,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2023
+DTU-NV-0066,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2021
+DTU-NV-0067,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2022
+DTU-NV-0068,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2014
+DTU-NV-0069,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2020
+DTU-NV-0070,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2019
+DTU-NV-0071,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2011
+DTU-NV-0072,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2016
+DTU-NV-0073,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2019
+DTU-NV-0074,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2019
+DTU-NV-0075,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2017
+DTU-NV-0076,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2021
+DTU-NV-0077,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2018
+DTU-NV-0078,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0079,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2021
+DTU-NV-0080,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2015
+DTU-NV-0081,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2020
+DTU-NV-0082,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2012
+DTU-NV-0083,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2017
+DTU-NV-0084,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2016
+DTU-NV-0085,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0086,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0087,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2008
+DTU-NV-0088,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0089,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2017
+DTU-NV-0090,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2018
+DTU-NV-0091,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2013
+DTU-NV-0092,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2011
+DTU-NV-0093,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2022
+DTU-NV-0094,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2009
+DTU-NV-0095,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0096,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2017
+DTU-NV-0097,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2015
+DTU-NV-0098,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2017
+DTU-NV-0099,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2017
+DTU-NV-0100,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2015
+DTU-NV-0101,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2015
+DTU-NV-0102,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2009
+DTU-NV-0103,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2017
+DTU-NV-0104,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2014
+DTU-NV-0105,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2019
+DTU-NV-0106,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2018
+DTU-NV-0107,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2021
+DTU-NV-0108,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2023
+DTU-NV-0109,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2012
+DTU-NV-0110,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2021
+DTU-NV-0111,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2017
+DTU-NV-0112,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2021
+DTU-NV-0113,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2012
+DTU-NV-0114,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2016
+DTU-NV-0115,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2010
+DTU-NV-0116,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0117,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2020
+DTU-NV-0118,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2021
+DTU-NV-0119,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2010
+DTU-NV-0120,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2020
+DTU-NV-0121,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2022
+DTU-NV-0122,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2016
+DTU-NV-0123,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2012
+DTU-NV-0124,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2011
+DTU-NV-0125,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2022
+DTU-NV-0126,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2012
+DTU-NV-0127,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2019
+DTU-NV-0128,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2017
+DTU-NV-0129,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2013
+DTU-NV-0130,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2010
+DTU-NV-0131,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2020
+DTU-NV-0132,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2010
+DTU-NV-0133,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2008
+DTU-NV-0134,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2015
+DTU-NV-0135,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2007
+DTU-NV-0136,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2023
+DTU-NV-0137,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2010
+DTU-NV-0138,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2018
+DTU-NV-0139,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2022
+DTU-NV-0140,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2019
+DTU-NV-0141,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2013
+DTU-NV-0142,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2016
+DTU-NV-0143,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2008
+DTU-NV-0144,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2017
+DTU-NV-0145,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2012
+DTU-NV-0146,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0147,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2014
+DTU-NV-0148,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2011
+DTU-NV-0149,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0150,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2013
+DTU-NV-0151,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2011
+DTU-NV-0152,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2011
+DTU-NV-0153,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2020
+DTU-NV-0154,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2013
+DTU-NV-0155,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2016
+DTU-NV-0156,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2023
+DTU-NV-0157,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2019
+DTU-NV-0158,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2011
+DTU-NV-0159,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0160,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0161,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2016
+DTU-NV-0162,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2017
+DTU-NV-0163,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2015
+DTU-NV-0164,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2018
+DTU-NV-0165,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2018
+DTU-NV-0166,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2007
+DTU-NV-0167,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2018
+DTU-NV-0168,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2013
+DTU-NV-0169,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2009
+DTU-NV-0170,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2016
+DTU-NV-0171,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2019
+DTU-NV-0172,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2022
+DTU-NV-0173,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2019
+DTU-NV-0174,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2014
+DTU-NV-0175,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0176,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2019
+DTU-NV-0177,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2019
+DTU-NV-0178,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2013
+DTU-NV-0179,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2013
+DTU-NV-0180,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2014
+DTU-NV-0181,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2012
+DTU-NV-0182,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2015
+DTU-NV-0183,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2023
+DTU-NV-0184,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2018
+DTU-NV-0185,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2023
+DTU-NV-0186,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2011
+DTU-NV-0187,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2021
+DTU-NV-0188,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2021
+DTU-NV-0189,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0190,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2021
+DTU-NV-0191,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2011
+DTU-NV-0192,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2015
+DTU-NV-0193,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2012
+DTU-NV-0194,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2022
+DTU-NV-0195,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2008
+DTU-NV-0196,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2012
+DTU-NV-0197,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2016
+DTU-NV-0198,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2014
+DTU-NV-0199,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2019
+DTU-NV-0200,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2014
+DTU-NV-0201,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2014
+DTU-NV-0202,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2012
+DTU-NV-0203,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2017
+DTU-NV-0204,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2021
+DTU-NV-0205,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2013
+DTU-NV-0206,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2014
+DTU-NV-0207,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2021
+DTU-NV-0208,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2017
+DTU-NV-0209,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2019
+DTU-NV-0210,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2015
+DTU-NV-0211,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2020
+DTU-NV-0212,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2018
+DTU-NV-0213,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2010
+DTU-NV-0214,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2020
+DTU-NV-0215,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0216,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2017
+DTU-NV-0217,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2020
+DTU-NV-0218,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2021
+DTU-NV-0219,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2016
+DTU-NV-0220,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2021
+DTU-NV-0221,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2007
+DTU-NV-0222,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2015
+DTU-NV-0223,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0224,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu B,2022
+DTU-NV-0225,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0226,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2017
+DTU-NV-0227,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu A,2010
+DTU-NV-0228,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2016
+DTU-NV-0229,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2013
+DTU-NV-0230,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2015
+DTU-NV-0231,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2015
+DTU-NV-0232,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2013
+DTU-NV-0233,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2013
+DTU-NV-0234,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2011
+DTU-NV-0235,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2009
+DTU-NV-0236,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2015
+DTU-NV-0237,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2021
+DTU-NV-0238,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2018
+DTU-NV-0239,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2017
+DTU-NV-0240,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2015
+DTU-NV-0241,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2018
+DTU-NV-0242,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2016
+DTU-NV-0243,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2017
+DTU-NV-0244,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2016
+DTU-NV-0245,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2017
+DTU-NV-0246,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu A,2015
+DTU-NV-0247,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2013
+DTU-NV-0248,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2017
+DTU-NV-0249,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2012
+DTU-NV-0250,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2014
+DTU-NV-0251,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2016
+DTU-NV-0252,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2015
+DTU-NV-0253,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2019
+DTU-NV-0254,DTU Mẫu - Tiến sĩ,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0255,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu B,2009
+DTU-NV-0256,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2020
+DTU-NV-0257,QA-Thạc sĩ,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0258,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2013
+DTU-NV-0259,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2021
+DTU-NV-0260,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2011
+DTU-NV-0261,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2011
+DTU-NV-0262,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0263,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2016
+DTU-NV-0264,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2010
+DTU-NV-0265,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0266,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2007
+DTU-NV-0267,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2008
+DTU-NV-0268,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2025
+DTU-NV-0269,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2020
+DTU-NV-0270,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2009
+DTU-NV-0271,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2021
+DTU-NV-0272,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2024
+DTU-NV-0273,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2014
+DTU-NV-0274,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2017
+DTU-NV-0275,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2019
+DTU-NV-0276,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2023
+DTU-NV-0277,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2022
+DTU-NV-0278,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2025
+DTU-NV-0279,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2025
+DTU-NV-0280,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2011
+DTU-NV-0281,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2011
+DTU-NV-0282,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2025
+DTU-NV-0283,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2026
+DTU-NV-0284,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2011
+DTU-NV-0285,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2016
+DTU-NV-0286,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2025
+DTU-NV-0287,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2020
+DTU-NV-0288,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2026
+DTU-NV-0289,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2021
+DTU-NV-0290,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2016
+DTU-NV-0291,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2021
+DTU-NV-0292,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2015
+DTU-NV-0293,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2023
+DTU-NV-0294,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2024
+DTU-NV-0295,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2024
+DTU-NV-0296,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2023
+DTU-NV-0297,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2014
+DTU-NV-0298,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0299,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2025
+DTU-NV-0300,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2012
+DTU-NV-0301,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2017
+DTU-NV-0302,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2009
+DTU-NV-0303,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0304,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2017
+DTU-NV-0305,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2007
+DTU-NV-0306,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2008
+DTU-NV-0307,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2013
+DTU-NV-0308,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2016
+DTU-NV-0309,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2025
+DTU-NV-0310,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2008
+DTU-NV-0311,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2025
+DTU-NV-0312,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2013
+DTU-NV-0313,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2019
+DTU-NV-0314,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0315,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2015
+DTU-NV-0316,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2009
+DTU-NV-0317,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2014
+DTU-NV-0318,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2008
+DTU-NV-0319,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2017
+DTU-NV-0320,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2007
+DTU-NV-0321,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2021
+DTU-NV-0322,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2011
+DTU-NV-0323,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2011
+DTU-NV-0324,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0325,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2020
+DTU-NV-0326,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2014
+DTU-NV-0327,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2016
+DTU-NV-0328,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2009
+DTU-NV-0329,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2016
+DTU-NV-0330,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2011
+DTU-NV-0331,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0332,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2018
+DTU-NV-0333,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2008
+DTU-NV-0334,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2015
+DTU-NV-0335,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2023
+DTU-NV-0336,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2019
+DTU-NV-0337,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2015
+DTU-NV-0338,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2016
+DTU-NV-0339,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2013
+DTU-NV-0340,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2025
+DTU-NV-0341,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2021
+DTU-NV-0342,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2022
+DTU-NV-0343,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2023
+DTU-NV-0344,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2015
+DTU-NV-0345,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2017
+DTU-NV-0346,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2020
+DTU-NV-0347,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2023
+DTU-NV-0348,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2012
+DTU-NV-0349,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2015
+DTU-NV-0350,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2018
+DTU-NV-0351,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2021
+DTU-NV-0352,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2022
+DTU-NV-0353,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2017
+DTU-NV-0354,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2021
+DTU-NV-0355,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2017
+DTU-NV-0356,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2010
+DTU-NV-0357,QA-Đại học,Degree,Cơ sở đào tạo mẫu B,2010
+DTU-NV-0358,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2014
+DTU-NV-0359,QA-Đại học,Degree,Cơ sở đào tạo mẫu C,2011
+DTU-NV-0360,QA-Đại học,Degree,Cơ sở đào tạo mẫu A,2015

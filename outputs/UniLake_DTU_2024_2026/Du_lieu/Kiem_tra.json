@@ -1,0 +1,35 @@
+{
+  "csv_files": 60,
+  "contract_rows_checked": 266607,
+  "source_xlsx_sha256": "41d60fc7a93e4596c310462c789c9a0f1591b307710092cb953979923131a50a",
+  "source_urls": {
+    "schedule": "https://files01.duytan.edu.vn/svruploads/is-duytan/639306948498365970-lichthikthphki20262027tuan1920dukien.xlsx",
+    "admissions": "https://pdaotao.duytan.edu.vn/uploads/Mark/Thong%20bao%20tuyen%20sinh%20chinh%20quy%202026.pdf",
+    "history": "https://files01.duytan.edu.vn/svruploads/ndcb-duytan/639150552429965286-thong-tin-tuyen-sinh-2026-1.pdf",
+    "units": "https://duytan.edu.vn/tuyen-sinh/Page/EducationView.aspx"
+  },
+  "admissions_transition_counts": {
+    "results": 14178,
+    "CONFIRMED": 6000,
+    "DECLINED": 1140
+  },
+  "grades_by_intake": {
+    "2024": 60000,
+    "2025": 36000,
+    "2026": 12000
+  },
+  "grades": 108000,
+  "students": 6000,
+  "classes": 2932,
+  "employees": 360,
+  "checks": [
+    "backend_contract_headers_all_rows",
+    "backend_admissions_state_transitions",
+    "postgresql_text_lengths",
+    "unique_keys_and_catalog_references",
+    "cohort_and_class_rosters",
+    "grade_formula_and_letter_scale",
+    "confirmed_student_crosswalk",
+    "csv_checksums_and_row_counts"
+  ]
+}

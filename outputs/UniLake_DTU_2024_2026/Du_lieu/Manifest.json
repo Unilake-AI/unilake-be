@@ -1,0 +1,482 @@
+[
+  {
+    "path": "PDT_Dao_tao/00_khoa_bo_sung.csv",
+    "import_type": "academic_faculty",
+    "stage": 1,
+    "rows": 5,
+    "bytes": 269,
+    "sha256": "5ca4772507fae3f9d8791090e4fc9288145508018dc8d678171941b7e9ced39e"
+  },
+  {
+    "path": "PDT_Dao_tao/01_nganh_bo_sung.csv",
+    "import_type": "academic_major",
+    "stage": 2,
+    "rows": 7,
+    "bytes": 414,
+    "sha256": "110971973635a1d6c1bd75e682a164d11c857a361c66501ea52ad19824c517af"
+  },
+  {
+    "path": "PDT_Dao_tao/02_chuong_trinh_bo_sung.csv",
+    "import_type": "academic_program",
+    "stage": 3,
+    "rows": 12,
+    "bytes": 933,
+    "sha256": "f4b5a05aaf77eb4c41554f174b821738be1125fa592d5a8c8bba2dc82d53941f"
+  },
+  {
+    "path": "Danh_muc_day_du/PDT_khoa.csv",
+    "import_type": "academic_faculty",
+    "stage": 1,
+    "rows": 9,
+    "bytes": 444,
+    "sha256": "5f906fc52dfce1bf02a9f115c2a8215e250f2363dec1d5c74a4ff3f7569ad101"
+  },
+  {
+    "path": "Danh_muc_day_du/PDT_nganh.csv",
+    "import_type": "academic_major",
+    "stage": 2,
+    "rows": 35,
+    "bytes": 1745,
+    "sha256": "39149f1468665f99d902f6641a84a44e7b0b1fd05ff7e6834a94b92263898cbb"
+  },
+  {
+    "path": "Danh_muc_day_du/PDT_chuong_trinh.csv",
+    "import_type": "academic_program",
+    "stage": 3,
+    "rows": 40,
+    "bytes": 2740,
+    "sha256": "e4cbb1532cd1c7001b8ec64a470803e3feba80a2c53df67979e092d5e3c79566"
+  },
+  {
+    "path": "Doi_chieu/Danh_muc_nganh_chuong_trinh.csv",
+    "import_type": "",
+    "stage": 0,
+    "rows": 40,
+    "bytes": 6308,
+    "sha256": "365574df19661bb35478cb17575bb186ef36f77230c084957447aca29931c83a"
+  },
+  {
+    "path": "PDT_Dao_tao/03_hoc_phan.csv",
+    "import_type": "academic_course",
+    "stage": 3,
+    "rows": 630,
+    "bytes": 30647,
+    "sha256": "27afbdc84acc0c51d6bef30c06a373b3412c719488cd06f4d05950f8d0a62dc2"
+  },
+  {
+    "path": "Doi_chieu/Hoc_phan_nguon.csv",
+    "import_type": "",
+    "stage": 0,
+    "rows": 630,
+    "bytes": 42692,
+    "sha256": "ba582631c7813d724608e94b6604d00f62ff2f279c40d31a9d9c15dbc5a38fda"
+  },
+  {
+    "path": "Doi_chieu/Lich_thi_DTU_nguon.csv",
+    "import_type": "",
+    "stage": 0,
+    "rows": 722,
+    "bytes": 116447,
+    "sha256": "7b7bcbbcf32fddeafa56a3f15f279c9f874475e29ed78ab5d2d11f77cc8e8927"
+  },
+  {
+    "path": "PTS_Tuyen_sinh/00_nam_tuyen_sinh_bo_sung.csv",
+    "import_type": "admissions_year_catalog",
+    "stage": 1,
+    "rows": 2,
+    "bytes": 122,
+    "sha256": "0ffed3bef08953fa7309267b9d97702bce8c0577c0ada5449327225d236b53b0"
+  },
+  {
+    "path": "PDT_Dao_tao/04_hoc_ky_bo_sung.csv",
+    "import_type": "academic_semester",
+    "stage": 3,
+    "rows": 4,
+    "bytes": 275,
+    "sha256": "9dcd7aa04f481e441ba8872d9b3177ce0b94a1245a4f0c83808ea9cb04d85d0f"
+  },
+  {
+    "path": "Danh_muc_day_du/PTS_nam_tuyen_sinh.csv",
+    "import_type": "admissions_year_catalog",
+    "stage": 1,
+    "rows": 3,
+    "bytes": 162,
+    "sha256": "42b7fc45ca4ffa804da78337b9f7b70a5f7b584955269eeacb6c7c070611d693"
+  },
+  {
+    "path": "Danh_muc_day_du/PDT_hoc_ky.csv",
+    "import_type": "academic_semester",
+    "stage": 3,
+    "rows": 5,
+    "bytes": 329,
+    "sha256": "a7d59841aeed1f91bea73f78b24970066e7560fdbd3b8599bf8b6329b9d347d1"
+  },
+  {
+    "path": "PTS_Tuyen_sinh/01_phuong_thuc_bo_sung.csv",
+    "import_type": "admissions_method_catalog",
+    "stage": 1,
+    "rows": 2,
+    "bytes": 249,
+    "sha256": "2dc7a6ebd1beda5c7b7fb14436e463bed8259841f9ec8682de18beea471b4cbb"
+  },
+  {
+    "path": "Danh_muc_day_du/PTS_phuong_thuc.csv",
+    "import_type": "admissions_method_catalog",
+    "stage": 1,
+    "rows": 3,
+    "bytes": 327,
+    "sha256": "bdc18311eec04dadda5bdbcb114e17fcc4ccc88fd6be3fcbf182a7d8a4c4cdaa"
+  },
+  {
+    "path": "PNS_Nhan_su/00_chuc_vu_bo_sung.csv",
+    "import_type": "hr_position_catalog",
+    "stage": 1,
+    "rows": 1,
+    "bytes": 75,
+    "sha256": "ec1c5d1e3bcd59a8054f18033135db7468b5df65aa422cc37231e85d29214f91"
+  },
+  {
+    "path": "PNS_Nhan_su/01_van_bang_bo_sung.csv",
+    "import_type": "hr_qualification_catalog",
+    "stage": 1,
+    "rows": 1,
+    "bytes": 73,
+    "sha256": "d17c1de4634358ceab9fc2bbbafc6a26d4c39c0850188d382544e8fdaabc7885"
+  },
+  {
+    "path": "Danh_muc_day_du/PNS_chuc_vu.csv",
+    "import_type": "hr_position_catalog",
+    "stage": 1,
+    "rows": 5,
+    "bytes": 181,
+    "sha256": "b95075518bdf853524e2858a1e0d167cc3646a96008bf4a9b3cfb1cf060008e6"
+  },
+  {
+    "path": "Danh_muc_day_du/PNS_van_bang.csv",
+    "import_type": "hr_qualification_catalog",
+    "stage": 1,
+    "rows": 3,
+    "bytes": 119,
+    "sha256": "260bce95af1bb4962d8b58234d76ae4f5273c8f9f7c71622f8d32d6324bbc8a2"
+  },
+  {
+    "path": "PNS_Nhan_su/02_nhan_su.csv",
+    "import_type": "hr_employee",
+    "stage": 4,
+    "rows": 360,
+    "bytes": 45450,
+    "sha256": "17f012260c3d28f39455d3c8a3b2d026441e9c380634ba474ae08c7d1a14585d"
+  },
+  {
+    "path": "PNS_Nhan_su/03_phan_cong.csv",
+    "import_type": "hr_assignment",
+    "stage": 5,
+    "rows": 360,
+    "bytes": 20935,
+    "sha256": "84cdacd80cbbcef404a35f8b41bcc5f44e51f8d9ed7dcd6766f8c73a163836ee"
+  },
+  {
+    "path": "PNS_Nhan_su/04_bang_cap.csv",
+    "import_type": "hr_qualification",
+    "stage": 5,
+    "rows": 360,
+    "bytes": 25497,
+    "sha256": "52e7fb2aa852a97fe0f36b8d487881c5e0cf04d84610a60de406a370ff9b29b8"
+  },
+  {
+    "path": "Doi_chieu/Nhan_su_theo_phong_va_khoa.csv",
+    "import_type": "",
+    "stage": 0,
+    "rows": 360,
+    "bytes": 11787,
+    "sha256": "c3182dabc9fe236bd86e58a62d1dd330fcdfd91a68a6cfe0a3f5034c45c91db2"
+  },
+  {
+    "path": "PTS_Tuyen_sinh/2024/02_dang_ky.csv",
+    "import_type": "admissions_registration",
+    "stage": 6,
+    "rows": 4768,
+    "bytes": 822187,
+    "sha256": "0643887230504227bfb7e3b64103dc34585a54b1b4ce39d9a75e104c765ff0b5"
+  },
+  {
+    "path": "PTS_Tuyen_sinh/2024/03_ket_qua.csv",
+    "import_type": "admissions_results",
+    "stage": 7,
+    "rows": 4768,
+    "bytes": 303020,
+    "sha256": "93cd891f3dc21abbe91489c82a2adc625c39be0fccd8a3d87f9fc240935c1dcf"
+  },
+  {
+    "path": "PTS_Tuyen_sinh/2024/04_xac_nhan_nhap_hoc.csv",
+    "import_type": "admissions_enrollment",
+    "stage": 8,
+    "rows": 2380,
+    "bytes": 160770,
+    "sha256": "5b8339cd6832e41a5167c6209d77e6f35e95a0cbb84bf8b9a077aae491c1b32c"
+  },
+  {
+    "path": "PTS_Tuyen_sinh/2025/02_dang_ky.csv",
+    "import_type": "admissions_registration",
+    "stage": 6,
+    "rows": 4700,
+    "bytes": 809457,
+    "sha256": "6046d040fb99fe1683256ab73609be3bdb9d582d51d97029ee992320f8a04f38"
+  },
+  {
+    "path": "PTS_Tuyen_sinh/2025/03_ket_qua.csv",
+    "import_type": "admissions_results",
+    "stage": 7,
+    "rows": 4700,
+    "bytes": 298760,
+    "sha256": "b254fbe17a8bf95ea51b05f68f15056a9acb1a0a221575d1ec0b30631c5923b0"
+  },
+  {
+    "path": "PTS_Tuyen_sinh/2025/04_xac_nhan_nhap_hoc.csv",
+    "import_type": "admissions_enrollment",
+    "stage": 8,
+    "rows": 2380,
+    "bytes": 160894,
+    "sha256": "dcc91b340f5ab6bb35547f7798ece6f8b9361fad240c13af3f756f592e8bec43"
+  },
+  {
+    "path": "PTS_Tuyen_sinh/2026/02_dang_ky.csv",
+    "import_type": "admissions_registration",
+    "stage": 6,
+    "rows": 4710,
+    "bytes": 811685,
+    "sha256": "c953c7442f4eba73e07ad079a414f22e340cf8aae21d15766e90ed106928f589"
+  },
+  {
+    "path": "PTS_Tuyen_sinh/2026/03_ket_qua.csv",
+    "import_type": "admissions_results",
+    "stage": 7,
+    "rows": 4710,
+    "bytes": 299281,
+    "sha256": "5876115c0b378ed2a813b974fb8455a3cf767c69622fe70531a0689adc9d8f84"
+  },
+  {
+    "path": "PTS_Tuyen_sinh/2026/04_xac_nhan_nhap_hoc.csv",
+    "import_type": "admissions_enrollment",
+    "stage": 8,
+    "rows": 2380,
+    "bytes": 160935,
+    "sha256": "35de4bef5c8b1861414c592080a93d98dcf2c736177b828cddb724e130b7bdb2"
+  },
+  {
+    "path": "Doi_chieu/Thi_sinh_nhap_hoc_va_sinh_vien.csv",
+    "import_type": "",
+    "stage": 0,
+    "rows": 6000,
+    "bytes": 445952,
+    "sha256": "07faa0a728584c965bc944dd4baebe9a9c885d750c368d500c1e22ae587a4f27"
+  },
+  {
+    "path": "PDT_Dao_tao/05_khung_chuong_trinh.csv",
+    "import_type": "academic_curriculum",
+    "stage": 5,
+    "rows": 1200,
+    "bytes": 163506,
+    "sha256": "afac2630c941270eb26efbeae1626e3c35125c0908fcf9264854208be9b60ace"
+  },
+  {
+    "path": "PDT_Dao_tao/06_lop_sinh_hoat.csv",
+    "import_type": "academic_cohort_class",
+    "stage": 6,
+    "rows": 200,
+    "bytes": 19491,
+    "sha256": "44f6a29d32905e3bb996847806d1a0e8a90a7ddfba56d11c14a7a21c7425994c"
+  },
+  {
+    "path": "PDT_Dao_tao/Sinh_vien/07_sinh_vien_2024.csv",
+    "import_type": "academic_student",
+    "stage": 9,
+    "rows": 2000,
+    "bytes": 206634,
+    "sha256": "b99eb7993450d6ad13153292d0f301e27f97d331ead9e2438dc614a5cf659395"
+  },
+  {
+    "path": "PDT_Dao_tao/Sinh_vien/07_sinh_vien_2025.csv",
+    "import_type": "academic_student",
+    "stage": 9,
+    "rows": 2000,
+    "bytes": 206610,
+    "sha256": "4d61166a2d59e6babddc02509a839b70471ae1647c4100a3e91d4016591cfab0"
+  },
+  {
+    "path": "PDT_Dao_tao/Sinh_vien/07_sinh_vien_2026.csv",
+    "import_type": "academic_student",
+    "stage": 9,
+    "rows": 2000,
+    "bytes": 206518,
+    "sha256": "9fd478a065a785bac521b97e6d812213781ef45f9757b6ccc1f629a1e81f4db0"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK1-2024-2025/08_lop_hoc_phan.csv",
+    "import_type": "academic_class",
+    "stage": 9,
+    "rows": 309,
+    "bytes": 18946,
+    "sha256": "461fb38a6ea154b90c852165032103033588bd988095e1eb9ddbac61cc78d013"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK1-2024-2025/09_phan_cong_giang_day.csv",
+    "import_type": "academic_class_lecturer",
+    "stage": 10,
+    "rows": 309,
+    "bytes": 23873,
+    "sha256": "511cfbf27017c6f912af586be4ad90d2f87f2792e80eb36d04003dfe3503c7d3"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK1-2024-2025/10_danh_sach_lop.csv",
+    "import_type": "academic_enrollment",
+    "stage": 10,
+    "rows": 12000,
+    "bytes": 708062,
+    "sha256": "269640521f30f4e4ccb9d6ff98677178804e26600dd20b01ab0be3357845356d"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK1-2024-2025/11_diem_tung_mon.csv",
+    "import_type": "academic_enrollment_grade",
+    "stage": 11,
+    "rows": 12000,
+    "bytes": 808385,
+    "sha256": "0f231f8e709789251486f725e5d0baeda2b8403a3dfe0eeb407145358295f95b"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK2-2024-2025/08_lop_hoc_phan.csv",
+    "import_type": "academic_class",
+    "stage": 9,
+    "rows": 315,
+    "bytes": 19334,
+    "sha256": "18a2355ab0092941a59cc3b92355043e681d68dca1ac64b06a11edf738581ee0"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK2-2024-2025/09_phan_cong_giang_day.csv",
+    "import_type": "academic_class_lecturer",
+    "stage": 10,
+    "rows": 315,
+    "bytes": 24335,
+    "sha256": "50f050985506e57c3ecb7b0e426cb6652f39e202f5f254136f7cec51218fd0f9"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK2-2024-2025/10_danh_sach_lop.csv",
+    "import_type": "academic_enrollment",
+    "stage": 10,
+    "rows": 12000,
+    "bytes": 708062,
+    "sha256": "1fa3054173867c9728d306f8160fe032bbfaf3a2a440beb16bc3bf7d69dd56c5"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK2-2024-2025/11_diem_tung_mon.csv",
+    "import_type": "academic_enrollment_grade",
+    "stage": 11,
+    "rows": 12000,
+    "bytes": 808556,
+    "sha256": "d3369fb50f19033745b66a597221d21c032b70775344a20143dad267912d85cd"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK1-2025-2026/08_lop_hoc_phan.csv",
+    "import_type": "academic_class",
+    "stage": 9,
+    "rows": 648,
+    "bytes": 39703,
+    "sha256": "f2da6b2352d655a1e9b1f06b74fe171000f7952e43eedfcc1d53d2cfd4dcf575"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK1-2025-2026/09_phan_cong_giang_day.csv",
+    "import_type": "academic_class_lecturer",
+    "stage": 10,
+    "rows": 648,
+    "bytes": 49976,
+    "sha256": "7d94080fb24e9a29dc0a712a1e7211df62f89120217bd48279f3a1baffe91973"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK1-2025-2026/10_danh_sach_lop.csv",
+    "import_type": "academic_enrollment",
+    "stage": 10,
+    "rows": 24000,
+    "bytes": 1416062,
+    "sha256": "2fd539abc0601920aaa638cf8c38341b3a1b2265c60e66e445207da4435bb6de"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK1-2025-2026/11_diem_tung_mon.csv",
+    "import_type": "academic_enrollment_grade",
+    "stage": 11,
+    "rows": 24000,
+    "bytes": 1616713,
+    "sha256": "ffa1806cb67be243992f0868b604c1984e78a35bb792eaf0c120296d3cf1c873"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK2-2025-2026/08_lop_hoc_phan.csv",
+    "import_type": "academic_class",
+    "stage": 9,
+    "rows": 657,
+    "bytes": 40233,
+    "sha256": "3f3fc2b8cc6411973753cac18e42a451c004d029fdb2251c253689b6b3854ac1"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK2-2025-2026/09_phan_cong_giang_day.csv",
+    "import_type": "academic_class_lecturer",
+    "stage": 10,
+    "rows": 657,
+    "bytes": 50669,
+    "sha256": "34e964b5f881e44ead454f29ae1b29c37f32bcd87cb950065b90ff0506cc0842"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK2-2025-2026/10_danh_sach_lop.csv",
+    "import_type": "academic_enrollment",
+    "stage": 10,
+    "rows": 24000,
+    "bytes": 1416062,
+    "sha256": "b49166418bc60ff15a8fb53efc38a07a8ae74f23d9b0459904fdc9c036f30de2"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK2-2025-2026/11_diem_tung_mon.csv",
+    "import_type": "academic_enrollment_grade",
+    "stage": 11,
+    "rows": 24000,
+    "bytes": 1616844,
+    "sha256": "5ce2ff1d85695c7d41b8c908e269a1e51a82fcc994c631cfaea2e928339ea247"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK1-2026-2027/08_lop_hoc_phan.csv",
+    "import_type": "academic_class",
+    "stage": 9,
+    "rows": 1003,
+    "bytes": 61464,
+    "sha256": "8608b9c412bc281341d3ff3ac3d489fb035d9c711c11d3669105c48453d138e3"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK1-2026-2027/09_phan_cong_giang_day.csv",
+    "import_type": "academic_class_lecturer",
+    "stage": 10,
+    "rows": 1003,
+    "bytes": 77311,
+    "sha256": "dbf90b01b988fbd8c34af8cd8205166fc7fbaaccd9dc1154cc313b63c1376910"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK1-2026-2027/10_danh_sach_lop.csv",
+    "import_type": "academic_enrollment",
+    "stage": 10,
+    "rows": 36000,
+    "bytes": 2124062,
+    "sha256": "6d5b25b611ca98101d23232ab211a1b786b7952bb34af4fadf03d166bfef5dee"
+  },
+  {
+    "path": "PDT_Dao_tao/Hoc_ky/HK1-2026-2027/11_diem_tung_mon.csv",
+    "import_type": "academic_enrollment_grade",
+    "stage": 11,
+    "rows": 36000,
+    "bytes": 2425078,
+    "sha256": "0f8931255c2417a9e2d1c4c4da0807d60a06e944368c5aca6b8172841f49d5de"
+  },
+  {
+    "path": "Doi_chieu/Bang_diem_theo_danh_sach_lop.csv",
+    "import_type": "",
+    "stage": 0,
+    "rows": 108000,
+    "bytes": 20984520,
+    "sha256": "145c369514540510ca35eb20d97b8a79b73f574eabcd615080c5fbe786ad9bd8"
+  }
+]

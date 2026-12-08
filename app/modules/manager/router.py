@@ -10,12 +10,20 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.responses import COMMON_ERROR_RESPONSES
-from app.modules.manager import dataset_summary, exploration, history, report_center, report_exports
+from app.modules.manager import (
+    ai,
+    business_sql,
+    dataset_summary,
+    exploration,
+    history,
+    report_center,
+    report_exports,
+)
 from app.modules.manager.dependencies import DB as DB  # noqa: TC001
 from app.modules.manager.dependencies import Manager as Manager  # noqa: TC001
+from app.modules.manager.dependencies import QueryReader as QueryReader  # noqa: TC001
 from app.modules.manager.dependencies import current_manager as current_manager
 from app.modules.manager.schemas import (
     AnalyticsFilters,
@@ -198,24 +206,24 @@ async def publication_trend(
 
 @router.get("/query-history", response_model=history.QueryHistoryPage)
 async def query_history(
-    db: DB, manager: Manager, filters: Annotated[ReportFilters, Query()]
+    db: DB, manager: QueryReader, filters: Annotated[ReportFilters, Query()]
 ) -> history.QueryHistoryPage:
     return await history.list_history(db, manager, filters)
 
 
 @router.get("/query-history/{query_id}", response_model=history.QueryHistoryDetail)
 async def query_history_detail(
-    query_id: UUID, db: DB, manager: Manager
+    query_id: UUID, db: DB, manager: QueryReader
 ) -> history.QueryHistoryDetail:
     return await history.detail(db, manager, query_id)
 
 
 @router.get("/ai-capabilities")
-async def ai_capabilities(manager: Manager) -> dict[str, Any]:
+async def ai_capabilities(manager: QueryReader) -> dict[str, Any]:
     return {
-        "configured": settings.llm_provider.lower() == "openai"
-        and bool(settings.llm_api_key and settings.llm_model),
-        "max_rows": 200,
+        "configured": ai.provider_configured(),
+        "max_rows": business_sql.MAX_RESULT_ROWS,
         "data_layer": "GOLD",
-        "note": "Truy vấn thống kê Gold trong phạm vi phòng ban. Chưa hỗ trợ điểm trung bình, tỷ lệ đạt và kết luận nguyên nhân.",
+        "domains": manager.domains,
+        "note": "Truy vấn PostgreSQL trên các bảng nghiệp vụ được cấp quyền.",
     }

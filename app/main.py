@@ -14,7 +14,7 @@ from app.modules.datasources.router import router as datasources_router
 from app.modules.governance.router import router as governance_router
 from app.modules.ingestion.router import router as ingestion_router
 from app.modules.manager.router import router as manager_router
-from app.modules.nlq.dependencies import get_nlq_service
+from app.modules.nlq.dependencies import get_business_executor, get_local_chat, get_nlq_service
 from app.modules.nlq.router import router as nlq_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.pipeline.routers import (
@@ -31,7 +31,7 @@ from app.modules.pipeline.routers.gold import router as gold_router
 from app.modules.staff.router import router as staff_router
 from app.modules.users.router import router as users_router
 from app.modules.viewer.router import router as viewer_router
-from app.providers import provide_nlq_service
+from app.providers import provide_business_executor, provide_local_chat, provide_nlq_service
 
 
 def create_app() -> FastAPI:
@@ -46,6 +46,8 @@ def create_app() -> FastAPI:
     application.middleware("http")(request_id_middleware)
     application.add_exception_handler(AppException, app_exception_handler)
     application.dependency_overrides[get_nlq_service] = provide_nlq_service
+    application.dependency_overrides[get_local_chat] = provide_local_chat
+    application.dependency_overrides[get_business_executor] = provide_business_executor
 
     api_prefix = settings.api_v1_prefix
     application.include_router(auth_router, prefix=api_prefix)

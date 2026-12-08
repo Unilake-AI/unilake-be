@@ -1,0 +1,41 @@
+﻿major_code,major_name,faculty_code,faculty_name,program_code,program_name,dtu_specialization_code,host_units,origin
+7480201,Công nghệ thông tin,CNTT,Khoa Công nghệ thông tin,QA-CT001,Công nghệ thông tin,,CNTT,Danh mục PostgreSQL
+7480103,Kỹ thuật phần mềm,CNTT,Khoa Công nghệ thông tin,QA-CT002,Kỹ thuật phần mềm,102,CNTT,PostgreSQL + DTU 2026
+7480101,Khoa học máy tính,CNTT,Khoa Công nghệ thông tin,QA-CT003,Khoa học máy tính,130,KHMT,PostgreSQL + DTU 2026
+7480202,An toàn thông tin,CNTT,Khoa Công nghệ thông tin,QA-CT004,An toàn thông tin,124,KTMMT & TT,PostgreSQL + DTU 2026
+7480102,Mạng máy tính và truyền thông dữ liệu,CNTT,Khoa Công nghệ thông tin,QA-CT005,Mạng máy tính và truyền thông dữ liệu,101,KTMMT & TT,PostgreSQL + DTU 2026
+7510301,"Công nghệ kỹ thuật điện, điện tử",CNTT,Khoa Công nghệ thông tin,QA-CT006,"Công nghệ kỹ thuật điện, điện tử",109,Điện - Điện Tử,PostgreSQL + DTU 2026
+7520207,Kỹ thuật điện tử - viễn thông,CNTT,Khoa Công nghệ thông tin,QA-CT007,Kỹ thuật điện tử - viễn thông,,Điện - Điện Tử,Danh mục PostgreSQL
+7580201,Kỹ thuật xây dựng,CNTT,Khoa Công nghệ thông tin,QA-CT008,Kỹ thuật xây dựng,105,Xây Dựng,PostgreSQL + DTU 2026
+7340101,Quản trị kinh doanh,KTQT,Khoa Kinh tế và Quản trị,QA-CT009,Quản trị kinh doanh,400,QTKD,PostgreSQL + DTU 2026
+7340115,Marketing,KTQT,Khoa Kinh tế và Quản trị,QA-CT010,Marketing,401,Marketing,PostgreSQL + DTU 2026
+7340120,Kinh doanh quốc tế,KTQT,Khoa Kinh tế và Quản trị,QA-CT011,Kinh doanh quốc tế,411(PSU),Đào Tạo Quốc Tế,PostgreSQL + DTU 2026
+7340201,Tài chính - Ngân hàng,KTQT,Khoa Kinh tế và Quản trị,QA-CT012,Tài chính - Ngân hàng,403,Kinh tế - Tài chính,PostgreSQL + DTU 2026
+7340301,Kế toán,KTQT,Khoa Kinh tế và Quản trị,QA-CT013,Kế toán,406,Kế Toán,PostgreSQL + DTU 2026
+7340302,Kiểm toán,KTQT,Khoa Kinh tế và Quản trị,QA-CT014,Kiểm toán,405,Kế Toán,PostgreSQL + DTU 2026
+7340122,Thương mại điện tử,KTQT,Khoa Kinh tế và Quản trị,QA-CT015,Thương mại điện tử,422,QTKD,PostgreSQL + DTU 2026
+7510605,Logistics và quản lý chuỗi cung ứng,KTQT,Khoa Kinh tế và Quản trị,QA-CT016,Logistics và quản lý chuỗi cung ứng,416,Quản Lý Nam Khuê,PostgreSQL + DTU 2026
+7220201,Ngôn ngữ Anh,NNDL,Khoa Ngoại ngữ và Du lịch,QA-CT017,Ngôn ngữ Anh,701,Tiếng Anh,PostgreSQL + DTU 2026
+7220204,Ngôn ngữ Trung Quốc,NNDL,Khoa Ngoại ngữ và Du lịch,QA-CT018,Ngôn ngữ Trung Quốc,703,Tiếng Trung,PostgreSQL + DTU 2026
+7220209,Ngôn ngữ Nhật,NNDL,Khoa Ngoại ngữ và Du lịch,QA-CT019,Ngôn ngữ Nhật,704,Tiếng Nhật,PostgreSQL + DTU 2026
+7220210,Ngôn ngữ Hàn Quốc,NNDL,Khoa Ngoại ngữ và Du lịch,QA-CT020,Ngôn ngữ Hàn Quốc,705,Tiếng Hàn,PostgreSQL + DTU 2026
+7810103,Quản trị dịch vụ du lịch và lữ hành,NNDL,Khoa Ngoại ngữ và Du lịch,QA-CT021,Quản trị dịch vụ du lịch và lữ hành,408,Trường Du Lịch,PostgreSQL + DTU 2026
+7810201,Quản trị khách sạn,NNDL,Khoa Ngoại ngữ và Du lịch,QA-CT022,Quản trị khách sạn,407,Trường Du Lịch,PostgreSQL + DTU 2026
+7810202,Quản trị nhà hàng và dịch vụ ăn uống,NNDL,Khoa Ngoại ngữ và Du lịch,QA-CT023,Quản trị nhà hàng và dịch vụ ăn uống,425(PSU),Trường Du Lịch,PostgreSQL + DTU 2026
+7720101,Y khoa,KHSK,Khoa Khoa học sức khỏe,QA-CT024,Y khoa,305,Y,PostgreSQL + DTU 2026
+7720201,Dược học,KHSK,Khoa Khoa học sức khỏe,QA-CT025,Dược học,303,Dược,PostgreSQL + DTU 2026
+7720301,Điều dưỡng,KHSK,Khoa Khoa học sức khỏe,QA-CT026,Điều dưỡng,302,Điều Dưỡng|Y|TTTH Mô phỏng Y khoa,PostgreSQL + DTU 2026
+7720501,Răng - Hàm - Mặt,KHSK,Khoa Khoa học sức khỏe,QA-CT027,Răng - Hàm - Mặt,304,Răng - Hàm - Mặt,PostgreSQL + DTU 2026
+7720601,Kỹ thuật xét nghiệm y học,KHSK,Khoa Khoa học sức khỏe,QA-CT028,Kỹ thuật xét nghiệm y học,330,Kỹ Thuật Y Học,PostgreSQL + DTU 2026
+7510205,Công nghệ Kỹ thuật Ô tô,DTU-COKHI,Khoa Cơ khí,DTU-7510205,Công nghệ Kỹ thuật Ô tô,117,Cơ Khí,DTU 2026 / mã UniLake mẫu
+7340404,Quản trị Nhân lực,KTQT,Khoa Kinh tế và Quản trị,DTU-7340404,Quản trị Nhân lực,417,QTKD,DTU 2026 / mã UniLake mẫu
+7340405,Hệ thống Thông tin Quản lý,DTU-DTQT,Khoa Đào tạo Quốc tế,DTU-7340405,Hệ thống Thông tin Quản lý,410(CMU),Đào Tạo Quốc Tế,DTU 2026 / mã UniLake mẫu
+7320104,Truyền thông đa phương tiện,DTU-KHXH,Khoa Khoa học Xã hội và Nhân văn,DTU-7320104,Truyền thông đa phương tiện,607,KHXH & NV|Mỹ thuật Ứng dụng,DTU 2026 / mã UniLake mẫu
+7380107,Luật Kinh tế,DTU-LUAT,Khoa Luật,DTU-7380107,Luật Kinh tế,609,Luật,DTU 2026 / mã UniLake mẫu
+7420201,Công nghệ Sinh học,KHSK,Khoa Khoa học sức khỏe,DTU-7420201,Công nghệ Sinh học,310,Y|MT & KHTN,DTU 2026 / mã UniLake mẫu
+7540101,Công nghệ Thực phẩm,DTU-MT-KHTN,Khoa Môi trường và Khoa học Tự nhiên,DTU-7540101,Công nghệ Thực phẩm,306,MT & KHTN,DTU 2026 / mã UniLake mẫu
+7480103,Kỹ thuật phần mềm,CNTT,Khoa Công nghệ thông tin,DTU-102-CMU,Công nghệ Phần mềm chuẩn CMU,102(CMU),Đào Tạo Quốc Tế,DTU 2026 / mã UniLake mẫu
+7480202,An toàn thông tin,CNTT,Khoa Công nghệ thông tin,DTU-116-CMU,An ninh Mạng chuẩn CMU,116(CMU),Đào Tạo Quốc Tế,DTU 2026 / mã UniLake mẫu
+7340101,Quản trị kinh doanh,KTQT,Khoa Kinh tế và Quản trị,DTU-400-PSU,Quản trị Kinh doanh chuẩn PSU,400(PSU),Đào Tạo Quốc Tế,DTU 2026 / mã UniLake mẫu
+7340201,Tài chính - Ngân hàng,KTQT,Khoa Kinh tế và Quản trị,DTU-404-PSU,Tài chính - Ngân hàng chuẩn PSU,404(PSU),Đào Tạo Quốc Tế,DTU 2026 / mã UniLake mẫu
+7580201,Kỹ thuật xây dựng,CNTT,Khoa Công nghệ thông tin,DTU-105-CSU,Xây dựng Dân dụng & Công nghiệp chuẩn CSU,105(CSU),Đào Tạo Quốc Tế,DTU 2026 / mã UniLake mẫu

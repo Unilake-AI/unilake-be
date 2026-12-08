@@ -1,0 +1,631 @@
+﻿course_code,course_name,credit_hours,status
+ACC 201,Nguyên Lý Kế Toán 1,3,ACTIVE
+ACC 202,Nguyên Lý Kế Toán 2,3,ACTIVE
+ACC 301,Kế Toán Quản Trị 1,3,ACTIVE
+ACC 303,Kế Toán Quản Trị 2,3,ACTIVE
+ACC 304,Kế Toán Tài Chính 2,3,ACTIVE
+ACC 403,Kế Toán Máy,3,ACTIVE
+ACC 411,Phân Tích Hoạt Động Kinh Doanh,3,ACTIVE
+ACC 421,Phân Tích Báo Cáo Tài Chính,3,ACTIVE
+ACC 452,Kế Toán Tài Chính Nâng Cao,3,ACTIVE
+AES 251,Đại Cương Mỹ Học,3,ACTIVE
+AET 301,Lý Thuyết Ô Tô,3,ACTIVE
+AET 302,Nguyên Lý Động Cơ Đốt Trong,3,ACTIVE
+AET 323,Kết Cấu & Tính Toán Động Cơ Đốt Trong,3,ACTIVE
+AET 347,Đồ án CDIO,3,ACTIVE
+AET 383,Ô Tô Điện,3,ACTIVE
+AET 385,Ô Tô Hybrid,3,ACTIVE
+AET 414,Điều Hòa Không Khí trên Ô Tô,3,ACTIVE
+AET 431,Trang Bị Điện Ô Tô,3,ACTIVE
+AET 432,Hệ Thống Điện Động Cơ Ô Tô,3,ACTIVE
+AET 441,Bảo Dưỡng - Sửa Chữa Khung Gầm Ô Tô,3,ACTIVE
+AET 443,Công Nghệ Chế Tạo & Lắp Ráp Ô Tô,3,ACTIVE
+AET 447,Đồ án CDIO,3,ACTIVE
+AET 464,Nhiên Liệu & Năng Lượng Mới Trong Ô Tô,3,ACTIVE
+AHI 101,Lịch Sử Nghệ Thuật Đại Cương,3,ACTIVE
+AHI 392,Lịch Sử Kiến Trúc Phương Tây,3,ACTIVE
+ANA 201,Giải Phẫu Học 1,3,ACTIVE
+ANA 203,Mô Phôi,3,ACTIVE
+ANA 251,Giải Phẫu Y Khoa 1,3,ACTIVE
+ANA 301,Mô Phôi Cho Y Khoa,3,ACTIVE
+ANA 556,Phẫu Thuật Hàm Mặt 1,3,ACTIVE
+ANA 607,Phẫu Thuật Miệng 2,3,ACTIVE
+APY 251,Đại Cương Nhân Chủng Học,3,ACTIVE
+ARC 100,Kiến Trúc Nhập Môn,3,ACTIVE
+ARC 111,Hình Họa 1,3,ACTIVE
+ARC 272,Kiến Trúc Nhà Công Cộng,3,ACTIVE
+ART 161,Định Luật Xa Gần trong Đồ Họa,3,ACTIVE
+ART 205,Design Creativity & Cognition,3,ACTIVE
+ART 224,Giải Phẫu Tạo Hình,3,ACTIVE
+AUD 351,Kiểm Toán Căn Bản,3,ACTIVE
+AUD 403,Tổ Chức Công Tác Kiểm Toán,3,ACTIVE
+AUD 404,Kiểm Toán Tài Chính 2,3,ACTIVE
+AVI 303,Vận Hành và Quản Trị Hàng Không,3,ACTIVE
+BIO 101,Sinh Học Đại Cương,3,ACTIVE
+BIO 205,Nhập Môn Công Nghệ Sinh Học,3,ACTIVE
+BIO 213,Sinh Lý Học,3,ACTIVE
+BIO 220,Cơ Sở Di Truyền Học,3,ACTIVE
+BIO 221,Di Truyền Học,3,ACTIVE
+BIO 252,Sinh Học Phân Tử,3,ACTIVE
+BIO 352,Chẩn Đoán Phân Tử,3,ACTIVE
+BIO 361,Công Nghệ Lên Men,3,ACTIVE
+BIO 457,Công Nghệ Sinh Học cho Dược,3,ACTIVE
+BME 201,Nhập Môn Ngành Kỹ Thuật Y Sinh,3,ACTIVE
+BNK 354,Thanh Toán Quốc Tế,3,ACTIVE
+BNK 404,Nghiệp Vụ Ngân Hàng Thương Mại,3,ACTIVE
+BNK 405,Nghiệp Vụ Bảo Hiểm,3,ACTIVE
+CHE 101,Hóa Học Đại Cương,3,ACTIVE
+CHE 273,Hóa Hữu Cơ cho Dược,3,ACTIVE
+CHE 373,Hóa Dược 2,3,ACTIVE
+CHI 101,Trung Ngữ Sơ Cấp 1,3,ACTIVE
+CHI 105,Ngữ Âm & Chữ Viết Tiếng Trung,3,ACTIVE
+CHI 116,Nói (tiếng Trung) 1,3,ACTIVE
+CHI 118,Nghe (tiếng Trung) 1,3,ACTIVE
+CHI 151,Tiếng Trung Quốc Tổng Hợp 1,3,ACTIVE
+CHI 166,Nói (tiếng Trung) 2,3,ACTIVE
+CHI 167,Viết (tiếng Trung) 2,3,ACTIVE
+CHI 168,Nghe (tiếng Trung) 2,3,ACTIVE
+CHI 169,Đọc (tiếng Trung) 2,3,ACTIVE
+CHI 201,Trung Ngữ Trung Cấp 1,3,ACTIVE
+CHI 202,Trung Ngữ Trung Cấp 2,3,ACTIVE
+CHI 216,Nói (tiếng Trung) 3,3,ACTIVE
+CHI 217,Viết (tiếng Trung) 3,3,ACTIVE
+CHI 219,Đọc (tiếng Trung) 3,3,ACTIVE
+CHI 231,Tiếng Trung Thương Mại,3,ACTIVE
+CHI 251,Tiếng Trung Quốc Tổng Hợp 3,3,ACTIVE
+CHI 252,Tiếng Trung Quốc Tổng Hợp 4,3,ACTIVE
+CHI 263,Ngữ Pháp Hán Ngữ Hiện Đại 2,3,ACTIVE
+CHI 266,Nói (tiếng Trung) 4,3,ACTIVE
+CHI 267,Viết (tiếng Trung) 4,3,ACTIVE
+CHI 268,Nghe (tiếng Trung) 4,3,ACTIVE
+CHI 301,Trung Ngữ Cao Cấp 1,3,ACTIVE
+CHI 355,Ngôn Ngữ Học Đối Chiếu (Tiếng Trung),3,ACTIVE
+CHI 371,Phiên Dịch (Tiếng Trung),3,ACTIVE
+CHI 376,Biên Dịch (Tiếng Trung),3,ACTIVE
+CHI 414,Ngữ Pháp cho Khảo Sát HSK,3,ACTIVE
+CHI 420,Biên - Phiên Dịch (Tiếng Trung) Nâng Cao,3,ACTIVE
+CHI 422,Tiếng Trung trong Nghiệp Vụ Lữ Hành,3,ACTIVE
+CHI 424,Phiên Dịch Tiếng Trung trong Du Lịch,3,ACTIVE
+CHI 438,Dịch Thuật trong Tin Tức – Thời Sự,3,ACTIVE
+CHI 483,Tiếng Trung trong Nghiệp Vụ Xuất Nhập Khẩu,3,ACTIVE
+CIE 111,Vẽ Kỹ Thuật & CAD,3,ACTIVE
+CIE 376,Kết Cấu Bê Tông Cốt Thép,3,ACTIVE
+CIE 378,Kết Cấu Thép,3,ACTIVE
+CIE 383,Nghiệp Vụ Đấu Thầu,3,ACTIVE
+CIE 404,Tổ Chức Thi Công,3,ACTIVE
+CIE 416,Thiết Kế Cầu Bê Tông Cốt Thép,3,ACTIVE
+CIE 433,Tổ Chức Thi Công Công Trình Dân Dụng & Công Nghiệp,3,ACTIVE
+CIE 450,An Toàn Lao Động,3,ACTIVE
+CIE 475,Kết Cấu Nhà Cao Tầng,3,ACTIVE
+CIE 481,Quản Lý Hồ Sơ & Hợp Đồng Xây Dựng,3,ACTIVE
+CMU-CS 252,Introduction to Network & Telecommunications Technology,3,ACTIVE
+CMU-CS 303,Fundamentals of Computing 1,3,ACTIVE
+CMU-CS 316,Fundamentals of Computing 2,3,ACTIVE
+CMU-CS 376,Elements of Network Security,3,ACTIVE
+CMU-CS 429,Incident Response,3,ACTIVE
+CMU-CS 480,Security Architecture,3,ACTIVE
+CMU-IS 100,Introduction to Information Systems,3,ACTIVE
+CMU-IS 401,Information System Applications,3,ACTIVE
+CMU-IS 432,Software Project Management,3,ACTIVE
+CMU-IS 482,Business Value & Relationship Management,3,ACTIVE
+CMU-SE 100,Introduction to Software Engineering,3,ACTIVE
+CMU-SE 214,Requirements Engineering,3,ACTIVE
+CMU-SE 252,Computer Science for Practicing Engineers (Software Construction),3,ACTIVE
+CMU-SE 303,Software Testing (Verification & Validation),3,ACTIVE
+CMU-SE 403,Software Architecture & Design,3,ACTIVE
+CMU-SE 433,Software Process & Quality Management,3,ACTIVE
+COM 201,Nhập Môn Truyền Thông,3,ACTIVE
+COM 332,Biên Tập Nội Dung Truyền Thông,3,ACTIVE
+COM 335,Tổ Chức Sự Kiện,3,ACTIVE
+COM 344,Nghi Lễ & Nghi Thức PR,3,ACTIVE
+COM 413,Kỹ Năng Dẫn Chương Trình,3,ACTIVE
+COM 423,Điều Tra và Phóng Sự,3,ACTIVE
+COM 424,Copywriting,3,ACTIVE
+COM 435,Quan Hệ Công Chúng,3,ACTIVE
+COM 443,Quản Lý Chiến Dịch Truyền Thông,3,ACTIVE
+CR 100,Giới Thiệu về Kỹ Nghệ Máy Tính,3,ACTIVE
+CR 151,Introduction to Electrical and Computer Engineering Technology,3,ACTIVE
+CR 200,Giới Thiệu về Thiết Kế Vi Mạch & Bán Dẫn,3,ACTIVE
+CR 210,Lắp Ráp & Bảo Trì Hệ Thống,3,ACTIVE
+CR 250,Nền Tảng Hệ Thống Máy Tính,3,ACTIVE
+CR 251,Kiến Trúc Máy Tính & Hệ Điều Hành,3,ACTIVE
+CR 332,Nhập Môn Lập Trình Vi Điều Khiển,3,ACTIVE
+CR 347,Đồ án CDIO,3,ACTIVE
+CR 384,Ngôn Ngữ Mô Tả Phần Cứng VHDL,3,ACTIVE
+CR 424,Lập Trình Ứng Dụng cho các Thiết Bị Di Động,3,ACTIVE
+CS 201,Tin Học Ứng Dụng,3,ACTIVE
+CS 211,Lập Trình Cơ Sở,3,ACTIVE
+CS 226,Hệ Điều Hành Unix / Linux,3,ACTIVE
+CS 252,Mạng Máy Tính,3,ACTIVE
+CS 303,Phân Tích & Thiết Kế Hệ Thống,3,ACTIVE
+CS 311,Lập Trình Hướng Đối Tượng,3,ACTIVE
+CS 312,Thiết Kế Web,3,ACTIVE
+CS 314,Lập Trình C trong UNIX/Linux,3,ACTIVE
+CS 316,Giới Thiệu Cấu Trúc Dữ Liệu & Giải Thuật,3,ACTIVE
+CS 341,Tin Học Trong Cơ Khí,3,ACTIVE
+CS 376,Giới Thiệu An Ninh Mạng,3,ACTIVE
+CS 403,Công Nghệ Phần Mềm,3,ACTIVE
+CS 417,Trí Tuệ Nhân Tạo (Biểu Diễn & Giải Thuật),3,ACTIVE
+CS 420,"Hệ Phân Tán (J2EE, .NET)",3,ACTIVE
+CS 421,Thiết Kế Mạng,3,ACTIVE
+CS 429,Phản Ứng Tình Huống Tấn Công Mạng,3,ACTIVE
+CS 430,Kỹ Nghệ Bảo Mật,3,ACTIVE
+CS 434,Công Cụ & Phương Pháp Thiết Kế - Quản Lý (Phần Mềm),3,ACTIVE
+CS 445,Đồ Án Chuyên Ngành: Tích Hợp Hệ Thống (COTS),3,ACTIVE
+CS 446,Đồ Án Chuyên Ngành: Kỹ Thuật Mạng,3,ACTIVE
+CS 462,Kiểm Thử & Đảm Bảo Chất Lượng Phần Mềm,3,ACTIVE
+CS 466,Perl & Python,3,ACTIVE
+CS 467,Trí Tuệ Nhân Tạo Nâng Cao,3,ACTIVE
+CS 475,Trí Tuệ Nhân Tạo trong An Toàn Thông Tin,3,ACTIVE
+CS 479,Điều Tra & Pháp Chứng Kỹ Thuật Số,3,ACTIVE
+CSN 161,Ẩm Thực Việt Nam - Lý Thuyết & Thực Hành,2,ACTIVE
+CSU-ARC 200,Lý Thuyết Kiến Trúc,3,ACTIVE
+CSU-CHE 101,Hoá Học Đại Cương,3,ACTIVE
+CSU-CIE 111,Vẽ Kỹ Thuật & CAD,3,ACTIVE
+CSU-MEC 201,Cơ Lý Thuyết 1,3,ACTIVE
+CSU-MEC 306,Cơ Học Kết Cấu 1 (gồm SAP),3,ACTIVE
+CSU-MEC 316,Cơ Học Đất,3,ACTIVE
+CUL 213,Phân Vùng Văn Hóa Việt Nam,3,ACTIVE
+CUL 251,Cơ Sở Văn Hóa Việt Nam,3,ACTIVE
+CUL 325,Văn Hóa Doanh Nghiệp Hàn Quốc,3,ACTIVE
+CUL 378,Văn Hóa Mỹ,3,ACTIVE
+CUL 420,Văn Hóa Champa,3,ACTIVE
+DEN 471,Nội Nha & Chữa Răng 1,3,ACTIVE
+DEN 481,Nha Chu 1,3,ACTIVE
+DEN 591,Chỉnh Hình Răng - Mặt 1,3,ACTIVE
+DEN 593,Phục Hình 2,3,ACTIVE
+DEN 614,Răng Trẻ Em 2,3,ACTIVE
+DEN 634,Nha Khoa Cấy Ghép,3,ACTIVE
+DEN 663,Nhân Học Răng & Pháp Nha,3,ACTIVE
+DEN 664,Điều Trị Loạn Năng Hệ Thống Nhai,3,ACTIVE
+DEN 685,Nha Khoa Phục Hồi Tổng Quát 2,3,ACTIVE
+DEN 713,Tổ Chức Hành Nghề Bác Sĩ Răng Hàm Mặt,3,ACTIVE
+DEN 736,Nha Khoa Dự Phòng và Phát Triển,3,ACTIVE
+DS 103,Các Ứng Dụng AI (Artificial Intelligence) Cơ Bản,3,ACTIVE
+DS 321,Machine Learning 1,3,ACTIVE
+DS 347,Đồ Án CDIO,3,ACTIVE
+DS 441,Blockchain: Theory & Practices,3,ACTIVE
+DS 445,Đồ Án Chuyên Ngành: Khoa Học Dữ Liệu,3,ACTIVE
+DS 447,Đồ Án CDIO,3,ACTIVE
+DTE-CS 231,Asia Community with IT,3,ACTIVE
+ECO 151,Căn Bản Kinh Tế Vi Mô,3,ACTIVE
+ECO 152,Căn Bản Kinh Tế Vĩ Mô,3,ACTIVE
+ECO 302,Kinh Tế Trong Quản Trị,3,ACTIVE
+EE 200,Mạch và Linh Kiện Điện Tử,3,ACTIVE
+EE 201,Điện Tử Tương Tự,3,ACTIVE
+EE 219,Các Nguồn Năng Lượng Tái Tạo,3,ACTIVE
+EE 222,PCB Layout Design,3,ACTIVE
+EE 242,Ngôn Ngữ Lập Trình cho Tự Động Hóa,3,ACTIVE
+EE 251,Kỹ Thuật Điện,3,ACTIVE
+EE 252,Kỹ Thuật Số,3,ACTIVE
+EE 271,Thiết Kế & Mô Phỏng Mạch Điện Tử bằng Máy Tính,3,ACTIVE
+EE 302,Lý Thuyết Mạch,3,ACTIVE
+EE 314,Kỹ Thuật Điện Cao Áp,3,ACTIVE
+EE 320,Điện Tử Công Suất,3,ACTIVE
+EE 347,Đồ án CDIO,3,ACTIVE
+EE 364,Nhà Máy Điện & Trạm Biến Áp,3,ACTIVE
+EE 365,Máy Điện,3,ACTIVE
+EE 384,Kỹ Thuật Truyền Số Liệu,3,ACTIVE
+EE 391,Lý Thuyết Điều Khiển Tự Động,3,ACTIVE
+EE 401,Truyền Động Điện,3,ACTIVE
+EE 413,Mạng Điện,3,ACTIVE
+EE 414,Thiết Bị Điện,3,ACTIVE
+EE 442,Điều Khiển Logic & PLC (Programmable Logic Control),3,ACTIVE
+EE 447,Đồ án CDIO,3,ACTIVE
+ENG 104,Ngữ Pháp Anh Văn Căn Bản,3,ACTIVE
+ENG 105,Luyện Âm (tiếng Anh),3,ACTIVE
+ENG 106,Đọc 1,3,ACTIVE
+ENG 107,Viết 1,3,ACTIVE
+ENG 116,Reading - Level 1,3,ACTIVE
+ENG 117,Writing - Level 1,3,ACTIVE
+ENG 118,Listening - Level 1,3,ACTIVE
+ENG 119,Speaking - Level 1,3,ACTIVE
+ENG 126,Reading - Level 1 (International School),3,ACTIVE
+ENG 127,Writing - Level 1 (International School),3,ACTIVE
+ENG 128,Listening - Level 1 (International School),3,ACTIVE
+ENG 129,Speaking - Level 1 (International School),3,ACTIVE
+ENG 135,Anh Văn Cho Y và Sinh,3,ACTIVE
+ENG 166,Reading - Level 2,3,ACTIVE
+ENG 167,Writing - Level 2,3,ACTIVE
+ENG 168,Listening - Level 2,3,ACTIVE
+ENG 169,Speaking - Level 2,3,ACTIVE
+ENG 204,Ngữ Pháp Anh Văn Nâng Cao,3,ACTIVE
+ENG 206,Đọc 2,3,ACTIVE
+ENG 207,Viết 2,3,ACTIVE
+ENG 208,Nghe 2,3,ACTIVE
+ENG 209,Nói 2,3,ACTIVE
+ENG 216,Reading - Level 3,3,ACTIVE
+ENG 217,Writing - Level 3,3,ACTIVE
+ENG 218,Listening - Level 3,3,ACTIVE
+ENG 219,Speaking - Level 3,3,ACTIVE
+ENG 220,Lý Thuyết Dịch Anh Văn,3,ACTIVE
+ENG 226,Reading - Level 2 (International School),3,ACTIVE
+ENG 227,Writing - Level 2 (International School),3,ACTIVE
+ENG 228,Listening - Level 2 (International School),3,ACTIVE
+ENG 229,Speaking - Level 2 (International School),3,ACTIVE
+ENG 235,Anh Văn Y Khoa 1,3,ACTIVE
+ENG 236,Anh Văn Y Khoa 2,3,ACTIVE
+ENG 266,Reading - Level 4,3,ACTIVE
+ENG 269,Speaking - Level 4,3,ACTIVE
+ENG 271,Biên Dịch 1,3,ACTIVE
+ENG 276,Phiên Dịch 1,3,ACTIVE
+ENG 301,Anh Ngữ Cao Cấp 1,3,ACTIVE
+ENG 330,Anh Văn Chuyên Ngành Xây Dựng,3,ACTIVE
+ENG 331,Anh Văn Chuyên Ngành Môi Trường,3,ACTIVE
+ENG 332,Anh Văn Chuyên Ngành Điện-Điện Tử,3,ACTIVE
+ENG 333,Anh Văn Chuyên Ngành cho Công Nghệ Sinh Học 1,3,ACTIVE
+ENG 356,Đọc 4,3,ACTIVE
+ENG 357,Viết 4,3,ACTIVE
+ENG 358,Nghe 4,3,ACTIVE
+ENG 359,Nói 4,3,ACTIVE
+ENG 372,Dịch Báo Cáo Văn Hóa - Xã Hội,3,ACTIVE
+ENG 382,Anh Văn Chuyên Ngành Điện-Điện Tử Nâng Cao,3,ACTIVE
+ENG 428,Thời Sự Quốc Tế - Anh-Việt,3,ACTIVE
+ENG 430,Dịch Hội Nghị,3,ACTIVE
+ENG 431,Anh Văn Thương Mại,3,ACTIVE
+ENG 432,Anh Văn Thư Tín Thương Mại,3,ACTIVE
+ENG 434,Anh Văn Đàm Phán,3,ACTIVE
+ENG 471,Biên Dịch Nâng Cao,3,ACTIVE
+ENG 476,Phiên Dịch Nâng Cao,3,ACTIVE
+ESL 101,ESL Level 1,3,ACTIVE
+ESL 102,ESL Level 2,3,ACTIVE
+ESL 201,ESL Level 3,3,ACTIVE
+EVR 205,Sức Khỏe Môi Trường,3,ACTIVE
+EVR 350,ISO 14000 & Kiểm Toán Môi Trường,3,ACTIVE
+EVR 405,Quản Lý Môi Trường Đô Thị & Công Nghiệp,3,ACTIVE
+EVR 413,Quản Lý Tài Nguyên Khoáng Sản,3,ACTIVE
+EVR 415,Quản Lý Tài Nguyên Rừng,3,ACTIVE
+EVR 434,"Kỹ Thuật Kiểm Soát Ô Nhiễm Không Khí, Tiếng Ồn & Phóng Xạ",3,ACTIVE
+EVR 450,Đánh Giá Tác Động Môi Trường & Rủi Ro,3,ACTIVE
+EVR 455,Mô Hình Hóa Môi Trường,3,ACTIVE
+EVR 457,Quản Lý Môi Trường Biển,3,ACTIVE
+EVT 201,Giới Thiệu về Quản Trị Sự Kiện,3,ACTIVE
+EVT 305,Quản Trị Dự Án Sự Kiện & Giải Trí,3,ACTIVE
+EVT 362,Quản Trị Sự Kiện Thể Thao,3,ACTIVE
+FIN 271,Nhập Môn Tài Chính Tiền Tệ 1,3,ACTIVE
+FIN 301,Quản Trị Tài Chính 1,3,ACTIVE
+FIN 302,Quản Trị Tài Chính 2,3,ACTIVE
+FIN 373,Mô Hình Hóa Tài Chính,3,ACTIVE
+FIN 380,Tài Chính Công,3,ACTIVE
+FIN 402,Tài Chính Đầu Tư,3,ACTIVE
+FIN 406,Thẩm Định Dự Án Đầu Tư,3,ACTIVE
+FIN 425,Công Nghệ Tài Chính (FinTech),3,ACTIVE
+FIN 444,Định Giá Đầu Tư Bất Động Sản,3,ACTIVE
+FIN 473,Quản Trị Rủi Ro,3,ACTIVE
+FSE 101,Đại Cương Khoa Học và Công Nghệ Thực Phẩm,3,ACTIVE
+FSE 302,Quy Trình & Thiết Bị trong Công Nghệ Thực Phẩm 1,3,ACTIVE
+FSE 406,Công Nghệ Chế Biến Thủy Hải Sản,3,ACTIVE
+FSE 408,Công Nghệ Chế Biến Rau Củ Quả,3,ACTIVE
+FSE 452,Công Nghệ Sản Phẩm Lên Men và Đồ Uống,3,ACTIVE
+FSH 110,Nhân Trắc Học May Mặc,3,ACTIVE
+FSH 123,Vật Liệu May & Xử Lý Bề Mặt Vải,3,ACTIVE
+FSH 443,Quản Lý Chất Lượng Sản Phẩm May,3,ACTIVE
+FST 414,Tổ Chức Công Tác Kế Toán,3,ACTIVE
+GEO 372,Địa Lý Kinh Tế Xã Hội Thế Giới,3,ACTIVE
+HIS 161,Tổng Quan Lịch Sử Việt Nam,3,ACTIVE
+HIS 213,Lịch Sử Nhà Nước và Pháp Luật Việt Nam,3,ACTIVE
+HIS 218,Lịch Sử Trang Phục,3,ACTIVE
+HIS 221,Lịch Sử Văn Minh Thế Giới 1,3,ACTIVE
+HIS 222,Lịch Sử Văn Minh Thế Giới 2,3,ACTIVE
+HIS 314,Lịch Sử Quan Hệ Đối Ngoại của Việt Nam,3,ACTIVE
+HIS 362,Lịch Sử Đảng Cộng Sản Việt Nam,3,ACTIVE
+HIS 374,Lịch Sử Quan Hệ Quốc Tế,3,ACTIVE
+HOS 151,Tổng Quan Ngành Lưu Trú,3,ACTIVE
+HOS 200,Xây Dựng Hình Ảnh Bản Thân,3,ACTIVE
+HOS 250,Tài Nguyên Du Lịch,3,ACTIVE
+HRM 301,Quản Trị Nhân Lực,3,ACTIVE
+HRM 303,Quản Trị Nhân Lực Trong Du Lịch,3,ACTIVE
+IB 351,Thương Mại Quốc Tế,3,ACTIVE
+IB 404,Nghiệp Vụ Xuất Nhập Khẩu,3,ACTIVE
+ID 431,Thiết Kế Mỹ Thuật Công Nghiệp trong Cơ Khí,3,ACTIVE
+IE 151,Introduction to Engineering Technology,3,ACTIVE
+IMD 251,Nội Cơ Sở 1,3,ACTIVE
+IMD 413,Huyết Học,3,ACTIVE
+IMD 506,Nội Bệnh Lý cho Răng - Hàm - Mặt,3,ACTIVE
+IMD 508,Nội Bệnh Lý I,3,ACTIVE
+IMD 708,Nội Bệnh Lý III,3,ACTIVE
+IMD 709,Nội Bệnh Lý IV,3,ACTIVE
+INR 301,Nhập Môn Quan Hệ Quốc Tế,3,ACTIVE
+INR 450,Các Vấn Đề Toàn Cầu,3,ACTIVE
+IS 251,Hệ Thống Thông Tin Quản Lý,3,ACTIVE
+IS 252,Hệ Thống Thông Tin Kế Toán,3,ACTIVE
+IS 253,Hệ Thống Thông Tin Du Lịch,3,ACTIVE
+IS 301,Cơ Sở Dữ Liệu,3,ACTIVE
+IS 356,Hệ Thống Thông Tin Bệnh Viện,3,ACTIVE
+IS 381,Thương Mại Điện Tử,3,ACTIVE
+IS 385,Kỹ Thuật Thương Mại Điện Tử,3,ACTIVE
+IS 401,Hệ Quản Trị Cơ Sở Dữ Liệu,3,ACTIVE
+IS 402,Hệ Hỗ Trợ Ra Quyết Định,3,ACTIVE
+IS 425,Search Engine Optimization (SEO),3,ACTIVE
+IS 434,Hệ Thống Hoạch Định Nguồn Lực Doanh Nghiệp (ERP),3,ACTIVE
+IS 437,Hệ Thống Thông Tin Quản Lý Dược Khoa,3,ACTIVE
+IS 484,Hệ Thống Thông Tin Quản Lý Khách Sạn,3,ACTIVE
+IS-ACC 301,Managerial Accounting,3,ACTIVE
+IS-CS 101,Basic Computer Skills,3,ACTIVE
+IS-CS 211,Basics of Programming (Java),3,ACTIVE
+IS-CS 466,Introduction to Data Science in Python,3,ACTIVE
+IS-CS 468,Artificial Intelligence (for Business),3,ACTIVE
+IS-ECO 152,Introduction to Macroeconomics,3,ACTIVE
+IS-ENG 136,English for International School - Level 1,3,ACTIVE
+IS-ENG 181,IELTS - Level 2,3,ACTIVE
+IS-ENG 236,English for International School - Level 5,3,ACTIVE
+IS-HIS 221,Lịch Sử Văn Minh Thế Giới 1,3,ACTIVE
+IS-IS 301,Database,3,ACTIVE
+IS-LIT 121,World Literature Before 1660,3,ACTIVE
+IS-LIT 378,American Literature,3,ACTIVE
+IS-MGT 200,Principles of Management,3,ACTIVE
+IS-MKT 251,Principles of Marketing,3,ACTIVE
+IS-MTH 101,Advanced Mathematics C1,3,ACTIVE
+IS-MTH 103,Advanced Mathematics A1,3,ACTIVE
+IS-MTH 254,Discrete Math & Statistical Applications,3,ACTIVE
+IS-PHY 101,Introduction to Physics,3,ACTIVE
+IS-STA 151,Principles of Statistics & Probabilities,3,ACTIVE
+IS-STA 271,Thống Kê Kinh Tế,3,ACTIVE
+ITD 201,Cơ Sở Thiết Kế Nội Thất,3,ACTIVE
+ITD 403,Vật Liệu Thiết Kế Nội Thất,3,ACTIVE
+ITD 405,Lịch Sử Thiết Kế Nội Thất,3,ACTIVE
+JAP 101,Nhật Ngữ Sơ Cấp 1,3,ACTIVE
+JAP 102,Nhật Ngữ Sơ Cấp 2,3,ACTIVE
+JAP 151,Tiếng Nhật Tổng Hợp 1,3,ACTIVE
+JAP 152,Tiếng Nhật Tổng Hợp 2,3,ACTIVE
+JAP 181,Tiếng Nhật Cơ Bản 1,3,ACTIVE
+JAP 183,Tiếng Nhật Cơ Bản 3,3,ACTIVE
+JAP 201,Nhật Ngữ Trung Cấp 1,3,ACTIVE
+JAP 206,Đọc 1,3,ACTIVE
+JAP 207,Viết 1,3,ACTIVE
+JAP 251,Tiếng Nhật Tổng Hợp 5,3,ACTIVE
+JAP 252,Tiếng Nhật Tổng Hợp 6,3,ACTIVE
+JAP 282,Tiếng Nhật Nâng Cao 2,3,ACTIVE
+JAP 296,Tranh tài giải pháp PBL,3,ACTIVE
+JAP 302,Nhật Ngữ Cao Cấp 2,3,ACTIVE
+JAP 351,Tiếng Nhật Tổng Hợp 9,3,ACTIVE
+JAP 354,Đối Chiếu Ngôn Ngữ Nhật – Việt,3,ACTIVE
+JAP 400,Đất Nước Học Nhật Bản,3,ACTIVE
+JAP 431,Giao Dịch Thương Mại Tiếng Nhật,3,ACTIVE
+JAP 435,Tiếng Nhật Văn Phòng,3,ACTIVE
+JAP 472,Phiên Dịch Nâng Cao (Tiếng Nhật),3,ACTIVE
+JOU 251,Cơ Sở Lý Luận Báo Chí,3,ACTIVE
+JOU 335,Báo In,3,ACTIVE
+JOU 412,Quan Hệ Báo Giới,3,ACTIVE
+JOU 435,Báo Điện Tử,3,ACTIVE
+JOU 439,Truyền Hình,3,ACTIVE
+KC-LA 101,Music Appreciation,3,ACTIVE
+KOR 101,Hàn Ngữ Sơ Cấp 1,3,ACTIVE
+KOR 102,Hàn Ngữ Sơ Cấp 2,3,ACTIVE
+KOR 106,Đọc 1,3,ACTIVE
+KOR 107,Viết 1,3,ACTIVE
+KOR 108,Nghe 1,3,ACTIVE
+KOR 109,Nói 1,3,ACTIVE
+KOR 162,Từ Vựng Tiếng Hàn,3,ACTIVE
+KOR 301,Hàn Ngữ Cao Cấp 1,3,ACTIVE
+KOR 306,Đọc 3,3,ACTIVE
+KOR 307,Viết 3,3,ACTIVE
+KOR 308,Nghe 3,3,ACTIVE
+KOR 309,Nói 3,3,ACTIVE
+KOR 371,Biên Dịch 1 (Tiếng Hàn),3,ACTIVE
+KOR 372,Phiên Dịch 1 (Tiếng Hàn),3,ACTIVE
+KOR 408,Nghe 5,3,ACTIVE
+KOR 409,Nói 5,3,ACTIVE
+KOR 421,Biên Dịch 2 (Tiếng Hàn),3,ACTIVE
+KOR 422,Phiên Dịch 2 (Tiếng Hàn),3,ACTIVE
+KOR 434,Tiếng Hàn trong Hướng Dẫn Du Lịch,3,ACTIVE
+KOR 436,Hội Thoại Thương Mại Tiếng Hàn Nâng Cao,3,ACTIVE
+KOR 472,Phiên Dịch Nâng Cao,3,ACTIVE
+KOR 476,Biên Dịch Nâng Cao,3,ACTIVE
+LAW 105,Lý Luận Chung về Nhà Nước và Pháp Luật,3,ACTIVE
+LAW 201,Pháp Luật Đại Cương,3,ACTIVE
+LAW 203,Luật Hiến Pháp,3,ACTIVE
+LAW 207,Luật Thương Mại 1,3,ACTIVE
+LAW 230,Luật Hành Chính,3,ACTIVE
+LAW 241,Luật Hình Sự I,3,ACTIVE
+LAW 261,Xây Dựng Văn Bản Pháp Luật,3,ACTIVE
+LAW 283,Luật Lao Động,3,ACTIVE
+LAW 308,Luật Dân Sự 2,3,ACTIVE
+LAW 327,Luật Biển,3,ACTIVE
+LAW 336,Luật Tố Tụng Dân Sự,3,ACTIVE
+LAW 341,Luật Xây Dựng,3,ACTIVE
+LAW 352,Luật Pháp Quốc Tế,3,ACTIVE
+LAW 358,Luật Dân Sự 3,3,ACTIVE
+LAW 389,Kỹ Năng Tham Gia Giải Quyết Các Vụ Án Hình Sự,3,ACTIVE
+LAW 392,Pháp Chế Dược,3,ACTIVE
+LAW 403,Cơ Sở Luật Kinh Tế,3,ACTIVE
+LAW 413,Pháp Luật Du Lịch (Việt Nam),3,ACTIVE
+LAW 425,Luật Chứng Khoán,3,ACTIVE
+LAW 458,Áp Dụng Pháp Luật Thi Hành Án Dân Sự,3,ACTIVE
+LAW 476,Luật Thương Mại Quốc tế,3,ACTIVE
+LIN 150,Dẫn Luận Ngôn Ngữ Học,3,ACTIVE
+LIT 301,Lý Luận Văn Học 1,3,ACTIVE
+LIT 372,Văn Học Phương Tây,3,ACTIVE
+LIT 376,Văn Học Anh,3,ACTIVE
+LIT 378,Văn Học Mỹ,3,ACTIVE
+LIT 412,Văn Học Việt Nam từ 1945 đến nay,3,ACTIVE
+MCC 201,Thực Vật Dược,3,ACTIVE
+MCH 507,Phụ Sản II,3,ACTIVE
+MCH 509,Nhi Khoa II,3,ACTIVE
+MCH 706,Phụ Sản III,3,ACTIVE
+MCH 708,Nhi Khoa III,3,ACTIVE
+MEC 111,Vẽ Kỹ Thuật Cơ Khí,3,ACTIVE
+MEC 201,Cơ Lý Thuyết 1,3,ACTIVE
+MEC 202,Cơ Lý Thuyết 2,3,ACTIVE
+MEC 205,Nguyên Lý Máy,3,ACTIVE
+MEC 210,Sức Bền Vật Liệu,3,ACTIVE
+MEC 211,Sức Bền Vật Liệu 1,3,ACTIVE
+MEC 305,Cơ Học Kết Cấu,3,ACTIVE
+MED 362,Y Học Cổ Truyền,3,ACTIVE
+MED 410,Tiền Lâm Sàng 2,3,ACTIVE
+MED 415,Quản Lý Thiết Bị Y Tế,3,ACTIVE
+MED 709,Y Học Thảm Họa,3,ACTIVE
+MET 447,Đồ án CDIO,3,ACTIVE
+MGO 301,Quản Trị Hoạt Động & Sản Xuất,3,ACTIVE
+MGO 403,Các Mô Hình Ra Quyết Định,3,ACTIVE
+MGT 201,Quản Trị Học,3,ACTIVE
+MGT 392,Quản Trị Kinh Doanh Dược Phẩm,3,ACTIVE
+MGT 402,Quản Trị Dự Án Đầu Tư,3,ACTIVE
+MGT 403,Quản Trị Chiến Lược,3,ACTIVE
+MGT 406,Khởi Sự Doanh Nghiệp,3,ACTIVE
+MGT 433,Quản Lý Điều Dưỡng,3,ACTIVE
+MIB 251,Căn Bản Vi Sinh Học,3,ACTIVE
+MIB 253,Ký Sinh Trùng,3,ACTIVE
+MKT 251,Tiếp Thị Căn Bản,3,ACTIVE
+MKT 253,Tiếp Thị Du Lịch,3,ACTIVE
+MKT 364,Quảng Cáo & Chiêu Thị,3,ACTIVE
+MKT 379,Truyền Thông Xã Hội và Tiếp Thị Di Động,3,ACTIVE
+MKT 401,Quản Trị Thu Mua,3,ACTIVE
+MKT 402,Quản Trị Bán Hàng,3,ACTIVE
+MKT 404,Hành Vi Tiêu Dùng,3,ACTIVE
+MKT 406,Quản Trị Phát Triển Sản Phẩm,3,ACTIVE
+MKT 423,Tiếp Thị & Truyền Thông trong Sự Kiện & Giải Trí,3,ACTIVE
+MKT 424,Hành Vi Tiêu Dùng Trong Du Lịch,3,ACTIVE
+MKT 425,Digital Marketing,3,ACTIVE
+MKT 474,Hành Vi Giải Trí & Du Lịch,3,ACTIVE
+MMT 223,Dung Sai & Kỹ Thuật Đo,3,ACTIVE
+MMT 301,Thiết Kế Máy,3,ACTIVE
+MMT 347,Đồ Án CDIO,3,ACTIVE
+MMT 364,Nguyên Lý & Dụng Cụ Cắt,3,ACTIVE
+MMT 421,Công Nghệ CAE,3,ACTIVE
+MMT 447,Đồ Án CDIO,3,ACTIVE
+MTH 100,Toán Cao Cấp C,3,ACTIVE
+MTH 101,Toán Cao Cấp C1,3,ACTIVE
+MTH 103,Toán Cao Cấp A1,3,ACTIVE
+MTH 104,Toán Cao Cấp A2,3,ACTIVE
+MTH 135,Toán Giải Tích cho Y-Dược,3,ACTIVE
+MTH 254,Toán Rời Rạc & Ứng Dụng,3,ACTIVE
+MTH 292,Toán Ứng Dụng cho Điện – Điện Tử,3,ACTIVE
+MTH 296,Toán Ứng Dụng Cho Cơ Khí,3,ACTIVE
+MUS 101,Lý Thuyết Âm Nhạc 1,3,ACTIVE
+MUS 242,Hòa Thanh 1,3,ACTIVE
+MUS 243,Dân Ca Việt Nam,3,ACTIVE
+NTR 413,Tiết chế,3,ACTIVE
+NTR 431,Thực Phẩm Chức Năng,3,ACTIVE
+OB 251,Tổng Quan Hành Vi Tổ Chức,3,ACTIVE
+OB 253,Tổng Quan Hành Vi Tổ Chức trong Du Lịch,3,ACTIVE
+OB 408,Nghệ Thuật Lãnh Đạo trong Du Lịch - Dịch Vụ,3,ACTIVE
+PHC 351,Bào Chế & Sinh Dược Học 1,3,ACTIVE
+PHC 401,Công Nghệ Sản Xuất Dược Phẩm 1,3,ACTIVE
+PHI 150,Triết Học Marx - Lenin,3,ACTIVE
+PHI 306,Logic Học,3,ACTIVE
+PHI 321,Tư Tưởng Phương Đông,3,ACTIVE
+PHI 461,Phương Pháp Nghiên Cứu Khoa Hoc Trong Y Học,3,ACTIVE
+PHM 447,Thực Hành Dược Khoa I,2,ACTIVE
+PHY 101,Vật Lý Đại Cương 1,3,ACTIVE
+PHY 102,Vật Lý Đại Cương 2,3,ACTIVE
+PMY 302,Dược Lý Căn Bản 1,3,ACTIVE
+PMY 400,Dược Lý Học Nâng Cao cho Y,3,ACTIVE
+PMY 443,Mỹ Phẩm,3,ACTIVE
+PNU-CR 363,Operating System with Embedded System Design,3,ACTIVE
+PNU-CS 211,Structured C++ Programming for Electromechanical Systems,3,ACTIVE
+PNU-EE 302,AC Circuits and Analysis,3,ACTIVE
+PNU-EE 320,Power Electronics,3,ACTIVE
+PNU-EE 391,Introduction to Process Control,3,ACTIVE
+PNU-EE 442,Programmable Logic Controllers,3,ACTIVE
+PNU-HYD 301,Fluid Power,3,ACTIVE
+PNU-IE 211,Production Drawing & CAD,3,ACTIVE
+PNU-IE 230,Manufacturing Processes,3,ACTIVE
+PNU-IE 432,Machine Elements,3,ACTIVE
+PNU-MEC 202,Dynamics,3,ACTIVE
+POS 151,Kinh Tế Chính Trị Marx - Lenin,3,ACTIVE
+POS 351,Chủ Nghĩa Xã Hội Khoa Học,3,ACTIVE
+POS 361,Tư Tưởng Hồ Chí Minh,3,ACTIVE
+PSU-ACC 201,Nguyên Lý Kế Toán 1,3,ACTIVE
+PSU-ACC 202,Nguyên Lý Kế Toán 2,3,ACTIVE
+PSU-ACC 300,Kế Toán Tài Chính 1,3,ACTIVE
+PSU-ACC 301,Kế Toán Quản Trị 1,3,ACTIVE
+PSU-ACC 405,Kế Toán Quốc Tế,3,ACTIVE
+PSU-ACC 421,Phân Tích Báo Cáo Tài Chính,3,ACTIVE
+PSU-AUD 351,Kiểm Toán Căn Bản,3,ACTIVE
+PSU-ECO 151,Căn Bản Kinh Tế Vi Mô,3,ACTIVE
+PSU-ECO 152,Căn Bản Kinh Tế Vĩ Mô,3,ACTIVE
+PSU-ENG 130,Anh Văn Chuyên Ngành cho Sinh Viên PSU 1,3,ACTIVE
+PSU-ENG 133,Anh Văn Chuyên Ngành cho Sinh Viên PSU Du Lịch 1,3,ACTIVE
+PSU-FIN 271,Nhập Môn Tài Chính Tiền Tệ 1,3,ACTIVE
+PSU-FIN 301,Quản Trị Tài Chính 1,3,ACTIVE
+PSU-FIN 302,Quản Trị Tài Chính 2,3,ACTIVE
+PSU-FIN 373,Giới Thiệu về Mô Hình Hóa Tài Chính,3,ACTIVE
+PSU-FIN 402,Tài Chính Đầu Tư,3,ACTIVE
+PSU-HOS 151,Tổng Quan Ngành Lưu Trú,3,ACTIVE
+PSU-HOS 401,Quản Trị Nhà Hàng,3,ACTIVE
+PSU-HOS 403,Quản Trị Cơ Sở Vật Chất Khách Sạn,3,ACTIVE
+PSU-HOS 464,Làm Đồ Ăn & Phục Vụ Ăn Uống Nâng Cao,3,ACTIVE
+PSU-HRM 301,Quản Trị Nhân Lực,3,ACTIVE
+PSU-MGT 201,Quản Trị Học,3,ACTIVE
+PSU-MGT 296,Tranh Tài Giải Pháp PBL,3,ACTIVE
+PSU-MGT 403,Quản Trị Chiến Lược,3,ACTIVE
+PSU-MKT 251,Tiếp Thị Căn Bản,3,ACTIVE
+PSU-MKT 364,Quảng Cáo & Chiêu Thị,3,ACTIVE
+PSU-MKT 403,Điều Nghiên Tiếp Thị,3,ACTIVE
+PSU-TOU 151,Giới Thiệu về Du Lịch & Giải Trí Thương Mại,3,ACTIVE
+PSU-TOU 414,Meetings & Events (Intermediate),3,ACTIVE
+PSU-TOU 443,Commercial Recreation Management,3,ACTIVE
+PSY 151,Đại Cương Tâm Lý Học,3,ACTIVE
+PSY 324,Tâm Lý Học Nhân Sự,3,ACTIVE
+PTH 456,Bệnh Học Miệng & Hàm Mặt 1,3,ACTIVE
+PTH 603,Da Liễu 1,3,ACTIVE
+PTH 604,Thần Kinh (Bệnh Học),3,ACTIVE
+PTH 655,Lao 1,3,ACTIVE
+PTY 601,Tâm Thần 1,3,ACTIVE
+SCM 400,Quản Trị Kênh Phân Phối,3,ACTIVE
+SCM-A 201,Giới Thiệu Logistics & Quản lý Chuỗi cung Ứng,3,ACTIVE
+SCM-A 231,Quản trị Cảng,3,ACTIVE
+SCM-A 330,Kinh Tế Vận Tải,3,ACTIVE
+SCM-A 355,Hệ thống Thông tin Cảng & Logistics,3,ACTIVE
+SCM-A 402,Quản Trị Dự Án & Logistics,3,ACTIVE
+SCM-A 405,Quản Trị Nhà Máy & Sản Xuất Thông minh,3,ACTIVE
+SCM-A 413,Quản Trị Rủi Ro trong Logistics,3,ACTIVE
+SCM-A 425,Quản Trị Vận tải & Hàng Hóa,3,ACTIVE
+SE 243,Game Design Tools & Processes,3,ACTIVE
+SE 347,Đồ Án CDIO,3,ACTIVE
+SE 444,VR/AR Development for Games,3,ACTIVE
+SE 445,Tích Hợp Hệ Thống,3,ACTIVE
+SE 447,Đồ Án CDIO,3,ACTIVE
+SE 490,Game Architecture & Design,3,ACTIVE
+SMI-ECO 151,Căn Bản Kinh Tế Vi Mô,3,ACTIVE
+SMI-ECO 152,Căn Bản Kinh Tế Vĩ Mô,3,ACTIVE
+SMI-ECO 302,Kinh Tế Trong Quản Trị,3,ACTIVE
+SMI-ENG 130,Anh Văn Chuyên Ngành cho Sinh Viên SMI,3,ACTIVE
+SMI-FIN 301,Quản Trị Tài Chính 1,3,ACTIVE
+SMI-FIN 473,Quản Trị Rủi Ro,3,ACTIVE
+SMI-IB 351,Thương Mại Quốc Tế,3,ACTIVE
+SMI-IS 251,Hệ Thống Thông Tin Quản Lý,3,ACTIVE
+SMI-LAW 403,Cơ Sở Luật Kinh Tế,3,ACTIVE
+SMI-MGO 301,Quản Trị Hoạt Động & Sản Xuất,3,ACTIVE
+SMI-MGT 201,Quản Trị Học,3,ACTIVE
+SMI-MGT 402,Quản Trị Dự Án Đầu Tư,3,ACTIVE
+SMI-MGT 403,Quản Trị Chiến Lược,3,ACTIVE
+SMI-MKT 251,Tiếp Thị Căn Bản,3,ACTIVE
+SMI-MKT 402,Quản Trị Bán Hàng,3,ACTIVE
+SMI-MKT 404,Hành Vi Tiêu Dùng,3,ACTIVE
+SMI-MKT 425,Digital Marketing,3,ACTIVE
+SMI-OB 251,Tổng Quan Hành Vi Tổ Chức,3,ACTIVE
+SMI-SCM 201,Introduction to Logistics & Supply Chain Management,3,ACTIVE
+SMI-SCM 335,Smart Port Cities,3,ACTIVE
+SMI-SCM 341,Digital Marketing for Logistics,3,ACTIVE
+SMI-SCM 344,"Product Quality, Packing and Handling of Materials",3,ACTIVE
+SMI-SCM 400,Quản Trị Kênh Phân Phối,3,ACTIVE
+SMI-SCM 413,Port Logistics Risk Management,3,ACTIVE
+SMI-SCM 425,Shipping & Cargo Management,3,ACTIVE
+SOC 151,Đại Cương Xã Hội Học,3,ACTIVE
+SOC 323,Dân Số Học - Kế Hoạch Hóa Gia Đình - Sức Khỏe Gia Đình,3,ACTIVE
+SOC 404,Tội Phạm Học,3,ACTIVE
+SPM 200,Truyền Thông & Giáo Dục Sức Khỏe,3,ACTIVE
+SPM 302,Dịch Tễ Học,3,ACTIVE
+SPM 413,Tổ Chức Y Tế - Chương Trình Y Tế Quốc Gia,3,ACTIVE
+SPM 616,Nha Khoa Công Cộng,3,ACTIVE
+STA 151,Lý Thuyết Xác Suất & Thống Kê Toán,3,ACTIVE
+STA 155,Xác Suất Thống Kê Cho Y - Dược,3,ACTIVE
+STA 271,Nguyên Lý Thống Kê Kinh Tế (với SPSS),3,ACTIVE
+STA 277,Xác Suất Thống Kê cho Môi Trường,3,ACTIVE
+STA 285,"Probability Theory, Random Processes and Statistical Inference",3,ACTIVE
+STA 312,Toán Xác Suất cho Điện – Điện Tử,3,ACTIVE
+STA 423,Phân Tích Thống Kê Du Lịch,3,ACTIVE
+SUR 251,Ngoại Cơ Sở 1,3,ACTIVE
+SUR 506,Ngọai Bệnh Lý cho Răng - Hàm - Mặt,3,ACTIVE
+SUR 508,Ngoại Bệnh Lý I,3,ACTIVE
+SUR 708,Ngoại Bệnh Lý III,3,ACTIVE
+SUR 709,Ngoại Bệnh Lý IV,3,ACTIVE
+THE 311,Tín Ngưỡng của Các Dân Tộc ở Việt Nam,3,ACTIVE
+TOU 151,Tổng Quan Du Lịch,3,ACTIVE
+TOU 362,Nguyên Lý Điều Hành Tour Du Lịch Nước Ngoài,3,ACTIVE
+TOU 364,Nghiệp Vụ Hướng Dẫn Du Lịch,3,ACTIVE
+TOU 404,Quản Trị Kinh Doanh Lữ Hành,3,ACTIVE
+TOU 431,Tuyến Điểm Du Lịch Việt Nam,3,ACTIVE
+TOU 481,Tuyến Điểm Du Lịch Việt Nam Nâng Cao,3,ACTIVE

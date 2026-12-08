@@ -138,10 +138,13 @@ class Settings(BaseSettings):
         alias="JWT_ACCESS_TOKEN_EXPIRE_MINUTES",
     )
 
-    llm_provider: str = Field(default="mock", alias="LLM_PROVIDER")  # đổi default openai -> mock
+    llm_provider: str = Field(default="mock", alias="LLM_PROVIDER")
     llm_api_key: str = Field(default="", alias="LLM_API_KEY")
     llm_model: str = Field(default="", alias="LLM_MODEL")
-    llm_timeout_seconds: int = Field(default=30, alias="LLM_TIMEOUT_SECONDS")  # MỚI
+    llm_timeout_seconds: int = Field(default=30, alias="LLM_TIMEOUT_SECONDS", gt=0)
+    ollama_base_url: str = Field(default="http://127.0.0.1:11434", alias="OLLAMA_BASE_URL")
+    nlq_grade_review_rate: float = Field(default=4, ge=0, le=100, alias="NLQ_GRADE_REVIEW_RATE")
+    nlq_grade_review_min_count: int = Field(default=100, gt=0, alias="NLQ_GRADE_REVIEW_MIN_COUNT")
 
     @property
     def database_url(self) -> str:

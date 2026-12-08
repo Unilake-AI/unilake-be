@@ -6,6 +6,8 @@ from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from app.core.exceptions import AppException
+from app.infra.db.nlq import execute_business_query
+from app.infra.llm.client import ollama_chat
 from app.infra.minio.client import bronze_reader_client as bronze_reader_client
 from app.infra.minio.client import gold_writer_client as gold_writer_client
 from app.infra.minio.client import silver_writer_client as silver_writer_client
@@ -15,6 +17,9 @@ from app.infra.minio.client import upload_reader_client as upload_reader_client
 from app.infra.minio.client import upload_writer_client as upload_writer_client
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from app.modules.nlq.dependencies import BusinessExecutor
     from app.modules.nlq.service import NLQService
     from app.modules.pipeline.contracts.cleaning import CleaningConnection
 
@@ -24,6 +29,14 @@ def cleaning_connection(*, threads: int, memory_limit: str) -> CleaningConnectio
     from app.infra.duckdb.cleaning import DuckDBCleaningConnection
 
     return DuckDBCleaningConnection(threads=threads, memory_limit=memory_limit)
+
+
+def provide_local_chat() -> Callable[..., str]:
+    return ollama_chat
+
+
+def provide_business_executor() -> BusinessExecutor:
+    return execute_business_query
 
 
 @lru_cache(maxsize=1)

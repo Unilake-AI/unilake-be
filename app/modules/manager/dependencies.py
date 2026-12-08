@@ -11,9 +11,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import require_role
 from app.core.exceptions import AppException
-from app.core.roles import MANAGER_SCOPES
+from app.core.roles import MANAGER_SCOPES, UPLOAD_STAFF_DOMAINS, RoleCode
 from app.dependencies import get_db
-from app.modules.manager.access import ManagerAccess, manager_access
+from app.modules.manager.access import ManagerAccess, manager_access, query_access
 
 User = Annotated[dict[str, Any], Depends(require_role(*MANAGER_SCOPES))]
 
@@ -37,3 +37,14 @@ async def current_manager(db: DB, user: User) -> ManagerAccess:
 
 
 Manager = Annotated[ManagerAccess, Depends(current_manager)]
+
+QueryUser = Annotated[
+    dict[str, Any], Depends(require_role(*MANAGER_SCOPES, *UPLOAD_STAFF_DOMAINS, RoleCode.VIEWER))
+]
+
+
+async def current_query_reader(db: DB, user: QueryUser) -> ManagerAccess:
+    return await query_access(db, user)
+
+
+QueryReader = Annotated[ManagerAccess, Depends(current_query_reader)]

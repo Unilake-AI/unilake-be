@@ -133,9 +133,10 @@ def test_architecture_settings_and_schemas() -> None:
 def test_nlq_is_unavailable_until_scoped_executor_is_configured(monkeypatch) -> None:
     from app.dependencies import get_db
     from app.modules.manager import ai, history
-    from app.modules.manager.router import current_manager
+    from app.modules.manager.dependencies import current_query_reader
     from tests.test_manager_v1 import manager
 
+    monkeypatch.setattr(ai.settings, "llm_provider", "mock")
     monkeypatch.setattr(
         ai,
         "generate_sql",
@@ -146,7 +147,7 @@ def test_nlq_is_unavailable_until_scoped_executor_is_configured(monkeypatch) -> 
     monkeypatch.setattr(history, "record", AsyncMock(return_value="query-1"))
     app.dependency_overrides[get_current_user] = lambda: {"sub": "11", "roles": ["HR_MANAGER"]}
     app.dependency_overrides[get_db] = lambda: AsyncMock()
-    app.dependency_overrides[current_manager] = manager
+    app.dependency_overrides[current_query_reader] = manager
     try:
         response = TestClient(app).post("/api/v1/nlq/ask", json={"question": "Số nhân viên?"})
         assert response.status_code == 503
@@ -154,11 +155,11 @@ def test_nlq_is_unavailable_until_scoped_executor_is_configured(monkeypatch) -> 
     finally:
         app.dependency_overrides.pop(get_current_user, None)
         app.dependency_overrides.pop(get_db, None)
-        app.dependency_overrides.pop(current_manager, None)
+        app.dependency_overrides.pop(current_query_reader, None)
 
 
-@pytest.mark.parametrize("role", ["HR_STAFF", "VIEWER", "DATA_ADMIN"])
-def test_nlq_rejects_non_manager_roles(role) -> None:
+@pytest.mark.parametrize("role", ["ADMIN", "DATA_ADMIN"])
+def test_nlq_rejects_admin_roles_without_nlq_permissions(role) -> None:
     app.dependency_overrides[get_current_user] = lambda: {"sub": "11", "roles": [role]}
     try:
         response = TestClient(app).post("/api/v1/nlq/ask", json={"question": "Số nhân viên?"})

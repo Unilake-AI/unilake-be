@@ -8,7 +8,7 @@ from uuid import uuid4
 import pytest
 
 from app.core.exceptions import AppException
-from app.modules.manager import ai, exploration, history
+from app.modules.manager import ai, business_sql, exploration, history
 from app.modules.manager.access import ManagerAccess
 from app.modules.manager.schemas import ManagerContext, ReportFilters
 from tests.test_manager_api import environment as manager_environment
@@ -33,67 +33,52 @@ def manager():
 @pytest.mark.parametrize(
     "sql",
     [
-        "DROP TABLE manager_metrics",
-        "SELECT * FROM manager_metrics; SELECT 1",
-        "SELECT * FROM read_csv('/etc/passwd')",
-        "SELECT read_blob('/etc/passwd') FROM manager_metrics",
+        "DROP TABLE nlq_hr.employees",
+        "SELECT * FROM nlq_hr.employees; SELECT 1",
+        "SELECT * FROM employees",
         "SELECT * FROM app.app_user",
-        "SELECT * FROM other.manager_metrics",
-        "SELECT * FROM manager_metrics JOIN manager_metrics m ON TRUE",
-        "SELECT (SELECT 1) FROM manager_metrics",
-        "SELECT * FROM manager_metrics UNION SELECT * FROM manager_metrics",
-        "SELECT sum(value) FROM manager_metrics",
-        "SELECT * INTO copy FROM manager_metrics",
-        "SELECT * FROM manager_metrics WHERE pg_sleep(5)=1",
+        "SELECT * INTO copy FROM nlq_hr.employees",
+        "SELECT * FROM nlq_hr.employees FOR UPDATE",
+        "SELECT * FROM nlq_hr.employees WHERE pg_sleep(5) IS NULL",
+        "SELECT set_config('unilake.nlq_dataset_ids', '{}', true) FROM nlq_hr.employees",
     ],
 )
 def test_reject_unsafe_or_unscoped_sql(sql):
     with pytest.raises(AppException):
-        ai.validate_sql(sql)
+        business_sql.validate_sql(sql, ["hr"])
 
 
-def test_executes_real_scoped_aggregates_without_inventing_answers():
-    sql = ai.validate_sql(
-        "SELECT dataset_id,scope,entity,value FROM manager_metrics WHERE entity='employee' AND metric='record_count'"
+def test_accepts_in_scope_postgres_joins_and_ctes():
+    query = business_sql.validate_sql(
+        "WITH by_unit AS (SELECT a.department_name, COUNT(DISTINCT e.employee_id) AS staff "
+        "FROM nlq_hr.employees e JOIN nlq_hr.assignments a ON a.employee_id = e.employee_id "
+        "GROUP BY a.department_name) SELECT * FROM by_unit ORDER BY staff DESC",
+        ["hr"],
     )
-    rows = [
-        {
-            "dataset_id": 31,
-            "dataset_name": "HR",
-            "domain": "hr",
-            "scope": "source-a",
-            "entity": "employee",
-            "metric": "record_count",
-            "group_field": None,
-            "group_value": None,
-            "value": 12,
-            "finished_at": "2026-11-17",
-        }
-    ]
-    result, truncated = ai.execute(sql, rows)
-    assert result == [{"dataset_id": 31, "scope": "source-a", "entity": "employee", "value": 12}]
-    assert not truncated
-    assert ai.execute(sql, [])[0] == []
+    assert query.domains == ("hr",)
+    assert query.sql.endswith("LIMIT 201")
 
 
-def test_result_bound_is_enforced_even_if_model_omits_limit():
-    row = {
-        "dataset_id": 31,
-        "dataset_name": "HR",
-        "domain": "hr",
-        "scope": "s",
-        "entity": "employee",
-        "metric": "record_count",
-        "group_field": None,
-        "group_value": None,
-        "value": 0,
-        "finished_at": "2026-11-17",
-    }
-    result, truncated = ai.execute(
-        ai.validate_sql("SELECT * FROM manager_metrics LIMIT 999999"), [row] * 202
-    )
-    assert len(result) == 200
-    assert truncated
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT * FROM nlq_hr.employees UNION ALL SELECT * FROM nlq_academic.students",
+        "WITH employees AS (SELECT * FROM nlq_academic.students) SELECT * FROM employees",
+        "SELECT (SELECT COUNT(*) FROM nlq_academic.students) FROM nlq_hr.employees",
+    ],
+)
+def test_checks_department_in_all_query_scopes(sql):
+    with pytest.raises(AppException) as exc:
+        business_sql.validate_sql(sql, ["hr"])
+    assert exc.value.code == "NLQ_SCOPE_REQUIRED"
+
+
+@pytest.mark.parametrize(
+    ("limit", "expected"), [("", 201), (" LIMIT 99999", 201), (" LIMIT 10", 10)]
+)
+def test_result_bound(limit, expected):
+    query = business_sql.validate_sql("SELECT * FROM nlq_hr.employees" + limit, ["hr"])
+    assert query.sql.endswith(f"LIMIT {expected}")
 
 
 def test_history_rechecks_current_dataset_ownership_and_user():

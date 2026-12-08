@@ -1,0 +1,361 @@
+﻿employee_code,full_name,date_of_birth,gender,email,hire_date,employee_status,is_lecturer,academic_degree,research_field
+DTU-NV-0001,Trần Nhật Thắng,1984-04-29,Male,dtu-nv-0001@example.invalid,2011-09-22,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0002,Phạm Hoàng Hiếu,1986-06-18,Male,dtu-nv-0002@example.invalid,2020-06-03,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0003,Võ Đức Hoàng,1982-04-07,Male,dtu-nv-0003@example.invalid,2012-01-06,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0004,Đinh Bảo Ly,1968-06-01,Female,dtu-nv-0004@example.invalid,2015-01-09,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0005,Huỳnh Ngọc Châu,1980-03-26,Female,dtu-nv-0005@example.invalid,2009-10-01,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0006,Võ Quốc Tân,1972-08-22,Male,dtu-nv-0006@example.invalid,2015-03-19,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0007,Đặng Gia Tâm,1991-12-02,Female,dtu-nv-0007@example.invalid,2022-10-10,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0008,Phan Khánh An,1972-09-03,Female,dtu-nv-0008@example.invalid,2015-02-01,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0009,Trần Bảo Hân,1993-02-28,Female,dtu-nv-0009@example.invalid,2016-09-10,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0010,Phạm Khánh Vy,1979-11-04,Female,dtu-nv-0010@example.invalid,2008-08-05,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0011,Hồ Thu Hạnh,1977-11-03,Female,dtu-nv-0011@example.invalid,2022-05-08,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0012,Ngô Hữu Quân,1984-02-22,Male,dtu-nv-0012@example.invalid,2010-01-07,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0013,Ngô Gia Phúc,1995-11-21,Male,dtu-nv-0013@example.invalid,2020-10-01,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0014,Hồ Hoàng Trí,1994-01-16,Male,dtu-nv-0014@example.invalid,2019-03-11,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0015,Huỳnh Phương Anh,1972-09-19,Female,dtu-nv-0015@example.invalid,2015-10-11,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0016,Đỗ Quang Thuận,1977-05-07,Male,dtu-nv-0016@example.invalid,2020-08-08,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0017,Phạm Thành Khải,1973-09-15,Male,dtu-nv-0017@example.invalid,2010-10-11,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0018,Đỗ Bảo Giang,1979-05-14,Female,dtu-nv-0018@example.invalid,2019-01-19,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0019,Lê Thanh Quỳnh,1991-01-06,Female,dtu-nv-0019@example.invalid,2018-06-04,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0020,Phạm Công Nghĩa,1982-11-17,Male,dtu-nv-0020@example.invalid,2022-10-18,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0021,Phan Bảo Châu,1988-05-16,Female,dtu-nv-0021@example.invalid,2023-05-06,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0022,Ngô Thanh Nhi,1980-01-19,Female,dtu-nv-0022@example.invalid,2015-02-23,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0023,Dương Công Bảo,1975-04-15,Male,dtu-nv-0023@example.invalid,2009-07-12,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0024,Trần Phương Hạnh,1989-12-20,Female,dtu-nv-0024@example.invalid,2023-03-05,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0025,Trương Minh Tân,1990-03-03,Male,dtu-nv-0025@example.invalid,2016-09-11,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0026,Đặng Đức Thành,1979-11-09,Male,dtu-nv-0026@example.invalid,2018-05-23,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0027,Đỗ Thanh Trinh,1968-08-16,Female,dtu-nv-0027@example.invalid,2022-06-18,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0028,Đặng Minh Hoàng,1987-06-30,Male,dtu-nv-0028@example.invalid,2020-05-21,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0029,Ngô Gia Thảo,1969-01-02,Female,dtu-nv-0029@example.invalid,2017-03-06,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0030,Trương Khánh Anh,1981-09-18,Female,dtu-nv-0030@example.invalid,2015-11-19,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0031,Hồ Phương Dung,1974-10-08,Female,dtu-nv-0031@example.invalid,2011-09-13,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0032,Ngô Hoàng Sơn,1970-04-05,Male,dtu-nv-0032@example.invalid,2011-05-14,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0033,Đỗ Kim Trang,1995-08-31,Female,dtu-nv-0033@example.invalid,2023-10-03,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0034,Đỗ Bảo Dung,1978-02-20,Female,dtu-nv-0034@example.invalid,2011-01-01,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0035,Phạm Khánh An,1970-11-12,Female,dtu-nv-0035@example.invalid,2009-03-20,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0036,Đỗ Gia Hân,1992-11-10,Female,dtu-nv-0036@example.invalid,2022-08-09,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0037,Nguyễn Thảo Ly,1982-08-06,Female,dtu-nv-0037@example.invalid,2016-05-20,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0038,Đỗ Đức Phong,1989-02-12,Male,dtu-nv-0038@example.invalid,2020-01-01,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0039,Phạm Quang Hiếu,1968-12-14,Male,dtu-nv-0039@example.invalid,2021-01-21,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0040,Bùi Thảo Vy,1980-02-21,Female,dtu-nv-0040@example.invalid,2008-09-19,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0041,Nguyễn Kim Nga,1975-06-11,Female,dtu-nv-0041@example.invalid,2020-04-11,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0042,Phan Ngọc Mai,1977-12-03,Female,dtu-nv-0042@example.invalid,2022-08-17,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0043,Phan Phương Phương,1985-12-26,Female,dtu-nv-0043@example.invalid,2015-09-15,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0044,Đinh Thu Châu,1995-07-01,Female,dtu-nv-0044@example.invalid,2022-06-02,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0045,Trương Thị Trinh,1988-12-20,Female,dtu-nv-0045@example.invalid,2016-07-20,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0046,Trần Hoàng Thành,1979-04-23,Male,dtu-nv-0046@example.invalid,2011-01-13,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0047,Hồ Thành Huy,1975-03-10,Male,dtu-nv-0047@example.invalid,2008-06-03,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0048,Phạm Thanh Linh,1968-09-14,Female,dtu-nv-0048@example.invalid,2017-07-16,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0049,Phan Đức Thuận,1990-09-19,Male,dtu-nv-0049@example.invalid,2019-07-17,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0050,Ngô Văn Thắng,1968-07-31,Male,dtu-nv-0050@example.invalid,2020-06-16,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0051,Phạm Văn Khải,1994-01-18,Male,dtu-nv-0051@example.invalid,2021-10-14,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0052,Ngô Kim Trinh,1988-05-18,Female,dtu-nv-0052@example.invalid,2023-02-04,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0053,Bùi Nhật Quân,1988-04-26,Male,dtu-nv-0053@example.invalid,2022-04-18,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0054,Dương Văn Khang,1968-10-27,Male,dtu-nv-0054@example.invalid,2023-09-13,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0055,Lê Quốc Nam,1988-02-17,Male,dtu-nv-0055@example.invalid,2022-03-06,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0056,Phạm Bảo Mai,1991-06-15,Female,dtu-nv-0056@example.invalid,2018-04-03,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0057,Trần Đức Vũ,1973-06-25,Male,dtu-nv-0057@example.invalid,2022-03-05,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0058,Dương Gia Thắng,1977-11-10,Male,dtu-nv-0058@example.invalid,2022-06-10,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0059,Nguyễn Thành Thuận,1974-10-13,Male,dtu-nv-0059@example.invalid,2017-01-15,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0060,Đỗ Thanh Nhi,1968-12-22,Female,dtu-nv-0060@example.invalid,2011-07-15,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0061,Võ Minh An,1985-02-25,Male,dtu-nv-0061@example.invalid,2012-07-18,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0062,Huỳnh Công Trung,1986-06-13,Male,dtu-nv-0062@example.invalid,2020-06-19,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0063,Võ Văn Việt,1985-09-11,Male,dtu-nv-0063@example.invalid,2020-09-21,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0064,Hồ Thị Hương,1988-05-13,Female,dtu-nv-0064@example.invalid,2016-04-06,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0065,Đinh Gia Như,1987-08-22,Female,dtu-nv-0065@example.invalid,2023-10-08,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0066,Phạm Hoàng Nam,1976-11-03,Male,dtu-nv-0066@example.invalid,2021-03-13,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0067,Nguyễn Thị Phương,1995-07-03,Female,dtu-nv-0067@example.invalid,2023-04-01,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0068,Đặng Quang Duy,1970-06-29,Male,dtu-nv-0068@example.invalid,2014-09-16,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0069,Phan Gia Phương,1969-04-25,Female,dtu-nv-0069@example.invalid,2020-08-14,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0070,Hồ Đức Thuận,1976-12-20,Male,dtu-nv-0070@example.invalid,2020-05-01,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0071,Phan Hữu Thiện,1983-11-01,Male,dtu-nv-0071@example.invalid,2011-02-20,ACTIVE,true,Ph.D.,Khoa Công nghệ thông tin
+DTU-NV-0072,Bùi Gia Dũng,1973-09-11,Male,dtu-nv-0072@example.invalid,2017-09-19,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0073,Đinh Ngọc Lam,1979-06-12,Female,dtu-nv-0073@example.invalid,2019-11-02,ACTIVE,true,M.Sc.,Khoa Công nghệ thông tin
+DTU-NV-0074,Phan Ngọc Mai,1976-03-15,Female,dtu-nv-0074@example.invalid,2019-02-18,ACTIVE,true,Ph.D.,Khoa Cơ khí
+DTU-NV-0075,Đỗ Thanh Yến,1993-12-18,Female,dtu-nv-0075@example.invalid,2017-07-17,ACTIVE,true,M.Sc.,Khoa Cơ khí
+DTU-NV-0076,Trương Kim Lam,1989-03-27,Female,dtu-nv-0076@example.invalid,2021-02-02,ACTIVE,true,Ph.D.,Khoa Cơ khí
+DTU-NV-0077,Lê Công Lâm,1990-07-19,Male,dtu-nv-0077@example.invalid,2019-11-05,ACTIVE,true,M.Sc.,Khoa Cơ khí
+DTU-NV-0078,Dương Hoàng Dũng,1990-01-23,Male,dtu-nv-0078@example.invalid,2019-09-20,ACTIVE,true,Ph.D.,Khoa Cơ khí
+DTU-NV-0079,Trần Thảo Trâm,1972-07-12,Female,dtu-nv-0079@example.invalid,2022-08-14,ACTIVE,true,M.Sc.,Khoa Cơ khí
+DTU-NV-0080,Huỳnh Thảo Tâm,1978-05-04,Female,dtu-nv-0080@example.invalid,2016-03-13,ACTIVE,true,M.Sc.,Khoa Cơ khí
+DTU-NV-0081,Võ Phương Lam,1983-07-22,Female,dtu-nv-0081@example.invalid,2020-08-05,ACTIVE,true,M.Sc.,Khoa Cơ khí
+DTU-NV-0082,Nguyễn Nhật Toàn,1980-02-19,Male,dtu-nv-0082@example.invalid,2013-08-06,ACTIVE,true,Ph.D.,Khoa Đào tạo Quốc tế
+DTU-NV-0083,Bùi Gia Ly,1986-05-31,Female,dtu-nv-0083@example.invalid,2017-11-22,ACTIVE,true,Ph.D.,Khoa Đào tạo Quốc tế
+DTU-NV-0084,Nguyễn Văn Vũ,1978-08-28,Male,dtu-nv-0084@example.invalid,2016-01-16,ACTIVE,true,M.Sc.,Khoa Đào tạo Quốc tế
+DTU-NV-0085,Phan Kim Vy,1988-04-05,Female,dtu-nv-0085@example.invalid,2018-10-08,ACTIVE,true,M.Sc.,Khoa Đào tạo Quốc tế
+DTU-NV-0086,Dương Thanh Anh,1992-08-24,Female,dtu-nv-0086@example.invalid,2023-07-18,ACTIVE,true,Ph.D.,Khoa Đào tạo Quốc tế
+DTU-NV-0087,Trần Công Phong,1973-07-24,Male,dtu-nv-0087@example.invalid,2008-03-08,ACTIVE,true,M.Sc.,Khoa Đào tạo Quốc tế
+DTU-NV-0088,Đỗ Bảo Anh,1994-12-14,Female,dtu-nv-0088@example.invalid,2019-09-21,ACTIVE,true,M.Sc.,Khoa Đào tạo Quốc tế
+DTU-NV-0089,Phan Đức Khải,1983-01-25,Male,dtu-nv-0089@example.invalid,2018-01-16,ACTIVE,true,M.Sc.,Khoa Đào tạo Quốc tế
+DTU-NV-0090,Trương Thành Anh,1994-03-10,Male,dtu-nv-0090@example.invalid,2018-09-19,ACTIVE,true,M.Sc.,Khoa Khoa học Xã hội và Nhân văn
+DTU-NV-0091,Võ Quang Phát,1980-07-05,Male,dtu-nv-0091@example.invalid,2013-07-23,ACTIVE,true,M.Sc.,Khoa Khoa học Xã hội và Nhân văn
+DTU-NV-0092,Trương Thu Hương,1988-10-09,Female,dtu-nv-0092@example.invalid,2012-01-13,ACTIVE,true,M.Sc.,Khoa Khoa học Xã hội và Nhân văn
+DTU-NV-0093,Đặng Thanh Nga,1984-05-29,Female,dtu-nv-0093@example.invalid,2022-07-19,ACTIVE,true,M.Sc.,Khoa Khoa học Xã hội và Nhân văn
+DTU-NV-0094,Đặng Công Kiên,1975-12-11,Male,dtu-nv-0094@example.invalid,2009-01-13,ACTIVE,true,Ph.D.,Khoa Khoa học Xã hội và Nhân văn
+DTU-NV-0095,Phan Văn Thành,1971-06-16,Male,dtu-nv-0095@example.invalid,2018-04-12,ACTIVE,true,M.Sc.,Khoa Khoa học Xã hội và Nhân văn
+DTU-NV-0096,Đỗ Thảo Mai,1988-06-24,Female,dtu-nv-0096@example.invalid,2017-01-02,ACTIVE,true,M.Sc.,Khoa Khoa học Xã hội và Nhân văn
+DTU-NV-0097,Võ Hoàng Trung,1994-01-23,Male,dtu-nv-0097@example.invalid,2016-07-05,ACTIVE,true,M.Sc.,Khoa Khoa học Xã hội và Nhân văn
+DTU-NV-0098,Phan Bảo Anh,1985-01-25,Female,dtu-nv-0098@example.invalid,2017-10-22,ACTIVE,true,Ph.D.,Khoa Luật
+DTU-NV-0099,Huỳnh Văn Thiện,1970-09-17,Male,dtu-nv-0099@example.invalid,2017-02-13,ACTIVE,true,M.Sc.,Khoa Luật
+DTU-NV-0100,Võ Hữu Phúc,1984-06-06,Male,dtu-nv-0100@example.invalid,2016-03-22,ACTIVE,true,M.Sc.,Khoa Luật
+DTU-NV-0101,Hồ Hữu Tài,1989-05-14,Male,dtu-nv-0101@example.invalid,2015-02-04,ACTIVE,true,M.Sc.,Khoa Luật
+DTU-NV-0102,Bùi Quốc Tùng,1974-07-15,Male,dtu-nv-0102@example.invalid,2009-06-13,ACTIVE,true,M.Sc.,Khoa Luật
+DTU-NV-0103,Trần Công Hiếu,1988-03-08,Male,dtu-nv-0103@example.invalid,2018-06-17,ACTIVE,true,M.Sc.,Khoa Luật
+DTU-NV-0104,Hồ Ngọc Hân,1977-11-15,Female,dtu-nv-0104@example.invalid,2015-10-07,ACTIVE,true,Ph.D.,Khoa Luật
+DTU-NV-0105,Đặng Bảo Dung,1994-05-17,Female,dtu-nv-0105@example.invalid,2020-06-19,ACTIVE,true,M.Sc.,Khoa Luật
+DTU-NV-0106,Dương Minh Nga,1968-11-14,Female,dtu-nv-0106@example.invalid,2018-03-21,ACTIVE,true,M.Sc.,Khoa Môi trường và Khoa học Tự nhiên
+DTU-NV-0107,Ngô Ngọc Dung,1976-09-30,Female,dtu-nv-0107@example.invalid,2022-09-06,ACTIVE,true,Ph.D.,Khoa Môi trường và Khoa học Tự nhiên
+DTU-NV-0108,Ngô Minh Trâm,1993-09-15,Female,dtu-nv-0108@example.invalid,2023-06-05,ACTIVE,true,M.Sc.,Khoa Môi trường và Khoa học Tự nhiên
+DTU-NV-0109,Võ Thị Ly,1983-04-12,Female,dtu-nv-0109@example.invalid,2012-11-10,ACTIVE,true,Ph.D.,Khoa Môi trường và Khoa học Tự nhiên
+DTU-NV-0110,Đặng Minh Vy,1987-01-20,Female,dtu-nv-0110@example.invalid,2021-01-14,ACTIVE,true,M.Sc.,Khoa Môi trường và Khoa học Tự nhiên
+DTU-NV-0111,Nguyễn Thanh Tâm,1978-12-20,Female,dtu-nv-0111@example.invalid,2018-03-18,ACTIVE,true,M.Sc.,Khoa Môi trường và Khoa học Tự nhiên
+DTU-NV-0112,Nguyễn Hoàng Nghĩa,1990-05-31,Male,dtu-nv-0112@example.invalid,2022-10-20,ACTIVE,true,M.Sc.,Khoa Môi trường và Khoa học Tự nhiên
+DTU-NV-0113,Đặng Quốc Đạt,1970-07-19,Male,dtu-nv-0113@example.invalid,2012-02-15,ACTIVE,true,M.Sc.,Khoa Môi trường và Khoa học Tự nhiên
+DTU-NV-0114,Đặng Quốc Vũ,1975-03-17,Male,dtu-nv-0114@example.invalid,2017-10-24,ACTIVE,true,Ph.D.,Khoa Khoa học sức khỏe
+DTU-NV-0115,Lê Văn Việt,1976-06-13,Male,dtu-nv-0115@example.invalid,2010-03-14,ACTIVE,true,Ph.D.,Khoa Khoa học sức khỏe
+DTU-NV-0116,Huỳnh Nhật Nam,1987-09-23,Male,dtu-nv-0116@example.invalid,2023-09-01,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0117,Huỳnh Quang Quân,1993-05-22,Male,dtu-nv-0117@example.invalid,2021-08-01,ACTIVE,true,Ph.D.,Khoa Khoa học sức khỏe
+DTU-NV-0118,Huỳnh Ngọc Trinh,1987-07-09,Female,dtu-nv-0118@example.invalid,2022-09-19,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0119,Võ Thành Phát,1976-09-30,Male,dtu-nv-0119@example.invalid,2011-04-17,ACTIVE,true,Ph.D.,Khoa Khoa học sức khỏe
+DTU-NV-0120,Phan Gia Phương,1972-01-06,Female,dtu-nv-0120@example.invalid,2020-06-09,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0121,Phạm Thu Tâm,1991-10-24,Female,dtu-nv-0121@example.invalid,2023-07-13,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0122,Đỗ Phương Trâm,1978-08-02,Female,dtu-nv-0122@example.invalid,2017-01-10,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0123,Phạm Nhật Đức,1982-04-23,Male,dtu-nv-0123@example.invalid,2012-05-06,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0124,Đặng Bảo My,1973-05-23,Female,dtu-nv-0124@example.invalid,2011-09-03,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0125,Phan Văn Vũ,1989-05-31,Male,dtu-nv-0125@example.invalid,2022-03-11,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0126,Đỗ Gia Hương,1984-09-18,Female,dtu-nv-0126@example.invalid,2013-03-08,ACTIVE,true,Ph.D.,Khoa Khoa học sức khỏe
+DTU-NV-0127,Phạm Gia Đạt,1989-01-23,Male,dtu-nv-0127@example.invalid,2020-11-12,ACTIVE,true,Ph.D.,Khoa Khoa học sức khỏe
+DTU-NV-0128,Hồ Gia Hiếu,1989-04-23,Male,dtu-nv-0128@example.invalid,2017-08-08,ACTIVE,true,Ph.D.,Khoa Khoa học sức khỏe
+DTU-NV-0129,Phạm Quang Thuận,1985-09-29,Male,dtu-nv-0129@example.invalid,2014-09-05,ACTIVE,true,Ph.D.,Khoa Khoa học sức khỏe
+DTU-NV-0130,Dương Minh Như,1972-09-24,Female,dtu-nv-0130@example.invalid,2011-01-17,ACTIVE,true,Ph.D.,Khoa Khoa học sức khỏe
+DTU-NV-0131,Võ Gia Giang,1991-03-21,Female,dtu-nv-0131@example.invalid,2020-06-13,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0132,Dương Thảo Ly,1973-01-19,Female,dtu-nv-0132@example.invalid,2010-09-22,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0133,Lê Thanh Yến,1972-05-12,Female,dtu-nv-0133@example.invalid,2009-01-18,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0134,Bùi Hoàng Hào,1985-03-14,Male,dtu-nv-0134@example.invalid,2015-07-04,ACTIVE,true,Ph.D.,Khoa Khoa học sức khỏe
+DTU-NV-0135,Hồ Minh Như,1971-12-21,Female,dtu-nv-0135@example.invalid,2008-09-18,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0136,Bùi Thu Hạnh,1994-06-02,Female,dtu-nv-0136@example.invalid,2023-09-11,ACTIVE,true,Ph.D.,Khoa Khoa học sức khỏe
+DTU-NV-0137,Lê Nhật Anh,1985-10-06,Male,dtu-nv-0137@example.invalid,2010-08-16,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0138,Bùi Hữu Huy,1982-09-04,Male,dtu-nv-0138@example.invalid,2019-09-23,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0139,Hồ Kim Phương,1990-06-22,Female,dtu-nv-0139@example.invalid,2023-04-07,ACTIVE,true,M.Sc.,Khoa Khoa học sức khỏe
+DTU-NV-0140,Huỳnh Khánh Anh,1995-02-22,Female,dtu-nv-0140@example.invalid,2020-11-01,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0141,Trương Quốc Đạt,1979-01-08,Male,dtu-nv-0141@example.invalid,2013-07-04,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0142,Đỗ Ngọc Anh,1995-01-12,Female,dtu-nv-0142@example.invalid,2017-09-09,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0143,Hồ Bảo Giang,1975-10-11,Female,dtu-nv-0143@example.invalid,2008-01-24,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0144,Dương Kim Thảo,1972-06-10,Female,dtu-nv-0144@example.invalid,2017-02-10,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0145,Đặng Minh Vũ,1969-07-20,Male,dtu-nv-0145@example.invalid,2012-04-06,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0146,Đỗ Thị Châu,1994-12-01,Female,dtu-nv-0146@example.invalid,2022-08-18,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0147,Đỗ Đức Phúc,1975-10-07,Male,dtu-nv-0147@example.invalid,2015-04-22,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0148,Phan Thu Phương,1978-02-03,Female,dtu-nv-0148@example.invalid,2011-01-18,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0149,Phan Quốc Việt,1993-07-24,Male,dtu-nv-0149@example.invalid,2018-10-20,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0150,Phan Thị Châu,1976-01-23,Female,dtu-nv-0150@example.invalid,2013-02-04,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0151,Đỗ Thảo Mai,1974-04-20,Female,dtu-nv-0151@example.invalid,2012-01-24,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0152,Đặng Ngọc Như,1983-07-24,Female,dtu-nv-0152@example.invalid,2011-08-19,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0153,Trần Thanh Mai,1988-01-06,Female,dtu-nv-0153@example.invalid,2021-10-09,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0154,Huỳnh Minh Phong,1989-05-10,Male,dtu-nv-0154@example.invalid,2013-01-24,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0155,Phạm Thị Nga,1970-11-14,Female,dtu-nv-0155@example.invalid,2017-10-12,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0156,Đinh Thanh Châu,1992-06-02,Female,dtu-nv-0156@example.invalid,2023-01-15,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0157,Đỗ Quang Kiên,1983-07-21,Male,dtu-nv-0157@example.invalid,2020-05-06,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0158,Dương Bảo Trang,1968-06-25,Female,dtu-nv-0158@example.invalid,2011-08-03,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0159,Lê Gia Anh,1977-09-19,Male,dtu-nv-0159@example.invalid,2022-02-18,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0160,Nguyễn Bảo Mai,1990-02-14,Female,dtu-nv-0160@example.invalid,2018-01-13,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0161,Bùi Đức Thành,1990-07-24,Male,dtu-nv-0161@example.invalid,2016-07-24,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0162,Đinh Thảo Trinh,1983-07-28,Female,dtu-nv-0162@example.invalid,2017-07-19,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0163,Đặng Minh Minh,1977-03-28,Male,dtu-nv-0163@example.invalid,2015-02-11,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0164,Lê Thị Dung,1988-11-28,Female,dtu-nv-0164@example.invalid,2018-11-08,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0165,Võ Minh Quân,1969-03-05,Male,dtu-nv-0165@example.invalid,2018-11-10,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0166,Lê Công Đạt,1968-01-06,Male,dtu-nv-0166@example.invalid,2008-05-23,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0167,Nguyễn Công Toàn,1988-07-20,Male,dtu-nv-0167@example.invalid,2018-04-09,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0168,Đinh Thanh Vy,1991-05-18,Female,dtu-nv-0168@example.invalid,2014-04-06,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0169,Nguyễn Minh Hiếu,1975-04-24,Male,dtu-nv-0169@example.invalid,2010-08-23,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0170,Dương Thị Tâm,1980-08-28,Female,dtu-nv-0170@example.invalid,2016-04-21,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0171,Ngô Thị Phương,1982-07-14,Female,dtu-nv-0171@example.invalid,2019-03-09,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0172,Phan Phương Trinh,1993-07-03,Female,dtu-nv-0172@example.invalid,2022-04-12,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0173,Bùi Thanh Giang,1978-07-12,Female,dtu-nv-0173@example.invalid,2020-09-21,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0174,Hồ Quốc Quân,1987-03-15,Male,dtu-nv-0174@example.invalid,2014-11-18,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0175,Huỳnh Thu Tâm,1972-03-04,Female,dtu-nv-0175@example.invalid,2019-03-13,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0176,Huỳnh Hoàng Đạt,1988-04-30,Male,dtu-nv-0176@example.invalid,2020-03-15,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0177,Bùi Thu Quỳnh,1974-09-25,Female,dtu-nv-0177@example.invalid,2019-03-02,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0178,Hồ Hoàng Nam,1987-02-15,Male,dtu-nv-0178@example.invalid,2014-07-16,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0179,Võ Kim Phương,1989-09-17,Female,dtu-nv-0179@example.invalid,2014-08-04,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0180,Hồ Minh Trí,1989-10-10,Male,dtu-nv-0180@example.invalid,2015-03-13,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0181,Phạm Quốc Toàn,1979-08-10,Male,dtu-nv-0181@example.invalid,2012-11-14,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0182,Phan Ngọc Ly,1991-01-17,Female,dtu-nv-0182@example.invalid,2016-09-06,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0183,Hồ Bảo Nga,1973-01-11,Female,dtu-nv-0183@example.invalid,2023-08-02,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0184,Ngô Thành Phong,1975-09-12,Male,dtu-nv-0184@example.invalid,2019-05-20,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0185,Bùi Khánh Lam,1987-07-19,Female,dtu-nv-0185@example.invalid,2023-06-02,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0186,Võ Thành Nam,1976-05-02,Male,dtu-nv-0186@example.invalid,2012-08-21,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0187,Huỳnh Thị Lam,1995-04-04,Female,dtu-nv-0187@example.invalid,2022-04-11,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0188,Trương Kim Tâm,1989-11-17,Female,dtu-nv-0188@example.invalid,2021-08-14,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0189,Ngô Minh Giang,1994-01-03,Female,dtu-nv-0189@example.invalid,2019-03-02,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0190,Hồ Quốc Duy,1990-04-06,Male,dtu-nv-0190@example.invalid,2022-06-21,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0191,Hồ Đức Vũ,1972-04-27,Male,dtu-nv-0191@example.invalid,2012-06-06,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0192,Đinh Minh Bảo,1974-07-06,Male,dtu-nv-0192@example.invalid,2016-01-20,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0193,Võ Thanh Hạnh,1983-11-22,Female,dtu-nv-0193@example.invalid,2013-06-15,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0194,Huỳnh Gia Tùng,1971-04-09,Male,dtu-nv-0194@example.invalid,2023-08-18,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0195,Đinh Thanh My,1972-04-30,Female,dtu-nv-0195@example.invalid,2009-07-20,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0196,Phan Bảo Như,1991-12-30,Female,dtu-nv-0196@example.invalid,2013-04-14,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0197,Đỗ Quang Đức,1987-05-09,Male,dtu-nv-0197@example.invalid,2016-05-13,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0198,Phan Minh Nhi,1972-05-31,Female,dtu-nv-0198@example.invalid,2015-02-18,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0199,Đỗ Bảo My,1982-12-09,Female,dtu-nv-0199@example.invalid,2019-04-14,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0200,Phan Công Thắng,1975-01-23,Male,dtu-nv-0200@example.invalid,2015-10-19,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0201,Võ Văn Quân,1992-06-07,Male,dtu-nv-0201@example.invalid,2014-04-15,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0202,Hồ Khánh Hân,1969-11-07,Female,dtu-nv-0202@example.invalid,2012-10-19,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0203,Phan Thanh Tâm,1984-07-09,Female,dtu-nv-0203@example.invalid,2018-04-03,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0204,Ngô Công Thành,1985-09-28,Male,dtu-nv-0204@example.invalid,2022-08-18,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0205,Trần Minh Linh,1981-10-19,Female,dtu-nv-0205@example.invalid,2013-11-24,ACTIVE,true,Ph.D.,Khoa Kinh tế và Quản trị
+DTU-NV-0206,Bùi Hoàng Khải,1992-01-16,Male,dtu-nv-0206@example.invalid,2014-08-16,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0207,Trương Văn Trí,1972-01-19,Male,dtu-nv-0207@example.invalid,2022-07-07,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0208,Huỳnh Hữu Kiên,1995-12-16,Male,dtu-nv-0208@example.invalid,2017-03-03,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0209,Trương Kim Hân,1994-01-25,Female,dtu-nv-0209@example.invalid,2019-05-10,ACTIVE,true,M.Sc.,Khoa Kinh tế và Quản trị
+DTU-NV-0210,Nguyễn Minh Châu,1969-08-14,Female,dtu-nv-0210@example.invalid,2015-09-17,ACTIVE,true,Ph.D.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0211,Huỳnh Nhật Bảo,1981-03-31,Male,dtu-nv-0211@example.invalid,2020-01-19,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0212,Dương Ngọc Trâm,1980-09-26,Female,dtu-nv-0212@example.invalid,2019-03-16,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0213,Phạm Quang Nam,1983-02-06,Male,dtu-nv-0213@example.invalid,2011-04-08,ACTIVE,true,Ph.D.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0214,Huỳnh Gia Lam,1973-08-28,Female,dtu-nv-0214@example.invalid,2020-09-02,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0215,Trương Gia Sang,1994-09-06,Male,dtu-nv-0215@example.invalid,2022-02-19,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0216,Huỳnh Hoàng Phúc,1987-05-06,Male,dtu-nv-0216@example.invalid,2017-07-07,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0217,Phan Minh Long,1973-02-18,Male,dtu-nv-0217@example.invalid,2020-10-20,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0218,Huỳnh Khánh Giang,1987-02-03,Female,dtu-nv-0218@example.invalid,2022-01-23,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0219,Phan Thị Phương,1976-11-07,Female,dtu-nv-0219@example.invalid,2016-01-19,ACTIVE,true,Ph.D.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0220,Võ Minh Vũ,1993-01-17,Male,dtu-nv-0220@example.invalid,2021-03-20,ACTIVE,true,Ph.D.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0221,Dương Hữu Phát,1979-07-09,Male,dtu-nv-0221@example.invalid,2008-06-10,ACTIVE,true,Ph.D.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0222,Đinh Khánh Hương,1993-03-18,Female,dtu-nv-0222@example.invalid,2016-03-23,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0223,Trần Thu Nhi,1978-01-18,Female,dtu-nv-0223@example.invalid,2019-08-20,ACTIVE,true,Ph.D.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0224,Đặng Thu Giang,1981-04-22,Female,dtu-nv-0224@example.invalid,2022-11-14,ACTIVE,true,Ph.D.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0225,Phan Thu An,1983-04-10,Female,dtu-nv-0225@example.invalid,2018-01-24,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0226,Nguyễn Khánh Giang,1987-08-20,Female,dtu-nv-0226@example.invalid,2017-03-24,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0227,Võ Thanh Mai,1968-07-17,Female,dtu-nv-0227@example.invalid,2010-04-04,ACTIVE,true,Ph.D.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0228,Phạm Minh Tâm,1988-06-01,Female,dtu-nv-0228@example.invalid,2016-10-13,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0229,Lê Hoàng Thắng,1980-01-12,Male,dtu-nv-0229@example.invalid,2014-06-09,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0230,Bùi Minh Tài,1971-05-15,Male,dtu-nv-0230@example.invalid,2015-11-05,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0231,Võ Thành Phúc,1985-10-05,Male,dtu-nv-0231@example.invalid,2015-10-12,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0232,Đinh Bảo Anh,1987-06-12,Female,dtu-nv-0232@example.invalid,2013-04-23,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0233,Trương Hoàng Tài,1982-12-21,Male,dtu-nv-0233@example.invalid,2014-09-05,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0234,Trần Quốc Khải,1969-03-05,Male,dtu-nv-0234@example.invalid,2012-07-22,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0235,Võ Phương Trinh,1974-03-03,Female,dtu-nv-0235@example.invalid,2010-08-07,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0236,Phan Ngọc Uyên,1987-02-22,Female,dtu-nv-0236@example.invalid,2016-04-23,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0237,Đỗ Thị Uyên,1972-05-31,Female,dtu-nv-0237@example.invalid,2021-09-13,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0238,Bùi Bảo Giang,1983-08-18,Female,dtu-nv-0238@example.invalid,2019-04-12,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0239,Đinh Thảo Trâm,1983-09-02,Female,dtu-nv-0239@example.invalid,2018-03-18,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0240,Trương Khánh Ly,1970-03-01,Female,dtu-nv-0240@example.invalid,2016-02-14,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0241,Phan Công Tùng,1977-05-09,Male,dtu-nv-0241@example.invalid,2018-09-20,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0242,Đinh Công Hiếu,1990-08-20,Male,dtu-nv-0242@example.invalid,2017-06-21,ACTIVE,true,Ph.D.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0243,Dương Công Phát,1969-01-16,Male,dtu-nv-0243@example.invalid,2017-06-24,ACTIVE,true,Ph.D.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0244,Phan Công Minh,1995-07-18,Male,dtu-nv-0244@example.invalid,2017-02-13,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0245,Huỳnh Thành An,1984-08-27,Male,dtu-nv-0245@example.invalid,2018-04-11,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0246,Hồ Minh Dũng,1975-06-26,Male,dtu-nv-0246@example.invalid,2015-07-21,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0247,Ngô Thảo Lam,1991-03-10,Female,dtu-nv-0247@example.invalid,2014-06-19,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0248,Lê Hoàng Phúc,1971-11-25,Male,dtu-nv-0248@example.invalid,2017-01-09,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0249,Đinh Thu Nga,1991-01-24,Female,dtu-nv-0249@example.invalid,2013-03-07,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0250,Huỳnh Thanh Hân,1982-01-12,Female,dtu-nv-0250@example.invalid,2014-01-11,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0251,Nguyễn Văn Minh,1987-12-29,Male,dtu-nv-0251@example.invalid,2016-11-17,ACTIVE,true,Ph.D.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0252,Trương Khánh Hương,1969-03-05,Female,dtu-nv-0252@example.invalid,2016-04-09,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0253,Dương Bảo Trâm,1985-01-27,Female,dtu-nv-0253@example.invalid,2020-11-23,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0254,Huỳnh Phương Trâm,1978-05-03,Female,dtu-nv-0254@example.invalid,2023-11-21,ACTIVE,true,Ph.D.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0255,Huỳnh Hữu Thắng,1969-05-12,Male,dtu-nv-0255@example.invalid,2010-08-20,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0256,Hồ Thị Quỳnh,1985-11-20,Female,dtu-nv-0256@example.invalid,2021-07-21,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0257,Trần Đức Khải,1988-02-10,Male,dtu-nv-0257@example.invalid,2022-04-17,ACTIVE,true,M.Sc.,Khoa Ngoại ngữ và Du lịch
+DTU-NV-0258,Phạm Thành Đạt,1978-03-02,Male,dtu-nv-0258@example.invalid,2013-05-20,ACTIVE,false,,
+DTU-NV-0259,Trần Phương Vy,1992-05-15,Female,dtu-nv-0259@example.invalid,2021-11-07,ACTIVE,false,,
+DTU-NV-0260,Đinh Quốc Tùng,1989-11-02,Male,dtu-nv-0260@example.invalid,2012-10-07,ACTIVE,false,,
+DTU-NV-0261,Hồ Thanh Hân,1983-09-09,Female,dtu-nv-0261@example.invalid,2011-02-24,ACTIVE,false,,
+DTU-NV-0262,Đinh Thanh Vy,1996-07-25,Female,dtu-nv-0262@example.invalid,2022-05-17,ACTIVE,false,,
+DTU-NV-0263,Trương Kim Trang,1979-08-23,Female,dtu-nv-0263@example.invalid,2017-07-04,ACTIVE,false,,
+DTU-NV-0264,Bùi Thanh Hân,1982-10-15,Female,dtu-nv-0264@example.invalid,2011-11-03,ACTIVE,false,,
+DTU-NV-0265,Trương Quốc Thuận,1986-01-12,Male,dtu-nv-0265@example.invalid,2018-01-24,ACTIVE,false,,
+DTU-NV-0266,Phạm Gia Đức,1983-06-21,Male,dtu-nv-0266@example.invalid,2008-06-05,ACTIVE,false,,
+DTU-NV-0267,Hồ Thị Lam,1972-06-18,Female,dtu-nv-0267@example.invalid,2008-08-01,ACTIVE,false,,
+DTU-NV-0268,Đinh Phương My,1994-06-12,Female,dtu-nv-0268@example.invalid,2025-10-03,ACTIVE,false,,
+DTU-NV-0269,Đinh Hữu Hiếu,1981-02-08,Male,dtu-nv-0269@example.invalid,2020-07-20,ACTIVE,false,,
+DTU-NV-0270,Võ Văn Kiên,1981-08-19,Male,dtu-nv-0270@example.invalid,2010-07-09,ACTIVE,false,,
+DTU-NV-0271,Nguyễn Gia Nga,1992-02-26,Female,dtu-nv-0271@example.invalid,2022-11-18,ACTIVE,false,,
+DTU-NV-0272,Trương Minh Lam,1995-10-29,Female,dtu-nv-0272@example.invalid,2025-04-06,ACTIVE,false,,
+DTU-NV-0273,Phạm Công Duy,1975-09-17,Male,dtu-nv-0273@example.invalid,2015-03-01,ACTIVE,false,,
+DTU-NV-0274,Huỳnh Hoàng Thiện,1994-03-26,Male,dtu-nv-0274@example.invalid,2017-02-07,ACTIVE,false,,
+DTU-NV-0275,Phạm Thanh Tâm,1986-03-21,Female,dtu-nv-0275@example.invalid,2019-07-06,ACTIVE,false,,
+DTU-NV-0276,Nguyễn Thanh Trang,1996-02-24,Female,dtu-nv-0276@example.invalid,2024-07-14,ACTIVE,false,,
+DTU-NV-0277,Võ Thanh Hân,1981-12-16,Female,dtu-nv-0277@example.invalid,2023-04-02,ACTIVE,false,,
+DTU-NV-0278,Ngô Thị Yến,1990-05-09,Female,dtu-nv-0278@example.invalid,2025-08-14,ACTIVE,false,,
+DTU-NV-0279,Võ Thành Nghĩa,1968-03-13,Male,dtu-nv-0279@example.invalid,2025-06-05,ACTIVE,false,,
+DTU-NV-0280,Đặng Hữu An,1985-01-24,Male,dtu-nv-0280@example.invalid,2011-01-20,ACTIVE,false,,
+DTU-NV-0281,Ngô Bảo Thảo,1969-04-27,Female,dtu-nv-0281@example.invalid,2012-02-21,ACTIVE,false,,
+DTU-NV-0282,Phan Minh Phương,1994-06-04,Female,dtu-nv-0282@example.invalid,2025-06-19,ACTIVE,false,,
+DTU-NV-0283,Trần Quang Việt,1997-10-21,Male,dtu-nv-0283@example.invalid,2026-03-21,ACTIVE,false,,
+DTU-NV-0284,Dương Nhật Đạt,1984-11-20,Male,dtu-nv-0284@example.invalid,2011-01-02,ACTIVE,false,,
+DTU-NV-0285,Hồ Phương Quỳnh,1969-10-22,Female,dtu-nv-0285@example.invalid,2017-06-12,ACTIVE,false,,
+DTU-NV-0286,Đặng Minh Hạnh,1977-07-21,Female,dtu-nv-0286@example.invalid,2026-07-13,ACTIVE,false,,
+DTU-NV-0287,Võ Gia Vy,1983-08-11,Female,dtu-nv-0287@example.invalid,2021-04-10,ACTIVE,false,,
+DTU-NV-0288,Ngô Quốc Thiện,1997-08-11,Male,dtu-nv-0288@example.invalid,2026-10-15,ACTIVE,false,,
+DTU-NV-0289,Bùi Gia Yến,1979-04-23,Female,dtu-nv-0289@example.invalid,2022-07-18,ACTIVE,false,,
+DTU-NV-0290,Trương Nhật Vũ,1985-08-01,Male,dtu-nv-0290@example.invalid,2017-08-06,ACTIVE,false,,
+DTU-NV-0291,Ngô Bảo Châu,1975-12-16,Female,dtu-nv-0291@example.invalid,2021-09-24,ACTIVE,false,,
+DTU-NV-0292,Đặng Gia Tài,1978-04-01,Male,dtu-nv-0292@example.invalid,2015-04-17,ACTIVE,false,,
+DTU-NV-0293,Đỗ Thanh Như,1978-09-23,Female,dtu-nv-0293@example.invalid,2023-06-16,ACTIVE,false,,
+DTU-NV-0294,Lê Văn Sang,1994-10-30,Male,dtu-nv-0294@example.invalid,2024-07-11,ACTIVE,false,,
+DTU-NV-0295,Đặng Văn Đạt,1977-12-03,Male,dtu-nv-0295@example.invalid,2024-04-17,ACTIVE,false,,
+DTU-NV-0296,Trương Thảo Trang,1968-01-12,Female,dtu-nv-0296@example.invalid,2023-01-19,ACTIVE,false,,
+DTU-NV-0297,Nguyễn Hữu Thắng,1976-12-30,Male,dtu-nv-0297@example.invalid,2015-05-14,ACTIVE,false,,
+DTU-NV-0298,Hồ Gia Duy,1987-01-28,Male,dtu-nv-0298@example.invalid,2018-04-20,ACTIVE,false,,
+DTU-NV-0299,Đỗ Khánh Trâm,1981-10-21,Female,dtu-nv-0299@example.invalid,2025-07-03,ACTIVE,false,,
+DTU-NV-0300,Trương Thành Hiếu,1975-10-12,Male,dtu-nv-0300@example.invalid,2012-07-09,ACTIVE,false,,
+DTU-NV-0301,Bùi Minh Hoàng,1973-08-28,Male,dtu-nv-0301@example.invalid,2017-04-17,ACTIVE,false,,
+DTU-NV-0302,Ngô Thu Nhi,1972-07-17,Female,dtu-nv-0302@example.invalid,2010-03-09,ACTIVE,false,,
+DTU-NV-0303,Nguyễn Thị An,1987-10-03,Female,dtu-nv-0303@example.invalid,2018-10-21,ACTIVE,false,,
+DTU-NV-0304,Hồ Gia Mai,1995-11-24,Female,dtu-nv-0304@example.invalid,2017-05-18,ACTIVE,false,,
+DTU-NV-0305,Dương Khánh My,1976-05-12,Female,dtu-nv-0305@example.invalid,2008-03-21,ACTIVE,false,,
+DTU-NV-0306,Lê Hữu Tài,1974-09-18,Male,dtu-nv-0306@example.invalid,2008-03-17,ACTIVE,false,,
+DTU-NV-0307,Hồ Ngọc Thảo,1988-07-01,Female,dtu-nv-0307@example.invalid,2014-02-01,ACTIVE,false,,
+DTU-NV-0308,Phan Quang Tùng,1991-12-15,Male,dtu-nv-0308@example.invalid,2016-08-05,ACTIVE,false,,
+DTU-NV-0309,Đỗ Minh Trung,1995-04-23,Male,dtu-nv-0309@example.invalid,2025-04-13,ACTIVE,false,,
+DTU-NV-0310,Hồ Thị Lam,1975-02-16,Female,dtu-nv-0310@example.invalid,2009-05-07,ACTIVE,false,,
+DTU-NV-0311,Hồ Quốc Toàn,1997-12-29,Male,dtu-nv-0311@example.invalid,2026-09-06,ACTIVE,false,,
+DTU-NV-0312,Nguyễn Gia Nhi,1982-08-09,Female,dtu-nv-0312@example.invalid,2014-06-09,ACTIVE,false,,
+DTU-NV-0313,Lê Nhật Long,1994-01-26,Male,dtu-nv-0313@example.invalid,2020-02-04,ACTIVE,false,,
+DTU-NV-0314,Dương Gia Vũ,1979-10-11,Male,dtu-nv-0314@example.invalid,2022-05-18,ACTIVE,false,,
+DTU-NV-0315,Nguyễn Ngọc Thảo,1990-07-05,Female,dtu-nv-0315@example.invalid,2015-10-06,ACTIVE,false,,
+DTU-NV-0316,Trần Thu Mai,1980-08-07,Female,dtu-nv-0316@example.invalid,2009-08-04,ACTIVE,false,,
+DTU-NV-0317,Đặng Hoàng Việt,1992-07-04,Male,dtu-nv-0317@example.invalid,2015-11-17,ACTIVE,false,,
+DTU-NV-0318,Hồ Gia Khải,1978-11-07,Male,dtu-nv-0318@example.invalid,2008-08-01,ACTIVE,false,,
+DTU-NV-0319,Bùi Minh Đạt,1973-08-06,Male,dtu-nv-0319@example.invalid,2018-04-14,ACTIVE,false,,
+DTU-NV-0320,Đỗ Kim Tú,1980-02-02,Female,dtu-nv-0320@example.invalid,2008-11-17,ACTIVE,false,,
+DTU-NV-0321,Đặng Hữu Thuận,1985-05-12,Male,dtu-nv-0321@example.invalid,2022-11-02,ACTIVE,false,,
+DTU-NV-0322,Lê Công Thắng,1989-04-28,Male,dtu-nv-0322@example.invalid,2011-01-04,ACTIVE,false,,
+DTU-NV-0323,Ngô Văn Hoàng,1985-02-03,Male,dtu-nv-0323@example.invalid,2011-09-15,ACTIVE,false,,
+DTU-NV-0324,Trương Ngọc Yến,1985-01-17,Female,dtu-nv-0324@example.invalid,2018-07-07,ACTIVE,false,,
+DTU-NV-0325,Lê Thu Như,1997-02-01,Female,dtu-nv-0325@example.invalid,2020-08-15,ACTIVE,false,,
+DTU-NV-0326,Đỗ Nhật Trung,1968-01-21,Male,dtu-nv-0326@example.invalid,2015-09-10,ACTIVE,false,,
+DTU-NV-0327,Huỳnh Thành Sơn,1971-07-27,Male,dtu-nv-0327@example.invalid,2016-05-19,ACTIVE,false,,
+DTU-NV-0328,Võ Thanh Yến,1971-11-01,Female,dtu-nv-0328@example.invalid,2009-10-15,ACTIVE,false,,
+DTU-NV-0329,Ngô Công Tuấn,1979-08-25,Male,dtu-nv-0329@example.invalid,2017-06-13,ACTIVE,false,,
+DTU-NV-0330,Võ Quốc Toàn,1983-02-16,Male,dtu-nv-0330@example.invalid,2011-04-10,ACTIVE,false,,
+DTU-NV-0331,Phạm Đức Phúc,1995-09-04,Male,dtu-nv-0331@example.invalid,2023-08-05,ACTIVE,false,,
+DTU-NV-0332,Trương Thành Toàn,1995-04-27,Male,dtu-nv-0332@example.invalid,2019-09-01,ACTIVE,false,,
+DTU-NV-0333,Võ Thành Tuấn,1968-03-27,Male,dtu-nv-0333@example.invalid,2009-10-01,ACTIVE,false,,
+DTU-NV-0334,Đặng Ngọc Trinh,1988-10-31,Female,dtu-nv-0334@example.invalid,2015-07-01,ACTIVE,false,,
+DTU-NV-0335,Trương Văn Hiếu,2000-06-08,Male,dtu-nv-0335@example.invalid,2024-04-04,ACTIVE,false,,
+DTU-NV-0336,Đinh Văn Hào,1993-12-25,Male,dtu-nv-0336@example.invalid,2020-04-08,ACTIVE,false,,
+DTU-NV-0337,Đặng Văn Tùng,1984-12-06,Male,dtu-nv-0337@example.invalid,2015-02-02,ACTIVE,false,,
+DTU-NV-0338,Phạm Minh Tùng,1984-10-14,Male,dtu-nv-0338@example.invalid,2017-07-05,ACTIVE,false,,
+DTU-NV-0339,Dương Văn Phong,1991-01-02,Male,dtu-nv-0339@example.invalid,2013-10-10,ACTIVE,false,,
+DTU-NV-0340,Lê Minh Hương,2000-05-31,Female,dtu-nv-0340@example.invalid,2026-05-15,ACTIVE,false,,
+DTU-NV-0341,Bùi Bảo Phương,1969-01-20,Female,dtu-nv-0341@example.invalid,2021-07-03,ACTIVE,false,,
+DTU-NV-0342,Lê Nhật Toàn,1992-09-14,Male,dtu-nv-0342@example.invalid,2022-01-22,ACTIVE,false,,
+DTU-NV-0343,Dương Khánh Giang,1968-09-02,Female,dtu-nv-0343@example.invalid,2024-07-07,ACTIVE,false,,
+DTU-NV-0344,Trần Gia Đạt,1986-05-18,Male,dtu-nv-0344@example.invalid,2016-06-15,ACTIVE,false,,
+DTU-NV-0345,Phạm Thanh Ly,1996-01-01,Female,dtu-nv-0345@example.invalid,2018-02-19,ACTIVE,false,,
+DTU-NV-0346,Trương Kim Uyên,1993-02-02,Female,dtu-nv-0346@example.invalid,2021-07-10,ACTIVE,false,,
+DTU-NV-0347,Lê Văn Việt,2001-10-12,Male,dtu-nv-0347@example.invalid,2023-07-04,ACTIVE,false,,
+DTU-NV-0348,Đinh Thị Uyên,1969-06-30,Female,dtu-nv-0348@example.invalid,2012-02-02,ACTIVE,false,,
+DTU-NV-0349,Phan Gia Phát,1984-04-06,Male,dtu-nv-0349@example.invalid,2015-06-18,ACTIVE,false,,
+DTU-NV-0350,Đinh Công Quân,1970-10-14,Male,dtu-nv-0350@example.invalid,2019-10-14,ACTIVE,false,,
+DTU-NV-0351,Lê Thị Thảo,1998-12-14,Female,dtu-nv-0351@example.invalid,2022-02-16,ACTIVE,false,,
+DTU-NV-0352,Phan Gia Đạt,1999-04-13,Male,dtu-nv-0352@example.invalid,2023-03-02,ACTIVE,false,,
+DTU-NV-0353,Bùi Bảo Trang,1972-12-30,Female,dtu-nv-0353@example.invalid,2018-08-14,ACTIVE,false,,
+DTU-NV-0354,Đinh Thảo Quỳnh,1989-04-25,Female,dtu-nv-0354@example.invalid,2021-06-13,ACTIVE,false,,
+DTU-NV-0355,Huỳnh Quang Đạt,1980-12-23,Male,dtu-nv-0355@example.invalid,2018-09-16,ACTIVE,false,,
+DTU-NV-0356,Đặng Phương An,1984-03-24,Female,dtu-nv-0356@example.invalid,2011-07-16,ACTIVE,false,,
+DTU-NV-0357,Huỳnh Ngọc Trâm,1987-01-06,Female,dtu-nv-0357@example.invalid,2011-07-15,ACTIVE,false,,
+DTU-NV-0358,Dương Gia Mai,1982-02-13,Female,dtu-nv-0358@example.invalid,2015-05-03,ACTIVE,false,,
+DTU-NV-0359,Huỳnh Minh Thiện,1988-12-19,Male,dtu-nv-0359@example.invalid,2012-01-02,ACTIVE,false,,
+DTU-NV-0360,Đặng Thu Mai,1986-06-02,Female,dtu-nv-0360@example.invalid,2016-09-20,ACTIVE,false,,

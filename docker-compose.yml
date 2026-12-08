@@ -158,6 +158,12 @@ services:
       - DUCKDB_PATH=${DUCKDB_PATH:-:memory:}
       - DUCKDB_THREADS=${DUCKDB_THREADS:-4}
       - DUCKDB_MEMORY_LIMIT=${DUCKDB_MEMORY_LIMIT:-2GB}
+      - LLM_PROVIDER=${LLM_PROVIDER:-mock}
+      - LLM_MODEL=${LLM_MODEL:-}
+      - LLM_TIMEOUT_SECONDS=${LLM_TIMEOUT_SECONDS:-30}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
+      - NLQ_GRADE_REVIEW_RATE=${NLQ_GRADE_REVIEW_RATE:-4}
+      - NLQ_GRADE_REVIEW_MIN_COUNT=${NLQ_GRADE_REVIEW_MIN_COUNT:-100}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-me-in-production-use-openssl-rand-hex-32}
     networks:
       - unilake-network
@@ -170,6 +176,18 @@ services:
         condition: service_healthy
       minio-init:
         condition: service_completed_successfully
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [local-ai]
+    restart: unless-stopped
+    gpus: all
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - ollama_models:/root/.ollama
+    networks:
+      - unilake-network
 
   # ============================================================================
   # 5. Worker ingestion bền vững (hàng đợi PostgreSQL → Bronze)
@@ -279,3 +297,4 @@ volumes:
   postgres_data:
   minio_data:
   redis_data:
+  ollama_models:

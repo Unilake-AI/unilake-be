@@ -22,7 +22,7 @@ Tiền tố `/api/v1`; tất cả yêu cầu Bearer token.
 | `GET /manager/issues` | Danh sách yêu cầu sửa thuộc phòng/domain |
 | `GET /manager/issues/stats` | Thống kê và phân trang yêu cầu |
 | `GET /manager/issues/{issue_id}` | Chi tiết, người phụ trách, thời điểm cập nhật và lịch sử |
-| `POST /nlq/ask` | Hỏi AI; hiện trả `503 NLQ_UNAVAILABLE` vì chưa có bộ thực thi thật có kiểm soát phạm vi |
+| `POST /nlq/ask` | Hỏi nghiệp vụ bằng Ollama local trên các view PostgreSQL theo vai trò và dataset. Hỗ trợ báo cáo rà soát điểm F. Xem [cách chạy](local-ai.md). |
 | `GET /pipeline/profiles/review-queue` | Grant còn hiệu lực và cấu hình đã đăng ký đúng domain được duyệt |
 | `GET /pipeline/profiles/{id}/revisions` | Lịch sử revision theo quyền governance hiện có |
 | `POST /pipeline/profiles/{id}/approve` | Duyệt revision/fingerprint chính xác với grant hợp lệ và căn cứ nghiệp vụ |

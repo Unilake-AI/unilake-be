@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import time
 from typing import Any
 
@@ -11,9 +10,21 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.exceptions import AppException
 from app.core.responses import COMMON_ERROR_RESPONSES
-from app.modules.manager.contracts import DB, Domain, Manager, ReportFilters, ai, history
+from app.modules.manager.contracts import (
+    DB,
+    Domain,
+    QueryReader,
+    ReportFilters,
+    ai,
+    business_sql,
+    decisions,
+    history,
+)
+from app.modules.nlq.dependencies import LocalChat as LocalChat  # noqa: TC001
+from app.modules.nlq.dependencies import PostgresReader as PostgresReader  # noqa: TC001
 
 router = APIRouter(prefix="/nlq", tags=["nlq"], responses=COMMON_ERROR_RESPONSES)
+POSTGRES_NOTE = "Kết quả từ dữ liệu nghiệp vụ PostgreSQL trong phạm vi bạn được cấp quyền."
 
 
 class ManagerQueryRequest(BaseModel):
@@ -28,31 +39,54 @@ class ManagerQueryResponse(BaseModel):
     sql: str
     rows: list[dict[str, Any]]
     truncated: bool = False
-    note: str = "Kết quả thống kê theo nguồn, không mặc định là số người duy nhất và không xác nhận nguyên nhân."
+    note: str = POSTGRES_NOTE
 
 
 @router.post("/ask", response_model=ManagerQueryResponse)
-async def ask_nlq(payload: ManagerQueryRequest, db: DB, manager: Manager) -> ManagerQueryResponse:
-    manager.require_scope(payload.domain)
+async def ask_nlq(
+    payload: ManagerQueryRequest,
+    db: DB,
+    manager: QueryReader,
+    local_chat: LocalChat,
+    pg_query: PostgresReader,
+) -> ManagerQueryResponse:
+    domain = payload.domain
+    manager.require_scope(domain)
+    filters = ReportFilters(domain=domain, dataset_id=payload.dataset_id)
+    dataset_domain = await ai.dataset_domain(db, manager, filters)
+    domain = domain or dataset_domain
+    filters = filters.model_copy(update={"domain": domain})
     started = time.perf_counter()
     ids: list[int] = []
+    note = POSTGRES_NOTE
+    allowed_domains = [domain] if domain else list(manager.domains)
     try:
-        sql = ai.validate_sql(
-            await ai.generate_sql(
-                payload.question,
-                [payload.domain] if payload.domain else [d for d, _ in manager.scopes],
+        plan = await ai.plan_query(payload.question, allowed_domains, chat=local_chat)
+        if plan.action == "out_of_scope" or set(plan.domains).difference(allowed_domains):
+            raise business_sql.out_of_scope()
+        if plan.action == "grade_review" and plan.semester_code is not None:
+            if "academic" not in allowed_domains:
+                raise business_sql.out_of_scope()
+            domain = "academic"
+            result, ids, truncated, note = await decisions.grade_review(
+                db, manager, plan.semester_code, payload.dataset_id
             )
-        )
-        rows, ids = await ai.input_metrics(
-            db, manager, ReportFilters(domain=payload.domain, dataset_id=payload.dataset_id)
-        )
-        result, truncated = await asyncio.to_thread(ai.execute, sql, rows)
+            sql = ""
+        elif plan.action == "sql" and plan.sql is not None:
+            query = business_sql.validate_sql(plan.sql, allowed_domains)
+            sql = query.sql
+            ids = await ai.query_dataset_ids(db, manager, filters, query.domains)
+            rows = await pg_query(sql, query.domains, ids)
+            result = rows[: business_sql.MAX_RESULT_ROWS]
+            truncated = len(rows) > business_sql.MAX_RESULT_ROWS
+        else:
+            raise ai.unsupported()
     except AppException as exc:
         await history.record(
             db,
             manager,
             payload.question,
-            payload.domain,
+            domain,
             ids,
             {},
             int((time.perf_counter() - started) * 1000),
@@ -61,12 +95,12 @@ async def ask_nlq(payload: ManagerQueryRequest, db: DB, manager: Manager) -> Man
         # Duy trì lịch sử thất bại dù response là 4xx/5xx.
         await db.commit()
         raise
-    output = {"sql": sql, "rows": result, "truncated": truncated}
+    output = {"sql": sql, "rows": result, "truncated": truncated, "note": note}
     query_id = await history.record(
         db,
         manager,
         payload.question,
-        payload.domain,
+        domain,
         ids,
         output,
         int((time.perf_counter() - started) * 1000),

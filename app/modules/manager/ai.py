@@ -1,154 +1,237 @@
-"""Text-to-SQL trên bản thống kê Gold đã lọc quyền; không cho LLM truy cập DB."""
+"""Plan natural-language queries using the authorized PostgreSQL business catalog."""
 
 from __future__ import annotations
 
 import asyncio
 import json
-import threading
 import urllib.error
 import urllib.request
-from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Literal, Self, TypeVar, cast
 
-import duckdb
-import pyarrow as pa
-import sqlglot
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlglot import exp
 
 from app.core.config import settings
 from app.core.exceptions import AppException
-from app.modules.pipeline.contracts.gold import DIMENSIONS
+from app.modules.manager.business_sql import catalog_text, out_of_scope
 from app.repositories.manager_report_repo import dataset_scope
+from app.shared.reporting import Domain  # noqa: TC001
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from sqlalchemy.ext.asyncio import AsyncSession
+
     from app.modules.manager.access import ManagerAccess
     from app.modules.manager.schemas import ReportFilters
 
-COLUMNS = (
-    "dataset_id",
-    "dataset_name",
-    "domain",
-    "scope",
-    "entity",
-    "metric",
-    "group_field",
-    "group_value",
-    "value",
-    "finished_at",
+
+class DomainIntent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    domains: list[Domain] = Field(max_length=3)
+
+
+class QueryPlan(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    action: Literal["sql", "grade_review", "unsupported", "out_of_scope"]
+    domains: list[Domain] = Field(default_factory=list, max_length=3)
+    sql: str | None = Field(default=None, min_length=1, max_length=4000)
+    semester_code: str | None = Field(default=None, pattern=r"^[0-9A-Za-z][0-9A-Za-z._-]{0,29}$")
+
+    @model_validator(mode="after")
+    def fields_match_action(self) -> Self:
+        if (self.sql is not None) != (self.action == "sql") or (self.semester_code is not None) != (
+            self.action == "grade_review"
+        ):
+            raise ValueError("Trường dữ liệu không khớp với loại truy vấn")
+        return self
+
+
+class SqlDraft(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    sql: str | None = Field(default=None, min_length=1, max_length=4000)
+    review_semester: str | None = Field(default=None, pattern=r"^[0-9A-Za-z][0-9A-Za-z._-]{0,29}$")
+
+
+def provider_configured() -> bool:
+    provider = settings.llm_provider.lower()
+    return bool(
+        settings.llm_model
+        and (
+            (provider == "ollama" and settings.ollama_base_url.startswith(("http://", "https://")))
+            or (provider == "openai" and settings.llm_api_key)
+        )
+    )
+
+
+def unsupported() -> AppException:
+    return AppException(
+        "UniLake chưa có dữ liệu hoặc ngữ cảnh để trả lời câu hỏi này",
+        code="NLQ_UNSUPPORTED",
+        status_code=422,
+    )
+
+
+def unavailable() -> AppException:
+    return AppException(
+        "Dịch vụ AI chưa sẵn sàng. Kiểm tra cấu hình, kết nối và model.",
+        code="NLQ_UNAVAILABLE",
+        status_code=503,
+    )
+
+
+def _invalid_plan() -> AppException:
+    return AppException(
+        "Model trả về kế hoạch truy vấn không hợp lệ", code="NLQ_INVALID_PLAN", status_code=422
+    )
+
+
+DOMAIN_INSTRUCTIONS = (
+    "Phân loại các nguồn dữ liệu mà người dùng yêu cầu. Chỉ trả JSON có khóa domains. "
+    "academic = Đào tạo: sinh viên đang học, lớp, khoa, học phần, học kỳ, bảng điểm. "
+    "admissions = Tuyển sinh: thí sinh, nguyện vọng, hồ sơ xét tuyển, điểm THPT/học bạ/SAT, trúng tuyển, xác nhận nhập học. "
+    "hr = Nhân sự: cán bộ, nhân viên, biên chế, phân công làm việc, học vị giảng viên. "
+    'Ví dụ: Có bao nhiêu nhân viên đang làm việc? => {"domains":["hr"]}. '
+    'Khóa 2026 có bao nhiêu sinh viên từng ngành? => {"domains":["academic"]}. '
+    'Tỷ lệ trúng tuyển theo phương thức? => {"domains":["admissions"]}. '
+    'Đếm sinh viên và cán bộ => {"domains":["academic","hr"]}. '
+    'Chỉ chọn các nguồn cần để tính kết quả, kể cả câu hỏi kết hợp. Trả {"domains":[]} khi câu hỏi không có nghiệp vụ trên.'
 )
-MAX_INPUT_ROWS = 50_000
-MAX_RESULT_ROWS = 200
+
+Plan = TypeVar("Plan", bound=BaseModel)
 
 
-def validate_sql(sql: str) -> str:
+def _sql_instructions(domains: list[str]) -> str:
+    academic_example = (
+        "Example for khóa 2025 theo ngành: SELECT major_name, COUNT(*) AS so_sinh_vien FROM nlq_academic.students "
+        "WHERE admission_year = '2025-2026' GROUP BY major_name. "
+        if domains == ["academic"]
+        else ""
+    )
+    academic = (
+        "For student totals and student totals by major, use only nlq_academic.students. "
+        "Khóa followed by a year means admission_year, never cohort_code. "
+        "Use cohort_code only for an actual lớp sinh hoạt code. Grades already include student_id, course information and semester_code. "
+        "For grades by major or cohort, join grades directly to students on student_id and use students.major_name. "
+        "For học kỳ 1 năm học 2026-2027 use semester_code = 'HK1-2026-2027'. "
+        "For grade rates use rows with a nonnull letter_grade as the denominator. "
+        + academic_example
+        if "academic" in domains
+        else ""
+    )
+    admissions = (
+        "Nguyện vọng means one row of applications. When counting people across applications use COUNT(DISTINCT applicant_id). "
+        "Group by method_name for phương thức xét tuyển. admission_status = 'ACCEPTED' means trúng tuyển. "
+        "Distinguish applicants, decisions and confirmed enrollments. "
+        if "admissions" in domains
+        else ""
+    )
+    hr = (
+        "Employee statuses are 'ACTIVE' (đang làm việc) and 'RESIGNED' (đã nghỉ việc). "
+        "For a total without status in the question, count all employees. For active assignments use assignment_status = 'ACTIVE'. "
+        if "hr" in domains
+        else ""
+    )
+    multi_domain = (
+        "Example shape for separate totals: SELECT 'sinh_vien' AS chi_tieu, COUNT(*) AS so_luong FROM nlq_academic.students "
+        "UNION ALL SELECT 'nguyen_vong', COUNT(*) FROM nlq_admissions.applications "
+        "UNION ALL SELECT 'nhan_vien', COUNT(*) FROM nlq_hr.employees. "
+        if len(domains) == 3
+        else ""
+    )
+    return (
+        f"You translate natural Vietnamese business questions into read-only PostgreSQL. "
+        f"Authorized domains: {', '.join(domains)}. "
+        "Domain meanings: academic is Đào tạo (students, majors, academic cohorts, classes, course grades); "
+        "admissions is Tuyển sinh (applicants, applications, methods, admissions and confirmation); "
+        "hr is Nhân sự (employees, lecturers' degrees, job assignments). "
+        "Use only the fully qualified reporting views and columns below. "
+        "Generate one SELECT with clear output aliases. Prefer the smallest set of views containing the requested columns. "
+        "Use COUNT(*) to count rows unless distinct people were requested. "
+        "You may join authorized views on common keys. Use UNION ALL with a literal metric label and COUNT(*) "
+        "in each branch to return independent totals across authorized domains. "
+        "For a single intake or tuyển sinh year such as 2026, admission_year is the text '2026-2027'. "
+        + academic
+        + admissions
+        + hr
+        + multi_domain
+        + "If the question asks for a missing field, private identity/contact data, an unsupported forecast or a write, do not invent data. "
+        "Views in scope:\n" + catalog_text(domains)
+    )
+
+
+async def plan_query(
+    question: str, domains: list[str], *, chat: Callable[..., str] | None = None
+) -> QueryPlan:
+    if settings.llm_provider.lower() != "ollama":
+        try:
+            return QueryPlan(action="sql", sql=await generate_sql(question, domains))
+        except ValidationError:
+            raise _invalid_plan() from None
+    if not provider_configured() or chat is None:
+        raise unavailable()
+    intent = await _ollama_json(chat, question, DOMAIN_INSTRUCTIONS, DomainIntent)
+    if set(intent.domains).difference(domains):
+        return QueryPlan(action="out_of_scope", domains=intent.domains)
+    expected = ", ".join(intent.domains)
+    mode = (
+        f"The question needs data from these authorized domains: {expected}. "
+        "Use a separate SELECT per metric combined with UNION ALL for independent totals. "
+        if len(intent.domains) > 1
+        else ""
+    )
+    review = (
+        "If explicitly asked to apply the system grade-review threshold, omit sql and set review_semester. "
+        'For example: {"review_semester":"HK1-2026-2027"}. '
+        if "academic" in domains
+        else ""
+    )
+    instructions = (
+        'Return JSON as {"sql":"a PostgreSQL SELECT"} for questions answerable from the views. '
+        'If a required field is missing use {"sql":null}. '
+        + mode
+        + review
+        + _sql_instructions(domains)
+    )
+    draft = await _ollama_json(chat, question, instructions, SqlDraft)
+    if draft.sql is not None:
+        return QueryPlan(action="sql", sql=draft.sql, domains=intent.domains)
+    if draft.review_semester is not None:
+        return QueryPlan(action="grade_review", semester_code=draft.review_semester, domains=intent.domains)
+    return QueryPlan(action="unsupported", domains=intent.domains)
+
+
+async def _ollama_json(
+    chat: Callable[..., str], question: str, instructions: str, schema: type[Plan]
+) -> Plan:
     try:
-        statements = sqlglot.parse(sql, read="duckdb")
-    except sqlglot.errors.ParseError:
-        raise AppException(
-            "Không thể phân tích câu truy vấn AI", code="INVALID_SQL", status_code=422
-        ) from None
-    if len(statements) != 1 or not isinstance(statements[0], exp.Select):
-        raise AppException(
-            "Chỉ chấp nhận một truy vấn thống kê SELECT", code="INVALID_SQL", status_code=422
+        output = await asyncio.to_thread(
+            chat,
+            base_url=settings.ollama_base_url,
+            model=settings.llm_model,
+            instructions=instructions,
+            question=question,
+            schema=schema.model_json_schema(),
+            timeout=settings.llm_timeout_seconds,
         )
-    tree = statements[0]
-    allowed = {
-        exp.Select,
-        exp.Column,
-        exp.Identifier,
-        exp.Table,
-        exp.From,
-        exp.Where,
-        exp.And,
-        exp.Or,
-        exp.Not,
-        exp.EQ,
-        exp.NEQ,
-        exp.GT,
-        exp.GTE,
-        exp.LT,
-        exp.LTE,
-        exp.Like,
-        exp.ILike,
-        exp.In,
-        exp.Between,
-        exp.Is,
-        exp.Null,
-        exp.Literal,
-        exp.Boolean,
-        exp.Star,
-        exp.Alias,
-        exp.Order,
-        exp.Ordered,
-        exp.Group,
-        exp.Limit,
-        exp.Paren,
-        exp.Count,
-        exp.Sum,
-        exp.Avg,
-        exp.Min,
-        exp.Max,
-        exp.Round,
-        exp.Div,
-        exp.Mul,
-        exp.Add,
-        exp.Sub,
-        exp.Neg,
-        exp.Distinct,
-        exp.TableAlias,
-    }
-    tables = list(tree.find_all(exp.Table))
-    aliases = {alias.alias for alias in tree.find_all(exp.Alias)}
-    if (
-        any(type(node) not in allowed for node in tree.walk())
-        or len(list(tree.find_all(exp.Select))) != 1
-        or len(tables) != 1
-        or tables[0].name != "manager_metrics"
-        or tables[0].db
-        or tables[0].catalog
-        or any(column.name not in set(COLUMNS) | aliases for column in tree.find_all(exp.Column))
-    ):
-        raise AppException(
-            "Truy vấn vượt phạm vi thống kê được hỗ trợ", code="INVALID_SQL", status_code=422
-        )
-    # Không gộp nhiều nguồn thành một số người duy nhất.
-    if any(tree.find_all(exp.AggFunc)):
-        group = tree.args.get("group")
-        grouped = {column.name for column in group.find_all(exp.Column)} if group else set()
-        if not {"scope", "dataset_id"} <= grouped:
-            raise AppException(
-                "Thống kê phải giữ riêng từng bộ dữ liệu và nguồn",
-                code="INVALID_SQL",
-                status_code=422,
-            )
-    return tree.limit(MAX_RESULT_ROWS + 1).sql(dialect="duckdb")
+    except (urllib.error.URLError, TimeoutError, ValueError, KeyError, TypeError):
+        raise unavailable() from None
+    try:
+        return schema.model_validate_json(output)
+    except ValidationError:
+        raise _invalid_plan() from None
 
 
 async def generate_sql(question: str, domains: list[str]) -> str:
-    if (
-        settings.llm_provider.lower() != "openai"
-        or not settings.llm_api_key
-        or not settings.llm_model
-    ):
-        raise AppException(
-            "Cần cấu hình nhà cung cấp và model AI", code="NLQ_UNAVAILABLE", status_code=503
-        )
+    if settings.llm_provider.lower() != "openai" or not provider_configured():
+        raise unavailable()
     instructions = (
-        "You translate Vietnamese analytics questions into ONE DuckDB SELECT, return SQL only, no markdown. "
-        "Only table manager_metrics with columns: dataset_id BIGINT,dataset_name VARCHAR,domain VARCHAR,scope VARCHAR,"
-        "entity VARCHAR,metric VARCHAR,group_field VARCHAR,group_value VARCHAR,value BIGINT,finished_at VARCHAR. "
-        "Rows are already authorized current Gold aggregates, not individual persons. "
-        "record_count rows have null group_field/group_value. Grouped counts use metric record_count_by_<field>. "
-        "Never mix total and grouped metrics, never sum across different sources. Always preserve dataset_id and scope. "
-        "For person count select value WHERE entity='student' or employee and metric='record_count'; do not COUNT rows. "
-        "Only supported entities/dimensions: "
-        + json.dumps({d: DIMENSIONS[d] for d in domains}, ensure_ascii=False)
-        + ". "
-        "No GPA, pass rate, causal conclusions, business-period joins, file access or other tables. "
-        "If unsupported return UNSUPPORTED. group_value is text. Limit results to 200. "
-        "Allowed functions: count,sum,avg,min,max,round; aggregate group must include dataset_id and scope."
+        _sql_instructions(domains)
+        + " Return only SQL without markdown. Return OUT_OF_SCOPE if any requested domain is outside "
+        "Authorized domains; otherwise return UNSUPPORTED if the data is not available."
     )
 
     def call() -> str:
@@ -179,84 +262,38 @@ async def generate_sql(question: str, domains: list[str]) -> str:
                 for part in item.get("content", [])
                 if part.get("type") == "output_text"
             ).strip()
+            if output == "OUT_OF_SCOPE":
+                raise out_of_scope()
             if not output or output == "UNSUPPORTED":
-                raise AppException(
-                    "Câu hỏi cần dữ liệu hoặc công thức chưa được hỗ trợ",
-                    code="NLQ_UNSUPPORTED",
-                    status_code=422,
-                )
+                raise unsupported()
             return output
         except (urllib.error.URLError, TimeoutError, ValueError, KeyError):
-            raise AppException(
-                "Không thể kết nối dịch vụ AI", code="NLQ_UNAVAILABLE", status_code=503
-            ) from None
+            raise unavailable() from None
 
     return await asyncio.to_thread(call)
 
 
-async def input_metrics(
+async def dataset_domain(
     db: AsyncSession, manager: ManagerAccess, filters: ReportFilters
-) -> tuple[list[dict[str, Any]], list[int]]:
+) -> Domain | None:
+    if filters.dataset_id is None:
+        return None
     clause, params = dataset_scope(manager, filters)
-    rows = (
-        (
-            await db.execute(
-                text(
-                    "SELECT m.*,d.dataset_name FROM gold.current_metrics m JOIN app.dataset d ON d.dataset_id=m.dataset_id AND d.domain=m.domain WHERE "
-                    + clause
-                    + " LIMIT :maximum"
-                ),
-                {**params, "maximum": MAX_INPUT_ROWS + 1},
-            )
-        )
-        .mappings()
-        .all()
-    )
-    if len(rows) > MAX_INPUT_ROWS:
+    domain = await db.scalar(text("SELECT d.domain FROM app.dataset d WHERE " + clause), params)
+    if domain is None:
         raise AppException(
-            "Phạm vi quá rộng; hãy chọn một bộ dữ liệu", code="NLQ_SCOPE_TOO_LARGE", status_code=422
+            "Không tìm thấy bộ dữ liệu trong phạm vi được hỏi",
+            code="DATASET_NOT_FOUND",
+            status_code=404,
         )
-    result = []
-    for row in rows:
-        dimensions = row["dimensions"] or {}
-        field, value = next(iter(dimensions.items()), (None, None))
-        result.append(
-            {
-                **{
-                    key: row[key]
-                    for key in COLUMNS
-                    if key not in {"group_field", "group_value", "finished_at"}
-                },
-                "group_field": field,
-                "group_value": None if value is None else str(value),
-                "finished_at": row["finished_at"].isoformat()
-                if isinstance(row["finished_at"], datetime)
-                else str(row["finished_at"]),
-            }
-        )
-    return result, sorted({int(row["dataset_id"]) for row in result})
+    return cast("Domain", domain)
 
 
-def execute(sql: str, rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], bool]:
-    schema = pa.schema(
-        [(key, pa.int64() if key in {"dataset_id", "value"} else pa.string()) for key in COLUMNS]
+async def query_dataset_ids(
+    db: AsyncSession, manager: ManagerAccess, filters: ReportFilters, domains: tuple[str, ...]
+) -> list[int]:
+    clause, params = dataset_scope(manager, filters)
+    rows = await db.execute(
+        text("SELECT d.dataset_id, d.domain FROM app.dataset d WHERE " + clause), params
     )
-    with duckdb.connect(
-        ":memory:", config={"threads": 1, "memory_limit": "256MB", "enable_external_access": False}
-    ) as connection:
-        connection.register("manager_metrics", pa.Table.from_pylist(rows, schema=schema))
-        timer = threading.Timer(5, connection.interrupt)
-        try:
-            timer.start()
-            cursor = connection.execute(sql)
-            names = [column[0] for column in cursor.description]
-            values = cursor.fetchmany(MAX_RESULT_ROWS + 1)
-            return [dict(zip(names, row, strict=True)) for row in values[:MAX_RESULT_ROWS]], len(
-                values
-            ) > MAX_RESULT_ROWS
-        except duckdb.Error:
-            raise AppException(
-                "Không thể thực thi truy vấn thống kê này", code="INVALID_SQL", status_code=422
-            ) from None
-        finally:
-            timer.cancel()
+    return sorted({dataset_id for dataset_id, domain in rows if domain in domains})

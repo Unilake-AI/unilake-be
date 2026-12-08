@@ -29,7 +29,7 @@ Repository này bao gồm API FastAPI, ingestion worker và pipeline chuẩn hó
 | Truy vấn ngôn ngữ tự nhiên (NLQ) | Tiếp nhận câu hỏi và xử lý luồng truy vấn | Đang sử dụng LLM mô phỏng và bộ thực thi trả kết quả rỗng |
 | Dashboard, lịch sử truy vấn, quản lý người dùng | Cấu trúc module | Chưa có endpoint nghiệp vụ |
 
-Silver mặc định tự chạy sau khi Bronze thành công, tự xác định cấu trúc từ file thật, không cần bật theo từng dataset. API `/pipeline/profiles` tiếp tục hỗ trợ quy tắc riêng khi cần. Cấu hình có sẵn trong `config/silver/profiles.json` (mặc định trống) vẫn được hỗ trợ. Các phép tính nghiệp vụ và bộ 39 quy định trong tài liệu cũ không còn là điều kiện bắt buộc để công bố Silver. Cấu trúc, kiểu dữ liệu, khóa và nguồn gốc vẫn được kiểm tra. NLQ hiện được cấu hình cố định với `MockLLMClient` và `EmptyGoldQueryExecutor` trong `app/providers.py`; thay đổi `LLM_PROVIDER` chưa kích hoạt kết nối LLM thực tế.
+Silver mặc định tự chạy sau khi Bronze thành công, tự xác định cấu trúc từ file thật, không cần bật theo từng dataset. API `/pipeline/profiles` tiếp tục hỗ trợ quy tắc riêng khi cần. Cấu hình có sẵn trong `config/silver/profiles.json` (mặc định trống) vẫn được hỗ trợ. Các phép tính nghiệp vụ và bộ 39 quy định trong tài liệu cũ không còn là điều kiện bắt buộc để công bố Silver. Cấu trúc, kiểu dữ liệu, khóa và nguồn gốc vẫn được kiểm tra. NLQ hỗ trợ Ollama tạo SQL cho các view nghiệp vụ PostgreSQL trong phạm vi quyền của từng tài khoản.
 
 ## Kiến trúc và công nghệ
 
@@ -284,8 +284,8 @@ Mật khẩu khởi tạo cho các tài khoản phát triển cục bộ: `Passw
 | Role | Tên đăng nhập | Trách nhiệm |
 | --- | --- | --- |
 | `ADMIN` | `admin` | Quản trị hệ thống, tài khoản và phân quyền |
-| `DATA_ADMIN` | `dataadmin` | Quản lý nguồn, pipeline, chất lượng dữ liệu; truy vấn AI xuyên phòng ban |
-| `VIEWER` | `viewer` | Ban Giám hiệu xem dashboard và báo cáo tổng hợp |
+| `DATA_ADMIN` | `dataadmin` | Quản lý nguồn, pipeline và chất lượng dữ liệu |
+| `VIEWER` | `viewer` | Ban Giám hiệu xem dashboard, báo cáo và hỏi AI trên cả ba lĩnh vực |
 | `ADMISSIONS_MANAGER` | `admissions_manager` | Trưởng phòng Tuyển sinh |
 | `ADMISSIONS_STAFF` | `admissions_staff` | Nhân viên phòng Tuyển sinh |
 | `ACADEMIC_MANAGER` | `academic_manager` | Trưởng phòng Đào tạo |
@@ -316,6 +316,7 @@ và staff có cùng tập quyền khai báo. [API Manager](docs/api/manager-api.
 Gold hiện hành và giới hạn theo role, phân công phòng ban còn hiệu lực và phòng sở hữu dataset.
 Các đường đọc Gold cũ cũng kiểm tra phạm vi này cho lĩnh vực của manager.
 [API VIEWER](docs/api/viewer-api.md) cung cấp tổng quan, catalog và thống kê Gold toàn trường.
+[Hướng dẫn chạy AI local](docs/api/local-ai.md) mô tả cách tải model Ollama, bật backend và kiểm tra quyền hỏi dữ liệu.
 Chuông [thông báo xử lý lỗi](docs/api/notifications-api.md) phục vụ DATA_ADMIN,
 manager và STAFF, có số chưa đọc và liên kết trực tiếp tới yêu cầu được cấp quyền.
 [API ADMIN](docs/api/admin-iam.md) quản lý tài khoản, phân công, quyền Domain Owner và nhật ký IAM. Để cấp quyền quản trị hệ thống và vận hành dữ liệu cho cùng tài khoản, gán cả `ADMIN` và `DATA_ADMIN`.
