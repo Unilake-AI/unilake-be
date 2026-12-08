@@ -214,7 +214,9 @@ def recognized_contracts(
             resolve(contract, columns, options, selected_configuration(revision, columns))
             for revision in configurations
         ]
-        anchored = [layout for layout in layouts if set(contract.anchors) <= layout.mapping.keys()]
+        anchored = [
+            layout for layout in layouts if set(contract.sheet_signature) <= layout.mapping.keys()
+        ]
         if not anchored:
             continue
         if contract.enabled and workflow_target_available(contract):

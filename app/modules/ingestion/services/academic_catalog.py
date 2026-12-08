@@ -80,31 +80,29 @@ class CatalogRow:
 def workbook_catalog(
     data: WorkbookRows, used: dict[str, dict[str, str]]
 ) -> dict[str, dict[str, CatalogRow]]:
-    index = {}
+    index: dict[str, dict[str, tuple[int, dict[str, Any]]]] = {}
     for table, spec in CATALOGS.items():
         if table not in data:
             continue
         title, rows = data[table]
-        identities: dict[str, tuple[int, dict[str, Any]]] = {}
-        codes: set[str] = set()
+        codes: dict[str, tuple[int, dict[str, Any]]] = {}
         for line, row in rows:
-            file_id = str(row.get(spec.id_field) or "").strip()
-            code = str(row.get(spec.key) or "").strip()
-            if not file_id or not isinstance(row.get(spec.key), str) or not code:
+            raw_code = row.get(spec.key)
+            code = raw_code.strip() if isinstance(raw_code, str) else ""
+            if not code:
                 raise AppException(
-                    f"Sheet {title}, dòng {line}: thiếu hoặc sai kiểu {spec.id_field}/{spec.key}.",
+                    f"Sheet {title}, dòng {line}: thiếu hoặc sai kiểu {spec.key}.",
                     code="ACADEMIC_WORKBOOK_INVALID",
                     status_code=422,
                 )
-            if file_id in identities or code in codes:
+            if code in codes:
                 raise AppException(
-                    f"Sheet {title}, dòng {line}: trùng {spec.id_field} hoặc {spec.key}.",
+                    f"Sheet {title}, dòng {line}: trùng {spec.key}.",
                     code="ACADEMIC_WORKBOOK_INVALID",
                     status_code=422,
                 )
-            identities[file_id] = (line, row)
-            codes.add(code)
-        index[table] = identities
+            codes[code] = (line, row)
+        index[table] = codes
 
     selected: dict[str, dict[str, CatalogRow]] = {name: {} for name in CATALOGS}
 
@@ -120,16 +118,20 @@ def workbook_catalog(
         row = CatalogRow(table, code, location, values)
         if spec.parent is not None:
             parent = CATALOGS[spec.parent]
-            parent_id = raw.get(parent.id_field)
-            if parent_id is not None:
-                entry = index.get(spec.parent, {}).get(str(parent_id).strip())
-                if not entry:
-                    raise AppException(
-                        f"{location}: không tra được {parent.id_field} từ sheet {spec.parent}.",
-                        code="ACADEMIC_WORKBOOK_INVALID",
-                        status_code=422,
-                    )
-                row.parent_code = add(spec.parent, *entry)
+            raw_parent = raw.get(parent.key)
+            parent_code = raw_parent.strip() if isinstance(raw_parent, str) else ""
+            if parent_code:
+                if spec.parent in index:
+                    entry = index[spec.parent].get(parent_code)
+                    if not entry:
+                        raise AppException(
+                            f"{location}: không tra được {parent.key} từ sheet {spec.parent}.",
+                            code="ACADEMIC_WORKBOOK_INVALID",
+                            status_code=422,
+                        )
+                    row.parent_code = add(spec.parent, *entry)
+                else:
+                    row.parent_code = parent_code
         selected[table][code] = row
         return code
 

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 from hashlib import sha256
-from io import BytesIO
+from io import BytesIO, StringIO
 from pathlib import Path
 from time import monotonic, sleep
 from uuid import uuid4
@@ -75,6 +76,20 @@ def test_staff_business_files_and_access_live():
                     "workflow": workflow,
                 },
             )
+        export_filters = {"dataset_id": 1, "workflow": "results", "status": "APPLIED", "limit": 1}
+        registrations = call(
+            "admissions_staff", "admissions/registrations", params=export_filters
+        ).json()
+        exported = call(
+            "admissions_staff", "admissions/registrations/export", params=export_filters
+        )
+        rows = list(csv.DictReader(StringIO(exported.content.decode("utf-8-sig"))))
+        assert int(exported.headers["X-Total-Count"]) == registrations["total"]
+        assert [row["applicant_code"] for row in rows] == [
+            str(record["applicant_code"]) for record in registrations["items"]
+        ]
+        assert all(row["admission_status"] == "APPLIED" for row in rows)
+        call("hr_staff", "admissions/registrations/export", 403, params=export_filters)
         visible = call(
             "academic_staff",
             "staff/business/academic/programs",
@@ -215,3 +230,59 @@ def test_staff_business_files_and_access_live():
         }
         if dest := os.getenv("STAFF_WORKSPACE_QA_EVIDENCE"):
             Path(dest).write_text(json.dumps(evidence, ensure_ascii=False, indent=2))
+
+
+@pytest.mark.parametrize(
+    ("username", "domain", "metric"),
+    [
+        ("hr_staff", "hr", "employees"),
+        ("academic_staff", "academic", "classes"),
+        ("admissions_staff", "admissions", "applications"),
+    ],
+)
+def test_staff_dashboard_matches_business_lists_live(username, domain, metric):
+    url = os.getenv("STAFF_WORKSPACE_QA_API")
+    if not url:
+        pytest.skip("Requires PostgreSQL and MinIO QA with the Governance seed")
+    with httpx.Client(base_url=url.rstrip("/") + "/", timeout=25) as client:
+        login = client.post(
+            "auth/login",
+            json={"username": username, "password": os.environ["GOVERNANCE_QA_PASSWORD"]},
+        )
+        login.raise_for_status()
+        client.headers["Authorization"] = "Bearer " + login.json()["access_token"]
+
+        dashboard = client.get("staff/dashboard")
+        dashboard.raise_for_status()
+        data = dashboard.json()
+        assert data["domain"] == domain
+        assert any(tile["key"] == metric and tile["value"] > 0 for tile in data["metrics"])
+        assert {tile["key"] for tile in data["metrics"]}.isdisjoint({"jobs", "uploads"})
+
+        for other in {"hr", "academic", "admissions"} - {domain}:
+            assert client.get("staff/dashboard", params={"domain": other}).status_code == 404
+
+        dimension = data["filters"][0]
+        key = dimension["key"]
+        filtered = client.get("staff/dashboard", params={key: dimension["options"][0]["value"]})
+        filtered.raise_for_status()
+        for result in (data, filtered.json()):
+            indicators = [
+                *result["metrics"],
+                *(point for chart in result["charts"] for point in chart["points"][:1]),
+            ]
+            for item in indicators:
+                drilldown = item["drilldown"]
+                page = client.get(
+                    f"staff/business/{domain}/{drilldown['entity']}",
+                    params={**drilldown["params"], "limit": 1},
+                )
+                page.raise_for_status()
+                assert len(page.json()["items"]) <= 1
+                assert page.json()["total"] == (item["value"] or 0), item
+
+        absent = client.get("staff/dashboard", params={key: "no-such-qa-dimension"})
+        absent.raise_for_status()
+        assert any(
+            tile["state"] == "AVAILABLE" and tile["value"] == 0 for tile in absent.json()["metrics"]
+        )

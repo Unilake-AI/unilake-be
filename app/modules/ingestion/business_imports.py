@@ -102,6 +102,16 @@ class ImportField:
     maximum: int | None = None
     additional_aliases: tuple[str, ...] = ()
     header_v2_aliases: tuple[str, ...] = ()
+    label: str | None = None
+    classification: Literal[
+        "business_key", "required_on_create", "optional", "derived", "system_managed"
+    ] | None = None
+    default_value: Any = None
+    derived_from: str | None = None
+
+    @property
+    def business_label(self) -> str:
+        return self.label or (self.aliases[0] if self.aliases else self.name)
 
     @property
     def input_aliases(self) -> tuple[str, ...]:
@@ -158,7 +168,15 @@ class ImportContract:
     storage_version: int = 1
     fixed_values: tuple[tuple[str, str], ...] = ()
     required_on_intake: tuple[str, ...] = ()
+    required_on_create: tuple[str, ...] = ()
+    discovery_fields: tuple[str, ...] = ()
+    approved_defaults: tuple[tuple[str, Any], ...] = ()
+    system_managed_fields: tuple[str, ...] = ()
     validate_values: Callable[[dict[str, Any]], list[dict[str, Any]]] | None = None
+
+    @property
+    def sheet_signature(self) -> tuple[str, ...]:
+        return self.discovery_fields or self.anchors
 
     def synonyms_for(self, field: str) -> tuple[str, ...]:
         return tuple(
@@ -173,11 +191,24 @@ class ImportContract:
     def entity(self) -> str:
         return f"import_{self.name}_v{self.storage_version}"
 
+    def field_classification(self, field: ImportField) -> str:
+        if field.classification is not None:
+            return field.classification
+        if field.name in self.anchors:
+            return "business_key"
+        if field.name in self.required_on_create or field.name in self.required_on_intake:
+            return "required_on_create"
+        return "optional"
+
     def describe(self, *, include_validation: bool = False) -> dict[str, Any]:
         # Mapping revisions are scoped to the input shape. Publish accepted targets
         # separately for the Profiles editor without changing pinned fingerprints.
         fixed = dict(self.fixed_values)
-        return {
+        defaults = dict(self.approved_defaults)
+        required_create = tuple(
+            dict.fromkeys((*self.required_on_create, *self.required_on_intake))
+        )
+        base: dict[str, Any] = {
             "import_type": self.name,
             "version": "1",
             "domain": self.domain,
@@ -209,10 +240,87 @@ class ImportContract:
                         if f.values is not None
                         else VALUE_ALIASES.get(f.name, {})
                     ),
+                    **(
+                        {
+                            "label": f.business_label,
+                            "classification": self.field_classification(f),
+                            "required_on_create": (
+                                f.name in required_create or f.name in self.anchors
+                            ),
+                            "optional": self.field_classification(f) == "optional",
+                            "derived": self.field_classification(f) == "derived",
+                            **(
+                                {"default_value": defaults[f.name]}
+                                if f.name in defaults
+                                else (
+                                    {"default_value": f.default_value}
+                                    if f.default_value is not None
+                                    else {}
+                                )
+                            ),
+                            **({"derived_from": f.derived_from} if f.derived_from else {}),
+                            **(
+                                {"synonyms": self.synonyms_for(f.name)}
+                                if self.synonyms_for(f.name)
+                                else {}
+                            ),
+                        }
+                        if include_validation
+                        else {}
+                    ),
                 }
                 for f in self.fields
             ],
         }
+        if include_validation:
+            optional_fields = tuple(
+                f.name for f in self.fields if self.field_classification(f) == "optional"
+            )
+            derived_fields = tuple(
+                f.name for f in self.fields if self.field_classification(f) == "derived"
+            )
+            base.update(
+                {
+                    "business_labels": {f.name: f.business_label for f in self.fields},
+                    "required_on_create": required_create,
+                    "optional_fields": optional_fields,
+                    "derived_fields": derived_fields,
+                    "system_managed_fields": self.system_managed_fields,
+                    "supported_column_aliases": {
+                        f.name: (*f.input_aliases, *f.header_v2_aliases, *self.synonyms_for(f.name))
+                        for f in self.fields
+                    },
+                    "supported_value_aliases": {
+                        f.name: (
+                            {
+                                label: value
+                                for label, value in f.accepted_values.items()
+                                if value == fixed[f.name]
+                            }
+                            if f.name in fixed
+                            else f.accepted_values
+                        )
+                        for f in self.fields
+                        if f.accepted_values
+                    },
+                    "approved_defaults": defaults,
+                    "dependencies": self.lookups,
+                    "update_policy": {
+                        "blank_update": "preserve",
+                        "omit_preserves_existing": True,
+                        "apply_create_defaults_on_update": False,
+                        "allowed_write_modes": self.allowed_write_modes,
+                        "default_write_mode": self.default_write_mode,
+                    },
+                    "error_guidance": {
+                        "IMPORT_COLUMN_REQUIRED": "Bổ sung hoặc ánh xạ cột khóa định danh nghiệp vụ bắt buộc.",
+                        "IMPORT_VALUE_REQUIRED": "Bổ sung giá trị cho trường bắt buộc khi tạo mới bản ghi.",
+                        "IMPORT_VALUE_INVALID": "Kiểm tra lại kiểu dữ liệu hoặc giá trị nằm ngoài danh mục cho phép.",
+                        "IMPORT_REFERENCE_MISSING": "Đảm bảo mã tham chiếu đã tồn tại ở danh mục nguồn trước khi đồng bộ.",
+                    },
+                }
+            )
+        return base
 
 
 # Canonical categories from the department data contract. PostgreSQL stores them as text.
@@ -302,6 +410,45 @@ CATALOG_IMPORTS = frozenset(
 EXPLICIT_IMPORTS = (
     ACADEMIC_RECORD_IMPORTS | CATALOG_IMPORTS | {"admissions_results", "admissions_enrollment"}
 )
+ACADEMIC_STATUS_VALUES = {
+    "draft": "DRAFT",
+    "active": "ACTIVE",
+    "retired": "RETIRED",
+    "dự thảo": "DRAFT",
+    "đang hoạt động": "ACTIVE",
+    "ngừng hoạt động": "RETIRED",
+}
+
+LEGACY_CONTRACT_SHAPES = {
+    "academic_faculty": {
+        "status_values": {"draft": "DRAFT", "active": "ACTIVE", "retired": "RETIRED"},
+    },
+    "academic_major": {
+        "status_aliases": ("Trạng thái đào tạo", "Trạng thái"),
+        "status_values": {"draft": "DRAFT", "active": "ACTIVE", "retired": "RETIRED"},
+    },
+    "academic_program": {
+        "identity_fields": ("program_code", "program_name", "major_code", "degree_level"),
+        "status_values": {"draft": "DRAFT", "active": "ACTIVE", "retired": "RETIRED"},
+    },
+    "academic_cohort_class": {
+        "identity_fields": ("cohort_code", "cohort_name", "program_code", "year_label"),
+    },
+    "academic_curriculum_catalog": {
+        "identity_fields": ("program_code", "version", "curriculum_code", "curriculum_name"),
+        "status_values": {"draft": "DRAFT", "active": "ACTIVE", "retired": "RETIRED"},
+    },
+    "academic_curriculum": {
+        "status_values": {"draft": "DRAFT", "active": "ACTIVE", "retired": "RETIRED"},
+    },
+    "academic_student": {
+        "identity_fields": ("student_code", "program_code", "year_label"),
+    },
+    "academic_class": {
+        "identity_fields": ("class_code", "course_code", "semester_code"),
+    },
+}
+
 CONTRACTS = {
     c.name: c
     for c in (
@@ -493,14 +640,24 @@ CONTRACTS = {
             (
                 F("faculty_code", ("Mã khoa",)),
                 F("faculty_name", ("Tên khoa",)),
-                ImportField("faculty_type", ("Loại đơn vị",), validation_values=DEPARTMENT_TYPES),
-                F("status", ("Trạng thái",)),
+                ImportField(
+                    "faculty_type",
+                    ("Loại đơn vị",),
+                    validation_values=DEPARTMENT_TYPES,
+                    classification="system_managed",
+                    default_value="Faculty",
+                    derived_from="fixed:Faculty",
+                ),
+                F("status", ("Trạng thái",), values=ACADEMIC_STATUS_VALUES),
             ),
             ("faculty_code",),
             ("faculty",),
             storage_version=2,
             fixed_values=(("faculty_type", "Faculty"),),
-            required_on_intake=("faculty_name", "faculty_type"),
+            required_on_create=("faculty_name",),
+            discovery_fields=("faculty_code", "faculty_name"),
+            approved_defaults=(("status", "ACTIVE"), ("faculty_type", "Faculty")),
+            system_managed_fields=("faculty_id", "faculty_type", "created_at"),
             validate_values=validate_faculty_values,
             workbook_superseded_by=("academic_program",),
         ),
@@ -512,13 +669,20 @@ CONTRACTS = {
                 F("major_code", ("Mã ngành",)),
                 F("major_name", ("Tên ngành", "Tên ngành đào tạo")),
                 F("faculty_code", ("Mã khoa",)),
-                F("status", ("Trạng thái đào tạo", "Trạng thái")),
+                F(
+                    "status",
+                    ("Trạng thái ngành", "Trạng thái đào tạo", "Trạng thái"),
+                    values=ACADEMIC_STATUS_VALUES,
+                ),
             ),
             ("major_code",),
             ("major",),
             ("faculty",),
             storage_version=2,
-            required_on_intake=("faculty_code",),
+            required_on_create=("major_name", "faculty_code"),
+            discovery_fields=("major_code", "faculty_code"),
+            approved_defaults=(("status", "ACTIVE"),),
+            system_managed_fields=("major_id", "faculty_id", "department_id"),
             workbook_superseded_by=("academic_program",),
         ),
         ImportContract(
@@ -543,12 +707,20 @@ CONTRACTS = {
                 ),
                 F("duration_years", ("Thời gian (năm)", "Thời lượng (năm)"), "decimal"),
                 F("tuition_fee_per_credit", ("Học phí mỗi tín chỉ",), "decimal"),
-                F("faculty_code", ("Mã khoa",)),
-                F("status", ("Trạng thái",)),
+                F(
+                    "faculty_code",
+                    ("Mã khoa",),
+                    classification="derived",
+                    derived_from="major_code",
+                ),
+                F("status", ("Trạng thái",), values=ACADEMIC_STATUS_VALUES),
             ),
-            ("program_code", "program_name", "major_code", "degree_level"),
+            ("program_code",),
             ("program",),
             ("major", "faculty"),
+            required_on_create=("program_name", "major_code", "degree_level"),
+            discovery_fields=("program_code", "program_name", "major_code", "degree_level"),
+            system_managed_fields=("program_id", "major_id"),
         ),
         ImportContract(
             "academic_cohort_class",
@@ -560,22 +732,19 @@ CONTRACTS = {
                 PROGRAM_CODE,
                 F("year_label", (*YEAR.aliases, "Khóa tuyển sinh")),
                 F("advisor_employee_code", ("Mã cố vấn học tập", "Mã giảng viên cố vấn")),
-                F(
-                    "status",
-                    ("Trạng thái",),
-                    values={
-                        "draft": "DRAFT",
-                        "dự thảo": "DRAFT",
-                        "active": "ACTIVE",
-                        "đang hoạt động": "ACTIVE",
-                        "retired": "RETIRED",
-                        "ngừng hoạt động": "RETIRED",
-                    },
-                ),
+                F("status", ("Trạng thái",), values=ACADEMIC_STATUS_VALUES),
             ),
-            ("cohort_code", "cohort_name", "program_code", "year_label"),
+            ("cohort_code",),
             ("cohort_class",),
             ("program", "admission_year", "lecturer"),
+            required_on_create=("cohort_name", "program_code", "year_label"),
+            discovery_fields=("cohort_code", "cohort_name", "program_code", "year_label"),
+            system_managed_fields=(
+                "cohort_class_id",
+                "program_id",
+                "admission_year_id",
+                "advisor_lecturer_id",
+            ),
         ),
         ImportContract(
             "academic_course",
@@ -597,6 +766,9 @@ CONTRACTS = {
             ),
             ("course_code",),
             ("course",),
+            required_on_create=("course_name", "credit_hours"),
+            approved_defaults=(("status", "ACTIVE"),),
+            system_managed_fields=("course_id",),
         ),
         ImportContract(
             "academic_semester",
@@ -640,7 +812,7 @@ CONTRACTS = {
                 F("curriculum_name", ("Tên khung", "Tên khung chương trình")),
                 F("effective_from", ("Hiệu lực từ",), "date"),
                 F("effective_to", ("Hiệu lực đến",), "date"),
-                F("status", ("Trạng thái khung",)),
+                F("status", ("Trạng thái khung",), values=ACADEMIC_STATUS_VALUES),
                 COURSE_CODE,
                 F("semester_no", ("Học kỳ", "Học kỳ dự kiến"), "integer"),
                 F("course_type", ("Loại học phần",)),
@@ -650,6 +822,14 @@ CONTRACTS = {
             ("program_code", "version", "course_code"),
             ("curriculum", "curriculum_course"),
             ("program", "course"),
+            required_on_create=("curriculum_code", "curriculum_name"),
+            system_managed_fields=(
+                "curriculum_id",
+                "curriculum_course_id",
+                "program_id",
+                "course_id",
+                "prerequisite_course_id",
+            ),
         ),
         ImportContract(
             "academic_curriculum_catalog",
@@ -662,11 +842,14 @@ CONTRACTS = {
                 F("curriculum_name", ("Tên khung", "Tên khung chương trình")),
                 F("effective_from", ("Hiệu lực từ",), "date"),
                 F("effective_to", ("Hiệu lực đến",), "date"),
-                F("status", ("Trạng thái khung", "Trạng thái")),
+                F("status", ("Trạng thái khung", "Trạng thái"), values=ACADEMIC_STATUS_VALUES),
             ),
-            ("program_code", "version", "curriculum_code", "curriculum_name"),
+            ("program_code", "version"),
             ("curriculum",),
             ("program",),
+            required_on_create=("curriculum_code", "curriculum_name"),
+            discovery_fields=("program_code", "version", "curriculum_code", "curriculum_name"),
+            system_managed_fields=("curriculum_id", "program_id"),
             workbook_superseded_by=("academic_curriculum",),
         ),
         ImportContract(
@@ -694,9 +877,20 @@ CONTRACTS = {
                     },
                 ),
             ),
-            ("student_code", "program_code", "year_label"),
+            ("student_code",),
             ("student",),
             ("program", "admission_year", "cohort_class"),
+            required_on_create=("full_name", "program_code", "year_label", "student_status"),
+            discovery_fields=("student_code", "program_code", "year_label"),
+            system_managed_fields=(
+                "student_id",
+                "cohort_class_id",
+                "program_id",
+                "admission_year_id",
+                "applicant_id",
+                "admission_id",
+                "created_at",
+            ),
         ),
         ImportContract(
             "academic_class",
@@ -723,9 +917,12 @@ CONTRACTS = {
                     },
                 ),
             ),
-            ("class_code", "course_code", "semester_code"),
+            ("class_code",),
             ("class",),
             ("course", "semester"),
+            required_on_create=("course_code", "semester_code", "class_status"),
+            discovery_fields=("class_code", "course_code", "semester_code"),
+            system_managed_fields=("class_id", "course_id", "semester_id"),
         ),
         ImportContract(
             "academic_enrollment",
@@ -752,6 +949,8 @@ CONTRACTS = {
             CLASS_REGISTRATION_KEYS,
             ("enrollment",),
             ("student", "class", "semester"),
+            required_on_create=("enrollment_date", "enrollment_status"),
+            system_managed_fields=("enrollment_id", "student_id", "class_id", "created_at"),
             workbook_provides=ENROLLMENT_WORKBOOK_KEY,
         ),
         ImportContract(
@@ -773,11 +972,18 @@ CONTRACTS = {
                         for grade in ("A", "B+", "B", "C+", "C", "D+", "D", "F")
                     },
                 ),
-                F("registration_date", ("Ngày đăng ký học phần", "Ngày đăng ký"), "date"),
+                F(
+                    "registration_date",
+                    ("Ngày đăng ký học phần", "Ngày đăng ký"),
+                    "date",
+                    classification="derived",
+                    derived_from="enrollment.enrollment_date",
+                ),
             ),
             CLASS_REGISTRATION_KEYS,
             ("enrollment_grade",),
             ("student", "class", "enrollment"),
+            system_managed_fields=("enrollment_grade_id", "enrollment_id"),
             workbook_requires=ENROLLMENT_WORKBOOK_KEY,
         ),
     )
@@ -884,6 +1090,20 @@ def contract_for(options: ImportOptions, domain: str) -> ImportContract:
 def supported_contract_fingerprints(contract: ImportContract) -> set[str]:
     definition = contract.describe()
     result = {fingerprint(definition)}
+    if legacy := LEGACY_CONTRACT_SHAPES.get(contract.name):
+        legacy_def = {
+            **definition,
+            "fields": [dict(f) for f in definition["fields"]],
+        }
+        if "identity_fields" in legacy:
+            legacy_def["identity_fields"] = legacy["identity_fields"]
+        for field_def in legacy_def["fields"]:
+            if field_def["name"] == "status":
+                if "status_aliases" in legacy:
+                    field_def["aliases"] = legacy["status_aliases"]
+                if "status_values" in legacy:
+                    field_def["accepted_values"] = legacy["status_values"]
+        result.add(fingerprint(legacy_def))
     if contract.name == "admissions_registration":
         # Previously published v1 registration files predate the optional revision column.
         definition["fields"] = [f for f in definition["fields"] if f["name"] != "expected_revision"]

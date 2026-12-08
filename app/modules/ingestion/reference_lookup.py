@@ -76,10 +76,10 @@ def reference_workflow_mismatch(
             continue
         # A partial match is decisive only when every selected field also belongs to the
         # other workflow and its full business key adds a reference the selection would drop.
-        if not set(contract.anchors) < set(candidate.anchors):
+        if not set(contract.sheet_signature) < set(candidate.sheet_signature):
             continue
         references = reference_fields(candidate, include_compound=True)
-        extra_references = (references.keys() & set(candidate.anchors)) - mapping.keys()
+        extra_references = (references.keys() & set(candidate.sheet_signature)) - mapping.keys()
         if not extra_references:
             continue
         alternative = resolve(

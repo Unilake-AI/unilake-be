@@ -708,7 +708,7 @@ class Planner:
         foreign_keys = self.catalog_foreign_keys(contract, entity, row)
         if foreign_keys is None:
             return
-        if entity == "program" and row.get("faculty_code"):
+        if entity == "program" and row.get("faculty_code") and row.get("major_code"):
             major = self.lookup_row("major", {"major_code": row["major_code"]}, "major_code")
             faculty = self.lookup_row(
                 "faculty", {"faculty_code": row["faculty_code"], "status": "ACTIVE"}, "faculty_code"
@@ -771,6 +771,7 @@ class Planner:
         references = {
             target: self.lookup_row(target, {column: row[field]}, field)
             for target, column, field in PREPARATION_TYPES[contract.name]
+            if row.get(field) is not None
         }
         if any(target is None for target in references.values()):
             return
@@ -785,7 +786,7 @@ class Planner:
                 if cohort is None:
                     return
                 if any(
-                    cohort[field] != foreign_keys[field]
+                    field in foreign_keys and cohort[field] != foreign_keys[field]
                     for field in ("program_id", "admission_year_id")
                 ):
                     self.error(
@@ -913,7 +914,7 @@ class Planner:
                     ("course_code", "course_id"),
                     ("semester_code", "semester_id"),
                 ):
-                    if op.values[column] != op.target[column]:
+                    if column in op.values and op.values[column] != op.target[column]:
                         self.error(
                             "IMPORT_CLASS_REFERENCE_CHANGE",
                             op.entity,
@@ -935,7 +936,7 @@ class Planner:
                 ("program_code", "program_id"),
                 ("year_label", "admission_year_id"),
             ):
-                if op.values[column] != op.target[column]:
+                if column in op.values and op.values[column] != op.target[column]:
                     self.error(
                         "IMPORT_STUDENT_REFERENCE_CHANGE",
                         op.entity,
@@ -1183,6 +1184,8 @@ class Planner:
         targets: dict[str, dict[str, Any]] = {}
         tables: dict[str, dict[str, int]] = {}
         admission_results: list[dict[str, int]] = []
+        contract = CONTRACTS[self.options.import_type]
+        approved_defaults = dict(contract.approved_defaults)
         for op in self.operations.values():
             table = MODELS[op.entity]
             values = {
@@ -1190,6 +1193,10 @@ class Planner:
                 for n, v in op.values.items()
                 if v is not None
             }
+            if op.target is None:
+                for field, default_value in approved_defaults.items():
+                    if field in table.c and field not in values:
+                        values[field] = default_value
             counts = tables.setdefault(op.entity, {"inserted": 0, "updated": 0, "unchanged": 0})
             changed = (
                 values

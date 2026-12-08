@@ -107,11 +107,11 @@ class MinioSilverStore:
         )
         return ObjectRef(key, digest, len(data), version)
 
-    def get(self, ref: ObjectRef) -> bytes:
+    def get(self, ref: ObjectRef, *, bounded: bool = False) -> bytes:
         valid_key(ref.key)
         response = self.client.get_object(self.bucket, ref.key, version_id=ref.version_id)
         try:
-            return verify(ref, response.read())
+            return verify(ref, response.read(ref.size + 1) if bounded else response.read())
         finally:
             response.close()
             response.release_conn()
