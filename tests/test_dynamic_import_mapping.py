@@ -136,7 +136,11 @@ def test_profile_scope_priority_extensions_and_missing_fields(workflow, columns,
     saved = {
         "revision": 2,
         "configuration": {
-            "aliases": {normalized_name("Cột ngoài hệ thống"): contract.anchors[1]},
+            "aliases": {
+                normalized_name("Cột ngoài hệ thống"): (
+                    contract.anchors[1] if len(contract.anchors) > 1 else contract.fields[1].name
+                )
+            },
             "extensions": [normalized_name("Ghi chú")],
             "profiles": {
                 fingerprint(layout_key(headings)): {

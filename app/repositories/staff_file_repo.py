@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from urllib.parse import quote, urlsplit
 
 from fastapi.responses import StreamingResponse
-from minio.error import MinioException
+from minio.error import MinioException, S3Error
 from sqlalchemy import BigInteger, String, and_, case, cast, func, or_, select, text, true
 from starlette.concurrency import run_in_threadpool
 
@@ -59,6 +59,8 @@ PIPELINE = (
            gold.status AS summary_status, sync.status AS update_status,
            cleaning.records_passed AS valid_rows, cleaning.records_collapsed AS merged_rows,
            cleaning.records_quarantined AS rows_to_fix,
+           CASE WHEN sync.status='SYNCED' AND jsonb_typeof(sync.result->'records_synced')='number'
+                THEN (sync.result->>'records_synced')::bigint END AS synced_records,
            coalesce(sync.error_code, gold.error_code, cleaning.error_code, automatic.error_code,
                     CASE WHEN app.ingestion_job.error_message ~ '^[A-Z][A-Z0-9_]+$'
                          THEN app.ingestion_job.error_message END)
@@ -92,6 +94,7 @@ PIPELINE = (
         valid_rows=BigInteger,
         merged_rows=BigInteger,
         rows_to_fix=BigInteger,
+        synced_records=BigInteger,
         processing_error=String,
     )
     .lateral("file_pipeline")
@@ -281,7 +284,7 @@ async def detail(db: AsyncSession, user: dict, domain: str, job_id: int):
     }
 
 
-async def download(db: AsyncSession, user: dict, domain: str, job_id: int):
+async def artifact_job(db: AsyncSession, user: dict, domain: str, job_id: int):
     if manager_read(user):
         raise missing()
     query = await visible_jobs(db, user, domain)
@@ -292,8 +295,11 @@ async def download(db: AsyncSession, user: dict, domain: str, job_id: int):
     ).one_or_none()
     if row is None:
         raise missing()
-    job = row[0]
-    bronze = job.bronze_output or {}
+    return row[0]
+
+
+def open_bronze(bronze, *, timeout=None):
+    bronze = bronze or {}
     target = urlsplit(bronze.get("uri", ""))
     version = bronze.get("version_id")
     if (
@@ -304,12 +310,24 @@ async def download(db: AsyncSession, user: dict, domain: str, job_id: int):
     ):
         raise missing()
     try:
-        obj = await run_in_threadpool(
-            bronze_reader_client().get_object,
+        client = (
+            bronze_reader_client(timeout=timeout) if timeout is not None else bronze_reader_client()
+        )
+        obj = client.get_object(
             settings.minio_bucket_bronze,
             target.path.lstrip("/"),
             version_id=version,
         )
+    except S3Error as exc:
+        if timeout is not None and exc.code in {"NoSuchKey", "NoSuchVersion", "NoSuchBucket"}:
+            raise AppException(
+                "Không tìm thấy phiên bản tệp đã lưu.",
+                code="STAFF_ARTIFACT_NOT_FOUND",
+                status_code=404,
+            ) from None
+        raise AppException(
+            "Tạm thời không thể đọc tệp nguồn.", code="STAFF_FILE_UNAVAILABLE", status_code=503
+        ) from None
     except (MinioException, OSError):
         raise AppException(
             "Tạm thời không thể đọc tệp Bronze.", code="STAFF_FILE_UNAVAILABLE", status_code=503
@@ -322,6 +340,13 @@ async def download(db: AsyncSession, user: dict, domain: str, job_id: int):
         raise AppException(
             "Phiên bản tệp không khớp.", code="STAFF_FILE_VERSION_MISMATCH", status_code=409
         )
+
+    return obj
+
+
+async def download(db: AsyncSession, user: dict, domain: str, job_id: int):
+    job = await artifact_job(db, user, domain, job_id)
+    obj = await run_in_threadpool(open_bronze, job.bronze_output)
 
     def stream():
         try:

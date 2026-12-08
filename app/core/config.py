@@ -88,6 +88,7 @@ class Settings(BaseSettings):
     upload_cleanup_secret_key: str = Field(
         default="", alias="UPLOAD_CLEANUP_SECRET_KEY", repr=False
     )
+    staff_preview_audit_dir: str = Field(default="audit/log", alias="STAFF_PREVIEW_AUDIT_DIR")
     upload_max_bytes: int = Field(default=50 * 1024 * 1024, gt=0, alias="UPLOAD_MAX_BYTES")
     upload_max_records: int = Field(default=1_000_000, gt=0, alias="UPLOAD_MAX_RECORDS")
     upload_max_columns: int = Field(default=500, gt=0, alias="UPLOAD_MAX_COLUMNS")
@@ -184,9 +185,7 @@ class Settings(BaseSettings):
     def cors_origin_list(self) -> list[str]:  # MỚI
         """Tách CORS_ORIGINS được phân cách bằng dấu phẩy thành danh sách."""
         return [
-            origin.strip().rstrip("/")
-            for origin in self.cors_origins.split(",")
-            if origin.strip()
+            origin.strip().rstrip("/") for origin in self.cors_origins.split(",") if origin.strip()
         ]
 
     @property

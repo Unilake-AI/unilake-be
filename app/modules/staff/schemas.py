@@ -259,6 +259,7 @@ class StaffFile(BaseModel):
     valid_rows: int | None = None
     merged_rows: int | None = None
     rows_to_fix: int | None = None
+    synced_records: int | None = None
     processing_error: str | None = None
 
 

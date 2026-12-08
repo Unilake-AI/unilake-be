@@ -286,7 +286,15 @@ def test_staff_discovery_covers_registry_and_blocks_cross_domain(client, contrac
         "file": (
             "data.xlsx",
             workbook(
-                [("Sheet 1", (contract.anchors, tuple("example" for _ in contract.anchors)))]
+                [
+                    (
+                        "Sheet 1",
+                        (
+                            contract.sheet_signature,
+                            tuple("example" for _ in contract.sheet_signature),
+                        ),
+                    )
+                ]
             ).getvalue(),
         )
     }

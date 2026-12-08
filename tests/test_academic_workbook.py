@@ -12,33 +12,42 @@ from app.modules.ingestion.services.academic_workbook import read_plan
 
 
 def workbook(
-    *, enrollment_class=20, second_program_id=2, duplicate_enrollment=False, selected=None
+    *, enrollment_class="C01", duplicate_program=False, duplicate_enrollment=False, selected=None
 ):
     book = Workbook()
     book.remove(book.active)
     data = {
         "enrollment": [
-            ["student_id", "class_id", "enrollment_date", "enrollment_status"],
-            [10, enrollment_class, date(2026, 9, 1), "Registered"],
+            ["student_code", "class_code", "enrollment_date", "enrollment_status"],
+            ["0001", enrollment_class, date(2026, 9, 1), "Registered"],
         ],
-        "program": [["program_id", "program_code"], [1, "IT"], [second_program_id, "SE"]],
-        "course": [["course_id", "course_code"], [3, "SE101"]],
-        "semester": [["semester_id", "semester_code"], [4, "2026-S1"]],
-        "admission_year": [["admission_year_id", "year_label"], [5, "2026"]],
+        "program": [
+            ["program_code", "program_name", "degree_level"],
+            ["IT", "Công nghệ thông tin", "Bachelor"],
+            ["IT" if duplicate_program else "SE", "Kỹ thuật phần mềm", "Engineer"],
+        ],
+        "course": [["course_code", "course_name", "credit_hours"], ["SE101", "Nhập môn", 3]],
+        "semester": [
+            ["semester_code", "academic_year", "start_date", "end_date"],
+            ["2026-S1", "2026-2027", date(2026, 9, 1), date(2026, 12, 31)],
+        ],
+        "admission_year": [
+            ["year_label", "start_date", "end_date", "status"],
+            ["2026", date(2026, 1, 1), date(2026, 8, 31), "OPEN"],
+        ],
         "student": [
             [
-                "student_id",
                 "student_code",
-                "program_id",
-                "admission_year_id",
+                "program_code",
+                "year_label",
                 "full_name",
                 "student_status",
             ],
-            [10, "0001", 1, 5, "Test Student", "Active"],
+            ["0001", "IT", "2026", "Test Student", "Active"],
         ],
         "class": [
-            ["class_id", "class_code", "course_id", "semester_id", "class_status"],
-            [20, "C01", 3, 4, "Open"],
+            ["class_code", "course_code", "semester_code", "class_status"],
+            ["C01", "SE101", "2026-S1", "Open"],
         ],
     }
     if duplicate_enrollment:
@@ -85,8 +94,8 @@ def test_prepares_business_codes_in_dependency_order():
 @pytest.mark.parametrize(
     ("options", "message"),
     [
-        ({"enrollment_class": 21}, "source-enrollment, dòng 2: không tìm thấy class_id"),
-        ({"second_program_id": 1}, "source-program, dòng 3: trùng program_id"),
+        ({"enrollment_class": "C99"}, "source-enrollment, dòng 2: không tìm thấy class_code (C99)"),
+        ({"duplicate_program": True}, "source-program, dòng 3: trùng program_code"),
         ({"duplicate_enrollment": True}, "source-enrollment, dòng 3: trùng khóa"),
     ],
 )
@@ -97,5 +106,5 @@ def test_blocks_missing_references_and_duplicates(options, message):
 
 
 def test_relational_workbook_only_requires_tables_used_by_selected_steps():
-    steps, _, _ = read_plan(workbook(selected={"student", "program", "admission_year"}))
+    steps, _, _ = read_plan(workbook(selected={"student"}))
     assert [step["import_type"] for step in steps] == ["academic_student"]

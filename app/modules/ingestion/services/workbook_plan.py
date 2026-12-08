@@ -208,8 +208,8 @@ def discover_workbook(
             for _, signature in STEPS.values()
         )
     }
-    catalog_signatures = [[id_field, code] for _, id_field, code in REFERENCES.values()] + [
-        [spec.id_field, spec.key] for spec in CATALOGS.values()
+    catalog_signatures = [[code] for _, code in REFERENCES.values()] + [
+        [spec.key, *spec.required] for spec in CATALOGS.values()
     ]
     legacy_relational = (
         bool(relational_steps)

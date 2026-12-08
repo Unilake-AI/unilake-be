@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 from io import StringIO
 from typing import Annotated, Any, Literal
+from unicodedata import normalize
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
@@ -89,6 +90,10 @@ async def export_registrations(
     offset: Annotated[int, Query(ge=0)] = 0,
     applicant_code: Annotated[str | None, Query(max_length=200)] = None,
     program_code: Annotated[str | None, Query(max_length=30)] = None,
+    search: Annotated[str | None, Query(max_length=150)] = None,
+    status: Annotated[str | None, Query(max_length=50)] = None,
+    enrollment_status: Annotated[str | None, Query(max_length=50)] = None,
+    descending: bool = False,
 ) -> Response:
     page = await _run(
         db,
@@ -101,6 +106,10 @@ async def export_registrations(
             applicant_code=applicant_code,
             program_code=program_code,
             workflow=workflow,
+            search=search,
+            status=status,
+            enrollment_status=enrollment_status,
+            descending=descending,
         ),
     )
     fields = ["applicant_code", "program_code", "year_label", "method_code", "expected_revision"]
@@ -110,11 +119,27 @@ async def export_registrations(
         else ["enrollment_status", "enrollment_date"]
     )
     output = StringIO()
-    writer = csv.DictWriter(output, fieldnames=fields)
+    writer = csv.DictWriter(output, fieldnames=fields, quoting=csv.QUOTE_ALL)
     writer.writeheader()
     for row in page["items"]:
         values = {n: row.get(n) for n in fields}
         values["expected_revision"] = row["revision"]
+        # Keep re-import keys exact. Refuse unsafe legacy values instead of changing the key.
+        if any(
+            isinstance(value, str)
+            and (
+                value.startswith(("\t", "\r", "\n"))
+                or normalize("NFKC", value)
+                .lstrip()
+                .startswith(("=", "+", "-", "@", "\N{MINUS SIGN}"))
+            )
+            for value in values.values()
+        ):
+            raise AppException(
+                "Có giá trị mở dưới dạng công thức trong bảng tính. Hãy kiểm tra dữ liệu trước khi tải mẫu cập nhật.",
+                code="ADMISSION_EXPORT_UNSAFE_VALUE",
+                status_code=422,
+            )
         writer.writerow(values)
     return Response(
         output.getvalue().encode("utf-8-sig"),

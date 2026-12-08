@@ -23,3 +23,5 @@ data/raw/
 data/processed/
 dist/
 build/
+
+/audit/log/*

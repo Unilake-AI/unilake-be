@@ -46,19 +46,19 @@ if TYPE_CHECKING:
 STEPS = {
     "student": (
         "academic_student",
-        ("student_id", "student_code", "program_id", "admission_year_id"),
+        ("student_code", "program_code", "year_label"),
     ),
-    "class": ("academic_class", ("class_id", "class_code", "course_id", "semester_id")),
+    "class": ("academic_class", ("class_code", "course_code", "semester_code")),
     "enrollment": (
         "academic_enrollment",
-        ("student_id", "class_id", "enrollment_date", "enrollment_status"),
+        ("student_code", "class_code", "enrollment_date", "enrollment_status"),
     ),
 }
 REFERENCES = {
-    "program_code": ("program", "program_id", "program_code"),
-    "year_label": ("admission_year", "admission_year_id", "year_label"),
-    "course_code": ("course", "course_id", "course_code"),
-    "semester_code": ("semester", "semester_id", "semester_code"),
+    "program_code": ("program", "program_code"),
+    "year_label": ("admission_year", "year_label"),
+    "course_code": ("course", "course_code"),
+    "semester_code": ("semester", "semester_code"),
 }
 REQUIRED_VALUES = {
     "student": ("full_name", "student_status"),
@@ -90,8 +90,7 @@ def read_plan(
         raise invalid("Workbook không có nội dung.")
     check_excel_size(stream, min(settings.upload_max_expanded_bytes, 50 * 1024 * 1024))
     signatures = {name: columns for name, (_, columns) in STEPS.items()}
-    signatures.update({name: (id_column, code) for name, id_column, code in REFERENCES.values()})
-    signatures.update({name: (spec.id_field, spec.key) for name, spec in CATALOGS.items()})
+    signatures.update({name: (spec.key, *spec.required) for name, spec in CATALOGS.items()})
     data: WorkbookRows = {}
     budget = min(settings.upload_max_records, MAX_ROWS)
     with closing(load_workbook(stream, read_only=True, data_only=False)) as book:
@@ -132,7 +131,7 @@ def read_plan(
                     spec = CATALOGS[kind]
                     wanted = {*signatures[kind], *spec.required, *spec.optional}
                     if spec.parent:
-                        wanted.add(CATALOGS[spec.parent].id_field)
+                        wanted.add(CATALOGS[spec.parent].key)
                 indexes = {
                     field: columns[header(field)] for field in wanted if header(field) in columns
                 }
@@ -162,38 +161,27 @@ def read_plan(
                 data[kind] = (sheet.title, items)
     active_steps = [kind for kind in STEPS if kind in data]
     if not active_steps:
-        raise invalid("Workbook chưa có sheet nghiệp vụ dùng mã liên kết.")
-    required_sheets = {table for kind in active_steps for table in JOINS[kind].values()}
-    if missing := required_sheets - data.keys():
-        raise invalid(
-            "Thiếu sheet tham chiếu của công việc đã chọn: " + ", ".join(sorted(missing)) + "."
-        )
+        raise invalid("Workbook chưa có sheet nghiệp vụ dùng mã nghiệp vụ.")
 
-    indexes_by_table: dict[str, dict[str, str]] = {}
-    for table, id_column, code in (
+    codes_by_table: dict[str, set[str]] = {}
+    for table, code in (
         *REFERENCES.values(),
-        ("student", "student_id", "student_code"),
-        ("class", "class_id", "class_code"),
+        ("student", "student_code"),
+        ("class", "class_code"),
     ):
-        if table not in required_sheets:
+        if table not in data:
             continue
         title, rows = data[table]
-        lookup: dict[str, str] = {}
         codes: set[str] = set()
         for line, row in rows:
-            raw_id = row.get(id_column)
-            row_id = str(raw_id).strip() if raw_id is not None else ""
             value = row.get(code)
-            if not row_id or not isinstance(value, str) or not value.strip():
-                raise invalid(
-                    f"Sheet {title}, dòng {line}: thiếu hoặc sai kiểu {id_column}/{code}."
-                )
+            if not isinstance(value, str) or not value.strip():
+                raise invalid(f"Sheet {title}, dòng {line}: thiếu hoặc sai kiểu {code}.")
             value = value.strip()
-            if row_id in lookup or value in codes:
-                raise invalid(f"Sheet {title}, dòng {line}: trùng {id_column} hoặc {code}.")
-            lookup[row_id] = value
+            if value in codes:
+                raise invalid(f"Sheet {title}, dòng {line}: trùng {code}.")
             codes.add(value)
-        indexes_by_table[table] = lookup
+        codes_by_table[table] = codes
 
     required_catalog: dict[str, dict[str, str]] = {field: {} for field in REFERENCES}
     steps: list[dict[str, Any]] = []
@@ -213,16 +201,14 @@ def read_plan(
         for line, raw in rows:
             location = f"Sheet {title}, dòng {line}"
             for field, table in JOINS[kind].items():
-                id_column = REFERENCES[field][1] if field in REFERENCES else f"{table}_id"
-                raw_id = raw.get(id_column)
-                value = indexes_by_table[table].get(str(raw_id).strip())
-                if value is None:
+                raw_code = raw.get(field)
+                value = raw_code.strip() if isinstance(raw_code, str) else ""
+                if not value:
+                    raise invalid(f"{location}: thiếu {field}.")
+                if table in codes_by_table and value not in codes_by_table[table]:
                     raise invalid(
-                        f"{location}: không tìm thấy {id_column} trong sheet {data[table][0]}."
+                        f"{location}: không tìm thấy {field} ({value}) trong sheet {data[table][0]}."
                     )
-                supplied = raw.get(field)
-                if supplied is not None and str(supplied).strip() not in {"", value}:
-                    raise invalid(f"{location}: {field} không khớp với {id_column}.")
                 raw[field] = value
                 if field in required_catalog:
                     required_catalog[field].setdefault(value, location)
