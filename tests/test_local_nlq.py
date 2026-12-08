@@ -72,10 +72,50 @@ def test_outside_department_is_rejected_without_querying_postgres(api, monkeypat
     sql = "SELECT COUNT(*) FROM nlq_academic.students" if action == "sql" else None
     plan = AsyncMock(return_value=ai.QueryPlan(action=action, sql=sql, domains=["academic"]))
     monkeypatch.setattr(ai, "plan_query", plan)
+    repair = AsyncMock()
+    monkeypatch.setattr(ai, "repair_sql", repair)
     response = client.post("/nlq/ask", json={"question": "Trường có bao nhiêu sinh viên?"})
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "NLQ_SCOPE_REQUIRED"
     db.run_business_query.assert_not_awaited()
+    repair.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    ("replacement", "expected_status", "executions"),
+    [
+        ("SELECT s.cohort_code FROM nlq_academic.students AS s", 200, 2),
+        ("SELECT COUNT(*) FROM nlq_hr.employees", 403, 1),
+        ("SELECT wrong.cohort_code FROM nlq_academic.students AS s", 422, 2),
+    ],
+)
+def test_repair_runs_once_and_rechecks_scope(
+    api, monkeypatch, replacement, expected_status, executions
+):
+    client, user, db = api
+    user["roles"] = ["ACADEMIC_MANAGER"]
+    sql = "SELECT c.cohort_code FROM nlq_academic.students AS s"
+    monkeypatch.setattr(
+        ai, "plan_query", AsyncMock(return_value=ai.QueryPlan(action="sql", sql=sql))
+    )
+    repair = AsyncMock(return_value=replacement)
+    monkeypatch.setattr(ai, "repair_sql", repair)
+    error = AppException(
+        "Query rejected", status_code=422, code="INVALID_SQL", details={"sqlstate": "42P01"}
+    )
+    db.execute.return_value = [(51, "academic")]
+    outcome = [{"cohort_code": "K32"}] if expected_status == 200 else error
+    db.run_business_query.side_effect = [error, outcome]
+
+    question = "Có những lớp sinh hoạt nào?"
+    response = client.post("/nlq/ask", json={"question": question})
+
+    assert response.status_code == expected_status
+    repair.assert_awaited_once_with(question, ["academic"], sql + " LIMIT 201", error, chat=None)
+    assert db.run_business_query.await_count == executions
+    if expected_status == 200:
+        assert response.json()["rows"] == outcome
+        db.run_business_query.assert_awaited_with(replacement + " LIMIT 201", ("academic",), [51])
 
 
 def test_staff_role_requires_matching_active_assignment(api):
@@ -194,6 +234,28 @@ async def test_ollama_classifies_mixed_department_question_before_receiving_cata
     assert plan.action == "out_of_scope"
     chat.assert_called_once()
     assert "nlq_academic.students" not in chat.call_args.kwargs["instructions"]
+
+
+@pytest.mark.asyncio
+async def test_repair_prompt_uses_scoped_catalog_and_sqlstate_hint(monkeypatch):
+    monkeypatch.setattr(ai.settings, "llm_provider", "ollama")
+    chat = Mock(return_value='{"sql":"SELECT s.cohort_code FROM nlq_academic.students s"}')
+    error = AppException(
+        "Raw server detail",
+        code="INVALID_SQL",
+        details={"sqlstate": "42P01", "undefined_alias": "c"},
+    )
+    sql = await ai.repair_sql(
+        "Danh sách lớp sinh hoạt?", ["academic"], "SELECT c.cohort_code", error, chat=chat
+    )
+
+    assert sql == "SELECT s.cohort_code FROM nlq_academic.students s"
+    instructions = chat.call_args.kwargs["instructions"]
+    assert "alias is undefined" in instructions
+    assert 'missing alias is "c"' in instructions
+    assert "nlq_academic.cohort_classes" in instructions
+    assert "nlq_hr.employees" not in instructions
+    assert "Raw server detail" not in instructions
 
 
 @pytest.mark.asyncio

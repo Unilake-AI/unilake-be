@@ -9,6 +9,7 @@ from sqlglot import exp
 from sqlglot.optimizer.scope import traverse_scope
 
 from app.core.exceptions import AppException
+from app.modules.manager.business_semantics import FAILING_GRADE, GRADED_MINIMUM, RATIO
 
 MAX_RESULT_ROWS = 200
 
@@ -25,6 +26,8 @@ CATALOG = {
         "semester_code, academic_year, course_code, course_name. One row per student-course section registration.",
         "grades": "enrollment_id, student_id, class_code, semester_code, academic_year, course_code, course_name, "
         "midterm_score, final_score, total_score, letter_grade. One row per enrollment grade. F is a failing grade.",
+        "course_grade_statistics": "semester_code, academic_year, course_code, course_name, graded_count, failed_count, "
+        "fail_rate_percent. Exact grade metrics, one row per course and semester.",
     },
     "admissions": {
         "applications": "admission_id, applicant_id, preference_rank, application_date, admission_score, "
@@ -93,6 +96,9 @@ ALLOWED = frozenset(
         exp.Filter,
         exp.Coalesce,
         exp.Nullif,
+        exp.Lower,
+        exp.Upper,
+        exp.Trim,
         exp.Cast,
         exp.DataType,
         exp.DataTypeParam,
@@ -148,7 +154,7 @@ def invalid_sql() -> AppException:
     )
 
 
-def validate_sql(sql: str, domains: list[str]) -> BusinessQuery:
+def validate_sql(sql: str, domains: list[str], *, question: str = "") -> BusinessQuery:
     try:
         statements = sqlglot.parse(sql, read="postgres")
     except sqlglot.errors.ParseError:
@@ -181,6 +187,9 @@ def validate_sql(sql: str, domains: list[str]) -> BusinessQuery:
     if not used or any(id(table) not in visited for table in tree.find_all(exp.Table)):
         raise invalid_sql()
 
+    if RATIO.search(question):
+        _check_rate(tree, question)
+
     limit = tree.args.get("limit")
     if limit is not None:
         value = limit.expression
@@ -193,4 +202,136 @@ def validate_sql(sql: str, domains: list[str]) -> BusinessQuery:
         limit_count = MAX_RESULT_ROWS + 1
     return BusinessQuery(
         tree.limit(limit_count).sql(dialect="postgres", comments=False), tuple(sorted(used))
+    )
+
+
+def _check_rate(tree: exp.Select | exp.Union, question: str) -> None:
+    grades = [
+        table
+        for table in tree.find_all(exp.Table)
+        if table.db == "nlq_academic" and table.name == "grades"
+    ]
+    has_grade_stats = any(
+        table.db == "nlq_academic" and table.name == "course_grade_statistics"
+        for table in tree.find_all(exp.Table)
+    )
+    minimum = GRADED_MINIMUM.search(question)
+    if FAILING_GRADE.search(question) and len(grades) == 1 and isinstance(tree, exp.Select):
+        where = tree.args.get("where")
+        if where is not None and _f_only_filter(where):
+            raise _invalid_rate("grade_f_population")
+        if any(
+            isinstance(item, exp.Alias)
+            and isinstance(item.this, exp.Count)
+            and item.alias.lower() in {"failed_count", "f_count", "so_luot_f", "so_luot_rot"}
+            for item in tree.selects
+        ):
+            raise _invalid_rate("grade_f_numerator")
+        if minimum and tree.find(exp.With) is None and grades[0].find_ancestor(exp.Select) is tree:
+            having = tree.args.get("having")
+            if having is None or not _has_graded_minimum(having, int(minimum[1]), where):
+                raise _invalid_rate("grade_f_sample_size")
+    if has_grade_stats and minimum and isinstance(tree, exp.Select) and tree.find(exp.With) is None:
+        where = tree.args.get("where")
+        if where is None or not any(
+            _is_conjunct(comparison, where)
+            and isinstance(comparison.left, exp.Column)
+            and comparison.left.name == "graded_count"
+            and _matches_minimum(comparison, int(minimum[1]))
+            for comparison in where.find_all(exp.GTE, exp.GT)
+        ):
+            raise _invalid_rate("grade_f_sample_size")
+
+    for select in tree.find_all(exp.Select):
+        for expression in select.selects:
+            metric = expression.this if isinstance(expression, exp.Alias) else expression
+            if isinstance(metric, exp.Round):
+                metric = metric.this
+            if (
+                has_grade_stats
+                and isinstance(metric, exp.Column)
+                and metric.name == "fail_rate_percent"
+            ):
+                return
+            if expression.find(exp.Div) is not None or any(
+                avg.find(exp.Case, exp.Cast) is not None for avg in expression.find_all(exp.Avg)
+            ):
+                return
+    raise _invalid_rate("missing_ratio")
+
+
+def _f_only_filter(where: exp.Where) -> bool:
+    for equals in where.find_all(exp.EQ):
+        if not _is_conjunct(equals, where):
+            continue
+        column, value = equals.left, equals.right
+        if isinstance(value, exp.Column):
+            column, value = value, column
+        if _is_grade_column(column) and isinstance(value, exp.Literal) and value.this == "F":
+            return True
+    return False
+
+
+def _has_graded_minimum(having: exp.Having, minimum: int, where: exp.Where | None) -> bool:
+    graded_only = where is not None and any(
+        _grade_is_not_null(condition)
+        for condition in where.find_all(exp.Not)
+        if _is_conjunct(condition, where)
+    )
+    for comparison in having.find_all(exp.GTE, exp.GT):
+        count = comparison.left
+        if not _is_conjunct(comparison, having):
+            continue
+        if (
+            isinstance(count, exp.Filter)
+            and isinstance(count.expression, exp.Where)
+            and _grade_is_not_null(count.expression.this)
+        ):
+            count, count_graded_only = count.this, True
+        else:
+            count_graded_only = graded_only
+        if not isinstance(count, exp.Count) or not (
+            _is_grade_column(count.this) or (count_graded_only and isinstance(count.this, exp.Star))
+        ):
+            continue
+        if _matches_minimum(comparison, minimum):
+            return True
+    return False
+
+
+def _matches_minimum(comparison: exp.Expression, minimum: int) -> bool:
+    cutoff = comparison.expression
+    return (
+        isinstance(cutoff, exp.Literal)
+        and cutoff.is_int
+        and cutoff.to_py() + int(isinstance(comparison, exp.GT)) == minimum
+    )
+
+
+def _is_grade_column(node: exp.Expression) -> bool:
+    return isinstance(node, exp.Column) and node.name == "letter_grade"
+
+
+def _grade_is_not_null(condition: exp.Expression) -> bool:
+    return (
+        isinstance(condition, exp.Not)
+        and isinstance(condition.this, exp.Is)
+        and _is_grade_column(condition.this.this)
+        and isinstance(condition.this.expression, exp.Null)
+    )
+
+
+def _is_conjunct(predicate: exp.Expression, clause: exp.Expression) -> bool:
+    parent = predicate.parent
+    while isinstance(parent, (exp.And, exp.Paren)):
+        parent = parent.parent
+    return parent is clause
+
+
+def _invalid_rate(issue: str) -> AppException:
+    return AppException(
+        "Truy vấn AI chưa tính đúng tỷ lệ theo yêu cầu",
+        code="INVALID_SQL",
+        status_code=422,
+        details={"semantic_issue": issue},
     )

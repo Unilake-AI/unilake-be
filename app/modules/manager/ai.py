@@ -13,6 +13,14 @@ from sqlalchemy import text
 
 from app.core.config import settings
 from app.core.exceptions import AppException
+from app.modules.manager.business_semantics import (
+    ADMISSION_CONFIRMATION_RATE,
+    CONFIRMED_APPLICANTS,
+    FAILING_GRADE,
+    GRADE_FAILURE_RATE,
+    RATIO,
+    rules_text,
+)
 from app.modules.manager.business_sql import catalog_text, out_of_scope
 from app.repositories.manager_report_repo import dataset_scope
 from app.shared.reporting import Domain  # noqa: TC001
@@ -54,6 +62,16 @@ class SqlDraft(BaseModel):
 
     sql: str | None = Field(default=None, min_length=1, max_length=4000)
     review_semester: str | None = Field(default=None, pattern=r"^[0-9A-Za-z][0-9A-Za-z._-]{0,29}$")
+
+
+SQL_REPAIR_HINTS = {
+    "42P01": "A table reference or alias is undefined. Every qualifier must match its exact FROM or JOIN alias.",
+    "42703": "A column is undefined. Check each column against the source view in the catalog.",
+    "42702": "A column is ambiguous. Qualify it with the correct FROM or JOIN alias.",
+    "42803": "A grouping expression is invalid. Group by each selected non-aggregate column.",
+    "42804": "Some expressions have incompatible data types. Check the filters or UNION branches.",
+    "42883": "A function or operator does not support the operand types used. Check PostgreSQL types and casts.",
+}
 
 
 def provider_configured() -> bool:
@@ -104,35 +122,11 @@ DOMAIN_INSTRUCTIONS = (
 Plan = TypeVar("Plan", bound=BaseModel)
 
 
-def _sql_instructions(domains: list[str]) -> str:
+def _sql_instructions(domains: list[str], question: str) -> str:
     academic_example = (
         "Example for khóa 2025 theo ngành: SELECT major_name, COUNT(*) AS so_sinh_vien FROM nlq_academic.students "
         "WHERE admission_year = '2025-2026' GROUP BY major_name. "
         if domains == ["academic"]
-        else ""
-    )
-    academic = (
-        "For student totals and student totals by major, use only nlq_academic.students. "
-        "Khóa followed by a year means admission_year, never cohort_code. "
-        "Use cohort_code only for an actual lớp sinh hoạt code. Grades already include student_id, course information and semester_code. "
-        "For grades by major or cohort, join grades directly to students on student_id and use students.major_name. "
-        "For học kỳ 1 năm học 2026-2027 use semester_code = 'HK1-2026-2027'. "
-        "For grade rates use rows with a nonnull letter_grade as the denominator. "
-        + academic_example
-        if "academic" in domains
-        else ""
-    )
-    admissions = (
-        "Nguyện vọng means one row of applications. When counting people across applications use COUNT(DISTINCT applicant_id). "
-        "Group by method_name for phương thức xét tuyển. admission_status = 'ACCEPTED' means trúng tuyển. "
-        "Distinguish applicants, decisions and confirmed enrollments. "
-        if "admissions" in domains
-        else ""
-    )
-    hr = (
-        "Employee statuses are 'ACTIVE' (đang làm việc) and 'RESIGNED' (đã nghỉ việc). "
-        "For a total without status in the question, count all employees. For active assignments use assignment_status = 'ACTIVE'. "
-        if "hr" in domains
         else ""
     )
     multi_domain = (
@@ -145,21 +139,21 @@ def _sql_instructions(domains: list[str]) -> str:
     return (
         f"You translate natural Vietnamese business questions into read-only PostgreSQL. "
         f"Authorized domains: {', '.join(domains)}. "
-        "Domain meanings: academic is Đào tạo (students, majors, academic cohorts, classes, course grades); "
-        "admissions is Tuyển sinh (applicants, applications, methods, admissions and confirmation); "
-        "hr is Nhân sự (employees, lecturers' degrees, job assignments). "
         "Use only the fully qualified reporting views and columns below. "
         "Generate one SELECT with clear output aliases. Prefer the smallest set of views containing the requested columns. "
-        "Use COUNT(*) to count rows unless distinct people were requested. "
-        "You may join authorized views on common keys. Use UNION ALL with a literal metric label and COUNT(*) "
-        "in each branch to return independent totals across authorized domains. "
+        "When a view has an alias, use that exact alias consistently for every qualified column. "
+        "For tỷ lệ or phần trăm calculate a decimal percentage using numerator and denominator. "
+        "Use UNION ALL with a metric label per branch for independent totals from several departments. "
         "For a single intake or tuyển sinh year such as 2026, admission_year is the text '2026-2027'. "
-        + academic
-        + admissions
-        + hr
+        "Use only fields present in the views. Do not invent data.\n"
+        + rules_text(domains)
+        + "\n"
+        + academic_example
         + multi_domain
-        + "If the question asks for a missing field, private identity/contact data, an unsupported forecast or a write, do not invent data. "
-        "Views in scope:\n" + catalog_text(domains)
+        + "\nViews in scope:\n"
+        + catalog_text(domains)
+        + "\n"
+        + _rate_instructions(question, domains)
     )
 
 
@@ -176,6 +170,7 @@ async def plan_query(
     intent = await _ollama_json(chat, question, DOMAIN_INSTRUCTIONS, DomainIntent)
     if set(intent.domains).difference(domains):
         return QueryPlan(action="out_of_scope", domains=intent.domains)
+    query_domains = intent.domains or domains
     expected = ", ".join(intent.domains)
     mode = (
         f"The question needs data from these authorized domains: {expected}. "
@@ -184,9 +179,10 @@ async def plan_query(
         else ""
     )
     review = (
-        "If explicitly asked to apply the system grade-review threshold, omit sql and set review_semester. "
+        "Set review_semester only if asked for the configured system grade-review policy. "
+        "For a user-specified minimum sample size or top N, use sql and apply the requested value. "
         'For example: {"review_semester":"HK1-2026-2027"}. '
-        if "academic" in domains
+        if "academic" in query_domains
         else ""
     )
     instructions = (
@@ -194,14 +190,83 @@ async def plan_query(
         'If a required field is missing use {"sql":null}. '
         + mode
         + review
-        + _sql_instructions(domains)
+        + _sql_instructions(query_domains, question)
     )
     draft = await _ollama_json(chat, question, instructions, SqlDraft)
     if draft.sql is not None:
         return QueryPlan(action="sql", sql=draft.sql, domains=intent.domains)
     if draft.review_semester is not None:
-        return QueryPlan(action="grade_review", semester_code=draft.review_semester, domains=intent.domains)
+        return QueryPlan(
+            action="grade_review", semester_code=draft.review_semester, domains=intent.domains
+        )
     return QueryPlan(action="unsupported", domains=intent.domains)
+
+
+async def repair_sql(
+    question: str,
+    domains: list[str],
+    sql: str,
+    error: AppException,
+    *,
+    chat: Callable[..., str] | None,
+) -> str | None:
+    if settings.llm_provider.lower() != "ollama" or chat is None:
+        return None
+    hint = SQL_REPAIR_HINTS.get(
+        str(error.details.get("sqlstate")),
+        "Check PostgreSQL syntax and use only the allowed views, columns and read-only SELECT operations.",
+    )
+    correction = "Make the smallest correction to the draft. Preserve the question's filters, measures and grouping. "
+    if error.details.get("semantic_issue"):
+        correction = (
+            "Generate a fresh query using the original question and the business formula below. "
+        )
+        hint = (
+            "The draft did not compute the requested percentage over the correct population. "
+            "Rebuild the calculation from the question, including the requested counts, sample-size cutoff and ranking. "
+            + (_rate_instructions(question, domains) or rules_text(domains))
+        )
+    if alias := error.details.get("undefined_alias"):
+        hint += (
+            f' The specific missing alias is "{alias}". Replace each wrong qualifier '
+            "with the existing alias of the view owning that column. Keep the FROM and JOIN relations."
+        )
+    instructions = (
+        'Repair rejected PostgreSQL SQL. Return JSON as {"sql":"corrected SELECT"} or {"sql":null}. '
+        + correction
+        + "Use only the following qualified views and their columns:\n"
+        + catalog_text(domains)
+        + "\nQuery validation feedback: "
+        + hint
+    )
+    try:
+        draft = await _ollama_json(
+            chat,
+            json.dumps({"question": question, "previous_sql": sql}, ensure_ascii=False),
+            instructions,
+            SqlDraft,
+        )
+    except AppException:
+        # Keep the original rejection if the optional repair cannot produce a draft.
+        return None
+    return draft.sql
+
+
+def _rate_instructions(question: str, domains: list[str]) -> str:
+    if not RATIO.search(question):
+        return ""
+    if "academic" in domains and FAILING_GRADE.search(question):
+        return (
+            "For this question apply the following formula and the requested minimum and ranking. "
+            + GRADE_FAILURE_RATE
+        )
+    if (
+        "admissions" in domains
+        and CONFIRMED_APPLICANTS.search(question)
+        and "thí sinh" in question.casefold()
+    ):
+        return ADMISSION_CONFIRMATION_RATE
+    return ""
 
 
 async def _ollama_json(
@@ -229,7 +294,7 @@ async def generate_sql(question: str, domains: list[str]) -> str:
     if settings.llm_provider.lower() != "openai" or not provider_configured():
         raise unavailable()
     instructions = (
-        _sql_instructions(domains)
+        _sql_instructions(domains, question)
         + " Return only SQL without markdown. Return OUT_OF_SCOPE if any requested domain is outside "
         "Authorized domains; otherwise return UNSUPPORTED if the data is not available."
     )

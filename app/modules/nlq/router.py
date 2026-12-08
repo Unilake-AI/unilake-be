@@ -73,10 +73,26 @@ async def ask_nlq(
             )
             sql = ""
         elif plan.action == "sql" and plan.sql is not None:
-            query = business_sql.validate_sql(plan.sql, allowed_domains)
-            sql = query.sql
-            ids = await ai.query_dataset_ids(db, manager, filters, query.domains)
-            rows = await pg_query(sql, query.domains, ids)
+            sql = plan.sql
+            for allow_repair in (True, False):
+                try:
+                    query = business_sql.validate_sql(
+                        sql, allowed_domains, question=payload.question
+                    )
+                    sql = query.sql
+                    ids = await ai.query_dataset_ids(db, manager, filters, query.domains)
+                    rows = await pg_query(sql, query.domains, ids)
+                except AppException as error:
+                    if not allow_repair or error.code != "INVALID_SQL":
+                        raise
+                    repaired = await ai.repair_sql(
+                        payload.question, allowed_domains, sql, error, chat=local_chat
+                    )
+                    if repaired is None or repaired == sql:
+                        raise
+                    sql = repaired
+                else:
+                    break
             result = rows[: business_sql.MAX_RESULT_ROWS]
             truncated = len(rows) > business_sql.MAX_RESULT_ROWS
         else:

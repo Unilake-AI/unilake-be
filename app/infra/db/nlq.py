@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from sqlalchemy import text
@@ -59,10 +60,19 @@ async def execute_business_query(
             "22012",
             "22007",
         }:
+            details = {"sqlstate": state}
+            if state == "42P01":
+                message = getattr(exc.orig.__cause__, "message", "")
+                missing = re.fullmatch(
+                    r'missing FROM-clause entry for table "([A-Za-z_][A-Za-z_0-9]{0,62})"', message
+                )
+                if missing:
+                    details["undefined_alias"] = missing[1]
             raise AppException(
                 "PostgreSQL không thực thi được truy vấn trên bảng nghiệp vụ đã công bố",
                 code="INVALID_SQL",
                 status_code=422,
+                details=details,
             ) from None
         raise AppException(
             "Không thể mở phiên đọc PostgreSQL dành cho AI",

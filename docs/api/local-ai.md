@@ -76,6 +76,17 @@ Dùng [Swagger của backend](http://localhost:8000/docs) để gọi `POST /api
 - Kết quả truy vấn trả `sql`, `rows` và `truncated`. Mỗi lần hỏi trả tối đa 200 dòng. Với tuyển sinh, số nguyện vọng và số thí sinh là hai chỉ số riêng vì một thí sinh có thể nộp nhiều nguyện vọng.
 - Báo cáo điểm F dùng số lượt có điểm chữ làm mẫu số, trả `graded_count`, `failed_count`, `fail_rate_percent` và `needs_review`. Theo mặc định, học phần được đánh dấu từ 4% với tối thiểu 100 lượt có điểm chữ trong một dataset và học kỳ. Đây là ngưỡng thử nghiệm có thể cấu hình ở backend. Nhân sự phụ trách xem kết quả rồi quyết định xử lý.
 - `403` cho biết câu hỏi cần dữ liệu ngoài quyền hiện tại. Với `422 NLQ_UNSUPPORTED`, kiểm tra câu hỏi có đủ kỳ học, năm tuyển sinh hoặc chỉ tiêu nghiệp vụ cần tra cứu.
+- Khi SQL bị từ chối, backend có thể yêu cầu Ollama sửa một lần dựa trên danh mục view và loại lỗi. SQL sửa được kiểm tra lại theo quyền ban đầu. `422 INVALID_SQL` cho biết hệ thống chưa tạo được truy vấn hợp lệ cho câu hỏi đó.
 - `503 NLQ_UNAVAILABLE` có thể xuất hiện nếu Ollama chưa sẵn sàng hoặc backend thiếu kết nối PostgreSQL chỉ đọc. Kiểm tra cấu hình model, migration và `DB_READONLY_USER`.
 
 Ollama nhận câu hỏi và danh mục cột được phép của các schema `nlq_academic`, `nlq_admissions` và `nlq_hr`. Backend kiểm tra SQL rồi chạy `SELECT` trên PostgreSQL trong giao dịch chỉ đọc với role dành riêng cho các schema trong truy vấn. View lọc thêm theo dataset đã được cấp quyền. Câu hỏi theo nhóm, kỳ, điều kiện hoặc kết hợp các view có thể sinh SQL ngay khi hỏi. Báo cáo rà soát điểm F vẫn áp dụng ngưỡng nghiệp vụ cấu hình sẵn khi được yêu cầu.
+
+Các chỉ tiêu dễ nhầm được mô tả trong ngữ cảnh theo từng phòng.
+
+| Phòng | Cách hệ thống hiểu câu hỏi |
+|---|---|
+| Đào tạo | View `nlq_academic.course_grade_statistics` tính tỷ lệ F theo học phần và học kỳ từ điểm đang được cấp quyền. Tỷ lệ F lấy lượt điểm F chia cho toàn bộ lượt có điểm chữ. Ngưỡng mẫu tối thiểu áp dụng cho lượt có điểm chữ. Lớp sinh hoạt, lớp học phần và học phần có khóa nhóm riêng. |
+| Tuyển sinh | Một dòng nguyện vọng và một thí sinh là hai đơn vị đếm. Tỷ lệ xác nhận nhập học mặc định tính trong nhóm trúng tuyển, theo đơn vị người hoặc nguyện vọng được hỏi. |
+| Nhân sự | Số người theo phòng đếm nhân viên duy nhất. “Đang làm việc tại phòng” dựa trên trạng thái nhân viên và thời hạn phân công. “Phòng công tác chính” lọc riêng phân công chính. |
+
+Với câu hỏi về tỷ lệ, backend yêu cầu truy vấn có phép tính tỷ lệ và đưa lỗi về Ollama để sửa nếu truy vấn chỉ đếm. Với tỷ lệ F, backend cũng chặn mẫu SQL lọc điểm F trên toàn nhóm, vì mẫu số phải bao gồm các điểm chữ khác.

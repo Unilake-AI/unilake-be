@@ -81,6 +81,106 @@ def test_result_bound(limit, expected):
     assert query.sql.endswith(f"LIMIT {expected}")
 
 
+@pytest.mark.parametrize(
+    ("question", "sql", "domain", "issue"),
+    [
+        (
+            "5 học phần có tỷ lệ điểm F cao nhất, ít nhất 50 lượt có điểm chữ?",
+            "SELECT course_name, COUNT(*) FROM nlq_academic.grades WHERE letter_grade = 'F' "
+            "GROUP BY course_name HAVING COUNT(*) >= 50 LIMIT 5",
+            "academic",
+            "grade_f_population",
+        ),
+        (
+            "Tỷ lệ điểm F theo học phần?",
+            "SELECT course_code, COUNT(*) / COUNT(letter_grade) FROM nlq_academic.grades "
+            "WHERE semester_code = 'HK1-2026-2027' AND ('F' = letter_grade) GROUP BY course_code",
+            "academic",
+            "grade_f_population",
+        ),
+        (
+            "Tỷ lệ điểm F theo học phần, chỉ tính học phần có ít nhất 50 lượt đã có điểm chữ?",
+            "SELECT course_code, 100.0 * COUNT(*) FILTER (WHERE letter_grade = 'F') / COUNT(letter_grade) "
+            "FROM nlq_academic.grades GROUP BY course_code HAVING COUNT(*) >= 50",
+            "academic",
+            "grade_f_sample_size",
+        ),
+        (
+            "Tỷ lệ điểm F theo học phần, chỉ tính học phần có ít nhất 50 lượt đã có điểm chữ?",
+            "SELECT course_code, fail_rate_percent FROM nlq_academic.course_grade_statistics WHERE failed_count >= 50",
+            "academic",
+            "grade_f_sample_size",
+        ),
+        (
+            "Cho tôi số lượt điểm F và tỷ lệ điểm F theo học phần?",
+            "SELECT course_code, COUNT(*) AS failed_count, 100.0 * COUNT(*) FILTER (WHERE letter_grade = 'F') "
+            "/ COUNT(letter_grade) AS fail_rate_percent FROM nlq_academic.grades GROUP BY course_code",
+            "academic",
+            "grade_f_numerator",
+        ),
+        (
+            "Tỷ lệ thí sinh xác nhận nhập học?",
+            "SELECT COUNT(DISTINCT applicant_id) FROM nlq_admissions.applications WHERE enrollment_status = 'CONFIRMED'",
+            "admissions",
+            "missing_ratio",
+        ),
+        (
+            "Phần trăm nhân viên đang làm việc?",
+            "SELECT COUNT(*) FROM nlq_hr.employees WHERE employee_status = 'ACTIVE'",
+            "hr",
+            "missing_ratio",
+        ),
+    ],
+)
+def test_rate_query_rejects_counts_and_truncated_denominators(question, sql, domain, issue):
+    with pytest.raises(AppException) as exc:
+        business_sql.validate_sql(sql, [domain], question=question)
+    assert exc.value.code == "INVALID_SQL"
+    assert exc.value.details["semantic_issue"] == issue
+
+
+def test_failure_count_is_valid_when_count_is_requested():
+    query = business_sql.validate_sql(
+        "SELECT course_code, COUNT(*) FROM nlq_academic.grades WHERE letter_grade = 'F' GROUP BY course_code",
+        ["academic"],
+        question="Có bao nhiêu lượt điểm F theo từng học phần?",
+    )
+    assert query.domains == ("academic",)
+
+
+def test_failure_rate_keeps_all_graded_attempts_and_requested_minimum():
+    query = business_sql.validate_sql(
+        "SELECT course_code, 100.0 * COUNT(*) FILTER (WHERE letter_grade = 'F') "
+        "/ NULLIF(COUNT(letter_grade), 0) AS rate FROM nlq_academic.grades "
+        "GROUP BY course_code HAVING COUNT(letter_grade) >= 50 ORDER BY rate DESC LIMIT 5",
+        ["academic"],
+        question="5 học phần có tỷ lệ điểm F cao nhất, ít nhất 50 lượt có điểm chữ?",
+    )
+    assert "HAVING COUNT(letter_grade) >= 50" in query.sql
+    assert query.sql.endswith("LIMIT 5")
+
+
+def test_failure_rate_can_read_the_predefined_measure_with_dynamic_filters():
+    query = business_sql.validate_sql(
+        "SELECT course_code, failed_count, graded_count, fail_rate_percent "
+        "FROM nlq_academic.course_grade_statistics WHERE semester_code = 'HK1-2026-2027' "
+        "AND graded_count >= 50 ORDER BY fail_rate_percent DESC, course_code LIMIT 5",
+        ["academic"],
+        question="5 học phần có tỷ lệ điểm F cao nhất, ít nhất 50 lượt có điểm chữ?",
+    )
+    assert query.domains == ("academic",)
+    assert query.sql.endswith("LIMIT 5")
+
+
+def test_explicit_minimum_f_attempts_is_distinct_from_minimum_graded_attempts():
+    query = business_sql.validate_sql(
+        "SELECT course_code, fail_rate_percent FROM nlq_academic.course_grade_statistics WHERE failed_count >= 10",
+        ["academic"],
+        question="Tỷ lệ điểm F của học phần có ít nhất 10 lượt có điểm F?",
+    )
+    assert "failed_count >= 10" in query.sql
+
+
 def test_history_rechecks_current_dataset_ownership_and_user():
     clause, params = history.history_scope(manager(), ReportFilters(domain="hr"))
     assert "h.app_user_id=:user" in clause
