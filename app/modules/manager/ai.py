@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.core.exceptions import AppException
 from app.modules.manager.business_semantics import (
     ADMISSION_CONFIRMATION_RATE,
+    COHORT_TIME_REFERENCE,
     CONFIRMED_APPLICANTS,
     FAILING_GRADE,
     GRADE_FAILURE_RATE,
@@ -112,9 +113,11 @@ DOMAIN_INSTRUCTIONS = (
     "academic = Đào tạo: sinh viên đang học, lớp, khoa, học phần, học kỳ, bảng điểm. "
     "admissions = Tuyển sinh: thí sinh, nguyện vọng, hồ sơ xét tuyển, điểm THPT/học bạ/SAT, trúng tuyển, xác nhận nhập học. "
     "hr = Nhân sự: cán bộ, nhân viên, biên chế, phân công làm việc, học vị giảng viên. "
+    "Chọn nguồn theo đối tượng cần đếm hoặc tính. Ngành và khóa có thể xuất hiện ở cả Đào tạo và Tuyển sinh. "
     'Ví dụ: Có bao nhiêu nhân viên đang làm việc? => {"domains":["hr"]}. '
-    'Khóa 2026 có bao nhiêu sinh viên từng ngành? => {"domains":["academic"]}. '
-    'Tỷ lệ trúng tuyển theo phương thức? => {"domains":["admissions"]}. '
+    'Khóa này, ngành Công nghệ thông tin có bao nhiêu sinh viên từng lớp sinh hoạt? => {"domains":["academic"]}. '
+    'Theo từng ngành, khóa này có bao nhiêu thí sinh nộp nguyện vọng? => {"domains":["admissions"]}. '
+    'So sánh số thí sinh trúng tuyển và số sinh viên từng ngành => {"domains":["admissions","academic"]}. '
     'Đếm sinh viên và cán bộ => {"domains":["academic","hr"]}. '
     'Chỉ chọn các nguồn cần để tính kết quả, kể cả câu hỏi kết hợp. Trả {"domains":[]} khi câu hỏi không có nghiệp vụ trên.'
 )
@@ -122,7 +125,9 @@ DOMAIN_INSTRUCTIONS = (
 Plan = TypeVar("Plan", bound=BaseModel)
 
 
-def _sql_instructions(domains: list[str], question: str) -> str:
+def _sql_instructions(
+    domains: list[str], question: str, *, view_columns: dict[str, list[str]] | None = None
+) -> str:
     academic_example = (
         "Example for khóa 2025 theo ngành: SELECT major_name, COUNT(*) AS so_sinh_vien FROM nlq_academic.students "
         "WHERE admission_year = '2025-2026' GROUP BY major_name. "
@@ -151,7 +156,7 @@ def _sql_instructions(domains: list[str], question: str) -> str:
         + academic_example
         + multi_domain
         + "\nViews in scope:\n"
-        + catalog_text(domains)
+        + catalog_text(domains, view_columns=view_columns)
         + "\n"
         + _rate_instructions(question, domains)
     )
@@ -167,7 +172,9 @@ async def plan_query(
             raise _invalid_plan() from None
     if not provider_configured() or chat is None:
         raise unavailable()
-    intent = await _ollama_json(chat, question, DOMAIN_INSTRUCTIONS, DomainIntent)
+    # Cohort years constrain the SQL, while the requested entities determine the domain.
+    scope_question = COHORT_TIME_REFERENCE.sub(r"\1", question)
+    intent = await _ollama_json(chat, scope_question, DOMAIN_INSTRUCTIONS, DomainIntent)
     if set(intent.domains).difference(domains):
         return QueryPlan(action="out_of_scope", domains=intent.domains)
     query_domains = intent.domains or domains
@@ -212,10 +219,16 @@ async def repair_sql(
 ) -> str | None:
     if settings.llm_provider.lower() != "ollama" or chat is None:
         return None
+    state = str(error.details.get("sqlstate"))
+    view_columns = error.details.get("available_columns")
+    catalog = "Use only the following qualified views and their columns:\n" + catalog_text(
+        domains, view_columns=view_columns
+    )
     hint = SQL_REPAIR_HINTS.get(
-        str(error.details.get("sqlstate")),
+        state,
         "Check PostgreSQL syntax and use only the allowed views, columns and read-only SELECT operations.",
     )
+    repair_input = json.dumps({"question": question, "previous_sql": sql}, ensure_ascii=False)
     correction = "Make the smallest correction to the draft. Preserve the question's filters, measures and grouping. "
     if error.details.get("semantic_issue"):
         correction = (
@@ -231,18 +244,30 @@ async def repair_sql(
             f' The specific missing alias is "{alias}". Replace each wrong qualifier '
             "with the existing alias of the view owning that column. Keep the FROM and JOIN relations."
         )
+    if state == "42703":
+        # A fresh translation avoids anchoring the model on the invalid column in its own draft.
+        repair_input = question
+        correction = (
+            "Generate a new SELECT from the question using only column names in the verified schema. "
+            "Use COUNT(*) when counting rows. Use COUNT(DISTINCT key) when counting unique entities. "
+            "Use ASCII snake_case output aliases such as row_count, with no spaces. "
+        )
+        if column := error.details.get("column"):
+            hint = f'PostgreSQL rejected the nonexistent column "{column}". Replace that reference with a valid expression. '
+        catalog = _sql_instructions(domains, question, view_columns=view_columns)
+    if state == "42702" and (column := error.details.get("column")):
+        hint += f' PostgreSQL found "{column}" in more than one source. Use the appropriate source alias.'
     instructions = (
         'Repair rejected PostgreSQL SQL. Return JSON as {"sql":"corrected SELECT"} or {"sql":null}. '
         + correction
-        + "Use only the following qualified views and their columns:\n"
-        + catalog_text(domains)
+        + catalog
         + "\nQuery validation feedback: "
         + hint
     )
     try:
         draft = await _ollama_json(
             chat,
-            json.dumps({"question": question, "previous_sql": sql}, ensure_ascii=False),
+            repair_input,
             instructions,
             SqlDraft,
         )

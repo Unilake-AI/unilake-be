@@ -128,14 +128,18 @@ CAST_TYPES = frozenset(
 class BusinessQuery(NamedTuple):
     sql: str
     domains: tuple[str, ...]
+    views: tuple[str, ...]
 
 
-def catalog_text(domains: list[str]) -> str:
-    return "\n".join(
-        f"nlq_{domain}.{relation}({description})"
-        for domain in domains
-        for relation, description in CATALOG[domain].items()
-    )
+def catalog_text(domains: list[str], *, view_columns: dict[str, list[str]] | None = None) -> str:
+    verified = view_columns or {}
+    entries = []
+    for domain in domains:
+        for relation, description in CATALOG[domain].items():
+            view_name = f"nlq_{domain}.{relation}"
+            columns = verified.get(view_name)
+            entries.append(f"{view_name}({', '.join(columns) if columns else description})")
+    return "\n".join(entries)
 
 
 def out_of_scope() -> AppException:
@@ -170,6 +174,7 @@ def validate_sql(sql: str, domains: list[str], *, question: str = "") -> Busines
         raise invalid_sql()
 
     used = set()
+    views = set()
     visited = set()
     for scope in traverse_scope(tree):
         for table in scope.tables:
@@ -184,6 +189,7 @@ def validate_sql(sql: str, domains: list[str], *, question: str = "") -> Busines
             if table.name not in CATALOG[domain]:
                 raise invalid_sql()
             used.add(domain)
+            views.add(f"{table.db}.{table.name}")
     if not used or any(id(table) not in visited for table in tree.find_all(exp.Table)):
         raise invalid_sql()
 
@@ -201,7 +207,9 @@ def validate_sql(sql: str, domains: list[str], *, question: str = "") -> Busines
     else:
         limit_count = MAX_RESULT_ROWS + 1
     return BusinessQuery(
-        tree.limit(limit_count).sql(dialect="postgres", comments=False), tuple(sorted(used))
+        tree.limit(limit_count).sql(dialect="postgres", comments=False),
+        tuple(sorted(used)),
+        tuple(sorted(views)),
     )
 
 

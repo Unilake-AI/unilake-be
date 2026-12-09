@@ -56,6 +56,7 @@ def test_accepts_in_scope_postgres_joins_and_ctes():
         ["hr"],
     )
     assert query.domains == ("hr",)
+    assert query.views == ("nlq_hr.assignments", "nlq_hr.employees")
     assert query.sql.endswith("LIMIT 201")
 
 

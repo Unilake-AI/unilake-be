@@ -81,7 +81,7 @@ async def ask_nlq(
                     )
                     sql = query.sql
                     ids = await ai.query_dataset_ids(db, manager, filters, query.domains)
-                    rows = await pg_query(sql, query.domains, ids)
+                    rows = await pg_query(sql, query.domains, ids, query.views)
                 except AppException as error:
                     if not allow_repair or error.code != "INVALID_SQL":
                         raise

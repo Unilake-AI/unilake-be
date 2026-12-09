@@ -115,7 +115,9 @@ def test_repair_runs_once_and_rechecks_scope(
     assert db.run_business_query.await_count == executions
     if expected_status == 200:
         assert response.json()["rows"] == outcome
-        db.run_business_query.assert_awaited_with(replacement + " LIMIT 201", ("academic",), [51])
+        db.run_business_query.assert_awaited_with(
+            replacement + " LIMIT 201", ("academic",), [51], ("nlq_academic.students",)
+        )
 
 
 def test_staff_role_requires_matching_active_assignment(api):
@@ -161,7 +163,10 @@ def test_viewer_queries_all_domains_without_gaining_other_manager_endpoints(api,
         "Tổng hợp theo phòng", ["hr", "academic", "admissions"], chat=None
     )
     db.run_business_query.assert_awaited_once_with(
-        response.json()["sql"], ("academic", "admissions", "hr"), [1, 2, 3]
+        response.json()["sql"],
+        ("academic", "admissions", "hr"),
+        [1, 2, 3],
+        ("nlq_academic.students", "nlq_admissions.applications", "nlq_hr.employees"),
     )
     query = str(db.execute.await_args.args[0])
     assert "d.status='ACTIVE'" in query
@@ -237,6 +242,49 @@ async def test_ollama_classifies_mixed_department_question_before_receiving_cata
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "cohort", ["2024", "tuyển sinh 2025", "tuyển sinh năm 2026", "2025\u20132026"]
+)
+async def test_cohort_time_reference_does_not_change_routing_or_lose_sql_filter(
+    monkeypatch, cohort
+):
+    monkeypatch.setattr(ai.settings, "llm_provider", "ollama")
+    monkeypatch.setattr(ai.settings, "llm_model", "qwen2.5-coder:7b")
+    chat = Mock(
+        side_effect=['{"domains":["academic"]}', '{"sql":"SELECT * FROM nlq_academic.students"}']
+    )
+    question = (
+        f"Khóa {cohort}, ngành Công nghệ thông tin có bao nhiêu sinh viên trong từng lớp sinh hoạt?"
+    )
+
+    plan = await ai.plan_query(question, ["academic"], chat=chat)
+
+    assert plan.action == "sql"
+    routing, draft = chat.call_args_list
+    assert (
+        routing.kwargs["question"]
+        == "Khóa, ngành Công nghệ thông tin có bao nhiêu sinh viên trong từng lớp sinh hoạt?"
+    )
+    assert draft.kwargs["question"] == question
+
+
+@pytest.mark.asyncio
+async def test_cohort_normalization_keeps_explicit_admissions_requests_outside_academic_scope(
+    monkeypatch,
+):
+    monkeypatch.setattr(ai.settings, "llm_provider", "ollama")
+    monkeypatch.setattr(ai.settings, "llm_model", "qwen2.5-coder:7b")
+    chat = Mock(return_value='{"domains":["admissions"]}')
+    plan = await ai.plan_query(
+        "Khóa tuyển sinh 2025 có bao nhiêu thí sinh trúng tuyển?", ["academic"], chat=chat
+    )
+
+    assert plan.action == "out_of_scope"
+    chat.assert_called_once()
+    assert chat.call_args.kwargs["question"] == "Khóa có bao nhiêu thí sinh trúng tuyển?"
+
+
+@pytest.mark.asyncio
 async def test_repair_prompt_uses_scoped_catalog_and_sqlstate_hint(monkeypatch):
     monkeypatch.setattr(ai.settings, "llm_provider", "ollama")
     chat = Mock(return_value='{"sql":"SELECT s.cohort_code FROM nlq_academic.students s"}')
@@ -254,6 +302,40 @@ async def test_repair_prompt_uses_scoped_catalog_and_sqlstate_hint(monkeypatch):
     assert "alias is undefined" in instructions
     assert 'missing alias is "c"' in instructions
     assert "nlq_academic.cohort_classes" in instructions
+    assert "nlq_hr.employees" not in instructions
+    assert "Raw server detail" not in instructions
+
+
+@pytest.mark.asyncio
+async def test_column_repair_uses_actual_view_columns_and_ignores_other_departments(monkeypatch):
+    monkeypatch.setattr(ai.settings, "llm_provider", "ollama")
+    chat = Mock(return_value='{"sql":"SELECT COUNT(*) FROM nlq_admissions.applications"}')
+    error = AppException(
+        "Raw server detail",
+        code="INVALID_SQL",
+        details={
+            "sqlstate": "42703",
+            "column": "a.application_id",
+            "available_columns": {
+                "nlq_admissions.applications": ["admission_id", "applicant_id", "method_name"],
+                "nlq_hr.employees": ["employee_id"],
+            },
+        },
+    )
+
+    await ai.repair_sql(
+        "Có bao nhiêu nguyện vọng?",
+        ["admissions"],
+        "SELECT COUNT(a.application_id) FROM nlq_admissions.applications a",
+        error,
+        chat=chat,
+    )
+
+    instructions = chat.call_args.kwargs["instructions"]
+    assert 'nonexistent column "a.application_id"' in instructions
+    assert chat.call_args.kwargs["question"] == "Có bao nhiêu nguyện vọng?"
+    assert "nlq_admissions.applications(admission_id, applicant_id, method_name)" in instructions
+    assert "preference_rank" not in instructions
     assert "nlq_hr.employees" not in instructions
     assert "Raw server detail" not in instructions
 

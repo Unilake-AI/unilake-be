@@ -62,6 +62,10 @@ CONFIRMED_APPLICANTS = re.compile(r"\bxác nhận(?:\s+nhập học)?\b", re.IGN
 GRADED_MINIMUM = re.compile(
     r"(?:ít nhất|tối thiểu)\s+(\d+)\s+lượt\s+(?:đã\s+)?có\s+điểm\s+chữ\b", re.IGNORECASE
 )
+COHORT_TIME_REFERENCE = re.compile(
+    r"\b(khóa|khoá)\s+(?:tuyển\s+sinh\s+)?(?:năm\s+)?\d{4}\b(?:\s*[-\u2013]\s*\d{4}\b)?",
+    re.IGNORECASE,
+)
 
 
 def rules_text(domains: list[str] | tuple[str, ...]) -> str:

@@ -26,7 +26,9 @@ def get_local_chat() -> Callable[..., str] | None:
 
 LocalChat = Annotated[Callable[..., str] | None, Depends(get_local_chat)]
 
-BusinessExecutor = Callable[[str, tuple[str, ...], list[int]], Awaitable[list[dict[str, Any]]]]
+BusinessExecutor = Callable[
+    [str, tuple[str, ...], list[int], tuple[str, ...]], Awaitable[list[dict[str, Any]]]
+]
 
 
 def get_business_executor() -> BusinessExecutor:
