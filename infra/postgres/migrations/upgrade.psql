@@ -182,6 +182,8 @@ SELECT set_config('unilake.nlq_reader', :'nlq_reader', false);
 INSERT INTO app.schema_migration (migration_name) VALUES ('20261208_nlq_business_views.sql') ON CONFLICT DO NOTHING;
 \ir 20261209_nlq_course_grade_statistics.sql
 INSERT INTO app.schema_migration (migration_name) VALUES ('20261209_nlq_course_grade_statistics.sql') ON CONFLICT DO NOTHING;
+\ir 20261209_nlq_letter_grade_distribution.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261209_nlq_letter_grade_distribution.sql') ON CONFLICT DO NOTHING;
 
 DO $$
 DECLARE relation_name text;
@@ -193,7 +195,8 @@ BEGIN
         'app.auto_pipeline_job', 'app.cleaning_run', 'app.gold_job', 'app.gold_scope',
         'app.gold_attempt', 'app.gold_worker', 'gold.aggregate', 'gold.current_metrics',
         'app.notification_read', 'app.catalog_metadata', 'app.import_mapping_revision', 'app.faculty',
-        'nlq_academic.students', 'nlq_academic.course_grade_statistics', 'nlq_admissions.applications', 'nlq_hr.employees'
+        'nlq_academic.students', 'nlq_academic.course_grade_statistics', 'nlq_academic.course_grade_distribution',
+        'nlq_admissions.applications', 'nlq_hr.employees'
     ] LOOP
         IF to_regclass(relation_name) IS NULL THEN
             RAISE EXCEPTION 'SCHEMA_NOT_READY: missing %', relation_name;

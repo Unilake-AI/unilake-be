@@ -23,7 +23,12 @@ COLUMN_ERROR_MESSAGE = re.compile(
 
 
 async def execute_business_query(
-    sql: str, domains: tuple[str, ...], dataset_ids: list[int], views: tuple[str, ...] = ()
+    sql: str,
+    domains: tuple[str, ...],
+    dataset_ids: list[int],
+    views: tuple[str, ...] = (),
+    *,
+    parameters: tuple[Any, ...] = (),
 ) -> list[dict[str, Any]]:
     mask = sum(DOMAIN_BITS[domain] for domain in set(domains))
     if not mask:
@@ -36,7 +41,7 @@ async def execute_business_query(
                 text("SELECT pg_catalog.set_config('unilake.nlq_dataset_ids', :ids, true)"),
                 {"ids": "{" + ",".join(map(str, dataset_ids)) + "}"},
             )
-            rows = (await connection.exec_driver_sql(sql)).mappings().all()
+            rows = (await connection.exec_driver_sql(sql, parameters or None)).mappings().all()
             return [dict(row) for row in rows]
     except DBAPIError as exc:
         state = getattr(exc.orig, "sqlstate", None)

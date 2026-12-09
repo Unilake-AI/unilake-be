@@ -9,7 +9,7 @@ from sqlglot import exp
 from sqlglot.optimizer.scope import traverse_scope
 
 from app.core.exceptions import AppException
-from app.modules.manager.business_semantics import FAILING_GRADE, GRADED_MINIMUM, RATIO
+from app.modules.manager.business_semantics import GRADED_MINIMUM, RATIO, requested_letter_grades
 
 MAX_RESULT_ROWS = 200
 
@@ -28,6 +28,8 @@ CATALOG = {
         "midterm_score, final_score, total_score, letter_grade. One row per enrollment grade. F is a failing grade.",
         "course_grade_statistics": "semester_code, academic_year, course_code, course_name, graded_count, failed_count, "
         "fail_rate_percent. Exact grade metrics, one row per course and semester.",
+        "course_grade_distribution": "semester_code, academic_year, course_code, course_name, graded_count, grade_counts. "
+        "One row per course and semester. grade_counts is a JSON object mapping each recorded letter grade to its count.",
     },
     "admissions": {
         "applications": "admission_id, applicant_id, preference_rank, application_date, admission_score, "
@@ -224,21 +226,23 @@ def _check_rate(tree: exp.Select | exp.Union, question: str) -> None:
         for table in tree.find_all(exp.Table)
     )
     minimum = GRADED_MINIMUM.search(question)
-    if FAILING_GRADE.search(question) and len(grades) == 1 and isinstance(tree, exp.Select):
+    requested_grades = set(requested_letter_grades(question).labels)
+    if requested_grades and len(grades) == 1 and isinstance(tree, exp.Select):
         where = tree.args.get("where")
-        if where is not None and _f_only_filter(where):
-            raise _invalid_rate("grade_f_population")
+        if where is not None and _selected_grades_only(where, requested_grades):
+            raise _invalid_rate("grade_population")
         if any(
             isinstance(item, exp.Alias)
             and isinstance(item.this, exp.Count)
-            and item.alias.lower() in {"failed_count", "f_count", "so_luot_f", "so_luot_rot"}
+            and item.alias.lower()
+            in {"failed_count", "f_count", "so_luot_f", "so_luot_rot", "selected_grade_count"}
             for item in tree.selects
         ):
-            raise _invalid_rate("grade_f_numerator")
+            raise _invalid_rate("grade_numerator")
         if minimum and tree.find(exp.With) is None and grades[0].find_ancestor(exp.Select) is tree:
             having = tree.args.get("having")
             if having is None or not _has_graded_minimum(having, int(minimum[1]), where):
-                raise _invalid_rate("grade_f_sample_size")
+                raise _invalid_rate("grade_sample_size")
     if has_grade_stats and minimum and isinstance(tree, exp.Select) and tree.find(exp.With) is None:
         where = tree.args.get("where")
         if where is None or not any(
@@ -248,7 +252,7 @@ def _check_rate(tree: exp.Select | exp.Union, question: str) -> None:
             and _matches_minimum(comparison, int(minimum[1]))
             for comparison in where.find_all(exp.GTE, exp.GT)
         ):
-            raise _invalid_rate("grade_f_sample_size")
+            raise _invalid_rate("grade_sample_size")
 
     for select in tree.find_all(exp.Select):
         for expression in select.selects:
@@ -268,16 +272,26 @@ def _check_rate(tree: exp.Select | exp.Union, question: str) -> None:
     raise _invalid_rate("missing_ratio")
 
 
-def _f_only_filter(where: exp.Where) -> bool:
+def _selected_grades_only(where: exp.Where, requested: set[str]) -> bool:
     for equals in where.find_all(exp.EQ):
         if not _is_conjunct(equals, where):
             continue
         column, value = equals.left, equals.right
         if isinstance(value, exp.Column):
             column, value = value, column
-        if _is_grade_column(column) and isinstance(value, exp.Literal) and value.this == "F":
+        if _is_grade_column(column) and _matches_grade(value, requested):
             return True
-    return False
+    return any(
+        _is_conjunct(predicate, where)
+        and _is_grade_column(predicate.this)
+        and bool(predicate.expressions)
+        and all(_matches_grade(item, requested) for item in predicate.expressions)
+        for predicate in where.find_all(exp.In)
+    )
+
+
+def _matches_grade(node: exp.Expression, requested: set[str]) -> bool:
+    return isinstance(node, exp.Literal) and node.is_string and node.name.upper() in requested
 
 
 def _has_graded_minimum(having: exp.Having, minimum: int, where: exp.Where | None) -> bool:

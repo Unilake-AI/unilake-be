@@ -85,8 +85,12 @@ Các chỉ tiêu dễ nhầm được mô tả trong ngữ cảnh theo từng ph
 
 | Phòng | Cách hệ thống hiểu câu hỏi |
 |---|---|
-| Đào tạo | View `nlq_academic.course_grade_statistics` tính tỷ lệ F theo học phần và học kỳ từ điểm đang được cấp quyền. Tỷ lệ F lấy lượt điểm F chia cho toàn bộ lượt có điểm chữ. Ngưỡng mẫu tối thiểu áp dụng cho lượt có điểm chữ. Lớp sinh hoạt, lớp học phần và học phần có khóa nhóm riêng. |
+| Đào tạo | View `nlq_academic.course_grade_distribution` đếm từng ký hiệu điểm chữ từ dữ liệu được cấp quyền. Tỷ lệ lấy số lượt đạt ký hiệu hoặc nhóm ký hiệu được hỏi chia cho toàn bộ lượt có điểm chữ. Ngưỡng mẫu tối thiểu áp dụng cho mẫu số. Lớp sinh hoạt, lớp học phần và học phần có khóa nhóm riêng. |
 | Tuyển sinh | Một dòng nguyện vọng và một thí sinh là hai đơn vị đếm. Tỷ lệ xác nhận nhập học mặc định tính trong nhóm trúng tuyển, theo đơn vị người hoặc nguyện vọng được hỏi. |
 | Nhân sự | Số người theo phòng đếm nhân viên duy nhất. “Đang làm việc tại phòng” dựa trên trạng thái nhân viên và thời hạn phân công. “Phòng công tác chính” lọc riêng phân công chính. |
 
-Với câu hỏi về tỷ lệ, backend yêu cầu truy vấn có phép tính tỷ lệ và đưa lỗi về Ollama để sửa nếu truy vấn chỉ đếm. Với tỷ lệ F, backend cũng chặn mẫu SQL lọc điểm F trên toàn nhóm, vì mẫu số phải bao gồm các điểm chữ khác.
+Với câu hỏi về tỷ lệ, backend yêu cầu truy vấn có phép tính tỷ lệ và đưa lỗi về Ollama để sửa nếu truy vấn chỉ đếm. Với tỷ lệ điểm chữ, backend cũng chặn mẫu SQL lọc riêng điểm đang tính trên toàn nhóm, vì mẫu số phải bao gồm các điểm chữ khác.
+
+Khi hỏi tổng số người mới vào làm, số nguyện vọng hoặc số lượt đăng ký học phần trong cùng khoảng ngày của nhiều năm, Ollama chọn chỉ tiêu và loại so sánh. Backend gắn ngày đầu và ngày cuối riêng cho từng năm, rồi chạy truy vấn tham số hóa bằng quyền PostgreSQL và phạm vi dataset hiện có. Kết quả giữ cả kỳ có số lượng bằng 0. Chênh lệch theo năm chỉ xuất hiện khi có năm liền trước trong yêu cầu.
+
+Với tỷ lệ điểm chữ theo học phần, có thể hỏi một kỳ hoặc so sánh hai kỳ. Câu “điểm A và B+” trả từng tỷ lệ riêng, còn “gộp điểm A hoặc B+” cộng số lượt của cả nhóm trước khi chia. Câu “phân bố điểm chữ” dùng các ký hiệu xuất hiện trong dữ liệu của học phần. Khi so sánh hai kỳ, PostgreSQL ghép theo mã học phần, áp cỡ mẫu ở cả hai kỳ và lấy tỷ lệ kỳ sau trừ kỳ trước. Một điểm được chọn có 0 lượt trong kỳ vẫn có tỷ lệ 0% nếu học phần có đủ lượt đã có điểm chữ. Xếp hạng dùng tỷ lệ hoặc chênh lệch chưa làm tròn. View tỷ lệ F cũ tiếp tục phục vụ các truy vấn và báo cáo hiện có.

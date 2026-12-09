@@ -19,6 +19,8 @@ from app.modules.manager.contracts import (
     business_sql,
     decisions,
     history,
+    period_comparison,
+    semester_comparison,
 )
 from app.modules.nlq.dependencies import LocalChat as LocalChat  # noqa: TC001
 from app.modules.nlq.dependencies import PostgresReader as PostgresReader  # noqa: TC001
@@ -72,6 +74,35 @@ async def ask_nlq(
                 db, manager, plan.semester_code, payload.dataset_id
             )
             sql = ""
+        elif plan.action == "period_comparison" and plan.period_comparison is not None:
+            period_query = period_comparison.build_query(plan.period_comparison)
+            domain = period_query.domain
+            if domain not in allowed_domains:
+                raise business_sql.out_of_scope()
+            ids = await ai.query_dataset_ids(db, manager, filters, (domain,))
+            sql = period_query.sql
+            result = await pg_query(
+                sql, (domain,), ids, (period_query.view,), parameters=period_query.parameters
+            )
+            truncated = False
+        elif plan.action == "grade_comparison" and plan.grade_comparison is not None:
+            domain = "academic"
+            if domain not in allowed_domains:
+                raise business_sql.out_of_scope()
+            comparison = semester_comparison.build_query(plan.grade_comparison)
+            ids = await ai.query_dataset_ids(db, manager, filters, (domain,))
+            sql = comparison.sql
+            rows = await pg_query(
+                sql,
+                (domain,),
+                ids,
+                (semester_comparison.GRADE_DISTRIBUTION_VIEW,),
+                parameters=comparison.parameters,
+            )
+            result = rows[: business_sql.MAX_RESULT_ROWS]
+            truncated = len(rows) > business_sql.MAX_RESULT_ROWS
+            if plan.grade_comparison.settings.baseline_semester:
+                note += " Chênh lệch là tỷ lệ kỳ sau trừ kỳ trước, tính theo điểm phần trăm."
         elif plan.action == "sql" and plan.sql is not None:
             sql = plan.sql
             for allow_repair in (True, False):

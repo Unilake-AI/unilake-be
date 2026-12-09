@@ -90,34 +90,41 @@ def test_result_bound(limit, expected):
             "SELECT course_name, COUNT(*) FROM nlq_academic.grades WHERE letter_grade = 'F' "
             "GROUP BY course_name HAVING COUNT(*) >= 50 LIMIT 5",
             "academic",
-            "grade_f_population",
+            "grade_population",
         ),
         (
             "Tỷ lệ điểm F theo học phần?",
             "SELECT course_code, COUNT(*) / COUNT(letter_grade) FROM nlq_academic.grades "
             "WHERE semester_code = 'HK1-2026-2027' AND ('F' = letter_grade) GROUP BY course_code",
             "academic",
-            "grade_f_population",
+            "grade_population",
         ),
         (
             "Tỷ lệ điểm F theo học phần, chỉ tính học phần có ít nhất 50 lượt đã có điểm chữ?",
             "SELECT course_code, 100.0 * COUNT(*) FILTER (WHERE letter_grade = 'F') / COUNT(letter_grade) "
             "FROM nlq_academic.grades GROUP BY course_code HAVING COUNT(*) >= 50",
             "academic",
-            "grade_f_sample_size",
+            "grade_sample_size",
         ),
         (
             "Tỷ lệ điểm F theo học phần, chỉ tính học phần có ít nhất 50 lượt đã có điểm chữ?",
             "SELECT course_code, fail_rate_percent FROM nlq_academic.course_grade_statistics WHERE failed_count >= 50",
             "academic",
-            "grade_f_sample_size",
+            "grade_sample_size",
         ),
         (
             "Cho tôi số lượt điểm F và tỷ lệ điểm F theo học phần?",
             "SELECT course_code, COUNT(*) AS failed_count, 100.0 * COUNT(*) FILTER (WHERE letter_grade = 'F') "
             "/ COUNT(letter_grade) AS fail_rate_percent FROM nlq_academic.grades GROUP BY course_code",
             "academic",
-            "grade_f_numerator",
+            "grade_numerator",
+        ),
+        (
+            "Tỷ lệ điểm A hoặc B+ theo học phần?",
+            "SELECT course_code, 100.0 * COUNT(*) / COUNT(letter_grade) FROM nlq_academic.grades "
+            "WHERE letter_grade IN ('A', 'B+') GROUP BY course_code",
+            "academic",
+            "grade_population",
         ),
         (
             "Tỷ lệ thí sinh xác nhận nhập học?",

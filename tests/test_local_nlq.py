@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -9,9 +10,16 @@ from fastapi.testclient import TestClient
 from app.core.deps import get_current_user
 from app.core.exceptions import AppException, app_exception_handler
 from app.dependencies import get_db
-from app.modules.manager import access, ai, decisions, history
+from app.modules.manager import (
+    access,
+    ai,
+    decisions,
+    history,
+    period_comparison,
+    semester_comparison,
+)
 from app.modules.manager.router import router as manager_router
-from app.modules.nlq.dependencies import get_business_executor
+from app.modules.nlq.dependencies import get_business_executor, get_local_chat
 from app.modules.nlq.router import router as nlq_router
 from app.repositories.manager_report_repo import dataset_scope
 from app.shared.reporting import ReportFilters
@@ -133,6 +141,204 @@ def test_staff_role_requires_matching_active_assignment(api):
     )
 
 
+HIRING_COMPARISON = (
+    "Trong cùng giai đoạn từ ngày 1/1 đến hết ngày 30/11 của các năm 2024, 2025 và 2026, "
+    "trường có bao nhiêu người bắt đầu làm việc mỗi năm? Tính theo ngày vào làm, "
+    "kể cả người hiện đã nghỉ, và cho biết mức tăng hoặc giảm so với năm trước."
+)
+
+
+def test_nlq_compares_repeated_periods_with_bound_dates(api, monkeypatch):
+    client, _, db = api
+    monkeypatch.setattr(ai.settings, "llm_provider", "ollama")
+    monkeypatch.setattr(ai.settings, "llm_model", "qwen2.5-coder:7b")
+    chat = Mock(
+        side_effect=['{"domains":["hr"]}', '{"metric":"employee_hires","include_change":true}']
+    )
+    client.app.dependency_overrides[get_local_chat] = lambda: chat
+    db.execute.return_value = [(51, "hr")]
+    db.run_business_query.return_value = [
+        {"year": 2024, "total": 5, "change_from_previous_year": None}
+    ]
+
+    response = client.post("/nlq/ask", json={"question": HIRING_COMPARISON})
+
+    assert response.status_code == 200
+    assert chat.call_count == 2
+    sql = response.json()["sql"]
+    assert "r.hire_date >= p.start_date AND r.hire_date < p.end_date + 1" in sql
+    assert "employee_status" not in sql
+    assert "change_from_previous_year" in sql
+    db.run_business_query.assert_awaited_once_with(
+        sql,
+        ("hr",),
+        [51],
+        ("nlq_hr.employees",),
+        parameters=(
+            [2024, 2025, 2026],
+            [date(year, 1, 1) for year in range(2024, 2027)],
+            [date(year, 11, 30) for year in range(2024, 2027)],
+        ),
+    )
+
+
+def test_period_comparison_cannot_expand_scope(api, monkeypatch):
+    client, _, db = api
+    periods = period_comparison.requested_periods(HIRING_COMPARISON)
+    plan = ai.QueryPlan(
+        action="period_comparison",
+        period_comparison=period_comparison.PeriodComparison(
+            "admission_preferences", periods, True
+        ),
+    )
+    monkeypatch.setattr(ai, "plan_query", AsyncMock(return_value=plan))
+
+    response = client.post("/nlq/ask", json={"question": HIRING_COMPARISON})
+
+    assert response.status_code == 403
+    db.run_business_query.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_period_comparison_with_additional_filters_can_use_normal_sql(monkeypatch):
+    monkeypatch.setattr(ai.settings, "llm_provider", "ollama")
+    monkeypatch.setattr(ai.settings, "llm_model", "qwen2.5-coder:7b")
+    question = (
+        "Từ 1/1 đến 30/11 các năm 2024 đến 2026, đếm số người vào làm chỉ trong nhóm đang làm việc."
+    )
+    sql = "SELECT COUNT(*) FROM nlq_hr.employees WHERE employee_status = 'ACTIVE'"
+    chat = Mock(side_effect=['{"domains":["hr"]}', '{"metric":null}', '{"sql":"' + sql + '"}'])
+
+    plan = await ai.plan_query(question, ["hr"], chat=chat)
+
+    assert plan.action == "sql"
+    assert plan.sql == sql
+
+
+@pytest.mark.parametrize("years", ["2024 đến 2026", "2024, 2025, và 2026", "2024\u20132026"])
+def test_repeated_periods_preserve_all_requested_years(years):
+    periods = period_comparison.requested_periods(
+        f"Từ ngày 01/01 tới hết ngày 30/11 của các năm {years}"
+    )
+    assert [period.year for period in periods] == [2024, 2025, 2026]
+    assert all((period.end_date.month, period.end_date.day) == (11, 30) for period in periods)
+
+
+def test_repeated_periods_reject_invalid_calendar_date():
+    with pytest.raises(AppException) as exc:
+        period_comparison.requested_periods("Từ 1/1 đến 30/2 trong các năm 2024 và 2025")
+    assert exc.value.code == "INVALID_NLQ_PERIOD"
+
+
+GRADE_COMPARISON_QUESTION = (
+    "So sánh tỷ lệ điểm F theo học phần giữa học kỳ 1 năm học 2025-2026 và học kỳ 1 năm học 2026-2027. "
+    "Chỉ xét học phần có ít nhất 50 lượt đã có điểm chữ ở mỗi kỳ. "
+    "Cho tôi 5 học phần có tỷ lệ F tăng nhiều nhất, kèm tỷ lệ từng kỳ và mức tăng theo điểm phần trăm."
+)
+
+
+def test_nlq_compares_grade_rates_in_both_semesters(api, monkeypatch):
+    client, user, db = api
+    user["roles"] = ["ACADEMIC_MANAGER"]
+    monkeypatch.setattr(ai.settings, "llm_provider", "ollama")
+    monkeypatch.setattr(ai.settings, "llm_model", "qwen2.5-coder:7b")
+    chat = Mock(side_effect=['{"domains":["academic"]}', '{"direction":"increase"}'])
+    client.app.dependency_overrides[get_local_chat] = lambda: chat
+    db.execute.return_value = [(51, "academic")]
+    db.run_business_query.return_value = [
+        {"course_code": "ACC 202", "change_percentage_points": "10.39"}
+    ]
+
+    response = client.post("/nlq/ask", json={"question": GRADE_COMPARISON_QUESTION})
+
+    assert response.status_code == 200
+    assert chat.call_count == 2
+    sql = response.json()["sql"]
+    assert "baseline.graded_count >= $3::bigint" in sql
+    assert "recent.graded_count >= $3::bigint" in sql
+    assert "baseline.course_code = recent.course_code" in sql
+    assert "WHERE change_pp > 0 ORDER BY change_pp DESC, course_code" in sql
+    db.run_business_query.assert_awaited_once_with(
+        sql,
+        ("academic",),
+        [51],
+        ("nlq_academic.course_grade_distribution",),
+        parameters=("HK1-2025-2026", "HK1-2026-2027", 50, 5, ["F"]),
+    )
+
+
+def test_grade_comparison_cannot_expand_scope(api, monkeypatch):
+    client, _, db = api
+    settings = semester_comparison.requested_comparison(GRADE_COMPARISON_QUESTION)
+    assert settings is not None
+    plan = ai.QueryPlan(
+        action="grade_comparison",
+        grade_comparison=semester_comparison.GradeComparison(settings, "increase"),
+    )
+    monkeypatch.setattr(ai, "plan_query", AsyncMock(return_value=plan))
+
+    response = client.post("/nlq/ask", json={"question": GRADE_COMPARISON_QUESTION})
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "NLQ_SCOPE_REQUIRED"
+    db.run_business_query.assert_not_awaited()
+
+
+def test_grade_comparison_reads_changed_semesters_threshold_and_limit():
+    settings = semester_comparison.requested_comparison(
+        "So sánh tỷ lệ điểm F theo học phần giữa HK2-2025-2026 và học kỳ 2 năm 2024-2025. "
+        "Xét học phần có tối thiểu 80 lượt có điểm chữ mỗi kỳ và lấy top 3 có tỷ lệ giảm nhiều nhất."
+    )
+    assert settings is not None
+    assert settings == ("HK2-2024-2025", "HK2-2025-2026", 80, 3, ("F",), False)
+    query = semester_comparison.build_query(
+        semester_comparison.GradeComparison(settings, "decrease")
+    )
+    assert "WHERE change_pp < 0 ORDER BY change_pp ASC, course_code" in query.sql
+
+
+def test_grade_comparison_does_not_ignore_other_sample_constraints():
+    question = GRADE_COMPARISON_QUESTION + " Chỉ tính học phần có ít nhất 10 lượt điểm F."
+    assert semester_comparison.requested_comparison(question) is None
+
+
+@pytest.mark.parametrize(
+    ("wording", "labels", "combined"),
+    [
+        ("tỷ lệ A+", ("A+",), False),
+        ("tỷ lệ điểm chữ b+ và D", ("B+", "D"), False),
+        ("tỷ lệ điểm A hoặc B+", ("A", "B+"), True),
+        ("tỷ lệ từng điểm chữ A và D+", ("A", "D+"), False),
+        ("phân bố điểm chữ", (), False),
+    ],
+)
+def test_grade_rates_take_labels_from_the_question(wording, labels, combined):
+    settings = semester_comparison.requested_comparison(
+        f"Cho tôi {wording} theo học phần trong HK1-2026-2027."
+    )
+    assert settings is not None
+    assert settings.baseline_semester is None
+    assert settings.grades == labels
+    assert settings.combine_grades is combined
+    query = semester_comparison.build_query(semester_comparison.GradeComparison(settings, "all"))
+    assert query.parameters[-1] == list(labels)
+    assert "COALESCE((c.current_counts ->> grade)::bigint, 0)" in query.sql
+    assert "NULLIF(c.current_graded_count, 0)" in query.sql
+
+
+@pytest.mark.asyncio
+async def test_grade_comparison_can_fall_back_for_disaggregated_questions(monkeypatch):
+    monkeypatch.setattr(ai.settings, "llm_provider", "ollama")
+    monkeypatch.setattr(ai.settings, "llm_model", "qwen2.5-coder:7b")
+    chat = Mock(side_effect=['{"domains":["academic"]}', '{"direction":null}', '{"sql":null}'])
+    question = GRADE_COMPARISON_QUESTION + " Chỉ tính sinh viên ngành Công nghệ thông tin."
+
+    plan = await ai.plan_query(question, ["academic"], chat=chat)
+
+    assert plan.action == "unsupported"
+    assert chat.call_count == 3
+
+
 def test_viewer_queries_all_domains_without_gaining_other_manager_endpoints(api, monkeypatch):
     client, user, db = api
     user["roles"] = ["VIEWER"]
@@ -215,7 +421,8 @@ async def test_ollama_uses_structured_plan_and_rejects_extra_fields(monkeypatch)
     monkeypatch.setattr(ai.settings, "llm_model", "qwen2.5-coder:7b")
     intent = '{"domains":["academic"]}'
     chat = Mock(side_effect=[intent, '{"review_semester":"HK1-2026-2027"}'])
-    plan = await ai.plan_query("Tỷ lệ F HK1-2026-2027", ["academic"], chat=chat)
+    question = "Xem danh sách học phần cần rà soát trong HK1-2026-2027"
+    plan = await ai.plan_query(question, ["academic"], chat=chat)
     assert plan.semester_code == "HK1-2026-2027"
     assert chat.call_args.kwargs["schema"]["additionalProperties"] is False
     assert "nlq_academic.students" in chat.call_args.kwargs["instructions"]
@@ -226,8 +433,25 @@ async def test_ollama_uses_structured_plan_and_rejects_extra_fields(monkeypatch)
         '{"review_semester":"HK1-2026-2027","min_count":1}',
     ]
     with pytest.raises(AppException) as error:
-        await ai.plan_query("Tỷ lệ F HK1-2026-2027", ["academic"], chat=chat)
+        await ai.plan_query(question, ["academic"], chat=chat)
     assert error.value.code == "NLQ_INVALID_PLAN"
+
+
+@pytest.mark.asyncio
+async def test_configured_f_policy_remains_distinct_from_generic_grade_analysis(monkeypatch):
+    monkeypatch.setattr(ai.settings, "llm_provider", "ollama")
+    monkeypatch.setattr(ai.settings, "llm_model", "qwen2.5-coder:7b")
+    chat = Mock(return_value='{"domains":["academic"]}')
+    question = "Áp dụng ngưỡng rà soát điểm F của hệ thống và đánh dấu môn cần rà soát trong HK1-2026-2027."
+
+    plan = await ai.plan_query(question, ["academic"], chat=chat)
+
+    assert plan.action == "grade_review"
+    assert plan.semester_code == "HK1-2026-2027"
+    assert (
+        semester_comparison.configured_review_semester(question.replace("điểm F", "điểm B+"))
+        is None
+    )
 
 
 @pytest.mark.asyncio

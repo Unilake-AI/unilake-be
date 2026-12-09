@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from typing import NamedTuple
 
 GRADE_FAILURE_RATE = (
     "For tỷ lệ điểm F by học phần in one semester, use the view nlq_academic.course_grade_statistics. "
@@ -32,8 +33,10 @@ RULES = {
         "Join grades to students on student_id only when filtering by intake or grouping by major or cohort. "
         "Học kỳ 1 năm học 2026-2027 is semester_code 'HK1-2026-2027'. "
         "A registration is a row of enrollments; check missing grades with a LEFT JOIN on enrollment_id. "
-        "Điểm tổng kết uses total_score. Điểm chữ uses letter_grade; a NULL letter_grade is not a graded attempt. "
-        + GRADE_FAILURE_RATE
+        "Điểm tổng kết uses total_score. Điểm chữ uses letter_grade; a missing letter_grade is not a graded attempt. "
+        "For the rate of a letter grade, divide its count by all attempts with a letter grade in the same population. "
+        "For a combined group of letter grades, sum each requested grade count and use that same denominator. "
+        "Apply graded sample-size limits to the denominator, independently in each semester. "
     ),
     "admissions": (
         "One applications row is a nguyện vọng; count rows for nguyện vọng and DISTINCT applicant_id for thí sinh. "
@@ -66,6 +69,41 @@ COHORT_TIME_REFERENCE = re.compile(
     r"\b(khóa|khoá)\s+(?:tuyển\s+sinh\s+)?(?:năm\s+)?\d{4}\b(?:\s*[-\u2013]\s*\d{4}\b)?",
     re.IGNORECASE,
 )
+GRADE_DISTRIBUTION = re.compile(
+    r"\b(?:phân bố|cơ cấu)\s+(?:các\s+)?điểm chữ\b"
+    r"|\bt[ỷỉ]\s+lệ\s+(?:(?:theo|của)\s+)?từng\s+(?:loại\s+)?điểm chữ\b",
+    re.IGNORECASE,
+)
+_GRADE_TOKEN = r"['\"]?(?P<label>(?a:[A-Z][+-]?))(?![\w+-])['\"]?"
+_GRADE_REFERENCE = re.compile(
+    r"\b(?:điểm\s+(?:chữ\s+)?(?:loại\s+)?|t[ỷỉ]\s+lệ\s+)" + _GRADE_TOKEN, re.IGNORECASE
+)
+_GRADE_CONTINUATION = re.compile(
+    r"\s*(?P<separator>,|/|\bvà\b|\bhoặc\b)\s*(?:điểm\s+(?:chữ\s+)?)?" + _GRADE_TOKEN,
+    re.IGNORECASE,
+)
+_COMBINED_GRADES = re.compile(r"\b(?:gộp|tổng tỷ lệ)\b", re.IGNORECASE)
+
+
+class GradeSelection(NamedTuple):
+    labels: tuple[str, ...]
+    combine: bool
+
+
+def requested_letter_grades(question: str) -> GradeSelection:
+    grades = []
+    combine = _COMBINED_GRADES.search(question) is not None
+    for reference in _GRADE_REFERENCE.finditer(question):
+        grades.append(reference["label"].upper())
+        position = reference.end()
+        while next_grade := _GRADE_CONTINUATION.match(question, position):
+            grades.append(next_grade["label"].upper())
+            combine = combine or next_grade["separator"].casefold() == "hoặc"
+            position = next_grade.end()
+    if not grades and FAILING_GRADE.search(question):
+        return GradeSelection(("F",), False)
+    labels = tuple(dict.fromkeys(grades))
+    return GradeSelection(labels, len(labels) > 1 and combine)
 
 
 def rules_text(domains: list[str] | tuple[str, ...]) -> str:
