@@ -14,9 +14,23 @@ from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.responses import COMMON_ERROR_RESPONSES
 from app.modules.manager import dataset_summary, exploration, history, report_center, report_exports
+from app.modules.manager.analytics_schemas import (
+    DatasetQualitySupervisionResponse,
+    ManagerDashboardFilters,
+    ManagerDashboardResponse,
+    ManagerIngestionFilters,
+    ManagerIngestionPage,
+    MetricDefinitionRead,
+    TeachingBaseFilters,
+    TeachingCoursesResponse,
+    TeachingLecturersResponse,
+    TeachingSectionsFilters,
+    TeachingSectionsResponse,
+)
 from app.modules.manager.dependencies import DB as DB  # noqa: TC001
 from app.modules.manager.dependencies import Manager as Manager  # noqa: TC001
 from app.modules.manager.dependencies import current_manager as current_manager
+from app.modules.manager.metric_registry import registry_for_domain
 from app.modules.manager.schemas import (
     AnalyticsFilters,
     BusinessStatisticsFilters,
@@ -33,7 +47,7 @@ from app.modules.manager.schemas import (
     ReportFilters,
 )
 from app.modules.staff.contracts import schemas as staff_schemas
-from app.repositories import manager_business_repo
+from app.repositories import manager_analytics_repo, manager_business_repo, manager_teaching_repo
 from app.repositories import manager_report_repo as repository
 
 router = APIRouter(prefix="/manager", tags=["manager"], responses=COMMON_ERROR_RESPONSES)
@@ -208,6 +222,80 @@ async def query_history_detail(
     query_id: UUID, db: DB, manager: Manager
 ) -> history.QueryHistoryDetail:
     return await history.detail(db, manager, query_id)
+
+
+@router.get("/metrics/registry", response_model=list[MetricDefinitionRead])
+async def metric_registry(
+    manager: Manager, domain: Domain | None = None
+) -> list[MetricDefinitionRead]:
+    manager.require_scope(domain)
+    allowed_domains = {area for area, _ in manager.scopes}
+    defs = registry_for_domain(domain)
+    return [
+        MetricDefinitionRead(
+            metric_key=d.metric_key,
+            domain=d.domain,
+            business_label=d.business_label,
+            business_definition=d.business_definition,
+            counting_unit=d.counting_unit,
+            unit_label=d.unit_label,
+            data_source=d.data_source,
+            aggregation_formula=d.aggregation_formula,
+            supported_filters=list(d.supported_filters),
+            required_permissions=list(d.required_permissions),
+            availability_status=d.default_availability,
+            note=d.note,
+        )
+        for d in defs
+        if d.domain in allowed_domains
+    ]
+
+
+@router.get("/dashboard", response_model=ManagerDashboardResponse)
+async def manager_dashboard(
+    db: DB, manager: Manager, filters: Annotated[ManagerDashboardFilters, Query()]
+) -> ManagerDashboardResponse:
+    return await manager_analytics_repo.read_domain_dashboard(db, manager, filters)
+
+
+@router.get("/quality/datasets", response_model=DatasetQualitySupervisionResponse)
+async def quality_datasets(
+    db: DB,
+    manager: Manager,
+    domain: Domain | None = None,
+    dataset_id: Annotated[int | None, Query(gt=0)] = None,
+) -> DatasetQualitySupervisionResponse:
+    return await manager_analytics_repo.dataset_quality_supervision(
+        db, manager, domain=domain, dataset_id=dataset_id
+    )
+
+
+@router.get("/ingestion", response_model=ManagerIngestionPage)
+async def ingestion_monitoring(
+    db: DB, manager: Manager, filters: Annotated[ManagerIngestionFilters, Query()]
+) -> ManagerIngestionPage:
+    return await manager_analytics_repo.list_ingestion_jobs(db, manager, filters)
+
+
+@router.get("/academic/teaching/courses", response_model=TeachingCoursesResponse)
+async def academic_teaching_courses(
+    db: DB, manager: Manager, filters: Annotated[TeachingBaseFilters, Query()]
+) -> TeachingCoursesResponse:
+    return await manager_teaching_repo.list_teaching_courses(db, manager, filters)
+
+
+@router.get("/academic/teaching/lecturers", response_model=TeachingLecturersResponse)
+async def academic_teaching_lecturers(
+    db: DB, manager: Manager, filters: Annotated[TeachingBaseFilters, Query()]
+) -> TeachingLecturersResponse:
+    return await manager_teaching_repo.list_teaching_lecturers(db, manager, filters)
+
+
+@router.get("/academic/teaching/sections", response_model=TeachingSectionsResponse)
+async def academic_teaching_sections(
+    db: DB, manager: Manager, filters: Annotated[TeachingSectionsFilters, Query()]
+) -> TeachingSectionsResponse:
+    return await manager_teaching_repo.list_teaching_sections(db, manager, filters)
 
 
 @router.get("/ai-capabilities")
