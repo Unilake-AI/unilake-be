@@ -1,0 +1,1742 @@
+"""Department Manager Analytics, Data Quality Supervision, and Ingestion Monitoring.
+
+Reuses Staff business projections (`staff_business_repo`), admissions aggregation
+(`staff_admissions_analytics`), and file pipeline receipts (`staff_file_repo`)
+while enforcing Manager-only department/domain scopes (`ManagerAccess`).
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from decimal import Decimal
+from typing import TYPE_CHECKING, Any
+
+from sqlalchemy import String, and_, case, func, literal, or_, select, text, union_all
+
+from app.core.exceptions import AppException
+from app.modules.datasources.models import Dataset, SourceSystem
+from app.modules.ingestion.business_imports import CONTRACTS as IMPORT_CONTRACTS
+from app.modules.ingestion.models import IngestionJob
+from app.modules.manager.analytics_schemas import (
+    BreakdownItem,
+    DatasetQualitySummaryItem,
+    DatasetQualitySupervisionResponse,
+    FacultyPerformanceItem,
+    FilterGroup,
+    FilterOption,
+    IngestionQualitySummary,
+    IngestionSyncSummary,
+    LecturerAssignmentSummary,
+    MajorPassRateItem,
+    ManagerChart,
+    ManagerDashboardFilters,
+    ManagerDashboardResponse,
+    ManagerIngestionFilters,
+    ManagerIngestionItem,
+    ManagerIngestionPage,
+    ManagerMetricValue,
+    MissingFieldGroupItem,
+    StudentEnrollmentTrendItem,
+    StudentEnrollmentTrendSection,
+    StudentProfileCompletenessAlert,
+)
+from app.modules.manager.metric_registry import METRICS_BY_KEY, AvailabilityStatus, DomainName
+from app.modules.manager.schemas import ReportFilters
+from app.modules.users import models as m
+from app.repositories import manager_report_repo as report_repo
+from app.repositories import manager_teaching_repo
+from app.repositories import staff_admissions_analytics as admissions_analytics
+from app.repositories import staff_business_repo as business
+from app.repositories import staff_dashboard_repo as staff_dashboard
+from app.repositories import staff_file_repo as staff_files
+
+if TYPE_CHECKING:
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from app.modules.manager.access import ManagerAccess
+
+
+def _resolve_domain(access: ManagerAccess, requested: DomainName | None) -> DomainName:
+    domain = requested or access.context.default_domain
+    if domain not in ("academic", "admissions", "hr"):
+        raise AppException(
+            "Cần chọn lĩnh vực thuộc phạm vi quản lý",
+            code="MANAGER_SCOPE_REQUIRED",
+            status_code=403,
+        )
+    access.require_scope(domain)
+    return domain  # type: ignore[return-value]
+
+
+def _departments_for(access: ManagerAccess, domain: DomainName) -> tuple[int, ...]:
+    return tuple(dept_id for area, dept_id in access.scopes if area == domain)
+
+
+def _pct(numerator: int, denominator: int) -> float | None:
+    if denominator <= 0:
+        return None
+    return float(round(Decimal(numerator * 100) / Decimal(denominator), 2))
+
+
+def _build_metric(
+    key: str,
+    value: int | float | None,
+    *,
+    availability: AvailabilityStatus,
+    freshness: datetime | None = None,
+    note: str | None = None,
+) -> ManagerMetricValue:
+    defn = METRICS_BY_KEY[key]
+    return ManagerMetricValue(
+        metric_key=defn.metric_key,
+        business_label=defn.business_label,
+        business_definition=defn.business_definition,
+        counting_unit=defn.counting_unit,
+        unit_label=defn.unit_label,
+        data_source=defn.data_source,
+        aggregation_formula=defn.aggregation_formula,
+        supported_filters=list(defn.supported_filters),
+        required_permissions=list(defn.required_permissions),
+        value=value if availability == "AVAILABLE" else None,
+        availability_status=availability,
+        data_freshness=freshness,
+        note=note or defn.note,
+    )
+
+
+def _max_dt(*values: datetime | None) -> datetime | None:
+    present = [v for v in values if v is not None]
+    return max(present) if present else None
+
+
+async def _load_filter_options(
+    db: AsyncSession,
+    domain: DomainName,
+    departments: tuple[int, ...],
+    namespace: str | None,
+    dataset_id: int | None,
+) -> list[FilterGroup]:
+    if domain == "admissions" and namespace is None:
+        return []
+    option_queries = []
+    for key, (_, entity, name) in staff_dashboard.FILTER_OPTIONS[domain].items():
+        query, _, _, _ = business.query_for(
+            domain,
+            entity,
+            departments,
+            namespace,
+            dataset_id=dataset_id,
+            staff_output=True,
+        )
+        value, caption = query.selected_columns[key], query.selected_columns[name]
+        option_queries.append(
+            query.with_only_columns(
+                literal(key).label("key"),
+                value.label("value"),
+                caption.label("label"),
+                maintain_column_froms=True,
+            )
+            .where(value.is_not(None), value != "")
+            .distinct()
+        )
+    if not option_queries:
+        return []
+    rows = (await db.execute(union_all(*option_queries))).mappings().all()
+    groups: list[FilterGroup] = []
+    for key, (label, _, _) in staff_dashboard.FILTER_OPTIONS[domain].items():
+        values = [
+            FilterOption(value=row["value"], label=row["label"])
+            for row in rows
+            if row["key"] == key
+        ]
+        if values:
+            groups.append(
+                FilterGroup(
+                    key=key,
+                    label=label,
+                    options=sorted(values, key=lambda o: o.label or o.value),
+                )
+            )
+    return groups
+
+
+def _passing_grade_predicate():
+    """Enrollment has a recorded score and is passing (not F/FAIL, or total_score >= 4.0)."""
+    return and_(
+        m.EnrollmentGrade.total_score.is_not(None),
+        or_(
+            and_(
+                m.EnrollmentGrade.letter_grade.is_not(None),
+                func.upper(m.EnrollmentGrade.letter_grade).notin_(("F", "FAIL")),
+            ),
+            and_(
+                m.EnrollmentGrade.letter_grade.is_(None),
+                m.EnrollmentGrade.total_score >= 4.0,
+            ),
+        ),
+    )
+
+
+def _failing_grade_predicate():
+    """Enrollment has a recorded score and failed. Never counts NULL scores as failed."""
+    return and_(
+        m.EnrollmentGrade.total_score.is_not(None),
+        or_(
+            and_(
+                m.EnrollmentGrade.letter_grade.is_not(None),
+                func.upper(m.EnrollmentGrade.letter_grade).in_(("F", "FAIL")),
+            ),
+            and_(
+                m.EnrollmentGrade.letter_grade.is_(None),
+                m.EnrollmentGrade.total_score < 4.0,
+            ),
+        ),
+    )
+
+
+def _is_blank_text(col):
+    return or_(col.is_(None), func.trim(col) == "")
+
+
+async def _academic_total_programs(
+    db: AsyncSession,
+    departments: tuple[int, ...],
+    filters: ManagerDashboardFilters,
+) -> tuple[int, datetime | None]:
+    """Count distinct programs (never curriculum versions or majors).
+
+    Only applies catalog-compatible filters (faculty_code, major_code, dataset_id),
+    never academic_year / semester_code / year_label.
+    """
+    prog_q, prog_tbl, _, _ = business.query_for(
+        "academic", "programs", departments, None, dataset_id=filters.dataset_id, staff_output=True
+    )
+    prog_q = business.apply_business_filters(
+        prog_q, "academic", "programs", departments, filters, subset=False
+    )
+    prog_sync = business.last_sync(prog_tbl, departments, "academic")
+    p_cols = [m.Program.program_id.label("program_id")]
+    if prog_sync is not None:
+        p_cols.append(prog_sync.label("last_sync"))
+    p_sub = prog_q.with_only_columns(*p_cols, maintain_column_froms=True).distinct().subquery()
+    p_aggs = [func.count(func.distinct(p_sub.c.program_id)).label("total_programs")]
+    if prog_sync is not None:
+        p_aggs.append(func.max(p_sub.c.last_sync).label("last_sync"))
+    row = (await db.execute(select(*p_aggs).select_from(p_sub))).mappings().one()
+    return int(row.get("total_programs") or 0), row.get("last_sync")
+
+
+async def _academic_student_enrollment_trend(
+    db: AsyncSession,
+    departments: tuple[int, ...],
+    filters: ManagerDashboardFilters,
+    *,
+    limit: int = 6,
+) -> StudentEnrollmentTrendSection:
+    """Count unique enrolled students per semester (up to 6 most recent semesters)."""
+    enr_q, _, _, _ = business.query_for(
+        "academic",
+        "enrollments",
+        departments,
+        None,
+        dataset_id=filters.dataset_id,
+        staff_output=True,
+    )
+    enr_q = business.apply_business_filters(
+        enr_q, "academic", "enrollments", departments, filters, subset=False
+    ).where(manager_teaching_repo.valid_enrollment_predicate())
+
+    rows = list(
+        (
+            await db.execute(
+                enr_q.with_only_columns(
+                    m.Semester.semester_code.label("semester_code"),
+                    m.Semester.academic_year.label("academic_year"),
+                    m.Semester.start_date.label("start_date"),
+                    func.count(func.distinct(m.Enrollment.student_id)).label("student_count"),
+                    maintain_column_froms=True,
+                )
+                .where(m.Semester.semester_code.is_not(None), m.Semester.semester_code != "")
+                .group_by(m.Semester.semester_code, m.Semester.academic_year, m.Semester.start_date)
+                .order_by(m.Semester.start_date.desc(), m.Semester.semester_code.desc())
+                .limit(limit)
+            )
+        ).mappings()
+    )
+    rows.reverse()
+    items = [
+        StudentEnrollmentTrendItem(
+            semester_code=str(r["semester_code"]),
+            semester_name=f"{r['semester_code']} ({r['academic_year']})"
+            if r.get("academic_year")
+            else str(r["semester_code"]),
+            academic_year=str(r.get("academic_year") or ""),
+            student_count=int(r.get("student_count") or 0),
+            period_order=idx,
+            start_date=r.get("start_date"),
+        )
+        for idx, r in enumerate(rows, start=1)
+    ]
+    note = None
+    if len(items) == 0:
+        note = "Chưa có dữ liệu đăng ký học phần theo học kỳ trong phạm vi lọc."
+    elif len(items) == 1:
+        note = "Hiện chỉ có dữ liệu của 1 học kỳ; không suy diễn hoặc tạo dữ liệu lịch sử giả."
+    return StudentEnrollmentTrendSection(
+        availability_status="AVAILABLE" if items else "NO_DATA",
+        items=items,
+        note=note,
+    )
+
+
+def _deduplicated_enrollment_grade_subquery(enr_graded_q, group_cols: list[Any]):
+    """Deduplicate enrollment grades to 1 row per enrollment_id before grouping."""
+    return (
+        enr_graded_q.with_only_columns(
+            m.Enrollment.enrollment_id.label("enrollment_id"),
+            *group_cols,
+            func.max(case((m.EnrollmentGrade.total_score.is_not(None), 1), else_=0)).label(
+                "is_graded"
+            ),
+            func.max(case((_passing_grade_predicate(), 1), else_=0)).label("is_passed"),
+            func.max(case((_failing_grade_predicate(), 1), else_=0)).label("is_failed"),
+            maintain_column_froms=True,
+        )
+        .group_by(m.Enrollment.enrollment_id, *group_cols)
+        .subquery()
+    )
+
+
+async def _academic_pass_rate_by_major(
+    db: AsyncSession,
+    enr_graded_q,
+) -> list[MajorPassRateItem]:
+    """Pass rate and grade completion rate grouped by student major."""
+    sub = _deduplicated_enrollment_grade_subquery(
+        enr_graded_q,
+        [
+            m.Major.major_code.label("major_code"),
+            m.Major.major_name.label("major_name"),
+        ],
+    )
+    rows = (
+        await db.execute(
+            select(
+                sub.c.major_code,
+                sub.c.major_name,
+                func.count(sub.c.enrollment_id).label("total_enrollments"),
+                func.coalesce(func.sum(sub.c.is_graded), 0).label("graded_count"),
+                func.coalesce(func.sum(sub.c.is_passed), 0).label("passed_count"),
+                func.coalesce(func.sum(sub.c.is_failed), 0).label("failed_count"),
+            )
+            .where(sub.c.major_code.is_not(None), sub.c.major_code != "")
+            .group_by(sub.c.major_code, sub.c.major_name)
+            .order_by(func.count(sub.c.enrollment_id).desc(), sub.c.major_name, sub.c.major_code)
+        )
+    ).mappings()
+    items: list[MajorPassRateItem] = []
+    for r in rows:
+        total = int(r["total_enrollments"] or 0)
+        graded = int(r["graded_count"] or 0)
+        passed = int(r["passed_count"] or 0)
+        failed = int(r["failed_count"] or 0)
+        pending = max(0, total - graded)
+        pass_rate = _pct(passed, graded)
+        completion_rate = _pct(graded, total)
+        items.append(
+            MajorPassRateItem(
+                major_code=str(r["major_code"]),
+                major_name=str(r["major_name"] or r["major_code"]),
+                total_enrollments=total,
+                graded_count=graded,
+                passed_count=passed,
+                failed_count=failed,
+                pending_count=pending,
+                pass_rate=pass_rate,
+                grade_completion_rate=completion_rate,
+                availability_status="AVAILABLE" if pass_rate is not None else "NOT_EVALUATED",
+            )
+        )
+    return items
+
+
+async def _academic_incomplete_student_profiles(
+    db: AsyncSession,
+    student_q,
+) -> StudentProfileCompletenessAlert:
+    """Evaluate active business student profiles against academic_student Import Contract required fields."""
+    contract = IMPORT_CONTRACTS.get("academic_student")
+    required_fields = (
+        frozenset(contract.anchors)
+        | frozenset(contract.required_on_intake)
+        | frozenset(contract.required_on_create)
+        if contract is not None
+        else frozenset({"student_code", "full_name", "program_code", "year_label", "student_status"})
+    )
+
+    identity_conds = []
+    identity_fields: list[str] = []
+    if "student_code" in required_fields:
+        identity_conds.append(_is_blank_text(m.Student.student_code))
+        identity_fields.append("student_code")
+    if "full_name" in required_fields:
+        identity_conds.append(_is_blank_text(m.Student.full_name))
+        identity_fields.append("full_name")
+
+    placement_conds = []
+    placement_fields: list[str] = []
+    if "program_code" in required_fields:
+        placement_conds.append(m.Student.program_id.is_(None))
+        placement_fields.append("program_code")
+    if "year_label" in required_fields:
+        placement_conds.append(m.Student.admission_year_id.is_(None))
+        placement_fields.append("year_label")
+
+    status_conds = []
+    status_fields: list[str] = []
+    if "student_status" in required_fields:
+        status_conds.append(_is_blank_text(m.Student.student_status))
+        status_fields.append("student_status")
+
+    missing_identity = or_(*identity_conds) if identity_conds else literal(False)
+    missing_placement = or_(*placement_conds) if placement_conds else literal(False)
+    missing_status = or_(*status_conds) if status_conds else literal(False)
+    any_missing = or_(missing_identity, missing_placement, missing_status)
+
+    sub = (
+        student_q.with_only_columns(
+            m.Student.student_id.label("student_id"),
+            any_missing.label("is_incomplete"),
+            missing_identity.label("missing_identity"),
+            missing_placement.label("missing_placement"),
+            missing_status.label("missing_status"),
+            maintain_column_froms=True,
+        )
+        .distinct()
+        .subquery()
+    )
+    row = (
+        await db.execute(
+            select(
+                func.count(func.distinct(sub.c.student_id)).label("total_students"),
+                func.count(func.distinct(sub.c.student_id))
+                .filter(sub.c.is_incomplete)
+                .label("incomplete_students"),
+                func.count(func.distinct(sub.c.student_id))
+                .filter(sub.c.missing_identity)
+                .label("missing_identity"),
+                func.count(func.distinct(sub.c.student_id))
+                .filter(sub.c.missing_placement)
+                .label("missing_placement"),
+                func.count(func.distinct(sub.c.student_id))
+                .filter(sub.c.missing_status)
+                .label("missing_status"),
+            ).select_from(sub)
+        )
+    ).mappings().one()
+
+    total_students = int(row.get("total_students") or 0)
+    if total_students == 0:
+        return StudentProfileCompletenessAlert(
+            incomplete_student_count=None,
+            total_students_evaluated=0,
+            missing_field_groups=[],
+            availability_status="NO_DATA",
+        )
+
+    incomplete_students = int(row.get("incomplete_students") or 0)
+    groups: list[MissingFieldGroupItem] = []
+    for g_key, g_label, g_fields, count_key in (
+        ("identity", "Thông tin định danh (Mã SV, Họ tên)", identity_fields, "missing_identity"),
+        (
+            "academic_placement",
+            "Chương trình đào tạo & Khóa tuyển sinh",
+            placement_fields,
+            "missing_placement",
+        ),
+        ("status", "Trạng thái sinh viên", status_fields, "missing_status"),
+    ):
+        affected = int(row.get(count_key) or 0)
+        if g_fields and affected > 0:
+            groups.append(
+                MissingFieldGroupItem(
+                    group_key=g_key,
+                    group_label=g_label,
+                    fields=g_fields,
+                    affected_students=affected,
+                )
+            )
+    return StudentProfileCompletenessAlert(
+        incomplete_student_count=incomplete_students,
+        total_students_evaluated=total_students,
+        missing_field_groups=groups,
+        availability_status="AVAILABLE",
+    )
+
+
+async def _academic_faculty_performance(
+    db: AsyncSession,
+    departments: tuple[int, ...],
+    filters: ManagerDashboardFilters,
+    enr_graded_q,
+    students_by_faculty_map: dict[str, tuple[str, int]],
+) -> list[FacultyPerformanceItem]:
+    """Faculty performance comparison using direct faculty-level enrollment aggregation (never averaging majors)."""
+    sub = _deduplicated_enrollment_grade_subquery(
+        enr_graded_q,
+        [
+            m.Faculty.faculty_code.label("department_code"),
+            m.Faculty.faculty_name.label("department_name"),
+        ],
+    )
+    rows = list(
+        (
+            await db.execute(
+                select(
+                    sub.c.department_code,
+                    sub.c.department_name,
+                    func.count(sub.c.enrollment_id).label("total_enrollments"),
+                    func.coalesce(func.sum(sub.c.is_graded), 0).label("graded_count"),
+                    func.coalesce(func.sum(sub.c.is_passed), 0).label("passed_count"),
+                    func.coalesce(func.sum(sub.c.is_failed), 0).label("failed_count"),
+                )
+                .where(sub.c.department_code.is_not(None), sub.c.department_code != "")
+                .group_by(sub.c.department_code, sub.c.department_name)
+                .order_by(
+                    func.count(sub.c.enrollment_id).desc(),
+                    sub.c.department_name,
+                    sub.c.department_code,
+                )
+            )
+        ).mappings()
+    )
+
+    # Optional previous semester comparison ONLY when a specific semester_code is selected and a prior semester exists
+    prev_pass_by_faculty: dict[str, float | None] = {}
+    if filters.semester_code:
+        cur_sem = (
+            await db.execute(
+                select(m.Semester.start_date).where(
+                    m.Semester.semester_code == filters.semester_code
+                )
+            )
+        ).scalar_one_or_none()
+        if cur_sem is not None:
+            prev_sem_code = (
+                await db.execute(
+                    select(m.Semester.semester_code)
+                    .where(m.Semester.start_date < cur_sem)
+                    .order_by(m.Semester.start_date.desc(), m.Semester.semester_code.desc())
+                    .limit(1)
+                )
+            ).scalar_one_or_none()
+            if prev_sem_code:
+                prev_filters = filters.model_copy(
+                    update={"semester_code": prev_sem_code, "academic_year": None}
+                )
+                prev_enr_q, _, _, _ = business.query_for(
+                    "academic",
+                    "enrollments",
+                    departments,
+                    None,
+                    dataset_id=filters.dataset_id,
+                    staff_output=True,
+                )
+                prev_enr_q = business.apply_business_filters(
+                    prev_enr_q, "academic", "enrollments", departments, prev_filters, subset=False
+                ).outerjoin(
+                    m.EnrollmentGrade,
+                    m.EnrollmentGrade.enrollment_id == m.Enrollment.enrollment_id,
+                )
+                prev_sub = _deduplicated_enrollment_grade_subquery(
+                    prev_enr_q,
+                    [m.Faculty.faculty_code.label("department_code")],
+                )
+                prev_rows = (
+                    await db.execute(
+                        select(
+                            prev_sub.c.department_code,
+                            func.coalesce(func.sum(prev_sub.c.is_graded), 0).label("graded_count"),
+                            func.coalesce(func.sum(prev_sub.c.is_passed), 0).label("passed_count"),
+                        )
+                        .where(
+                            prev_sub.c.department_code.is_not(None),
+                            prev_sub.c.department_code != "",
+                        )
+                        .group_by(prev_sub.c.department_code)
+                    )
+                ).mappings()
+                for pr in prev_rows:
+                    prev_pass_by_faculty[str(pr["department_code"])] = _pct(
+                        int(pr["passed_count"] or 0), int(pr["graded_count"] or 0)
+                    )
+
+    items: list[FacultyPerformanceItem] = []
+    seen_codes: set[str] = set()
+    for r in rows:
+        code = str(r["department_code"])
+        seen_codes.add(code)
+        name = str(r["department_name"] or code)
+        total = int(r["total_enrollments"] or 0)
+        graded = int(r["graded_count"] or 0)
+        passed = int(r["passed_count"] or 0)
+        failed = int(r["failed_count"] or 0)
+        pending = max(0, total - graded)
+        pass_rate = _pct(passed, graded)
+        completion_rate = _pct(graded, total)
+        prev_rate = prev_pass_by_faculty.get(code)
+        change_pp = (
+            round(pass_rate - prev_rate, 2)
+            if pass_rate is not None and prev_rate is not None
+            else None
+        )
+        student_count = students_by_faculty_map.get(code, (name, 0))[1]
+        items.append(
+            FacultyPerformanceItem(
+                department_code=code,
+                department_name=name,
+                student_count=student_count,
+                total_enrollments=total,
+                graded_count=graded,
+                passed_count=passed,
+                failed_count=failed,
+                pending_count=pending,
+                pass_rate=pass_rate,
+                grade_completion_rate=completion_rate,
+                previous_pass_rate=prev_rate,
+                change_pp=change_pp,
+                availability_status="AVAILABLE" if pass_rate is not None else "NOT_EVALUATED",
+            )
+        )
+
+    # Include faculties that have students but 0 enrollments in the selected period
+    for code, (name, stu_count) in students_by_faculty_map.items():
+        if code not in seen_codes:
+            items.append(
+                FacultyPerformanceItem(
+                    department_code=code,
+                    department_name=name,
+                    student_count=stu_count,
+                    total_enrollments=0,
+                    graded_count=0,
+                    passed_count=0,
+                    failed_count=0,
+                    pending_count=0,
+                    pass_rate=None,
+                    grade_completion_rate=None,
+                    previous_pass_rate=prev_pass_by_faculty.get(code),
+                    change_pp=None,
+                    availability_status="NOT_EVALUATED",
+                )
+            )
+    return items
+
+
+async def _academic_dashboard(
+    db: AsyncSession,
+    departments: tuple[int, ...],
+    filters: ManagerDashboardFilters,
+) -> ManagerDashboardResponse:
+    def proj(entity: str, filtered: bool = True):
+        q, tbl, _, _ = business.query_for(
+            "academic", entity, departments, None, dataset_id=filters.dataset_id, staff_output=True
+        )
+        if filtered:
+            q = business.apply_business_filters(
+                q, "academic", entity, departments, filters, subset=False
+            )
+        return q, tbl
+
+    # 1. Students metrics (unique_students, active_students)
+    student_q, student_tbl = proj("students")
+    student_sync = business.last_sync(student_tbl, departments, "academic")
+    active_status = func.upper(m.Student.student_status).in_(("ACTIVE", "STUDYING", "ENROLLED"))
+    s_cols = [
+        m.Student.student_id.label("student_id"),
+        active_status.label("is_active"),
+    ]
+    if student_sync is not None:
+        s_cols.append(student_sync.label("last_sync"))
+    s_sub = student_q.with_only_columns(*s_cols, maintain_column_froms=True).distinct().subquery()
+    s_aggs = [
+        func.count(func.distinct(s_sub.c.student_id)).label("unique_students"),
+        func.count(func.distinct(s_sub.c.student_id)).filter(s_sub.c.is_active).label("active_students"),
+    ]
+    if student_sync is not None:
+        s_aggs.append(func.max(s_sub.c.last_sync).label("last_sync"))
+    s_row = (await db.execute(select(*s_aggs).select_from(s_sub))).mappings().one()
+
+    # 2. Classes metric (total_classes) - uses same scoped query as teaching_dashboard_extras
+    class_q, class_tbl = manager_teaching_repo.build_scoped_classes_query(departments, filters)
+    class_sync = business.last_sync(class_tbl, departments, "academic")
+    c_cols = [m.CourseClass.class_id.label("class_id")]
+    if class_sync is not None:
+        c_cols.append(class_sync.label("last_sync"))
+    c_sub = class_q.with_only_columns(*c_cols, maintain_column_froms=True).distinct().subquery()
+    c_aggs = [func.count(func.distinct(c_sub.c.class_id)).label("total_classes")]
+    if class_sync is not None:
+        c_aggs.append(func.max(c_sub.c.last_sync).label("last_sync"))
+    c_row = (await db.execute(select(*c_aggs).select_from(c_sub))).mappings().one()
+
+    # 3. Enrollments + grades metrics
+    enr_q, enr_tbl = proj("enrollments")
+    enr_sync = business.last_sync(enr_tbl, departments, "academic")
+    enr_graded_q = enr_q.outerjoin(
+        m.EnrollmentGrade, m.EnrollmentGrade.enrollment_id == m.Enrollment.enrollment_id
+    )
+    e_cols = [
+        m.Enrollment.enrollment_id.label("enrollment_id"),
+        m.Enrollment.student_id.label("student_id"),
+        m.EnrollmentGrade.total_score.is_not(None).label("is_graded"),
+        _passing_grade_predicate().label("is_passed"),
+        _failing_grade_predicate().label("is_failed"),
+    ]
+    if enr_sync is not None:
+        e_cols.append(enr_sync.label("last_sync"))
+    e_sub = (
+        enr_graded_q.with_only_columns(*e_cols, maintain_column_froms=True).distinct().subquery()
+    )
+    e_aggs = [
+        func.count(func.distinct(e_sub.c.enrollment_id)).label("total_enrollments"),
+        func.count(func.distinct(e_sub.c.student_id)).label("enrolled_students"),
+        func.count(func.distinct(e_sub.c.enrollment_id)).filter(e_sub.c.is_graded).label("graded"),
+        func.count(func.distinct(e_sub.c.enrollment_id)).filter(~e_sub.c.is_graded).label("ungraded"),
+        func.count(func.distinct(e_sub.c.enrollment_id)).filter(e_sub.c.is_passed).label("passed"),
+        func.count(func.distinct(e_sub.c.enrollment_id)).filter(e_sub.c.is_failed).label("failed"),
+    ]
+    if enr_sync is not None:
+        e_aggs.append(func.max(e_sub.c.last_sync).label("last_sync"))
+    e_row = (await db.execute(select(*e_aggs).select_from(e_sub))).mappings().one()
+
+    freshness = _max_dt(s_row.get("last_sync"), c_row.get("last_sync"), e_row.get("last_sync"))
+    unique_students = int(s_row["unique_students"] or 0)
+    active_students = int(s_row["active_students"] or 0)
+    total_classes = int(c_row["total_classes"] or 0)
+    total_enrollments = int(e_row["total_enrollments"] or 0)
+    enrolled_students = int(e_row["enrolled_students"] or 0)
+    graded = int(e_row["graded"] or 0)
+    ungraded = int(e_row["ungraded"] or 0)
+    passed = int(e_row["passed"] or 0)
+    failed = int(e_row["failed"] or 0)
+
+    has_students = unique_students > 0
+    has_enrollments = total_enrollments > 0
+    pass_rate = _pct(passed, graded)
+    grade_completion = _pct(graded, total_enrollments)
+
+    unassigned_sections, assigned_lecturers_count, teaching_charts = (
+        await manager_teaching_repo.teaching_dashboard_extras(db, departments, filters)
+    )
+    total_programs, prog_last_sync = await _academic_total_programs(db, departments, filters)
+    freshness = _max_dt(freshness, prog_last_sync)
+
+    sections_requiring_lecturer = total_classes
+    assigned_sections = (
+        max(0, sections_requiring_lecturer - unassigned_sections)
+        if sections_requiring_lecturer > 0
+        else 0
+    )
+    lecturer_assignment_rate = _pct(assigned_sections, sections_requiring_lecturer)
+    lecturer_assignment = LecturerAssignmentSummary(
+        sections_requiring_lecturer=sections_requiring_lecturer,
+        assigned_sections=assigned_sections,
+        unassigned_sections=unassigned_sections if sections_requiring_lecturer > 0 else 0,
+        assignment_rate=lecturer_assignment_rate,
+        availability_status="AVAILABLE" if sections_requiring_lecturer > 0 else "NO_DATA",
+        note=None
+        if sections_requiring_lecturer > 0
+        else "Chưa có lớp học phần nào trong phạm vi lọc để đánh giá phân công giảng viên.",
+    )
+
+    incomplete_profiles = await _academic_incomplete_student_profiles(db, student_q)
+
+    metrics = [
+        _build_metric(
+            "unique_students",
+            unique_students,
+            availability="AVAILABLE" if has_students else "NO_DATA",
+            freshness=s_row.get("last_sync"),
+        ),
+        _build_metric(
+            "active_students",
+            active_students,
+            availability="AVAILABLE" if has_students else "NO_DATA",
+            freshness=s_row.get("last_sync"),
+        ),
+        _build_metric(
+            "enrolled_students_in_period",
+            enrolled_students,
+            availability="AVAILABLE" if has_enrollments else "NO_DATA",
+            freshness=e_row.get("last_sync"),
+        ),
+        _build_metric(
+            "total_programs",
+            total_programs,
+            availability="AVAILABLE" if total_programs > 0 else "NO_DATA",
+            freshness=prog_last_sync,
+        ),
+        _build_metric(
+            "total_classes",
+            total_classes,
+            availability="AVAILABLE" if total_classes > 0 else "NO_DATA",
+            freshness=c_row.get("last_sync"),
+        ),
+        _build_metric(
+            "unassigned_sections",
+            unassigned_sections,
+            availability="AVAILABLE" if total_classes > 0 else "NO_DATA",
+            freshness=c_row.get("last_sync"),
+        ),
+        _build_metric(
+            "lecturer_assignment_rate",
+            lecturer_assignment_rate,
+            availability="AVAILABLE" if lecturer_assignment_rate is not None else "NOT_EVALUATED",
+            freshness=c_row.get("last_sync"),
+        ),
+        _build_metric(
+            "assigned_lecturers_count",
+            assigned_lecturers_count,
+            availability="AVAILABLE" if total_classes > 0 else "NO_DATA",
+            freshness=c_row.get("last_sync"),
+        ),
+        _build_metric(
+            "total_enrollments",
+            total_enrollments,
+            availability="AVAILABLE" if has_enrollments else "NO_DATA",
+            freshness=e_row.get("last_sync"),
+        ),
+        _build_metric(
+            "graded_enrollments",
+            graded,
+            availability="AVAILABLE" if has_enrollments else "NO_DATA",
+            freshness=e_row.get("last_sync"),
+        ),
+        _build_metric(
+            "ungraded_enrollments",
+            ungraded,
+            availability="AVAILABLE" if has_enrollments else "NO_DATA",
+            freshness=e_row.get("last_sync"),
+        ),
+        _build_metric(
+            "passed_enrollments",
+            passed,
+            availability="AVAILABLE" if graded > 0 else "NOT_EVALUATED",
+            freshness=e_row.get("last_sync"),
+        ),
+        _build_metric(
+            "failed_enrollments",
+            failed,
+            availability="AVAILABLE" if graded > 0 else "NOT_EVALUATED",
+            freshness=e_row.get("last_sync"),
+        ),
+        _build_metric(
+            "pass_rate",
+            pass_rate,
+            availability="AVAILABLE" if pass_rate is not None else "NOT_EVALUATED",
+            freshness=e_row.get("last_sync"),
+        ),
+        _build_metric(
+            "grade_completion_rate",
+            grade_completion,
+            availability="AVAILABLE" if grade_completion is not None else "NOT_EVALUATED",
+            freshness=e_row.get("last_sync"),
+        ),
+        _build_metric(
+            "incomplete_student_profiles",
+            incomplete_profiles.incomplete_student_count,
+            availability=incomplete_profiles.availability_status,
+            freshness=s_row.get("last_sync"),
+        ),
+    ]
+
+    # 4. Breakdowns with stable chart_id
+    charts: list[ManagerChart] = []
+    for chart_id, label, key_col, name_col in (
+        ("students_by_faculty", "Sinh viên theo khoa", "faculty_code", "faculty_name"),
+        ("students_by_major", "Sinh viên theo ngành", "major_code", "major_name"),
+        ("students_by_cohort", "Sinh viên theo khóa", "year_label", "year_label"),
+    ):
+        if key_col in student_q.selected_columns:
+            k = student_q.selected_columns[key_col]
+            n = student_q.selected_columns[name_col]
+            rows = (
+                await db.execute(
+                    student_q.with_only_columns(
+                        k.label("key"),
+                        n.label("label"),
+                        func.count(func.distinct(m.Student.student_id)).label("value"),
+                        maintain_column_froms=True,
+                    )
+                    .where(k.is_not(None), k != "")
+                    .group_by(k, n)
+                    .order_by(func.count(func.distinct(m.Student.student_id)).desc(), n, k)
+                )
+            ).mappings()
+            charts.append(
+                ManagerChart(
+                    chart_id=chart_id,
+                    label=label,
+                    counting_unit="student",
+                    unit_label="sinh viên",
+                    data_source="app.student",
+                    items=[
+                        BreakdownItem(key=r["key"], label=r["label"] or str(r["key"]), value=int(r["value"]))
+                        for r in rows
+                    ],
+                )
+            )
+
+    # Classes by semester
+    if "semester_code" in class_q.selected_columns:
+        sk = class_q.selected_columns["semester_code"]
+        ay = class_q.selected_columns.get("academic_year")
+        cols = [
+            sk.label("key"),
+            func.count(func.distinct(m.CourseClass.class_id)).label("value"),
+        ]
+        group_cols = [sk]
+        if ay is not None:
+            cols.append(ay.label("academic_year"))
+            group_cols.append(ay)
+        rows = (
+            await db.execute(
+                class_q.with_only_columns(*cols, maintain_column_froms=True)
+                .where(sk.is_not(None), sk != "")
+                .group_by(*group_cols)
+                .order_by(sk.desc())
+            )
+        ).mappings()
+        charts.append(
+            ManagerChart(
+                chart_id="classes_by_semester",
+                label="Lớp học phần theo học kỳ",
+                counting_unit="class",
+                unit_label="lớp",
+                data_source="app.class",
+                items=[
+                    BreakdownItem(
+                        key=r["key"],
+                        label=f"{r['key']} ({r['academic_year']})" if r.get("academic_year") else str(r["key"]),
+                        value=int(r["value"]),
+                        extra={"academic_year": r.get("academic_year")},
+                    )
+                    for r in rows
+                ],
+            )
+        )
+
+    charts.extend(teaching_charts)
+
+    # 5. Student enrollment trend (up to 6 most recent semesters)
+    enrollment_trend = await _academic_student_enrollment_trend(db, departments, filters)
+    charts.append(
+        ManagerChart(
+            chart_id="student_enrollment_trend",
+            label="Xu hướng sinh viên đăng ký theo học kỳ",
+            counting_unit="student",
+            unit_label="sinh viên",
+            data_source="app.enrollment, app.semester",
+            items=[
+                BreakdownItem(
+                    key=it.semester_code,
+                    label=it.semester_name,
+                    value=it.student_count,
+                    extra={
+                        "semester_code": it.semester_code,
+                        "semester_name": it.semester_name,
+                        "academic_year": it.academic_year,
+                        "student_count": it.student_count,
+                        "period_order": it.period_order,
+                    },
+                )
+                for it in enrollment_trend.items
+            ],
+        )
+    )
+
+    # 6. Pass rate by major
+    pass_rate_majors = await _academic_pass_rate_by_major(db, enr_graded_q)
+    charts.append(
+        ManagerChart(
+            chart_id="pass_rate_by_major",
+            label="Tỷ lệ đạt theo ngành",
+            counting_unit="enrollment",
+            unit_label="lượt",
+            data_source="app.enrollment, app.enrollment_grade, app.major",
+            items=[
+                BreakdownItem(
+                    key=it.major_code,
+                    label=it.major_name,
+                    value=it.total_enrollments,
+                    extra={
+                        "major_code": it.major_code,
+                        "major_name": it.major_name,
+                        "total_enrollments": it.total_enrollments,
+                        "graded_count": it.graded_count,
+                        "passed_count": it.passed_count,
+                        "failed_count": it.failed_count,
+                        "pending_count": it.pending_count,
+                        "pass_rate": it.pass_rate,
+                        "grade_completion_rate": it.grade_completion_rate,
+                        "availability_status": it.availability_status,
+                    },
+                )
+                for it in pass_rate_majors
+            ],
+        )
+    )
+
+    # 7. Faculty performance comparison
+    students_by_faculty_chart = next(
+        (c for c in charts if c.chart_id == "students_by_faculty"), None
+    )
+    students_by_faculty_map: dict[str, tuple[str, int]] = (
+        {
+            str(it.key): (it.label, it.value)
+            for it in students_by_faculty_chart.items
+            if it.key is not None
+        }
+        if students_by_faculty_chart
+        else {}
+    )
+    faculty_perf = await _academic_faculty_performance(
+        db, departments, filters, enr_graded_q, students_by_faculty_map
+    )
+    charts.append(
+        ManagerChart(
+            chart_id="faculty_performance",
+            label="So sánh hiệu quả đào tạo theo khoa",
+            counting_unit="enrollment",
+            unit_label="lượt",
+            data_source="app.enrollment, app.enrollment_grade, app.faculty",
+            items=[
+                BreakdownItem(
+                    key=it.department_code,
+                    label=it.department_name,
+                    value=it.total_enrollments,
+                    extra={
+                        "department_code": it.department_code,
+                        "department_name": it.department_name,
+                        "student_count": it.student_count,
+                        "total_enrollments": it.total_enrollments,
+                        "graded_count": it.graded_count,
+                        "passed_count": it.passed_count,
+                        "failed_count": it.failed_count,
+                        "pending_count": it.pending_count,
+                        "pass_rate": it.pass_rate,
+                        "grade_completion_rate": it.grade_completion_rate,
+                        "previous_pass_rate": it.previous_pass_rate,
+                        "change_pp": it.change_pp,
+                        "availability_status": it.availability_status,
+                    },
+                )
+                for it in faculty_perf
+            ],
+        )
+    )
+
+    filter_groups = await _load_filter_options(db, "academic", departments, None, filters.dataset_id)
+    return ManagerDashboardResponse(
+        domain="academic",
+        dataset_id=filters.dataset_id,
+        data_freshness=freshness,
+        filters=filter_groups,
+        metrics=metrics,
+        charts=charts,
+        note="Phân biệt sinh viên đang học với sinh viên đăng ký trong kỳ. Không tính chưa có điểm là không đạt; chưa tính GPA/tín chỉ tích lũy.",
+        student_enrollment_trend=enrollment_trend,
+        lecturer_assignment=lecturer_assignment,
+        pass_rate_by_major=pass_rate_majors,
+        incomplete_student_profiles=incomplete_profiles,
+        faculty_performance=faculty_perf,
+    )
+
+
+async def _admissions_dashboard(
+    db: AsyncSession,
+    departments: tuple[int, ...],
+    filters: ManagerDashboardFilters,
+) -> ManagerDashboardResponse:
+    # Resolve active admissions source dataset (same as Staff dashboard)
+    source_query = (
+        select(
+            func.min(Dataset.dataset_id).label("value"), SourceSystem.source_name.label("label")
+        )
+        .join(SourceSystem, SourceSystem.source_system_id == Dataset.source_system_id)
+        .where(
+            Dataset.domain == "admissions",
+            Dataset.status == "ACTIVE",
+            SourceSystem.is_active,
+            Dataset.owner_department_id.in_(departments),
+        )
+        .group_by(SourceSystem.source_system_id, SourceSystem.source_name)
+        .order_by(SourceSystem.source_name, SourceSystem.source_system_id)
+    )
+    sources = [dict(row) for row in (await db.execute(source_query)).mappings()]
+    dataset_id = filters.dataset_id or (sources[0]["value"] if sources else None)
+    namespace: str | None = None
+    if dataset_id is not None:
+        ns_row = (
+            await db.execute(
+                select(SourceSystem.source_code)
+                .join(Dataset, Dataset.source_system_id == SourceSystem.source_system_id)
+                .where(
+                    Dataset.dataset_id == dataset_id,
+                    Dataset.domain == "admissions",
+                    Dataset.status == "ACTIVE",
+                    Dataset.owner_department_id.in_(departments),
+                )
+            )
+        ).scalar_one_or_none()
+        namespace = ns_row
+
+    if namespace is None:
+        metrics = [
+            _build_metric(key, None, availability="UNPUBLISHED")
+            for key in (
+                "unique_applicants",
+                "total_applications",
+                "pending_count",
+                "decided_count",
+                "admitted_count",
+                "rejected_count",
+                "confirmed_count",
+                "acceptance_rate",
+                "confirmation_rate",
+            )
+        ]
+        return ManagerDashboardResponse(
+            domain="admissions",
+            dataset_id=dataset_id,
+            data_freshness=None,
+            filters=[],
+            metrics=metrics,
+            charts=[],
+            note="Chưa có nguồn dữ liệu tuyển sinh đang hoạt động trong phạm vi phòng ban.",
+        )
+
+    # 1. Unique applicants (distinct applicant_id, NOT confirmed applications)
+    app_q, app_tbl, _, _ = business.query_for(
+        "admissions", "applicants", departments, namespace, dataset_id=dataset_id, staff_output=True
+    )
+    app_q = business.apply_business_filters(
+        app_q, "admissions", "applicants", departments, filters, subset=False
+    )
+    app_q = business.filter_applicants(app_q, departments, namespace, filters)
+    app_sync = business.last_sync(app_tbl, departments, "admissions")
+    a_cols = [m.Applicant.applicant_id.label("applicant_id")]
+    if app_sync is not None:
+        a_cols.append(app_sync.label("last_sync"))
+    a_sub = app_q.with_only_columns(*a_cols, maintain_column_froms=True).distinct().subquery()
+    a_aggs = [func.count(func.distinct(a_sub.c.applicant_id)).label("unique_applicants")]
+    if app_sync is not None:
+        a_aggs.append(func.max(a_sub.c.last_sync).label("last_sync"))
+    a_row = (await db.execute(select(*a_aggs).select_from(a_sub))).mappings().one()
+
+    # 2. Reuse Staff Admissions Analytics aggregation!
+    adm_q, adm_tbl, _, _ = business.query_for(
+        "admissions",
+        "applications",
+        departments,
+        namespace,
+        dataset_id=dataset_id,
+        staff_output=True,
+    )
+    adm_q = business.apply_business_filters(
+        adm_q, "admissions", "applications", departments, filters, subset=False
+    )
+    adm_sync = business.last_sync(adm_tbl, departments, "admissions")
+    agg_payload, agg_total = await admissions_analytics.aggregate(
+        db,
+        adm_q.add_columns(
+            m.Admission.applicant_id,
+            (adm_sync if adm_sync is not None else literal(None)).label("last_sync"),
+        ),
+        filters.granularity,
+    )
+
+    unique_applicants = int(a_row["unique_applicants"] or 0)
+    total_apps = int(agg_total["application_count"] or 0)
+    pending = int(agg_total["pending_result_count"] or 0)
+    decided = int(agg_total["finalized_count"] or 0)
+    admitted = int(agg_total["admitted_count"] or 0)
+    rejected = int(agg_total["rejected_count"] or 0)
+    confirmed = int(agg_total["confirmed_count"] or 0)
+
+    acceptance_rate = _pct(admitted, decided)
+    confirmation_rate = _pct(confirmed, admitted)
+    freshness = _max_dt(a_row.get("last_sync"), agg_total.get("last_sync"))
+
+    has_apps = total_apps > 0
+    metrics = [
+        _build_metric(
+            "unique_applicants",
+            unique_applicants,
+            availability="AVAILABLE" if unique_applicants > 0 else "NO_DATA",
+            freshness=a_row.get("last_sync"),
+        ),
+        _build_metric(
+            "total_applications",
+            total_apps,
+            availability="AVAILABLE" if has_apps else "NO_DATA",
+            freshness=agg_total.get("last_sync"),
+        ),
+        _build_metric(
+            "pending_count",
+            pending,
+            availability="AVAILABLE" if has_apps else "NO_DATA",
+            freshness=agg_total.get("last_sync"),
+        ),
+        _build_metric(
+            "decided_count",
+            decided,
+            availability="AVAILABLE" if has_apps else "NO_DATA",
+            freshness=agg_total.get("last_sync"),
+        ),
+        _build_metric(
+            "admitted_count",
+            admitted,
+            availability="AVAILABLE" if has_apps else "NO_DATA",
+            freshness=agg_total.get("last_sync"),
+        ),
+        _build_metric(
+            "rejected_count",
+            rejected,
+            availability="AVAILABLE" if has_apps else "NO_DATA",
+            freshness=agg_total.get("last_sync"),
+        ),
+        _build_metric(
+            "confirmed_count",
+            confirmed,
+            availability="AVAILABLE" if has_apps else "NO_DATA",
+            freshness=agg_total.get("last_sync"),
+        ),
+        _build_metric(
+            "acceptance_rate",
+            acceptance_rate,
+            availability="AVAILABLE" if acceptance_rate is not None else "NOT_EVALUATED",
+            freshness=agg_total.get("last_sync"),
+        ),
+        _build_metric(
+            "confirmation_rate",
+            confirmation_rate,
+            availability="AVAILABLE" if confirmation_rate is not None else "NOT_EVALUATED",
+            freshness=agg_total.get("last_sync"),
+        ),
+    ]
+
+    charts = [
+        ManagerChart(
+            chart_id="breakdown_by_major",
+            label="Hồ sơ xét tuyển theo ngành",
+            counting_unit="application",
+            unit_label="hồ sơ",
+            data_source="app.admission",
+            items=[
+                BreakdownItem(
+                    key=row["major_code"],
+                    label=row["major_name"],
+                    value=int(row["application_count"]),
+                    extra={
+                        "decided_count": int(row["finalized_count"]),
+                        "admitted_count": int(row["admitted_count"]),
+                        "rejected_count": int(row["rejected_count"]),
+                        "pending_count": int(row["pending_result_count"]),
+                        "confirmed_count": int(row["confirmed_count"]),
+                    },
+                )
+                for row in agg_payload["by_major"]
+            ],
+        ),
+        ManagerChart(
+            chart_id="breakdown_by_method",
+            label="Hồ sơ xét tuyển theo phương thức",
+            counting_unit="application",
+            unit_label="hồ sơ",
+            data_source="app.admission",
+            items=[
+                BreakdownItem(
+                    key=row["method_code"],
+                    label=row["method_name"],
+                    value=int(row["application_count"]),
+                    extra={"share_pct": row["share_pct"]},
+                )
+                for row in agg_payload["by_method"]
+            ],
+        ),
+        ManagerChart(
+            chart_id="registration_trend",
+            label="Xu hướng nộp hồ sơ theo thời gian",
+            counting_unit="application",
+            unit_label="hồ sơ",
+            data_source="app.admission",
+            items=[
+                BreakdownItem(
+                    key=row["period_start"].isoformat(),
+                    label=row["period_start"].isoformat(),
+                    value=int(row["application_count"]),
+                    extra={"period_end": row["period_end"].isoformat()},
+                )
+                for row in agg_payload["registration_trend"]["points"]
+            ],
+        ),
+    ]
+
+    filter_groups = await _load_filter_options(db, "admissions", departments, namespace, dataset_id)
+    return ManagerDashboardResponse(
+        domain="admissions",
+        dataset_id=dataset_id,
+        data_freshness=freshness,
+        filters=filter_groups,
+        metrics=metrics,
+        charts=charts,
+        note="Tái sử dụng logic tổng hợp của Staff Admissions Dashboard. Phân biệt thí sinh duy nhất và hồ sơ; không suy diễn hoàn tất nhập học từ CONFIRMED.",
+    )
+
+
+async def _hr_dashboard(
+    db: AsyncSession,
+    departments: tuple[int, ...],
+    filters: ManagerDashboardFilters,
+) -> ManagerDashboardResponse:
+    def proj(entity: str, filtered: bool = True):
+        q, tbl, _, _ = business.query_for(
+            "hr", entity, departments, None, dataset_id=filters.dataset_id, staff_output=True
+        )
+        if filtered:
+            q = business.apply_business_filters(
+                q, "hr", entity, departments, filters, subset=False
+            )
+        return q, tbl
+
+    # 1. Unique employees & active employees (NEVER add lecturers to employees!)
+    emp_q, emp_tbl = proj("employees")
+    emp_sync = business.last_sync(emp_tbl, departments, "hr")
+    is_working = func.upper(m.Employee.employee_status) == "ACTIVE"
+    e_cols = [m.Employee.employee_id.label("employee_id"), is_working.label("is_active")]
+    if emp_sync is not None:
+        e_cols.append(emp_sync.label("last_sync"))
+    e_sub = emp_q.with_only_columns(*e_cols, maintain_column_froms=True).distinct().subquery()
+    e_aggs = [
+        func.count(func.distinct(e_sub.c.employee_id)).label("unique_employees"),
+        func.count(func.distinct(e_sub.c.employee_id)).filter(e_sub.c.is_active).label("active_employees"),
+    ]
+    if emp_sync is not None:
+        e_aggs.append(func.max(e_sub.c.last_sync).label("last_sync"))
+    e_row = (await db.execute(select(*e_aggs).select_from(e_sub))).mappings().one()
+
+    # 2. Lecturers (1:1 extension of Employee)
+    lec_q, lec_tbl = proj("lecturers")
+    lec_sync = business.last_sync(lec_tbl, departments, "hr")
+    l_cols = [m.Lecturer.employee_id.label("employee_id")]
+    if lec_sync is not None:
+        l_cols.append(lec_sync.label("last_sync"))
+    l_sub = lec_q.with_only_columns(*l_cols, maintain_column_froms=True).distinct().subquery()
+    l_aggs = [func.count(func.distinct(l_sub.c.employee_id)).label("total_lecturers")]
+    if lec_sync is not None:
+        l_aggs.append(func.max(l_sub.c.last_sync).label("last_sync"))
+    l_row = (await db.execute(select(*l_aggs).select_from(l_sub))).mappings().one()
+
+    # 3. Active assignments & departments
+    asg_q, asg_tbl = proj("assignments")
+    asg_sync = business.last_sync(asg_tbl, departments, "hr")
+    asg_current = asg_q.where(business.current_assignment())
+    a_cols = [
+        m.Assignment.assignment_id.label("assignment_id"),
+        m.Assignment.department_id.label("department_id"),
+    ]
+    if asg_sync is not None:
+        a_cols.append(asg_sync.label("last_sync"))
+    a_sub = asg_current.with_only_columns(*a_cols, maintain_column_froms=True).distinct().subquery()
+    a_aggs = [
+        func.count(func.distinct(a_sub.c.assignment_id)).label("active_assignments"),
+        func.count(func.distinct(a_sub.c.department_id)).label("total_departments"),
+    ]
+    if asg_sync is not None:
+        a_aggs.append(func.max(a_sub.c.last_sync).label("last_sync"))
+    a_row = (await db.execute(select(*a_aggs).select_from(a_sub))).mappings().one()
+
+    # 4. Qualifications (distinct from unique employees)
+    qual_q, qual_tbl = proj("employee-qualifications")
+    qual_count = int(
+        (
+            await db.execute(
+                select(func.count()).select_from(
+                    qual_q.with_only_columns(literal(1), maintain_column_froms=True).subquery()
+                )
+            )
+        ).scalar_one()
+        or 0
+    )
+
+    freshness = _max_dt(e_row.get("last_sync"), l_row.get("last_sync"), a_row.get("last_sync"))
+    unique_employees = int(e_row["unique_employees"] or 0)
+    active_employees = int(e_row["active_employees"] or 0)
+    total_lecturers = int(l_row["total_lecturers"] or 0)
+    total_departments = int(a_row["total_departments"] or 0)
+    active_assignments = int(a_row["active_assignments"] or 0)
+
+    has_emp = unique_employees > 0
+    metrics = [
+        _build_metric(
+            "unique_employees",
+            unique_employees,
+            availability="AVAILABLE" if has_emp else "NO_DATA",
+            freshness=e_row.get("last_sync"),
+        ),
+        _build_metric(
+            "active_employees",
+            active_employees,
+            availability="AVAILABLE" if has_emp else "NO_DATA",
+            freshness=e_row.get("last_sync"),
+        ),
+        _build_metric(
+            "total_lecturers",
+            total_lecturers,
+            availability="AVAILABLE" if has_emp else "NO_DATA",
+            freshness=l_row.get("last_sync"),
+        ),
+        _build_metric(
+            "total_departments",
+            total_departments,
+            availability="AVAILABLE" if total_departments > 0 else "NO_DATA",
+            freshness=a_row.get("last_sync"),
+        ),
+        _build_metric(
+            "active_assignments",
+            active_assignments,
+            availability="AVAILABLE" if active_assignments > 0 else "NO_DATA",
+            freshness=a_row.get("last_sync"),
+        ),
+        _build_metric(
+            "total_qualifications",
+            qual_count,
+            availability="AVAILABLE" if qual_count > 0 else "NO_DATA",
+            freshness=e_row.get("last_sync"),
+        ),
+    ]
+
+    charts: list[ManagerChart] = []
+
+    # Employees by department (distinct employee_id in current assignments)
+    if "department_code" in asg_current.selected_columns:
+        dk = asg_current.selected_columns["department_code"]
+        dn = asg_current.selected_columns["department_name"]
+        rows = (
+            await db.execute(
+                asg_current.with_only_columns(
+                    dk.label("key"),
+                    dn.label("label"),
+                    func.count(func.distinct(m.Assignment.employee_id)).label("employees"),
+                    func.count(func.distinct(m.Assignment.assignment_id)).label("assignments"),
+                    maintain_column_froms=True,
+                )
+                .where(dk.is_not(None), dk != "")
+                .group_by(dk, dn)
+                .order_by(func.count(func.distinct(m.Assignment.employee_id)).desc(), dn, dk)
+            )
+        ).mappings()
+        dept_rows = list(rows)
+        charts.append(
+            ManagerChart(
+                chart_id="employees_by_department",
+                label="Nhân sự theo đơn vị hiện hành",
+                counting_unit="employee",
+                unit_label="người",
+                data_source="app.assignment",
+                items=[
+                    BreakdownItem(
+                        key=r["key"],
+                        label=r["label"] or str(r["key"]),
+                        value=int(r["employees"]),
+                        extra={"assignments": int(r["assignments"])},
+                    )
+                    for r in dept_rows
+                ],
+            )
+        )
+        charts.append(
+            ManagerChart(
+                chart_id="assignments_by_department",
+                label="Phân công nhân sự theo đơn vị",
+                counting_unit="assignment",
+                unit_label="phân công",
+                data_source="app.assignment",
+                items=[
+                    BreakdownItem(
+                        key=r["key"],
+                        label=r["label"] or str(r["key"]),
+                        value=int(r["assignments"]),
+                    )
+                    for r in dept_rows
+                ],
+            )
+        )
+
+    # Lecturers by academic title (học hàm) and academic degree (học vị)
+    for chart_id, label, col_name in (
+        ("lecturers_by_academic_title", "Phân bố học hàm giảng viên", "academic_title"),
+        ("lecturers_by_academic_degree", "Phân bố học vị giảng viên", "academic_degree"),
+    ):
+        col = getattr(m.Lecturer, col_name)
+        rows = (
+            await db.execute(
+                lec_q.with_only_columns(
+                    col.label("key"),
+                    func.count(func.distinct(m.Lecturer.employee_id)).label("value"),
+                    maintain_column_froms=True,
+                )
+                .group_by(col)
+                .order_by(func.count(func.distinct(m.Lecturer.employee_id)).desc(), col.nulls_last())
+            )
+        ).mappings()
+        charts.append(
+            ManagerChart(
+                chart_id=chart_id,
+                label=label,
+                counting_unit="lecturer",
+                unit_label="giảng viên",
+                data_source="app.lecturer",
+                items=[
+                    BreakdownItem(
+                        key=r["key"],
+                        label=r["key"] or "Chưa cập nhật",
+                        value=int(r["value"]),
+                    )
+                    for r in rows
+                ],
+            )
+        )
+
+    # Lecturers by faculty/department (join current assignment)
+    lec_dept_rows = (
+        await db.execute(
+            lec_q.join(
+                m.Assignment,
+                and_(
+                    m.Assignment.employee_id == m.Lecturer.employee_id,
+                    business.current_assignment(),
+                    m.Assignment.department_id.in_(departments),
+                ),
+            )
+            .join(m.Department, m.Department.department_id == m.Assignment.department_id)
+            .with_only_columns(
+                m.Department.department_code.label("key"),
+                m.Department.department_name.label("label"),
+                func.count(func.distinct(m.Lecturer.employee_id)).label("value"),
+                maintain_column_froms=True,
+            )
+            .group_by(m.Department.department_code, m.Department.department_name)
+            .order_by(
+                func.count(func.distinct(m.Lecturer.employee_id)).desc(),
+                m.Department.department_name,
+            )
+        )
+    ).mappings()
+    charts.append(
+        ManagerChart(
+            chart_id="lecturers_by_faculty",
+            label="Giảng viên theo khoa/đơn vị",
+            counting_unit="lecturer",
+            unit_label="giảng viên",
+            data_source="app.lecturer",
+            items=[
+                BreakdownItem(
+                    key=r["key"],
+                    label=r["label"] or str(r["key"]),
+                    value=int(r["value"]),
+                )
+                for r in lec_dept_rows
+            ],
+        )
+    )
+
+    filter_groups = await _load_filter_options(db, "hr", departments, None, filters.dataset_id)
+    return ManagerDashboardResponse(
+        domain="hr",
+        dataset_id=filters.dataset_id,
+        data_freshness=freshness,
+        filters=filter_groups,
+        metrics=metrics,
+        charts=charts,
+        note="Lecturer là phần mở rộng 1:1 của Employee nên không cộng gộp thành tổng nhân sự. Phân biệt nhân sự duy nhất với số lượt phân công và văn bằng.",
+    )
+
+
+async def read_domain_dashboard(
+    db: AsyncSession,
+    access: ManagerAccess,
+    filters: ManagerDashboardFilters,
+) -> ManagerDashboardResponse:
+    domain = _resolve_domain(access, filters.domain)
+    departments = _departments_for(access, domain)
+    if domain == "academic":
+        return await _academic_dashboard(db, departments, filters)
+    if domain == "admissions":
+        return await _admissions_dashboard(db, departments, filters)
+    return await _hr_dashboard(db, departments, filters)
+
+
+async def dataset_quality_supervision(
+    db: AsyncSession,
+    access: ManagerAccess,
+    domain: DomainName | None = None,
+    dataset_id: int | None = None,
+) -> DatasetQualitySupervisionResponse:
+    """Per-dataset quality summary distinguishing VERIFIED issues from GOLD_UPDATED."""
+    scope_clause, params = report_repo.dataset_scope(
+        access, ReportFilters(domain=domain, dataset_id=dataset_id)
+    )
+    query = text(f"""
+        SELECT
+            d.dataset_id,
+            d.dataset_code,
+            d.dataset_name,
+            d.domain,
+            cr.records_read AS evaluated_records,
+            cr.records_passed AS valid_records,
+            CASE
+                WHEN cr.records_read IS NOT NULL AND cr.records_passed IS NOT NULL
+                THEN GREATEST(cr.records_read - cr.records_passed, 0)
+                ELSE cr.records_quarantined
+            END AS invalid_records,
+            cr.records_quarantined AS quarantined_records,
+            COALESCE(iss.open_issues, 0) AS open_issues,
+            COALESCE(iss.verified_issues, 0) AS verified_issues,
+            COALESCE(cr.finished_at, cr.started_at) AS last_evaluation_time,
+            COALESCE(cr.publication_status, 'NOT_STARTED') AS publication_status,
+            CASE
+                WHEN gj.status = 'SUCCEEDED' AND gs.active_job_id = gj.job_id THEN 'GOLD_UPDATED'
+                WHEN gj.status IS NOT NULL THEN gj.status
+                ELSE 'NOT_STARTED'
+            END AS gold_sync_status,
+            (gj.status = 'SUCCEEDED' AND gs.active_job_id = gj.job_id) IS TRUE AS gold_updated
+        FROM app.dataset d
+        LEFT JOIN LATERAL (
+            SELECT c.records_read, c.records_passed, c.records_quarantined,
+                   c.publication_status, c.silver_snapshot_id, c.started_at, c.finished_at
+            FROM app.cleaning_run c
+            WHERE c.dataset_id = d.dataset_id AND c.domain = d.domain
+            ORDER BY c.started_at DESC, c.run_id DESC
+            LIMIT 1
+        ) cr ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT
+                COUNT(*) FILTER (WHERE i.status IN ('ASSIGNED', 'PENDING_VERIFICATION')) AS open_issues,
+                COUNT(*) FILTER (WHERE i.status = 'VERIFIED') AS verified_issues
+            FROM app.data_quality_issue i
+            WHERE i.dataset_id = d.dataset_id
+              AND i.domain = d.domain
+              AND i.department_id = d.owner_department_id
+        ) iss ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT g.job_id, g.status, g.scope, g.silver_snapshot_id
+            FROM app.gold_job g
+            WHERE g.dataset_id = d.dataset_id
+              AND g.domain = d.domain
+              AND cr.silver_snapshot_id IS NOT NULL
+              AND g.silver_snapshot_id = cr.silver_snapshot_id
+            ORDER BY g.created_at DESC, g.generation DESC, g.job_id DESC
+            LIMIT 1
+        ) gj ON TRUE
+        LEFT JOIN app.gold_scope gs
+          ON gs.scope = gj.scope AND gs.silver_snapshot_id = gj.silver_snapshot_id
+        WHERE {scope_clause}
+        ORDER BY d.domain, d.dataset_name, d.dataset_id
+    """)
+    rows = (await db.execute(query, params)).mappings().all()
+    items = [DatasetQualitySummaryItem(**dict(row)) for row in rows]
+    return DatasetQualitySupervisionResponse(items=items, total=len(items))
+
+
+async def list_ingestion_jobs(
+    db: AsyncSession,
+    access: ManagerAccess,
+    filters: ManagerIngestionFilters,
+) -> ManagerIngestionPage:
+    """Read-only Manager ingestion monitoring reusing Staff pipeline receipts."""
+    access.require_scope(filters.domain)
+    scope_conditions = [
+        and_(Dataset.domain == area, Dataset.owner_department_id == dept_id)
+        for area, dept_id in access.scopes
+    ]
+    job = IngestionJob
+    p = staff_files.PIPELINE.c
+    base = (
+        select(
+            job.ingestion_job_id.label("job_id"),
+            job.upload_input["filename"].as_string().label("file_name"),
+            Dataset.dataset_id,
+            Dataset.dataset_name,
+            Dataset.domain,
+            m.User.username.label("uploaded_by"),
+            job.created_at.label("uploaded_at"),
+            staff_files.PROCESSING_STATUS.label("processing_status"),
+            p.valid_rows,
+            p.merged_rows,
+            p.rows_to_fix,
+            p.summary_status.label("gold_status"),
+            p.update_status.label("business_sync_status"),
+            p.synced_records,
+        )
+        .select_from(job)
+        .join(Dataset, Dataset.dataset_id == job.dataset_id)
+        .outerjoin(m.User, func.cast(m.User.app_user_id, String) == job.requested_by)
+        .outerjoin(staff_files.PIPELINE, literal(True))
+        .where(
+            Dataset.status == "ACTIVE",
+            or_(*scope_conditions),
+            job.upload_input["filename"].as_string().is_not(None),
+        )
+    )
+    if filters.domain is not None:
+        base = base.where(Dataset.domain == filters.domain)
+    if filters.dataset_id is not None:
+        base = base.where(Dataset.dataset_id == filters.dataset_id)
+    if filters.processing_status is not None:
+        base = base.where(staff_files.PROCESSING_STATUS == filters.processing_status)
+    if filters.search:
+        base = base.where(
+            or_(
+                job.upload_input["filename"].as_string().icontains(filters.search, autoescape=True),
+                Dataset.dataset_name.icontains(filters.search, autoescape=True),
+            )
+        )
+
+    total = int(
+        (await db.execute(select(func.count()).select_from(base.subquery()))).scalar_one() or 0
+    )
+    rows = (
+        await db.execute(
+            base.order_by(job.created_at.desc().nulls_last(), job.ingestion_job_id.desc())
+            .offset(filters.offset)
+            .limit(filters.limit)
+        )
+    ).mappings().all()
+
+    items = [
+        ManagerIngestionItem(
+            job_id=int(r["job_id"]),
+            file_name=r["file_name"],
+            dataset_id=int(r["dataset_id"]),
+            dataset_name=r["dataset_name"],
+            domain=r["domain"],
+            uploaded_by=r["uploaded_by"],
+            uploaded_at=r["uploaded_at"],
+            processing_status=r["processing_status"],
+            quality_summary=IngestionQualitySummary(
+                valid_rows=r["valid_rows"],
+                merged_rows=r["merged_rows"],
+                rows_to_fix=r["rows_to_fix"],
+            ),
+            synchronization_status=IngestionSyncSummary(
+                gold_status=r["gold_status"],
+                business_sync_status=r["business_sync_status"],
+                synced_records=r["synced_records"],
+            ),
+        )
+        for r in rows
+    ]
+    return ManagerIngestionPage(
+        items=items, total=total, limit=filters.limit, offset=filters.offset
+    )
