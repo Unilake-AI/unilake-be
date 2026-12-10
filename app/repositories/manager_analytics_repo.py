@@ -11,7 +11,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import String, and_, case, func, literal, or_, select, text, union_all
+from sqlalchemy import String, and_, case, cast, func, literal, or_, select, text, union_all
 
 from app.core.exceptions import AppException
 from app.modules.datasources.models import Dataset, SourceSystem
@@ -1076,9 +1076,11 @@ async def _admissions_dashboard(
     dataset_id = filters.dataset_id or (sources[0]["value"] if sources else None)
     namespace: str | None = None
     if dataset_id is not None:
+        # Business identities are namespaced by str(source_system_id), as written by
+        # the Gold business sync, not by source_code.
         ns_row = (
             await db.execute(
-                select(SourceSystem.source_code)
+                select(cast(SourceSystem.source_system_id, String))
                 .join(Dataset, Dataset.source_system_id == SourceSystem.source_system_id)
                 .where(
                     Dataset.dataset_id == dataset_id,

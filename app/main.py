@@ -9,6 +9,7 @@ from app.core.logging import request_id_middleware
 from app.domains.registry import get_domain_registry
 from app.modules.admissions.router import router as admissions_router
 from app.modules.auth.router import router as auth_router
+from app.modules.dashboard.role_router import router as role_dashboard_router
 from app.modules.datasources.datasets_router import router as datasets_router
 from app.modules.datasources.router import router as datasources_router
 from app.modules.governance.router import router as governance_router
@@ -49,6 +50,7 @@ def create_app() -> FastAPI:
 
     api_prefix = settings.api_v1_prefix
     application.include_router(auth_router, prefix=api_prefix)
+    application.include_router(role_dashboard_router, prefix=api_prefix)
     application.include_router(users_router, prefix=api_prefix)
     application.include_router(datasources_router, prefix=api_prefix)
     application.include_router(datasets_router, prefix=api_prefix)

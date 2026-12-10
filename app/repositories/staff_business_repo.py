@@ -422,10 +422,13 @@ def query_for(
         if entity == "assignments":
             query = query.where(m.Assignment.department_id.in_(departments))
         elif entity in {"employees", "lecturers", "employee-qualifications"}:
+            # Aliased so callers may join app.assignment themselves without the
+            # subquery auto-correlating away its only FROM.
+            workplace = m.Assignment.__table__.alias("workplace_assignment")
             predicate = exists(
                 select(1).where(
-                    m.Assignment.employee_id == table.c.employee_id,
-                    m.Assignment.department_id.in_(departments),
+                    workplace.c.employee_id == table.c.employee_id,
+                    workplace.c.department_id.in_(departments),
                 )
             )
             query = query.where(predicate)
@@ -495,6 +498,36 @@ def query_for(
     if manager:
         query = query.where(manager_records(table, domain, departments, dataset_id))
     return query, table, view, search
+
+
+def stats_query_for(domain, entity, departments, namespace, *, dataset_id=None, staff_output=True):
+    """Statistics scope is dataset ownership, never an employee's workplace.
+
+    Fail closed for records without import lineage. Legacy operational projections
+    deliberately retain their separate access semantics.
+    """
+    query, table, view, search = query_for(
+        domain, entity, None, namespace, dataset_id=dataset_id, staff_output=staff_output
+    )
+    source = Dataset.__table__.alias("stats_source")
+    identity_entity = next(name for name, model in MODELS.items() if model is table)
+    lineage = (
+        select(1)
+        .select_from(IDENTITIES.join(GOLD_JOB, GOLD_JOB.c.job_id == IDENTITIES.c.last_gold_job_id))
+        .join(source, source.c.dataset_id == GOLD_JOB.c.dataset_id)
+        .where(
+            IDENTITIES.c.entity == identity_entity,
+            source.c.domain == domain,
+            source.c.status == "ACTIVE",
+            *(IDENTITIES.c.target_key[col.name].as_string() == cast(col, String) for col in table.primary_key),
+        )
+        .correlate(table)
+    )
+    if departments is not None:
+        lineage = lineage.where(source.c.owner_department_id.in_(departments))
+    if dataset_id is not None:
+        lineage = lineage.where(source.c.dataset_id == dataset_id)
+    return query.where(lineage.exists()), table, view, search
 
 
 async def namespace_for(db, user, departments, dataset_id):

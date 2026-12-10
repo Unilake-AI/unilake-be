@@ -18,6 +18,7 @@ from app.modules.viewer.schemas import (
     ViewerIssuePage,  # noqa: TC001
     ViewerOverview,  # noqa: TC001
 )
+from app.modules.viewer.stats_router import router as stats_router
 from app.repositories import report_read_repo, viewer_report_repo
 from app.repositories.report_read_repo import ExplorerDataset, ExplorerPage  # noqa: TC001
 from app.shared.reporting import Domain, GoldAnalyticsFilters, MetricPage, ReportFilters
@@ -81,3 +82,6 @@ async def quality_issues(
     _viewer: Viewer, db: DB, filters: Annotated[ViewerIssueFilters, Query()]
 ) -> ViewerIssuePage:
     return await viewer_report_repo.issues(db, filters)
+
+
+router.include_router(stats_router)

@@ -46,6 +46,7 @@ from app.modules.manager.schemas import (
     MetricPage,
     ReportFilters,
 )
+from app.modules.manager.stats_router import router as stats_router
 from app.modules.staff.contracts import schemas as staff_schemas
 from app.repositories import manager_analytics_repo, manager_business_repo, manager_teaching_repo
 from app.repositories import manager_report_repo as repository
@@ -307,3 +308,6 @@ async def ai_capabilities(manager: Manager) -> dict[str, Any]:
         "data_layer": "GOLD",
         "note": "Truy vấn thống kê Gold trong phạm vi phòng ban. Chưa hỗ trợ điểm trung bình, tỷ lệ đạt và kết luận nguyên nhân.",
     }
+
+
+router.include_router(stats_router)

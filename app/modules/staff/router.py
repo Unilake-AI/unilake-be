@@ -23,6 +23,7 @@ from app.modules.staff.file_previews import (
 from app.modules.staff.schemas import StaffContext, StaffFileDetail, StaffFilePage, StaffFileStatus
 from app.modules.staff.services import context
 from app.modules.staff.services.file_preview_audit import audit_preview
+from app.modules.staff.stats_router import router as stats_router
 from app.repositories import staff_business_repo as business_data
 from app.repositories import staff_dashboard_repo as dashboard
 from app.repositories import staff_file_preview_repo as previews
@@ -246,3 +247,6 @@ async def file_normalized_preview(
 @router.get("/batches/{domain}")
 async def workbook_batches(domain: Domain, db: DB, user: User, filters: Filters):
     return await files.batches(db, user, domain, filters)
+
+
+router.include_router(stats_router)

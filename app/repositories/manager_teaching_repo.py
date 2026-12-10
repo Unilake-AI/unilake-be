@@ -74,9 +74,10 @@ def _apply_class_filters(query, filters, course_faculty):
     return query
 
 
-def build_scoped_classes_query(departments: tuple[int, ...], filters):
+def build_scoped_classes_query(departments: tuple[int, ...], filters, *, strict: bool = False):
     """Build scoped classes query with consistent faculty_code filtering via course_faculty."""
-    class_q, class_tbl, _, _ = business.query_for(
+    projection = business.stats_query_for if strict else business.query_for
+    class_q, class_tbl, _, _ = projection(
         "academic", "classes", departments, None, dataset_id=filters.dataset_id, staff_output=True
     )
     class_q = business.apply_business_filters(
