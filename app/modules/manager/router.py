@@ -43,6 +43,7 @@ from app.modules.manager.analytics_schemas import (
 from app.modules.manager.dependencies import DB as DB  # noqa: TC001
 from app.modules.manager.dependencies import Manager as Manager  # noqa: TC001
 from app.modules.manager.dependencies import current_manager as current_manager
+from app.modules.manager.hr_dashboard_router import router as hr_dashboard_router
 from app.modules.manager.metric_registry import registry_for_domain
 from app.modules.manager.periodic_reports import ReportKind  # noqa: TC001 - FastAPI đọc lúc chạy
 from app.modules.manager.report_document import PeriodicReport
@@ -396,3 +397,7 @@ async def ai_capabilities(manager: Manager) -> dict[str, Any]:
         "data_layer": "GOLD",
         "note": "Truy vấn thống kê Gold trong phạm vi phòng ban. Chưa hỗ trợ điểm trung bình, tỷ lệ đạt và kết luận nguyên nhân.",
     }
+
+
+# Dashboard phòng Nhân sự: /manager/hr/dashboard/*
+router.include_router(hr_dashboard_router)

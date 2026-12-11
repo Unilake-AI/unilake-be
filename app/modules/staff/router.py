@@ -21,6 +21,7 @@ from app.modules.staff.file_previews import (
     SourcePreview,
     SourcePreviewQuery,
 )
+from app.modules.staff.hr_dashboard_router import router as hr_dashboard_router
 from app.modules.staff.schemas import StaffContext, StaffFileDetail, StaffFilePage, StaffFileStatus
 from app.modules.staff.services import context
 from app.modules.staff.services.file_preview_audit import audit_preview
@@ -289,3 +290,7 @@ async def file_normalized_preview(
 @router.get("/batches/{domain}")
 async def workbook_batches(domain: Domain, db: DB, user: User, filters: Filters):
     return await files.batches(db, user, domain, filters)
+
+
+# Dashboard phòng Nhân sự: /staff/hr/dashboard/*
+router.include_router(hr_dashboard_router)
