@@ -132,7 +132,7 @@ async def hr_staff_assignment_alerts(
     response: Response,
 ) -> HrAssignmentAlerts:
     response.headers["Cache-Control"] = "no-store"
-    return await repository.staff_assignment_alerts(
+    return await repository.assignment_alerts(
         db,
         departments,
         filters.dataset_id,

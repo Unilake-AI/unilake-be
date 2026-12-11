@@ -31,7 +31,7 @@ class HrKpi(BaseModel):
 class HrChartItem(BaseModel):
     key: str
     label: str
-    value: int
+    value: int | float
     share_pct: float | None = None
     extra: dict[str, int | float | str | None] = Field(default_factory=dict)
 
@@ -44,6 +44,38 @@ class HrChart(BaseModel):
     description: str
     availability_status: HrAvailability = "AVAILABLE"
     items: list[HrChartItem] = Field(default_factory=list)
+    note: str | None = None
+
+
+class HrTableColumn(BaseModel):
+    key: str
+    label: str
+
+
+class HrTableRow(BaseModel):
+    key: str
+    label: str
+    # Cùng thứ tự với `HrTable.columns`.
+    values: list[int]
+    total: int
+    extra: dict[str, int | float | str | None] = Field(default_factory=dict)
+
+
+class HrTable(BaseModel):
+    """Bảng chéo: mỗi hàng là một nhóm, mỗi cột là một nhóm của chiều thứ hai."""
+
+    table_id: str
+    title: str
+    description: str
+    row_header: str
+    unit_label: str
+    availability_status: HrAvailability = "AVAILABLE"
+    columns: list[HrTableColumn] = Field(default_factory=list)
+    rows: list[HrTableRow] = Field(default_factory=list)
+    # Tên và đơn vị của các số trong `HrTableRow.extra`, theo thứ tự hiển thị.
+    extra_columns: list[HrTableColumn] = Field(default_factory=list)
+    # False khi cộng các cột không có nghĩa (vd. phân công bắt đầu và kết thúc).
+    show_total: bool = True
     note: str | None = None
 
 
@@ -61,6 +93,7 @@ class HrDashboard(BaseModel):
     meta: HrDashboardMeta
     kpis: list[HrKpi] = Field(default_factory=list)
     charts: list[HrChart] = Field(default_factory=list)
+    tables: list[HrTable] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
 
 
@@ -100,6 +133,43 @@ class HrAssignmentAlert(BaseModel):
 class HrAssignmentAlerts(HrDashboard):
     horizon_days: int
     items: list[HrAssignmentAlert] = Field(default_factory=list)
+    total: int = 0
+    limit: int
+    offset: int
+
+
+class HrLecturerRow(BaseModel):
+    employee_id: int
+    employee_code: str
+    full_name: str
+    degree_label: str
+    title_label: str
+    research_field: str | None = None
+    # Số lớp học phần được phân công trong học kỳ `semester_code`.
+    classes: int
+
+
+class HrLecturerPage(BaseModel):
+    semester_code: str | None = None
+    items: list[HrLecturerRow] = Field(default_factory=list)
+    total: int = 0
+    limit: int
+    offset: int
+
+
+class HrTeachingRow(BaseModel):
+    employee_id: int
+    employee_code: str
+    full_name: str
+    degree_label: str
+    classes: int
+    credits: int
+    students: int
+
+
+class HrTeachingLoad(HrDashboard):
+    semester_code: str | None = None
+    items: list[HrTeachingRow] = Field(default_factory=list)
     total: int = 0
     limit: int
     offset: int

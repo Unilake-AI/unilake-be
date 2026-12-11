@@ -28,6 +28,8 @@ from app.shared.hr_dashboard import (
     HrDashboard,
     HrDashboardMeta,
     HrKpi,
+    HrLecturerPage,
+    HrLecturerRow,
     HrProfileGap,
     HrProfileQuality,
 )
@@ -184,6 +186,52 @@ ALERT_LABELS = {
 }
 AGE_BUCKETS = ("Dưới 30", "30-39", "40-49", "50-59", "Từ 60")
 TENURE_BUCKETS = ("Dưới 1 năm", "1-3 năm", "3-5 năm", "5-10 năm", "Từ 10 năm")
+CLASS_BUCKETS = ("Chưa đứng lớp", "1 lớp", "2 lớp", "3-4 lớp", "Từ 5 lớp")
+# Bậc đào tạo cao nhất: văn bằng trong hồ sơ, bổ sung bằng học vị khai trong hồ sơ giảng viên.
+LEVELS = (
+    ("doctor", "Tiến sĩ"),
+    ("master", "Thạc sĩ"),
+    ("bachelor", "Đại học"),
+    ("other", "Chỉ có chứng chỉ hoặc văn bằng chưa rõ bậc"),
+    ("none", "Chưa có văn bằng trong hồ sơ"),
+)
+LEVEL_RANK = {
+    "doctor": 3,
+    "doctor_science": 3,
+    "doctorate": 3,
+    "master": 2,
+    "bachelor": 1,
+}
+
+
+def employee_levels(
+    qualifications: Iterable[tuple[int, Any]],
+    lecturer_degrees: Iterable[tuple[int, Any]],
+) -> dict[int, str]:
+    """Bậc cao nhất của từng người có văn bằng hoặc học vị; người không có thì không xuất hiện."""
+    best: dict[int, int] = {}
+    for employee_id, raw in qualifications:
+        rank = LEVEL_RANK.get(qualification_label(raw)[0], 0)
+        best[employee_id] = max(best.get(employee_id, 0), rank)
+    for employee_id, raw in lecturer_degrees:
+        rank = LEVEL_RANK.get(degree_label(raw)[0])
+        if rank is not None:
+            best[employee_id] = max(best.get(employee_id, 0), rank)
+    names = {3: "doctor", 2: "master", 1: "bachelor", 0: "other"}
+    return {employee_id: names[rank] for employee_id, rank in best.items()}
+
+
+def highest_levels(
+    active_ids: Iterable[int],
+    qualifications: Iterable[tuple[int, Any]],
+    lecturer_degrees: Iterable[tuple[int, Any]],
+) -> dict[str, int]:
+    """Đếm số người theo bậc cao nhất; người chỉ có chứng chỉ xếp 'other'."""
+    levels = employee_levels(qualifications, lecturer_degrees)
+    counts = dict.fromkeys((key for key, _ in LEVELS), 0)
+    for employee_id in active_ids:
+        counts[levels.get(employee_id, "none")] += 1
+    return counts
 
 
 # --- Dựng chỉ số và biểu đồ ------------------------------------------------------------------
@@ -198,7 +246,7 @@ def pct(numerator: int | float, denominator: int | float) -> float | None:
 def count_kpi(
     key: str,
     label: str,
-    value: int | None,
+    value: int | float | None,
     unit_label: str,
     description: str,
     *,
@@ -403,6 +451,18 @@ async def manager_workforce(
                 AND hire_date <= CAST(:today AS date)) x GROUP BY 1""",
         params,
     )
+    level_people = await _rows(
+        db,
+        """SELECT e.employee_id, 'q' AS source, qu.qualification_type AS raw
+        FROM app.employee_qualification eq
+        JOIN emp e ON e.employee_id = eq.employee_id AND e.is_active
+        JOIN app.qualification qu ON qu.qualification_id = eq.qualification_id
+        UNION ALL
+        SELECT employee_id, 'd', academic_degree FROM emp WHERE is_active AND is_lecturer
+        UNION ALL
+        SELECT employee_id, 'a', NULL FROM emp WHERE is_active""",
+        params,
+    )
     first_year = as_of.year - 9
     hire_rows = await _rows(
         db,
@@ -454,6 +514,12 @@ async def manager_workforce(
         ),
     ]
     hires = {row["y"]: row["n"] for row in hire_rows}
+    qualifications_known = any(r["source"] == "q" for r in level_people)
+    levels = highest_levels(
+        (r["employee_id"] for r in level_people if r["source"] == "a"),
+        ((r["employee_id"], r["raw"]) for r in level_people if r["source"] == "q"),
+        ((r["employee_id"], r["raw"]) for r in level_people if r["source"] == "d"),
+    )
     out.charts = [
         chart(
             "employees_by_status",
@@ -499,6 +565,22 @@ async def manager_workforce(
                 HrChartItem(key=str(year), label=str(year), value=hires.get(year, 0))
                 for year in range(first_year, as_of.year + 1)
             ],
+        ),
+        chart(
+            "active_by_highest_level",
+            "Trình độ cao nhất (đang công tác)",
+            "bar",
+            "người",
+            "Bậc đào tạo cao nhất của từng người đang công tác, lấy từ văn bằng trong hồ sơ và "
+            "học vị khai trong hồ sơ giảng viên; mỗi người tính một lần.",
+            [
+                HrChartItem(
+                    key=key, label=label, value=levels[key], share_pct=pct(levels[key], active)
+                )
+                for key, label in LEVELS
+            ],
+            note=None if qualifications_known else "Chưa có dữ liệu văn bằng trong phạm vi.",
+            evaluated=qualifications_known,
         ),
     ]
     if s["no_gender"]:
@@ -637,12 +719,45 @@ async def manager_organization(
     return out
 
 
+SEMESTER_CTE = """, sem AS (
+    SELECT semester_id, semester_code, academic_year FROM app.semester
+    WHERE CAST(:semester_code AS text) IS NULL OR semester_code = :semester_code
+    ORDER BY (start_date <= CAST(:today AS date) AND end_date >= CAST(:today AS date)) DESC,
+             (start_date <= CAST(:today AS date)) DESC, start_date DESC
+    LIMIT 1
+), teaching AS (
+    SELECT cl.lecturer_id AS employee_id, count(DISTINCT cl.class_id) AS classes
+    FROM app.class_lecturer cl
+    JOIN app."class" c ON c.class_id = cl.class_id
+    JOIN sem ON sem.semester_id = c.semester_id
+    GROUP BY 1
+)"""
+
+
+def class_bucket(classes: int) -> str:
+    if classes <= 0:
+        return CLASS_BUCKETS[0]
+    if classes <= 2:
+        return CLASS_BUCKETS[classes]
+    return CLASS_BUCKETS[3] if classes <= 4 else CLASS_BUCKETS[4]
+
+
 async def manager_lecturers(
-    db: AsyncSession, departments: tuple[int, ...] | None, dataset_id: int | None, as_of: date
+    db: AsyncSession,
+    departments: tuple[int, ...] | None,
+    dataset_id: int | None,
+    as_of: date,
+    semester_code: str | None = None,
 ) -> HrDashboard:
-    """Đội ngũ giảng viên và trình độ: học vị, học hàm, lĩnh vực, văn bằng."""
-    params = _params(departments, dataset_id, as_of)
-    out = await _dashboard(db, "manager", "lecturers", params, {"dataset_id": dataset_id})
+    """Đội ngũ giảng viên: học vị, học hàm, lĩnh vực nghiên cứu, đứng lớp trong học kỳ."""
+    params = {**_params(departments, dataset_id, as_of), "semester_code": semester_code}
+    out = await _dashboard(
+        db,
+        "manager",
+        "lecturers",
+        params,
+        {"dataset_id": dataset_id, "semester_code": semester_code},
+    )
     degree_rows = await _rows(
         db,
         "SELECT academic_degree AS raw, count(*) AS n FROM emp WHERE is_active AND is_lecturer GROUP BY 1",
@@ -660,22 +775,19 @@ async def manager_lecturers(
         GROUP BY 1 ORDER BY n DESC, label""",
         params,
     )
-    q = await _one(
+    teaching_head = await _one(
         db,
-        """SELECT (SELECT count(*) FROM app.employee_qualification eq
-                   JOIN emp e ON e.employee_id = eq.employee_id) AS any_rows,
-            (SELECT count(DISTINCT eq.employee_id) FROM app.employee_qualification eq
-                   JOIN emp e ON e.employee_id = eq.employee_id WHERE e.is_active) AS holders,
-            (SELECT count(*) FROM emp WHERE is_active) AS active""",
+        SEMESTER_CTE
+        + """ SELECT (SELECT semester_code FROM sem) AS semester,
+            (SELECT count(*) FROM teaching) AS any_teaching""",
         params,
     )
-    qual_rows = await _rows(
+    teaching_rows = await _rows(
         db,
-        """SELECT qu.qualification_type AS raw, count(DISTINCT eq.employee_id) AS n
-        FROM app.employee_qualification eq
-        JOIN emp e ON e.employee_id = eq.employee_id AND e.is_active
-        JOIN app.qualification qu ON qu.qualification_id = eq.qualification_id
-        GROUP BY 1""",
+        SEMESTER_CTE
+        + """ SELECT coalesce(t.classes, 0) AS classes
+        FROM emp e LEFT JOIN teaching t ON t.employee_id = e.employee_id
+        WHERE e.is_active AND e.is_lecturer""",
         params,
     )
     degrees = grouped(
@@ -693,7 +805,23 @@ async def manager_lecturers(
     no_degree = next((item.value for item in degrees if item.key == "unknown"), 0)
     professors = sum(item.value for item in titles if item.key != "none")
     no_field = lecturers - sum(r["n"] for r in field_rows)
-    qualifications_known = q["any_rows"] > 0
+    semester = teaching_head["semester"]
+    teaching_known = teaching_head["any_teaching"] > 0
+    if semester:
+        out.meta.applied_filters["semester_code"] = semester
+    teaching_note = (
+        None
+        if teaching_known
+        else f"Chưa có dữ liệu phân công giảng dạy của học kỳ {semester}."
+        if semester
+        else "Không tìm thấy học kỳ để tính số lớp giảng dạy."
+    )
+    class_counts: dict[str, int] = {}
+    for row in teaching_rows:
+        bucket = class_bucket(row["classes"])
+        class_counts[bucket] = class_counts.get(bucket, 0) + 1
+    teaching = lecturers - class_counts.get(CLASS_BUCKETS[0], 0)
+    in_semester = f" trong học kỳ {semester}" if semester else ""
     out.kpis = [
         count_kpi(
             "active_lecturers",
@@ -720,13 +848,13 @@ async def manager_lecturers(
             "Tỷ lệ giảng viên đang công tác có học hàm Giáo sư hoặc Phó giáo sư.",
         ),
         rate_kpi(
-            "qualification_coverage",
-            "Nhân sự đã có văn bằng trong hồ sơ",
-            q["holders"],
-            q["active"],
-            "Tỷ lệ nhân sự đang công tác có ít nhất một văn bằng/chứng chỉ được ghi nhận.",
-            note=None if qualifications_known else "Chưa có dữ liệu văn bằng trong phạm vi.",
-            evaluated=qualifications_known,
+            "teaching_rate",
+            "Giảng viên đang đứng lớp",
+            teaching,
+            lecturers,
+            f"Tỷ lệ giảng viên đang công tác được phân công giảng dạy ít nhất một lớp{in_semester}.",
+            note=teaching_note,
+            evaluated=teaching_known,
         ),
     ]
     out.charts = [
@@ -759,22 +887,74 @@ async def manager_lecturers(
             note=_missing_note(**{"Chưa cập nhật lĩnh vực": no_field}),
         ),
         chart(
-            "holders_by_qualification_type",
-            "Nhân sự theo loại văn bằng",
+            "lecturers_by_class_load",
+            "Số lớp giảng dạy mỗi giảng viên",
             "bar",
             "người",
-            "Số nhân sự đang công tác có văn bằng/chứng chỉ thuộc từng loại; "
-            "một người có nhiều loại được đếm ở mỗi loại.",
-            grouped(
-                ((r["raw"], r["n"]) for r in qual_rows),
-                qualification_label,
-                order=("doctorate", "master", "bachelor", "degree", "certificate", "unknown"),
-            ),
-            note=None if qualifications_known else "Chưa có dữ liệu văn bằng trong phạm vi.",
-            evaluated=qualifications_known,
+            f"Số giảng viên đang công tác theo số lớp học phần được phân công{in_semester}.",
+            buckets(class_counts, CLASS_BUCKETS),
+            note=teaching_note,
+            evaluated=teaching_known,
         ),
     ]
     return out
+
+
+async def manager_lecturer_list(
+    db: AsyncSession,
+    departments: tuple[int, ...] | None,
+    dataset_id: int | None,
+    as_of: date,
+    *,
+    semester_code: str | None,
+    search: str | None,
+    limit: int,
+    offset: int,
+) -> HrLecturerPage:
+    """Danh sách giảng viên đang công tác: học vị, học hàm, lĩnh vực, số lớp trong học kỳ."""
+    params = {
+        **_params(departments, dataset_id, as_of),
+        "semester_code": semester_code,
+        "search": f"%{search.strip()}%" if search and search.strip() else None,
+        "limit": limit,
+        "offset": offset,
+    }
+    where = """FROM emp e LEFT JOIN teaching t ON t.employee_id = e.employee_id
+        WHERE e.is_active AND e.is_lecturer
+          AND (CAST(:search AS text) IS NULL OR e.full_name ILIKE :search
+               OR e.employee_code ILIKE :search)"""
+    head = await _one(
+        db,
+        SEMESTER_CTE
+        + f" SELECT count(*) AS total, (SELECT semester_code FROM sem) AS semester {where}",
+        params,
+    )
+    rows = await _rows(
+        db,
+        SEMESTER_CTE
+        + f""" SELECT e.employee_id, e.employee_code, e.full_name, e.academic_degree,
+            e.academic_title, e.research_field, coalesce(t.classes, 0) AS classes {where}
+        ORDER BY e.employee_code LIMIT :limit OFFSET :offset""",
+        params,
+    )
+    return HrLecturerPage(
+        semester_code=head["semester"],
+        total=head["total"],
+        limit=limit,
+        offset=offset,
+        items=[
+            HrLecturerRow(
+                employee_id=r["employee_id"],
+                employee_code=r["employee_code"],
+                full_name=r["full_name"],
+                degree_label=degree_label(r["academic_degree"])[1],
+                title_label=title_label(r["academic_title"])[1],
+                research_field=(r["research_field"] or "").strip() or None,
+                classes=r["classes"],
+            )
+            for r in rows
+        ],
+    )
 
 
 # --- Staff ----------------------------------------------------------------------------------
@@ -1025,7 +1205,7 @@ async def staff_profile_quality(
     return out
 
 
-async def staff_assignment_alerts(
+async def assignment_alerts(
     db: AsyncSession,
     departments: tuple[int, ...] | None,
     dataset_id: int | None,
@@ -1034,6 +1214,7 @@ async def staff_assignment_alerts(
     horizon_days: int,
     limit: int,
     offset: int,
+    audience: str = "staff",
 ) -> HrAssignmentAlerts:
     """Phân công cần rà soát, xếp theo mức khẩn cấp, kèm số ngày còn lại."""
     params = {
@@ -1043,7 +1224,7 @@ async def staff_assignment_alerts(
         "offset": offset,
     }
     filters = {"dataset_id": dataset_id, "horizon_days": horizon_days}
-    base = await _dashboard(db, "staff", "assignment-alerts", params, filters)
+    base = await _dashboard(db, audience, "assignment-alerts", params, filters)
     counts = {
         r["reason"]: r["n"]
         for r in await _rows(
