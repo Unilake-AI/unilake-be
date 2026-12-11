@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.deps import get_current_user
 from app.core.roles import MANAGER_SCOPES
 from app.dependencies import get_db
+from app.modules.staff.academic_summaries import CurriculumSummary, GradeSummary
 from app.modules.staff.dashboard_schema import StaffDashboard
 from app.modules.staff.file_previews import (
     NormalizedPreview,
@@ -23,10 +24,15 @@ from app.modules.staff.file_previews import (
 from app.modules.staff.schemas import StaffContext, StaffFileDetail, StaffFilePage, StaffFileStatus
 from app.modules.staff.services import context
 from app.modules.staff.services.file_preview_audit import audit_preview
+from app.modules.staff.student_summary import StudentSummary
+from app.modules.staff.workboard import StaffWorkboard
+from app.repositories import staff_academic_summary_repo as academic_summary
 from app.repositories import staff_business_repo as business_data
 from app.repositories import staff_dashboard_repo as dashboard
 from app.repositories import staff_file_preview_repo as previews
 from app.repositories import staff_file_repo as files
+from app.repositories import staff_student_summary_repo as student_summary
+from app.repositories import staff_workboard_repo as workboard
 
 router = APIRouter(prefix="/staff", tags=["staff"])
 
@@ -60,6 +66,7 @@ class BusinessDimensions(BaseModel):
     academic_year: str | None = Field(default=None, max_length=50)
     semester_code: str | None = Field(default=None, max_length=50)
     year_label: str | None = Field(default=None, max_length=50)
+    cohort_code: str | None = Field(default=None, max_length=50)  # lớp sinh hoạt (Sinh viên)
     method_code: str | None = Field(default=None, max_length=50)
     admission_status: str | None = Field(default=None, max_length=50)
     dataset_id: int | None = Field(default=None, gt=0)
@@ -78,6 +85,42 @@ class DashboardFilters(BusinessDimensions):
 )
 async def staff_dashboard(db: DB, user: User, filters: Annotated[DashboardFilters, Query()]):
     return await dashboard.read_dashboard(db, user, filters, filters.domain)
+
+
+@router.get(
+    "/workboard/{domain}",
+    response_model=StaffWorkboard,
+    summary="Việc cần làm của nhân viên: lần nạp lỗi, phiếu lỗi, chỗ thiếu dữ liệu, từng bộ dữ liệu",
+)
+async def staff_workboard(domain: Domain, db: DB, user: User) -> StaffWorkboard:
+    return await workboard.read_workboard(db, user, domain)
+
+
+@router.get(
+    "/academic/students/summary",
+    response_model=StudentSummary,
+    summary="Tóm tắt trang Sinh viên: chỉ số, số sinh viên theo từng lựa chọn lọc, hồ sơ còn thiếu",
+)
+async def staff_student_summary(db: DB, user: User) -> StudentSummary:
+    return await student_summary.read_student_summary(db, user)
+
+
+@router.get(
+    "/academic/grades/summary",
+    response_model=GradeSummary,
+    summary="Tóm tắt trang Kết quả học tập: phân bố điểm chữ theo học phần/lớp, điểm còn thiếu",
+)
+async def staff_grade_summary(db: DB, user: User, semester_code: str | None = None) -> GradeSummary:
+    return await academic_summary.read_grade_summary(db, user, semester_code)
+
+
+@router.get(
+    "/academic/curriculum/summary",
+    response_model=CurriculumSummary,
+    summary="Tóm tắt trang Chương trình đào tạo: học phần trong khung, đăng ký ngoài khung",
+)
+async def staff_curriculum_summary(db: DB, user: User) -> CurriculumSummary:
+    return await academic_summary.read_curriculum_summary(db, user)
 
 
 class WorkspaceFilters(BaseModel):

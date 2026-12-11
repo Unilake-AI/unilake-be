@@ -873,6 +873,8 @@ def teaching_assignment():
 
 
 SUBSETS = {
+    # Trang Sinh viên của nhân viên: lọc sinh viên chưa xếp lớp sinh hoạt.
+    "students": {"no_cohort": lambda: m.Student.cohort_class_id.is_(None)},
     "employees": {
         "working": lambda: func.upper(m.Employee.employee_status) == "ACTIVE",
         "departed": lambda: func.upper(m.Employee.employee_status).in_(("RESIGNED", "RETIRED")),
@@ -972,6 +974,12 @@ def apply_business_filters(query, domain, entity, departments, filters, *, subse
             query = query.where(m.Admission.application_date >= start)
         if end := getattr(filters, "application_through", None):
             query = query.where(m.Admission.application_date <= end)
+    if (
+        domain == "academic"
+        and entity == "students"
+        and (cohort := getattr(filters, "cohort_code", None))
+    ):
+        query = query.where(m.CohortClass.cohort_code == cohort)
     predicate = SUBSETS.get(entity, {}).get(getattr(filters, "subset", None))
     if subset and predicate is not None:
         query = query.where(predicate())

@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import text
 
 from app.modules.ingestion.business_imports import CONTRACTS
+from app.modules.ingestion.services.failure_explanation import explain_failure
 from app.modules.ingestion.services.jobs import get_job
 
 
@@ -17,6 +18,8 @@ async def import_report(job_id: int, db: Any, user: dict[str, Any]) -> dict[str,
             await db.execute(
                 text("""
         SELECT a.status AS silver_status,a.error_code AS silver_error,a.result AS silver_result,
+               a.job_id AS silver_job_id,a.finished_at AS silver_finished_at,
+               a.policy ? 'profile_id' AS silver_profile_ready,
                g.status AS gold_status,g.job_id AS gold_job_id,g.error_code AS gold_error,
                q.status AS database_status,q.error_code AS database_error,
                q.error_report,q.result AS database_result,
@@ -71,6 +74,9 @@ async def import_report(job_id: int, db: Any, user: dict[str, Any]) -> dict[str,
                 ),
             }
     silver_result = result.pop("silver_result", None) or {}
+    silver_job_id = result.pop("silver_job_id", None)
+    silver_finished_at = result.pop("silver_finished_at", None)
+    profile_ready = result.pop("silver_profile_ready", None)
     result["ingestion_job_id"] = job_id
     result["bronze_status"] = ingestion.status
     result["bronze_only"] = ingestion.bronze_only
@@ -90,6 +96,16 @@ async def import_report(job_id: int, db: Any, user: dict[str, Any]) -> dict[str,
             ],
         }
     result["error_report"] = error_report
+    if result.get("silver_status") == "FAILED" and not error_report and silver_job_id:
+        result["failure_explanation"] = await _explain_silver_failure(
+            db,
+            silver_job_id,
+            result.get("silver_error"),
+            (silver_result.get("failure") or {}).get("stage")
+            # Lượt cũ chưa lưu bước hỏng: chưa có cấu hình đọc tệp nghĩa là hỏng ngay ở bước dựng nó.
+            or ("profile" if profile_ready is False else None),
+            silver_finished_at,
+        )
     result["database_committed"] = result.get("database_status") == "SYNCED"
     return result
 
@@ -117,3 +133,32 @@ async def import_preview(job_id: int, db: Any, user: dict[str, Any]) -> dict[str
         "database_error": report.get("error_report") if preview["status"] == "READY" else None,
         **preview,
     }
+
+
+async def _explain_silver_failure(
+    db: Any, job_id: str, code: str | None, stage: str | None, finished_at: Any
+) -> dict[str, Any]:
+    counts = (
+        (
+            await db.execute(
+                text("""
+        SELECT count(*) FILTER (WHERE status='FAILED' AND error_code IS NOT DISTINCT FROM :code
+                                AND job_id<>:id
+                                AND created_at > coalesce(CAST(:at AS timestamptz), now()) - interval '7 days')
+                   AS similar,
+               count(*) FILTER (WHERE status='SUCCESS' AND created_at > CAST(:at AS timestamptz))
+                   AS later_success
+        FROM app.auto_pipeline_job
+    """),
+                {"code": code, "id": job_id, "at": finished_at},
+            )
+        )
+        .mappings()
+        .one()
+    )
+    return explain_failure(
+        code,
+        stage,
+        similar_failures=int(counts["similar"] or 0),
+        recovered=bool(counts["later_success"]),
+    )

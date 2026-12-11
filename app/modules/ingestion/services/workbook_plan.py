@@ -157,6 +157,17 @@ def discover_workbook(
                 else [c.name for c in matches],
                 **({"mapping_issues": mapping_needed} if reason == "needs_mapping" else {}),
                 "unsupported_workflows": [c.name for c in unsupported],
+                # Gợi ý sửa: tệp khớp công việc của bộ dữ liệu khác / thuộc phân hệ khác.
+                **(
+                    {"matching_workflows": [c.name for c in other]}
+                    if reason == "incompatible_destination"
+                    else {}
+                ),
+                **(
+                    {"foreign_domains": sorted({c.domain for c in foreign})}
+                    if reason == "forbidden_domain"
+                    else {}
+                ),
             }
         )
     recognized_sheets = [item for item in sheets if item["status"] == "recognized"]

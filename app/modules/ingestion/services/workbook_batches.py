@@ -282,7 +282,7 @@ async def confirm_batch(
                         {
                             "proof_version": step["dependency_proof"]["version"],
                             "plan_digest": plan_digest,
-                        "source_sha256": plan["source_sha256"],
+                            "source_sha256": plan["source_sha256"],
                         }
                         if "dependency_proof" in step
                         else {}
