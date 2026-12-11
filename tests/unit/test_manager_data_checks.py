@@ -104,3 +104,41 @@ def test_every_academic_check_names_an_existing_dataset_to_fix() -> None:
     }
     assert len(ACADEMIC_CHECKS) == 15
     assert {c.fix_dataset for c in ACADEMIC_CHECKS} <= known
+
+
+def test_admissions_checks_have_business_wording_and_point_to_the_application_dataset() -> None:
+    from app.repositories.manager_data_checks_repo import ADMISSIONS_CHECKS, CHECKS_BY_DOMAIN
+
+    assert CHECKS_BY_DOMAIN["admissions"] is ADMISSIONS_CHECKS
+    ids = [c.check_id for c in ADMISSIONS_CHECKS]
+    assert len(ids) == len(set(ids)) == 10
+    assert {c.category for c in ADMISSIONS_CHECKS} == {"completeness", "consistency"}
+    for c in ADMISSIONS_CHECKS:
+        assert c.title.endswith("?")
+        assert c.impact
+        assert c.fix_hint
+        assert "count(*) FILTER" in c.sql
+    # Kết quả xét tuyển và nhập học nằm trong hồ sơ đăng ký: sửa ở bộ này.
+    assert {c.fix_dataset for c in ADMISSIONS_CHECKS} == {"Hồ sơ đăng ký xét tuyển"}
+
+
+@pytest.mark.asyncio
+async def test_admissions_domain_runs_its_checks() -> None:
+    from app.repositories.manager_data_checks_repo import ADMISSIONS_CHECKS
+
+    class _AdmissionsDB(_FakeDB):
+        async def execute(self, stmt: Any) -> _Result:
+            check = ADMISSIONS_CHECKS[self.current]
+            self.current += 1
+            if check.check_id == "pending_too_long":
+                return _Result({"total": 44, "affected": 44, "samples": ["Thí sinh A · CNTT"]})
+            return _Result({"total": 10, "affected": 0, "samples": None})
+
+    class _AdmissionsAccess:
+        def require_scope(self, domain: str | None = None) -> None:
+            assert domain == "admissions"
+
+    resp = await run_data_checks(_AdmissionsDB(), _AdmissionsAccess(), "admissions")  # type: ignore[arg-type]
+    assert resp.supported is True
+    pending = next(i for i in resp.items if i.check_id == "pending_too_long")
+    assert (pending.affected, pending.samples) == (44, ["Thí sinh A · CNTT"])

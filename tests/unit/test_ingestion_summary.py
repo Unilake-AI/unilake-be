@@ -80,10 +80,24 @@ def test_dataset_never_uploaded_is_stale_and_named() -> None:
     assert summary.conclusion[0].endswith(
         "bộ này chưa có dữ liệu nào trong hệ thống. Kết quả học tập cũng đang lỗi."
     )
-    assert summary.conclusion[2].startswith("2 bộ lâu chưa được cập nhật:")
+    # Hai bộ này đã được nêu là đang lỗi, chưa có dữ liệu: không nhắc lại là "lâu chưa cập nhật".
+    assert len(summary.conclusion) == 2
     never = [d for d in summary.datasets if d.last_success_at is None]
     assert len(never) == 2
     assert all(d.is_stale for d in never)
+
+
+def test_never_uploaded_dataset_is_not_called_successful_or_stale() -> None:
+    attempts = [
+        _try(1, 1, "Ngành đào tạo", 1, "COMPLETED", rows=3),
+        _try(2, 2, "Đăng ký học phần", 40, "COMPLETED", rows=30),
+    ]
+    summary = build_summary(attempts, DATASETS, now=NOW)
+    assert summary.conclusion[0] == (
+        "2/3 bộ dữ liệu đã nhập thành công; Kết quả học tập chưa từng được nhập."
+    )
+    # Chỉ bộ đã có dữ liệu mà quá mốc mới là "lâu chưa cập nhật".
+    assert summary.conclusion[-1] == "1 bộ lâu chưa được cập nhật: Đăng ký học phần."
 
 
 def test_all_good_and_naive_timestamps() -> None:

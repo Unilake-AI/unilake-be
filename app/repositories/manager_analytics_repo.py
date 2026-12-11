@@ -7,9 +7,10 @@ while enforcing Manager-only department/domain scopes (`ManagerAccess`).
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import String, and_, case, func, literal, or_, select, text, union_all
 
@@ -18,8 +19,12 @@ from app.core.exceptions import AppException
 from app.modules.datasources.models import Dataset, SourceSystem
 from app.modules.ingestion.business_imports import CONTRACTS as IMPORT_CONTRACTS
 from app.modules.ingestion.models import IngestionJob
-from app.modules.manager import ingestion_summary
+from app.modules.manager import admissions_insights, admissions_reports, ingestion_summary
 from app.modules.manager.analytics_schemas import (
+    AdmissionInsights,
+    AdmissionSeasonPoint,
+    AdmissionSeasonSeries,
+    AdmissionYearSummary,
     BreakdownItem,
     DatasetQualitySummaryItem,
     DatasetQualitySupervisionResponse,
@@ -58,6 +63,8 @@ if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
 
     from app.modules.manager.access import ManagerAccess
+    from app.modules.manager.analytics_schemas import AdmissionInsightsFilters, AdmissionListFilters
+    from app.modules.manager.report_document import PeriodicReport
 
 
 def _resolve_domain(access: ManagerAccess, requested: DomainName | None) -> DomainName:
@@ -1201,11 +1208,109 @@ async def _academic_dashboard(
     )
 
 
-async def _admissions_dashboard(
+async def _admission_years(
     db: AsyncSession,
     departments: tuple[int, ...],
+    namespace: str,
+    dataset_id: int,
     filters: ManagerDashboardFilters,
-) -> ManagerDashboardResponse:
+) -> tuple[list[AdmissionYearSummary], list[AdmissionSeasonSeries]]:
+    """Số hồ sơ theo năm tuyển sinh và đường cộng dồn trong mùa, cùng phạm vi và bộ lọc
+    (trừ năm) với dashboard, để so năm đang xem với các năm trước."""
+    applications, _, _, _ = business.query_for(
+        "admissions",
+        "applications",
+        departments,
+        namespace,
+        dataset_id=dataset_id,
+        staff_output=True,
+    )
+    applications = business.apply_business_filters(
+        applications,
+        "admissions",
+        "applications",
+        departments,
+        filters.model_copy(update={"year_label": None}),
+        subset=False,
+    )
+    columns = applications.selected_columns
+    subsets = business.SUBSETS["applications"]
+    rows = (
+        applications.with_only_columns(
+            columns.admission_id,
+            columns.year_label,
+            columns.application_date,
+            subsets["decided"]().label("decided"),
+            subsets["accepted"]().label("accepted"),
+            subsets["confirmed"]().label("confirmed"),
+            subsets["declined"]().label("declined"),
+        )
+        .distinct()
+        .subquery("admission_years")
+    )
+    c = rows.c
+    grouped = (
+        await db.execute(
+            select(
+                c.year_label,
+                c.application_date,
+                func.count().label("applications"),
+                func.count().filter(c.decided).label("decided"),
+                func.count().filter(c.accepted).label("admitted"),
+                func.count().filter(c.confirmed).label("confirmed"),
+                func.count().filter(c.declined).label("declined"),
+            )
+            .where(c.year_label.is_not(None))
+            .group_by(c.year_label, c.application_date)
+        )
+    ).mappings()
+    by_year: dict[str, list[Any]] = {}
+    for row in grouped:
+        by_year.setdefault(row["year_label"], []).append(row)
+
+    summaries: list[AdmissionYearSummary] = []
+    season: list[AdmissionSeasonSeries] = []
+    for label, items in by_year.items():
+        dated = sorted(
+            (r for r in items if r["application_date"]), key=lambda r: r["application_date"]
+        )
+        first = dated[0]["application_date"] if dated else None
+        summaries.append(
+            AdmissionYearSummary(
+                year_label=label,
+                first_application=first,
+                applications=sum(int(r["applications"]) for r in items),
+                decided=sum(int(r["decided"]) for r in items),
+                admitted=sum(int(r["admitted"]) for r in items),
+                confirmed=sum(int(r["confirmed"]) for r in items),
+                declined=sum(int(r.get("declined") or 0) for r in items),
+            )
+        )
+        total = 0
+        points = []
+        for r in dated:
+            total += int(r["applications"])
+            points.append(
+                AdmissionSeasonPoint(
+                    day=(r["application_date"] - first).days,
+                    applied_on=r["application_date"],
+                    cumulative=total,
+                )
+            )
+        season.append(AdmissionSeasonSeries(year_label=label, points=points))
+    # Năm cũ trước, năm mới sau; năm chưa có ngày nộp xếp theo nhãn.
+    order = {
+        s.year_label: (s.first_application or datetime.min.date(), s.year_label) for s in summaries
+    }
+    summaries.sort(key=lambda s: order[s.year_label])
+    season.sort(key=lambda s: order[s.year_label])
+    return summaries, season
+
+
+async def _admissions_source(
+    db: AsyncSession, departments: tuple[int, ...], requested: int | None
+) -> tuple[int | None, str | None]:
+    """Bộ dữ liệu tuyển sinh đang hoạt động của phòng ban và namespace lineage của nó."""
     # Resolve active admissions source dataset (same as Staff dashboard)
     source_query = (
         select(func.min(Dataset.dataset_id).label("value"), SourceSystem.source_name.label("label"))
@@ -1220,14 +1325,13 @@ async def _admissions_dashboard(
         .order_by(SourceSystem.source_name, SourceSystem.source_system_id)
     )
     sources = [dict(row) for row in (await db.execute(source_query)).mappings()]
-    dataset_id = filters.dataset_id or (sources[0]["value"] if sources else None)
+    dataset_id = requested or (sources[0]["value"] if sources else None)
     namespace: str | None = None
     if dataset_id is not None:
         ns_row = (
             await db.execute(
-                select(SourceSystem.source_code)
-                .join(Dataset, Dataset.source_system_id == SourceSystem.source_system_id)
-                .where(
+                # Bản ghi đã xuất bản được gắn namespace = mã số nguồn, không phải source_code.
+                select(Dataset.source_system_id).where(
                     Dataset.dataset_id == dataset_id,
                     Dataset.domain == "admissions",
                     Dataset.status == "ACTIVE",
@@ -1235,7 +1339,17 @@ async def _admissions_dashboard(
                 )
             )
         ).scalar_one_or_none()
-        namespace = ns_row
+        namespace = None if ns_row is None else str(ns_row)
+
+    return dataset_id, namespace
+
+
+async def _admissions_dashboard(
+    db: AsyncSession,
+    departments: tuple[int, ...],
+    filters: ManagerDashboardFilters,
+) -> ManagerDashboardResponse:
+    dataset_id, namespace = await _admissions_source(db, departments, filters.dataset_id)
 
     if namespace is None:
         metrics = [
@@ -1261,6 +1375,11 @@ async def _admissions_dashboard(
             charts=[],
             note="Chưa có nguồn dữ liệu tuyển sinh đang hoạt động trong phạm vi phòng ban.",
         )
+
+    years, season = await _admission_years(db, departments, namespace, dataset_id, filters)
+    # Không chọn năm thì xem năm mới nhất: cộng dồn nhiều năm làm sai mọi tỷ lệ.
+    if filters.year_label is None and years:
+        filters = filters.model_copy(update={"year_label": years[-1].year_label})
 
     # 1. Unique applicants (distinct applicant_id, NOT confirmed applications)
     app_q, app_tbl, _, _ = business.query_for(
@@ -1438,6 +1557,9 @@ async def _admissions_dashboard(
         metrics=metrics,
         charts=charts,
         note="Tái sử dụng logic tổng hợp của Staff Admissions Dashboard. Phân biệt thí sinh duy nhất và hồ sơ; không suy diễn hoàn tất nhập học từ CONFIRMED.",
+        selected_year=filters.year_label,
+        admission_years=years,
+        admission_season=season,
     )
 
 
@@ -1710,6 +1832,145 @@ async def _hr_dashboard(
         charts=charts,
         note="Lecturer là phần mở rộng 1:1 của Employee nên không cộng gộp thành tổng nhân sự. Phân biệt nhân sự duy nhất với số lượt phân công và văn bằng.",
     )
+
+
+async def read_admissions_rows(
+    db: AsyncSession, access: ManagerAccess, filters: ManagerDashboardFilters
+) -> list[dict[str, Any]]:
+    """Hồ sơ tuyển sinh đã công bố của mọi năm, lọc theo ngành/phương thức như dashboard.
+
+    Dùng chung cho các trang phân tích, báo cáo tổng hợp và xuất danh sách để số liệu khớp nhau.
+    """
+    _resolve_domain(access, "admissions")
+    departments = _departments_for(access, "admissions")
+    dataset_id, namespace = await _admissions_source(db, departments, filters.dataset_id)
+    if namespace is None or dataset_id is None:
+        return []
+    query, table, _, _ = business.query_for(
+        "admissions",
+        "applications",
+        departments,
+        namespace,
+        dataset_id=dataset_id,
+        staff_output=True,
+    )
+    # Năm do người gọi chọn (cần cả năm trước để so sánh).
+    query = business.apply_business_filters(
+        query,
+        "admissions",
+        "applications",
+        departments,
+        filters.model_copy(update={"year_label": None}),
+        subset=False,
+    )
+    sync = business.last_sync(table, departments, "admissions")
+    query = query.add_columns(
+        m.Admission.applicant_id,
+        m.Applicant.province,
+        m.Applicant.gender,
+        m.Applicant.date_of_birth,
+        (sync if sync is not None else literal(None)).label("last_sync"),
+    )
+    return [dict(row) for row in (await db.execute(query)).mappings()]
+
+
+def admissions_today() -> date:
+    return datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+
+
+async def read_admissions_insights(
+    db: AsyncSession,
+    access: ManagerAccess,
+    filters: ManagerDashboardFilters,
+    compare_year: str | None = None,
+) -> AdmissionInsights:
+    """Số liệu chi tiết cho các trang Phân tích tuyển sinh, Kết quả xét tuyển, Nhập học."""
+    rows = await read_admissions_rows(db, access, filters)
+    return admissions_insights.build_insights(
+        rows, filters.year_label, admissions_today(), compare_year
+    )
+
+
+ADMISSIONS_EXPORT_LIMIT = 5_000
+
+
+def _admissions_department(access: ManagerAccess) -> str:
+    ids = {dept for area, dept in access.scopes if area == "admissions"}
+    names = [d.department_name for d in access.context.departments if d.department_id in ids]
+    return ", ".join(names) or "Phòng Tuyển sinh"
+
+
+def _admissions_filter_label(
+    rows: list[dict[str, Any]], filters: ManagerDashboardFilters
+) -> str | None:
+    """ "Ngành Công nghệ thông tin · Điểm thi THPT" khi người dùng lọc; None khi xem toàn bộ."""
+    parts = []
+    if filters.major_code:
+        name = next(
+            (r["major_name"] for r in rows if r.get("major_code") == filters.major_code), None
+        )
+        parts.append(f"Ngành {name or filters.major_code}")
+    if filters.method_code:
+        name = next(
+            (r["method_name"] for r in rows if r.get("method_code") == filters.method_code), None
+        )
+        parts.append(name or filters.method_code)
+    return " · ".join(parts) or None
+
+
+async def build_admissions_report(
+    db: AsyncSession,
+    access: ManagerAccess,
+    kind: str,
+    filters: AdmissionInsightsFilters,
+) -> tuple[PeriodicReport, str]:
+    """Báo cáo tổng hợp tuyển sinh dựng từ đúng số liệu của các trang phân tích."""
+    rows = await read_admissions_rows(db, access, filters)
+    insights = admissions_insights.build_insights(
+        rows, filters.year_label, admissions_today(), filters.compare_year
+    )
+    report = admissions_reports.BUILDERS[kind](
+        insights,
+        department=_admissions_department(access),
+        filter_label=_admissions_filter_label(rows, filters),
+    )
+    return report, insights.selected_year or "chua-co-nam"
+
+
+async def build_admissions_list(
+    db: AsyncSession,
+    access: ManagerAccess,
+    kind: str,
+    filters: AdmissionListFilters,
+) -> dict[str, Any]:
+    """Danh sách hồ sơ tuyển sinh theo năm/ngành/phương thức, cùng dạng với trung tâm báo cáo."""
+    rows = await read_admissions_rows(db, access, filters)
+    year = admissions_reports.list_year(rows, filters.year_label)
+    items, total = admissions_reports.build_list(rows, kind, year)  # type: ignore[arg-type]
+    export = filters.format == "xlsx"
+    if export and total > ADMISSIONS_EXPORT_LIMIT:
+        raise AppException(
+            f"Danh sách có hơn {ADMISSIONS_EXPORT_LIMIT:,} dòng. Hãy chọn một ngành hoặc phương thức.",
+            status_code=422,
+            code="REPORT_EXPORT_LIMIT",
+        )
+    page = items if export else items[filters.offset : filters.offset + filters.limit]
+    return {
+        "report": {"code": kind, "title": admissions_reports.LIST_TITLES[kind]},
+        "department": _admissions_department(access),
+        "created_at": datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")),
+        "filters": {
+            "Năm tuyển sinh": year or "Chưa có",
+            "Phạm vi": _admissions_filter_label(rows, filters) or "Tất cả ngành, phương thức",
+        },
+        "status": "READY" if total else "NO_DATA",
+        "note": None if total else "Không có hồ sơ phù hợp với bộ lọc.",
+        "columns": admissions_reports.LIST_COLUMNS,
+        "rows": page,
+        "total": total,
+        "offset": 0 if export else filters.offset,
+        "summary": [("Số hồ sơ", total)],
+    }
 
 
 async def read_domain_dashboard(

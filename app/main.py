@@ -38,6 +38,7 @@ from app.modules.pipeline.routers import (
 from app.modules.pipeline.routers.auto_pipeline import router as auto_pipeline_router
 from app.modules.pipeline.routers.gold import router as gold_router
 from app.modules.staff.router import router as staff_router
+from app.modules.system.router import router as system_router
 from app.modules.users.router import router as users_router
 from app.modules.viewer.router import router as viewer_router
 from app.providers import provide_nlq_service
@@ -82,6 +83,7 @@ def create_app() -> FastAPI:
     application.include_router(manager_router, prefix=api_prefix)
     application.include_router(viewer_router, prefix=api_prefix)
     application.include_router(notifications_router, prefix=api_prefix)
+    application.include_router(system_router, prefix=api_prefix)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,

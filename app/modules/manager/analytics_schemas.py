@@ -101,6 +101,27 @@ class ManagerDashboardFilters(BaseModel):
     application_through: date | None = None
 
 
+class AdmissionInsightsFilters(ManagerDashboardFilters):
+    """Bộ lọc trang phân tích tuyển sinh: thêm năm để so sánh với năm đang xem."""
+
+    # Bỏ trống thì so với năm liền trước năm đang xem.
+    compare_year: str | None = Field(default=None, max_length=50)
+
+
+class AdmissionReportFilters(AdmissionInsightsFilters):
+    """Báo cáo tổng hợp tuyển sinh: `json` để xem trước, `pdf` để tải về."""
+
+    format: Literal["json", "pdf"] = "json"
+
+
+class AdmissionListFilters(AdmissionInsightsFilters):
+    """Danh sách tuyển sinh: `preview` để xem trước một trang, `xlsx` để tải toàn bộ."""
+
+    format: Literal["preview", "xlsx"] = "preview"
+    limit: int = Field(default=20, ge=1, le=100)
+    offset: int = Field(default=0, ge=0)
+
+
 class StudentEnrollmentTrendItem(BaseModel):
     semester_code: str
     semester_name: str
@@ -173,6 +194,29 @@ class FacultyPerformanceItem(BaseModel):
     availability_status: AvailabilityStatus
 
 
+class AdmissionYearSummary(BaseModel):
+    """Số hồ sơ của một năm tuyển sinh, để so sánh giữa các năm."""
+
+    year_label: str
+    first_application: date | None = None
+    applications: int
+    decided: int
+    admitted: int
+    confirmed: int
+    declined: int = 0  # trúng tuyển nhưng từ chối nhập học
+
+
+class AdmissionSeasonPoint(BaseModel):
+    day: int  # số ngày kể từ hồ sơ đầu tiên của năm đó
+    applied_on: date
+    cumulative: int
+
+
+class AdmissionSeasonSeries(BaseModel):
+    year_label: str
+    points: list[AdmissionSeasonPoint]
+
+
 class ManagerDashboardResponse(BaseModel):
     domain: DomainName
     dataset_id: int | None
@@ -186,6 +230,10 @@ class ManagerDashboardResponse(BaseModel):
     pass_rate_by_major: list[MajorPassRateItem] | None = None
     incomplete_student_profiles: StudentProfileCompletenessAlert | None = None
     faculty_performance: list[FacultyPerformanceItem] | None = None
+    # Tuyển sinh: năm đang xem (mặc định năm mới nhất) và số liệu các năm để so sánh.
+    selected_year: str | None = None
+    admission_years: list[AdmissionYearSummary] | None = None
+    admission_season: list[AdmissionSeasonSeries] | None = None
 
 
 class DatasetQualitySummaryItem(BaseModel):
@@ -584,3 +632,100 @@ class CurriculumSummary(BaseModel):
 class CurriculumResponse(BaseModel):
     summary: CurriculumSummary
     programs: list[CurriculumProgramItem]
+
+
+# --- Tuyển sinh: số liệu chi tiết cho 3 trang Phân tích / Kết quả / Nhập học -------------
+
+
+class AdmissionInsightTotals(BaseModel):
+    applications: int = 0
+    applicants: int = 0
+    first_choice: int = 0
+    decided: int = 0
+    admitted: int = 0
+    rejected: int = 0
+    pending: int = 0
+    confirmed: int = 0
+    declined: int = 0  # trúng tuyển nhưng từ chối hoặc rút
+    awaiting: int = 0  # trúng tuyển, chưa trả lời
+
+
+class AdmissionMajorInsight(AdmissionInsightTotals):
+    major_code: str
+    major_name: str
+    previous_applications: int | None = None  # cùng kỳ năm trước
+    min_admitted_score: float | None = None
+    previous_min_admitted_score: float | None = None
+    previous_confirmation_rate: float | None = None
+
+
+class AdmissionMethodInsight(BaseModel):
+    method_code: str
+    method_name: str
+    applications: int
+    decided: int
+    admitted: int
+
+
+class AdmissionMethodShare(BaseModel):
+    major_code: str
+    method_code: str
+    applications: int
+
+
+class AdmissionProvinceCount(BaseModel):
+    province: str
+    applicants: int
+
+
+class AdmissionScoreBin(BaseModel):
+    score_from: int  # khoảng [score_from, score_from + 1)
+    admitted: int = 0
+    rejected: int = 0
+    confirmed: int = 0
+    declined: int = 0
+
+
+class AdmissionCaseItem(BaseModel):
+    admission_id: int
+    full_name: str | None
+    major_name: str | None
+    method_name: str | None
+    application_date: date | None
+    admission_score: float | None
+    days_waiting: int | None
+
+
+class AdmissionMajorYear(BaseModel):
+    """Trúng tuyển và trả lời nhập học của một ngành trong một năm."""
+
+    year_label: str
+    major_code: str
+    major_name: str
+    admitted: int = 0
+    confirmed: int = 0
+    declined: int = 0
+
+
+class AdmissionInsights(BaseModel):
+    selected_year: str | None
+    previous_year: str | None
+    years: list[str]
+    data_freshness: datetime | None = None
+    totals: AdmissionInsightTotals
+    previous_totals: AdmissionInsightTotals | None = None
+    # So số hồ sơ với cùng kỳ năm trước: tới cùng ngày/tháng với hồ sơ mới nhất năm đang xem.
+    compare_until: date | None = None
+    previous_same_period: int | None = None
+    majors: list[AdmissionMajorInsight]
+    methods: list[AdmissionMethodInsight]
+    method_by_major: list[AdmissionMethodShare]
+    provinces: list[AdmissionProvinceCount]
+    province_missing: int = 0
+    score_bins: list[AdmissionScoreBin]
+    score_missing: int = 0
+    confirmation_season: list[AdmissionSeasonSeries]
+    pending_cases: list[AdmissionCaseItem]
+    awaiting_cases: list[AdmissionCaseItem]
+    # Mọi năm, để người xem tự chọn các năm cần so sánh.
+    major_years: list[AdmissionMajorYear] = Field(default_factory=list)
