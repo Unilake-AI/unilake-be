@@ -76,7 +76,11 @@ def missing_create_values(
                 anchor = contract.anchors[0]
                 values = {row[anchor] for _, row in incomplete if row.get(anchor) is not None}
                 existing_single = (
-                    set(connection.execute(select(table.c[anchor]).where(table.c[anchor].in_(values))).scalars())
+                    set(
+                        connection.execute(
+                            select(table.c[anchor]).where(table.c[anchor].in_(values))
+                        ).scalars()
+                    )
                     if values
                     else set()
                 )

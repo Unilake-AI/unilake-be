@@ -182,6 +182,7 @@ def test_foreign_sheet_does_not_change_business_workbook_kind(client):
         "forbidden_domain",
         "skipped",
     ]
+    assert report["sheets"][1]["foreign_domains"] == ["hr"]
 
 
 def test_scoped_discovery_does_not_default_to_an_incomplete_catalog_match():
@@ -205,6 +206,8 @@ def test_scoped_discovery_does_not_default_to_an_incomplete_catalog_match():
     )
     assert report["kind"] == "none"
     assert report["sheets"][0]["reason"] == "incompatible_destination"
+    # Trả về công việc khớp được để giao diện gợi ý "Nạp vào bộ Học phần".
+    assert report["sheets"][0]["matching_workflows"] == ["academic_course"]
 
 
 def test_course_sheets_with_reordered_headers_use_the_same_workflow(client):

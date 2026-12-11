@@ -13,14 +13,27 @@ from starlette.concurrency import run_in_threadpool
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.responses import COMMON_ERROR_RESPONSES
-from app.modules.manager import dataset_summary, exploration, history, report_center, report_exports
+from app.modules.manager import (
+    dataset_summary,
+    exploration,
+    history,
+    periodic_reports,
+    report_center,
+    report_exports,
+)
 from app.modules.manager.analytics_schemas import (
+    CourseResultsFilters,
+    CourseResultsResponse,
+    CurriculumResponse,
+    DataChecksResponse,
     DatasetQualitySupervisionResponse,
+    IngestionSummaryResponse,
     ManagerDashboardFilters,
     ManagerDashboardResponse,
     ManagerIngestionFilters,
     ManagerIngestionPage,
     MetricDefinitionRead,
+    SemesterReportFilters,
     TeachingBaseFilters,
     TeachingCoursesResponse,
     TeachingLecturersResponse,
@@ -31,6 +44,9 @@ from app.modules.manager.dependencies import DB as DB  # noqa: TC001
 from app.modules.manager.dependencies import Manager as Manager  # noqa: TC001
 from app.modules.manager.dependencies import current_manager as current_manager
 from app.modules.manager.metric_registry import registry_for_domain
+from app.modules.manager.periodic_reports import ReportKind  # noqa: TC001 - FastAPI đọc lúc chạy
+from app.modules.manager.report_document import PeriodicReport
+from app.modules.manager.report_document import render_pdf as render_report_pdf
 from app.modules.manager.schemas import (
     AnalyticsFilters,
     BusinessStatisticsFilters,
@@ -47,7 +63,14 @@ from app.modules.manager.schemas import (
     ReportFilters,
 )
 from app.modules.staff.contracts import schemas as staff_schemas
-from app.repositories import manager_analytics_repo, manager_business_repo, manager_teaching_repo
+from app.repositories import (
+    manager_analytics_repo,
+    manager_business_repo,
+    manager_course_results_repo,
+    manager_curriculum_repo,
+    manager_data_checks_repo,
+    manager_teaching_repo,
+)
 from app.repositories import manager_report_repo as repository
 
 router = APIRouter(prefix="/manager", tags=["manager"], responses=COMMON_ERROR_RESPONSES)
@@ -270,11 +293,77 @@ async def quality_datasets(
     )
 
 
+@router.get("/quality/checks", response_model=DataChecksResponse)
+async def quality_checks(db: DB, manager: Manager, domain: Domain) -> DataChecksResponse:
+    """Dữ liệu có đủ và các bộ dữ liệu có khớp nhau không (chỉ đọc)."""
+    return await manager_data_checks_repo.run_data_checks(db, manager, domain)
+
+
 @router.get("/ingestion", response_model=ManagerIngestionPage)
 async def ingestion_monitoring(
     db: DB, manager: Manager, filters: Annotated[ManagerIngestionFilters, Query()]
 ) -> ManagerIngestionPage:
     return await manager_analytics_repo.list_ingestion_jobs(db, manager, filters)
+
+
+@router.get("/ingestion/summary", response_model=IngestionSummaryResponse)
+async def ingestion_summary(
+    db: DB, manager: Manager, domain: Domain | None = None
+) -> IngestionSummaryResponse:
+    """Nhập liệu nhìn theo việc cần làm: lỗi còn treo, lần cập nhật gần nhất của từng bộ dữ liệu."""
+    return await manager_analytics_repo.read_ingestion_summary(db, manager, domain)
+
+
+@router.get("/academic/course-results", response_model=CourseResultsResponse)
+async def academic_course_results(
+    db: DB, manager: Manager, filters: Annotated[CourseResultsFilters, Query()]
+) -> CourseResultsResponse:
+    return await manager_course_results_repo.read_course_results(db, manager, filters)
+
+
+@router.get("/academic/curriculum", response_model=CurriculumResponse)
+async def academic_curriculum(db: DB, manager: Manager) -> CurriculumResponse:
+    return await manager_curriculum_repo.read_curriculum(db, manager)
+
+
+async def _send_report(
+    db: DB, manager: Manager, kind: ReportKind, filters: SemesterReportFilters
+) -> PeriodicReport | Response:
+    report, period = await periodic_reports.build_report(db, manager, kind, filters)
+    if filters.format == "json":
+        return report
+    content = await run_in_threadpool(render_report_pdf, report)
+    filename = f"{periodic_reports.FILE_NAMES[kind]}-{period.lower()}.pdf"
+    return Response(
+        content,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get("/academic/reports/{kind}", response_model=PeriodicReport)
+async def academic_periodic_report(
+    db: DB,
+    manager: Manager,
+    kind: Annotated[ReportKind, Path(description="results | teaching | scale | quality")],
+    filters: Annotated[SemesterReportFilters, Query()],
+) -> PeriodicReport | Response:
+    """Báo cáo định kỳ của Phòng Đào tạo: `format=json` để xem trước, `format=pdf` để tải về.
+
+    - results: Kết quả học tập học kỳ (theo học kỳ, lọc được theo khoa)
+    - teaching: Tổ chức giảng dạy (theo học kỳ, lọc được theo khoa)
+    - scale: Quy mô đào tạo (lọc được theo khoa; học kỳ chỉ ảnh hưởng số đăng ký trong kỳ)
+    - quality: Chất lượng dữ liệu (tình trạng hiện tại, bỏ qua học kỳ và khoa)
+    """
+    return await _send_report(db, manager, kind, filters)
+
+
+@router.get("/academic/semester-report", response_model=PeriodicReport)
+async def academic_semester_report(
+    db: DB, manager: Manager, filters: Annotated[SemesterReportFilters, Query()]
+) -> PeriodicReport | Response:
+    """Đường cũ của báo cáo kết quả học tập; giữ lại để link đã lưu vẫn chạy."""
+    return await _send_report(db, manager, "results", filters)
 
 
 @router.get("/academic/teaching/courses", response_model=TeachingCoursesResponse)

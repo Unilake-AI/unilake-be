@@ -31,6 +31,7 @@ ortools>=9.11.0
 
 # Kết nối mạng và tiện ích
 httpx>=0.28.1
+anthropic>=2.19
 python-dotenv>=1.0.0
 
 # Phát triển và kiểm thử (tùy chọn)

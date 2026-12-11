@@ -7,16 +7,18 @@ reusing Staff business projections (`staff_business_repo`) without bypassing RBA
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import and_, case, func, literal, or_, select
 
+from app.core.academic_thresholds import CLASS_FULL_FILL_PCT, CLASS_LOW_FILL_PCT
 from app.modules.manager.analytics_schemas import (
     BreakdownItem,
     ManagerChart,
     TeachingBaseFilters,
     TeachingCourseItem,
     TeachingCoursesResponse,
+    TeachingFillSummary,
     TeachingLecturerItem,
     TeachingLecturersResponse,
     TeachingSectionItem,
@@ -44,7 +46,7 @@ def _departments(access: ManagerAccess) -> tuple[int, ...]:
     return tuple(dept_id for area, dept_id in access.scopes if area == "academic")
 
 
-def _course_faculty_subquery():
+def course_faculty_subquery():
     """Map course_id -> (faculty_code, faculty_name) via CurriculumCourse -> Curriculum -> Program -> Major -> Faculty."""
     return (
         select(
@@ -82,7 +84,7 @@ def build_scoped_classes_query(departments: tuple[int, ...], filters):
     class_q = business.apply_business_filters(
         class_q, "academic", "classes", departments, filters, subset=False
     )
-    cf = _course_faculty_subquery()
+    cf = course_faculty_subquery()
     class_q = class_q.outerjoin(cf, cf.c.course_id == m.CourseClass.course_id)
     if getattr(filters, "faculty_code", None):
         class_q = class_q.where(cf.c.faculty_code == filters.faculty_code)
@@ -105,14 +107,15 @@ async def teaching_dashboard_extras(
         .subquery()
     )
     unassigned_sections = int(
-        (await db.execute(select(func.count(func.distinct(unassigned_sub.c.class_id))))).scalar_one()
+        (
+            await db.execute(select(func.count(func.distinct(unassigned_sub.c.class_id))))
+        ).scalar_one()
         or 0
     )
 
     # 2. Assigned lecturers count & classes_by_lecturer (top 20 for chart)
-    lec_q = (
-        class_q.join(m.ClassLecturer, m.ClassLecturer.class_id == m.CourseClass.class_id)
-        .join(m.Employee, m.Employee.employee_id == m.ClassLecturer.lecturer_id)
+    lec_q = class_q.join(m.ClassLecturer, m.ClassLecturer.class_id == m.CourseClass.class_id).join(
+        m.Employee, m.Employee.employee_id == m.ClassLecturer.lecturer_id
     )
     lec_sub = lec_q.with_only_columns(
         m.ClassLecturer.lecturer_id.label("lecturer_id"),
@@ -148,7 +151,12 @@ async def teaching_dashboard_extras(
 
     # 3. Sections, enrollments & avg class size by faculty
     enr_q, _, _, _ = business.query_for(
-        "academic", "enrollments", departments, None, dataset_id=filters.dataset_id, staff_output=True
+        "academic",
+        "enrollments",
+        departments,
+        None,
+        dataset_id=filters.dataset_id,
+        staff_output=True,
     )
     enr_q = business.apply_business_filters(
         enr_q, "academic", "enrollments", departments, filters, subset=False
@@ -356,14 +364,16 @@ async def list_teaching_courses(
 ) -> TeachingCoursesResponse:
     departments = _departments(access)
     enr_q, _, _, _ = business.query_for(
-        "academic", "enrollments", departments, None, dataset_id=filters.dataset_id, staff_output=True
+        "academic",
+        "enrollments",
+        departments,
+        None,
+        dataset_id=filters.dataset_id,
+        staff_output=True,
     )
-    enr_q = (
-        business.apply_business_filters(
-            enr_q, "academic", "enrollments", departments, filters, subset=False
-        )
-        .where(valid_enrollment_predicate())
-    )
+    enr_q = business.apply_business_filters(
+        enr_q, "academic", "enrollments", departments, filters, subset=False
+    ).where(valid_enrollment_predicate())
     if filters.course_code:
         enr_q = enr_q.where(m.Course.course_code == filters.course_code)
     if filters.search:
@@ -373,18 +383,17 @@ async def list_teaching_courses(
                 m.Course.course_name.icontains(filters.search, autoescape=True),
             )
         )
-    grouped = (
-        enr_q.with_only_columns(
-            m.Course.course_code.label("course_code"),
-            m.Course.course_name.label("course_name"),
-            func.count(func.distinct(m.Enrollment.class_id)).label("section_count"),
-            func.count(func.distinct(m.Enrollment.enrollment_id)).label("enrollment_count"),
-            func.count(func.distinct(m.Enrollment.student_id)).label("unique_students"),
-            maintain_column_froms=True,
-        )
-        .group_by(m.Course.course_code, m.Course.course_name)
+    grouped = enr_q.with_only_columns(
+        m.Course.course_code.label("course_code"),
+        m.Course.course_name.label("course_name"),
+        func.count(func.distinct(m.Enrollment.class_id)).label("section_count"),
+        func.count(func.distinct(m.Enrollment.enrollment_id)).label("enrollment_count"),
+        func.count(func.distinct(m.Enrollment.student_id)).label("unique_students"),
+        maintain_column_froms=True,
+    ).group_by(m.Course.course_code, m.Course.course_name)
+    total = int(
+        (await db.execute(select(func.count()).select_from(grouped.subquery()))).scalar_one() or 0
     )
-    total = int((await db.execute(select(func.count()).select_from(grouped.subquery()))).scalar_one() or 0)
     rows = (
         await db.execute(
             grouped.order_by(
@@ -412,7 +421,7 @@ async def list_teaching_lecturers(
     class_q, _, _, _ = business.query_for(
         "academic", "classes", departments, None, dataset_id=filters.dataset_id, staff_output=True
     )
-    cf = _course_faculty_subquery()
+    cf = course_faculty_subquery()
     class_q = class_q.outerjoin(cf, cf.c.course_id == m.CourseClass.course_id)
     class_q = _apply_class_filters(class_q, filters, cf)
 
@@ -434,20 +443,17 @@ async def list_teaching_lecturers(
                 m.Employee.employee_code.icontains(filters.search, autoescape=True),
             )
         )
-    grouped = (
-        lec_q.with_only_columns(
-            m.ClassLecturer.lecturer_id.label("lecturer_id"),
-            m.Employee.employee_code.label("employee_code"),
-            m.Employee.full_name.label("lecturer_name"),
-            func.count(func.distinct(m.CourseClass.class_id)).label("classes_count"),
-            func.count(func.distinct(m.Enrollment.enrollment_id)).label(
-                "assigned_enrollments_count"
-            ),
-            maintain_column_froms=True,
-        )
-        .group_by(m.ClassLecturer.lecturer_id, m.Employee.employee_code, m.Employee.full_name)
+    grouped = lec_q.with_only_columns(
+        m.ClassLecturer.lecturer_id.label("lecturer_id"),
+        m.Employee.employee_code.label("employee_code"),
+        m.Employee.full_name.label("lecturer_name"),
+        func.count(func.distinct(m.CourseClass.class_id)).label("classes_count"),
+        func.count(func.distinct(m.Enrollment.enrollment_id)).label("assigned_enrollments_count"),
+        maintain_column_froms=True,
+    ).group_by(m.ClassLecturer.lecturer_id, m.Employee.employee_code, m.Employee.full_name)
+    total = int(
+        (await db.execute(select(func.count()).select_from(grouped.subquery()))).scalar_one() or 0
     )
-    total = int((await db.execute(select(func.count()).select_from(grouped.subquery()))).scalar_one() or 0)
     rows = (
         await db.execute(
             grouped.order_by(
@@ -476,7 +482,7 @@ async def list_teaching_sections(
     class_q, _, _, _ = business.query_for(
         "academic", "classes", departments, None, dataset_id=filters.dataset_id, staff_output=True
     )
-    cf = _course_faculty_subquery()
+    cf = course_faculty_subquery()
     class_q = class_q.outerjoin(cf, cf.c.course_id == m.CourseClass.course_id)
     class_q = _apply_class_filters(class_q, filters, cf)
 
@@ -535,26 +541,115 @@ async def list_teaching_sections(
         )
         .distinct()
     )
-    sub = base.subquery("teaching_sections")
-    total = int((await db.execute(select(func.count()).select_from(sub))).scalar_one() or 0)
+    raw = base.subquery("teaching_sections")
+    fill_expr = case(
+        (raw.c.max_capacity > 0, raw.c.enrolled_count * 100.0 / raw.c.max_capacity),
+        else_=None,
+    )
+    sub = select(raw, fill_expr.label("fill_rate")).subquery("teaching_sections_fill")
+
+    # Tổng hợp lấp đầy trên toàn phạm vi (trước khi lọc theo mức lấp đầy và phân trang).
+    scoped_rows = [dict(r) for r in (await db.execute(select(sub))).mappings()]
+    fill_summary = summarize_fill(scoped_rows)
+
+    filtered = select(sub)
+    band_cond = _fill_band_condition(sub.c.fill_rate, filters.fill_band)
+    if band_cond is not None:
+        filtered = filtered.where(band_cond)
+    fsub = filtered.subquery("teaching_sections_filtered")
+    total = int((await db.execute(select(func.count()).select_from(fsub))).scalar_one() or 0)
 
     sort_col = {
-        "class_code": sub.c.class_code,
-        "course_name": sub.c.course_name,
-        "enrolled_count": sub.c.enrolled_count,
-        "max_capacity": sub.c.max_capacity,
-        "semester_label": sub.c.semester_label,
+        "class_code": fsub.c.class_code,
+        "course_name": fsub.c.course_name,
+        "enrolled_count": fsub.c.enrolled_count,
+        "max_capacity": fsub.c.max_capacity,
+        "semester_label": fsub.c.semester_label,
+        "fill_rate": fsub.c.fill_rate,
     }[filters.sort_by]
-    order = sort_col.desc().nulls_last() if filters.sort_dir == "desc" else sort_col.asc().nulls_last()
+    order = (
+        sort_col.desc().nulls_last() if filters.sort_dir == "desc" else sort_col.asc().nulls_last()
+    )
 
     rows = (
         await db.execute(
-            select(sub).order_by(order, sub.c.class_id).offset(filters.offset).limit(filters.limit)
+            select(fsub)
+            .order_by(order, fsub.c.class_id)
+            .offset(filters.offset)
+            .limit(filters.limit)
         )
     ).mappings()
     return TeachingSectionsResponse(
-        items=[TeachingSectionItem(**dict(r)) for r in rows],
+        items=[_section_item(dict(r)) for r in rows],
         total=total,
         limit=filters.limit,
         offset=filters.offset,
+        fill_summary=fill_summary,
+    )
+
+
+ATTENTION_LIMIT = 10
+
+
+def _round_fill(value: Any) -> float | None:
+    return None if value is None else round(float(value), 1)
+
+
+def _section_item(row: dict[str, Any]) -> TeachingSectionItem:
+    row["fill_rate"] = _round_fill(row.get("fill_rate"))
+    return TeachingSectionItem(**row)
+
+
+def fill_band(fill_rate: float | None) -> str:
+    if fill_rate is None:
+        return "no_capacity"
+    if fill_rate > 100:
+        return "over"
+    if fill_rate >= CLASS_FULL_FILL_PCT:
+        return "full"
+    if fill_rate >= CLASS_LOW_FILL_PCT:
+        return "mid"
+    return "low"
+
+
+def _fill_band_condition(col: Any, band: str | None) -> Any:
+    if band is None:
+        return None
+    return {
+        "no_capacity": col.is_(None),
+        "over": col > 100,
+        "full": and_(col >= CLASS_FULL_FILL_PCT, col <= 100),
+        "mid": and_(col >= CLASS_LOW_FILL_PCT, col < CLASS_FULL_FILL_PCT),
+        "low": col < CLASS_LOW_FILL_PCT,
+    }[band]
+
+
+def summarize_fill(rows: list[dict[str, Any]]) -> TeachingFillSummary:
+    """Đếm lớp theo mức lấp đầy và chọn lớp cần chú ý: vượt sức chứa trước, rồi lớp vắng nhất."""
+    items = [_section_item(dict(r)) for r in rows]
+    bands: dict[str, list[TeachingSectionItem]] = {
+        k: [] for k in ("low", "mid", "full", "over", "no_capacity")
+    }
+    for item in items:
+        bands[fill_band(item.fill_rate)].append(item)
+    with_capacity = [i for i in items if i.fill_rate is not None]
+    enrolled = sum(i.enrolled_count for i in with_capacity)
+    capacity = sum(i.max_capacity or 0 for i in with_capacity)
+    over = sorted(bands["over"], key=lambda i: (-(i.fill_rate or 0), i.class_code))
+    low = sorted(bands["low"], key=lambda i: (i.fill_rate or 0, i.class_code))
+    attention = over + low
+    return TeachingFillSummary(
+        low_threshold=CLASS_LOW_FILL_PCT,
+        full_threshold=CLASS_FULL_FILL_PCT,
+        class_count=len(items),
+        no_capacity_count=len(bands["no_capacity"]),
+        enrolled_total=enrolled,
+        capacity_total=capacity,
+        avg_fill_rate=round(enrolled * 100 / capacity, 1) if capacity else None,
+        low_count=len(bands["low"]),
+        mid_count=len(bands["mid"]),
+        full_count=len(bands["full"]),
+        over_count=len(bands["over"]),
+        attention=attention[:ATTENTION_LIMIT],
+        attention_total=len(attention),
     )

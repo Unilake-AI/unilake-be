@@ -13,10 +13,12 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import String, and_, case, func, literal, or_, select, text, union_all
 
+from app.core.data_freshness import days_since, stale_after_days
 from app.core.exceptions import AppException
 from app.modules.datasources.models import Dataset, SourceSystem
 from app.modules.ingestion.business_imports import CONTRACTS as IMPORT_CONTRACTS
 from app.modules.ingestion.models import IngestionJob
+from app.modules.manager import ingestion_summary
 from app.modules.manager.analytics_schemas import (
     BreakdownItem,
     DatasetQualitySummaryItem,
@@ -25,6 +27,7 @@ from app.modules.manager.analytics_schemas import (
     FilterGroup,
     FilterOption,
     IngestionQualitySummary,
+    IngestionSummaryResponse,
     IngestionSyncSummary,
     LecturerAssignmentSummary,
     MajorPassRateItem,
@@ -49,6 +52,7 @@ from app.repositories import staff_admissions_analytics as admissions_analytics
 from app.repositories import staff_business_repo as business
 from app.repositories import staff_dashboard_repo as staff_dashboard
 from app.repositories import staff_file_repo as staff_files
+from app.repositories.manager_course_results_repo import period_label as course_period_label
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -196,6 +200,130 @@ def _failing_grade_predicate():
 
 def _is_blank_text(col):
     return or_(col.is_(None), func.trim(col) == "")
+
+
+async def _annotate_academic_options(
+    db: AsyncSession,
+    departments: tuple[int, ...],
+    dataset_id: int | None,
+    groups: list[FilterGroup],
+) -> list[FilterGroup]:
+    """Gắn số lượng vào từng lựa chọn lọc của mảng Đào tạo.
+
+    Mục đích: giao diện chỉ đưa ra lựa chọn mà chọn vào có dữ liệu.
+    - Khoa, Ngành, Khóa tuyển sinh: số sinh viên (không phụ thuộc bộ lọc đang chọn).
+    - Khoa: thêm số lớp học phần thuộc khoa. Lớp chỉ biết thuộc khoa nào khi học phần đã nằm trong
+      khung chương trình; chưa gắn thì 0 và trang Tổ chức giảng dạy sẽ ẩn bộ lọc Khoa.
+    - Ngành: thêm mã khoa cha; tên ngành trùng nhau thì ghi kèm mã để phân biệt.
+    - Học kỳ: số lớp học phần, nhãn dạng "HK1 · 2026-2027".
+    """
+    if not groups:  # không có lựa chọn nào thì không cần đếm
+        return groups
+    student_q, _, _, _ = business.query_for(
+        "academic", "students", departments, None, dataset_id=dataset_id, staff_output=True
+    )
+    col = student_q.selected_columns
+    per_student = (
+        student_q.with_only_columns(
+            col["faculty_code"],
+            col["major_code"],
+            col["year_label"],
+            col["student_id"],
+            maintain_column_froms=True,
+        )
+        .distinct()
+        .subquery()
+    )
+    student_rows = (
+        await db.execute(
+            select(
+                per_student.c.faculty_code,
+                per_student.c.major_code,
+                per_student.c.year_label,
+                func.count(func.distinct(per_student.c.student_id)),
+            ).group_by(
+                per_student.c.faculty_code, per_student.c.major_code, per_student.c.year_label
+            )
+        )
+    ).all()
+    by_faculty: dict[str, int] = {}
+    by_major: dict[str, int] = {}
+    by_year: dict[str, int] = {}
+    major_faculty: dict[str, str] = {}
+    for faculty, major, year, n in student_rows:
+        if faculty:
+            by_faculty[faculty] = by_faculty.get(faculty, 0) + n
+        if major:
+            by_major[major] = by_major.get(major, 0) + n
+            if faculty:
+                major_faculty[major] = faculty
+        if year:
+            by_year[year] = by_year.get(year, 0) + n
+
+    class_q, _, _, _ = business.query_for(
+        "academic", "classes", departments, None, dataset_id=dataset_id, staff_output=True
+    )
+    ccol = class_q.selected_columns
+    cf = manager_teaching_repo.course_faculty_subquery()
+    per_class = (
+        class_q.outerjoin(cf, cf.c.course_id == ccol["course_id"])
+        .with_only_columns(
+            ccol["class_id"],
+            ccol["semester_code"],
+            ccol["academic_year"],
+            cf.c.faculty_code,
+            maintain_column_froms=True,
+        )
+        .distinct()
+        .subquery()
+    )
+    class_rows = (
+        await db.execute(
+            select(
+                per_class.c.semester_code,
+                per_class.c.academic_year,
+                per_class.c.faculty_code,
+                func.count(func.distinct(per_class.c.class_id)),
+            ).group_by(
+                per_class.c.semester_code, per_class.c.academic_year, per_class.c.faculty_code
+            )
+        )
+    ).all()
+    classes_by_semester: dict[str, int] = {}
+    semester_year: dict[str, str] = {}
+    classes_by_faculty: dict[str, int] = {}
+    for semester, year, faculty, n in class_rows:
+        if semester:
+            classes_by_semester[semester] = classes_by_semester.get(semester, 0) + n
+            semester_year[semester] = year
+        if faculty:
+            classes_by_faculty[faculty] = classes_by_faculty.get(faculty, 0) + n
+
+    for group in groups:
+        options = group.options
+        if group.key == "faculty_code":
+            for o in options:
+                o.count = by_faculty.get(o.value, 0)
+                o.class_count = classes_by_faculty.get(o.value, 0)
+        elif group.key == "major_code":
+            seen: dict[str, int] = {}
+            for o in options:
+                seen[o.label or o.value] = seen.get(o.label or o.value, 0) + 1
+            for o in options:
+                o.count = by_major.get(o.value, 0)
+                o.parent = major_faculty.get(o.value)
+                if seen[o.label or o.value] > 1:
+                    o.label = f"{o.label} ({o.value})"
+        elif group.key == "year_label":
+            for o in options:
+                o.count = by_year.get(o.value, 0)
+        elif group.key == "semester_code":
+            for o in options:
+                o.count = classes_by_semester.get(o.value, 0)
+                year = semester_year.get(o.value)
+                if year:
+                    o.label = course_period_label(year, o.value)
+    return groups
 
 
 async def _academic_total_programs(
@@ -371,7 +499,9 @@ async def _academic_incomplete_student_profiles(
         | frozenset(contract.required_on_intake)
         | frozenset(contract.required_on_create)
         if contract is not None
-        else frozenset({"student_code", "full_name", "program_code", "year_label", "student_status"})
+        else frozenset(
+            {"student_code", "full_name", "program_code", "year_label", "student_status"}
+        )
     )
 
     identity_conds = []
@@ -416,24 +546,28 @@ async def _academic_incomplete_student_profiles(
         .subquery()
     )
     row = (
-        await db.execute(
-            select(
-                func.count(func.distinct(sub.c.student_id)).label("total_students"),
-                func.count(func.distinct(sub.c.student_id))
-                .filter(sub.c.is_incomplete)
-                .label("incomplete_students"),
-                func.count(func.distinct(sub.c.student_id))
-                .filter(sub.c.missing_identity)
-                .label("missing_identity"),
-                func.count(func.distinct(sub.c.student_id))
-                .filter(sub.c.missing_placement)
-                .label("missing_placement"),
-                func.count(func.distinct(sub.c.student_id))
-                .filter(sub.c.missing_status)
-                .label("missing_status"),
-            ).select_from(sub)
+        (
+            await db.execute(
+                select(
+                    func.count(func.distinct(sub.c.student_id)).label("total_students"),
+                    func.count(func.distinct(sub.c.student_id))
+                    .filter(sub.c.is_incomplete)
+                    .label("incomplete_students"),
+                    func.count(func.distinct(sub.c.student_id))
+                    .filter(sub.c.missing_identity)
+                    .label("missing_identity"),
+                    func.count(func.distinct(sub.c.student_id))
+                    .filter(sub.c.missing_placement)
+                    .label("missing_placement"),
+                    func.count(func.distinct(sub.c.student_id))
+                    .filter(sub.c.missing_status)
+                    .label("missing_status"),
+                ).select_from(sub)
+            )
         )
-    ).mappings().one()
+        .mappings()
+        .one()
+    )
 
     total_students = int(row.get("total_students") or 0)
     if total_students == 0:
@@ -660,7 +794,9 @@ async def _academic_dashboard(
     s_sub = student_q.with_only_columns(*s_cols, maintain_column_froms=True).distinct().subquery()
     s_aggs = [
         func.count(func.distinct(s_sub.c.student_id)).label("unique_students"),
-        func.count(func.distinct(s_sub.c.student_id)).filter(s_sub.c.is_active).label("active_students"),
+        func.count(func.distinct(s_sub.c.student_id))
+        .filter(s_sub.c.is_active)
+        .label("active_students"),
     ]
     if student_sync is not None:
         s_aggs.append(func.max(s_sub.c.last_sync).label("last_sync"))
@@ -700,7 +836,9 @@ async def _academic_dashboard(
         func.count(func.distinct(e_sub.c.enrollment_id)).label("total_enrollments"),
         func.count(func.distinct(e_sub.c.student_id)).label("enrolled_students"),
         func.count(func.distinct(e_sub.c.enrollment_id)).filter(e_sub.c.is_graded).label("graded"),
-        func.count(func.distinct(e_sub.c.enrollment_id)).filter(~e_sub.c.is_graded).label("ungraded"),
+        func.count(func.distinct(e_sub.c.enrollment_id))
+        .filter(~e_sub.c.is_graded)
+        .label("ungraded"),
         func.count(func.distinct(e_sub.c.enrollment_id)).filter(e_sub.c.is_passed).label("passed"),
         func.count(func.distinct(e_sub.c.enrollment_id)).filter(e_sub.c.is_failed).label("failed"),
     ]
@@ -724,9 +862,11 @@ async def _academic_dashboard(
     pass_rate = _pct(passed, graded)
     grade_completion = _pct(graded, total_enrollments)
 
-    unassigned_sections, assigned_lecturers_count, teaching_charts = (
-        await manager_teaching_repo.teaching_dashboard_extras(db, departments, filters)
-    )
+    (
+        unassigned_sections,
+        assigned_lecturers_count,
+        teaching_charts,
+    ) = await manager_teaching_repo.teaching_dashboard_extras(db, departments, filters)
     total_programs, prog_last_sync = await _academic_total_programs(db, departments, filters)
     freshness = _max_dt(freshness, prog_last_sync)
 
@@ -880,7 +1020,9 @@ async def _academic_dashboard(
                     unit_label="sinh viên",
                     data_source="app.student",
                     items=[
-                        BreakdownItem(key=r["key"], label=r["label"] or str(r["key"]), value=int(r["value"]))
+                        BreakdownItem(
+                            key=r["key"], label=r["label"] or str(r["key"]), value=int(r["value"])
+                        )
                         for r in rows
                     ],
                 )
@@ -916,7 +1058,9 @@ async def _academic_dashboard(
                 items=[
                     BreakdownItem(
                         key=r["key"],
-                        label=f"{r['key']} ({r['academic_year']})" if r.get("academic_year") else str(r["key"]),
+                        label=f"{r['key']} ({r['academic_year']})"
+                        if r.get("academic_year")
+                        else str(r["key"]),
                         value=int(r["value"]),
                         extra={"academic_year": r.get("academic_year")},
                     )
@@ -1035,7 +1179,12 @@ async def _academic_dashboard(
         )
     )
 
-    filter_groups = await _load_filter_options(db, "academic", departments, None, filters.dataset_id)
+    filter_groups = await _load_filter_options(
+        db, "academic", departments, None, filters.dataset_id
+    )
+    filter_groups = await _annotate_academic_options(
+        db, departments, filters.dataset_id, filter_groups
+    )
     return ManagerDashboardResponse(
         domain="academic",
         dataset_id=filters.dataset_id,
@@ -1059,9 +1208,7 @@ async def _admissions_dashboard(
 ) -> ManagerDashboardResponse:
     # Resolve active admissions source dataset (same as Staff dashboard)
     source_query = (
-        select(
-            func.min(Dataset.dataset_id).label("value"), SourceSystem.source_name.label("label")
-        )
+        select(func.min(Dataset.dataset_id).label("value"), SourceSystem.source_name.label("label"))
         .join(SourceSystem, SourceSystem.source_system_id == Dataset.source_system_id)
         .where(
             Dataset.domain == "admissions",
@@ -1304,9 +1451,7 @@ async def _hr_dashboard(
             "hr", entity, departments, None, dataset_id=filters.dataset_id, staff_output=True
         )
         if filtered:
-            q = business.apply_business_filters(
-                q, "hr", entity, departments, filters, subset=False
-            )
+            q = business.apply_business_filters(q, "hr", entity, departments, filters, subset=False)
         return q, tbl
 
     # 1. Unique employees & active employees (NEVER add lecturers to employees!)
@@ -1319,7 +1464,9 @@ async def _hr_dashboard(
     e_sub = emp_q.with_only_columns(*e_cols, maintain_column_froms=True).distinct().subquery()
     e_aggs = [
         func.count(func.distinct(e_sub.c.employee_id)).label("unique_employees"),
-        func.count(func.distinct(e_sub.c.employee_id)).filter(e_sub.c.is_active).label("active_employees"),
+        func.count(func.distinct(e_sub.c.employee_id))
+        .filter(e_sub.c.is_active)
+        .label("active_employees"),
     ]
     if emp_sync is not None:
         e_aggs.append(func.max(e_sub.c.last_sync).label("last_sync"))
@@ -1487,7 +1634,9 @@ async def _hr_dashboard(
                     maintain_column_froms=True,
                 )
                 .group_by(col)
-                .order_by(func.count(func.distinct(m.Lecturer.employee_id)).desc(), col.nulls_last())
+                .order_by(
+                    func.count(func.distinct(m.Lecturer.employee_id)).desc(), col.nulls_last()
+                )
             )
         ).mappings()
         charts.append(
@@ -1645,21 +1794,39 @@ async def dataset_quality_supervision(
         ORDER BY d.domain, d.dataset_name, d.dataset_id
     """)
     rows = (await db.execute(query, params)).mappings().all()
-    items = [DatasetQualitySummaryItem(**dict(row)) for row in rows]
+    items = [_with_freshness(dict(row)) for row in rows]
     return DatasetQualitySupervisionResponse(items=items, total=len(items))
 
 
-async def list_ingestion_jobs(
-    db: AsyncSession,
-    access: ManagerAccess,
-    filters: ManagerIngestionFilters,
-) -> ManagerIngestionPage:
-    """Read-only Manager ingestion monitoring reusing Staff pipeline receipts."""
-    access.require_scope(filters.domain)
+def _with_freshness(row: dict[str, Any]) -> DatasetQualitySummaryItem:
+    limit = stale_after_days(str(row["dataset_code"]))
+    age = days_since(row.get("last_evaluation_time"))
+    return DatasetQualitySummaryItem(
+        **row,
+        stale_after_days=limit,
+        days_since_evaluation=age,
+        is_stale=age is None or age > limit,
+    )
+
+
+def _ingestion_base(access: ManagerAccess, domain: DomainName | None):
+    """Mọi lần nhập tệp trong phạm vi phòng của người dùng, kèm trạng thái pipeline.
+
+    Dùng chung cho nhật ký nhập liệu (có phân trang, lọc) và phần tổng hợp (đọc hết để biết lần
+    lỗi nào đã được khắc phục).
+    """
     scope_conditions = [
         and_(Dataset.domain == area, Dataset.owner_department_id == dept_id)
         for area, dept_id in access.scopes
     ]
+    return ingestion_query(or_(*scope_conditions), domain)
+
+
+def ingestion_query(scope_condition: Any, domain: str | None):
+    """Truy vấn lần nhập tệp của các bộ dữ liệu thỏa `scope_condition` (điều kiện trên Dataset).
+
+    Trưởng phòng truyền phạm vi phòng; nhân viên (trang Tổng quan) truyền các phòng được phân công.
+    """
     job = IngestionJob
     p = staff_files.PIPELINE.c
     base = (
@@ -1672,6 +1839,7 @@ async def list_ingestion_jobs(
             m.User.username.label("uploaded_by"),
             job.created_at.label("uploaded_at"),
             staff_files.PROCESSING_STATUS.label("processing_status"),
+            p.processing_error,
             p.valid_rows,
             p.merged_rows,
             p.rows_to_fix,
@@ -1685,16 +1853,57 @@ async def list_ingestion_jobs(
         .outerjoin(staff_files.PIPELINE, literal(True))
         .where(
             Dataset.status == "ACTIVE",
-            or_(*scope_conditions),
+            scope_condition,
             job.upload_input["filename"].as_string().is_not(None),
         )
     )
-    if filters.domain is not None:
-        base = base.where(Dataset.domain == filters.domain)
+    if domain is not None:
+        base = base.where(Dataset.domain == domain)
+    return base
+
+
+def attempt_from_row(r: Any) -> ingestion_summary.Attempt:
+    return ingestion_summary.Attempt(
+        job_id=int(r["job_id"]),
+        file_name=r["file_name"],
+        dataset_id=int(r["dataset_id"]),
+        dataset_name=r["dataset_name"],
+        uploaded_by=r["uploaded_by"],
+        uploaded_at=ingestion_summary.as_utc(r["uploaded_at"]),
+        status=r["processing_status"],
+        error_code=r["processing_error"],
+        synced_records=r["synced_records"],
+    )
+
+
+async def _all_attempts(
+    db: AsyncSession, access: ManagerAccess, domain: DomainName | None
+) -> list[ingestion_summary.Attempt]:
+    rows = (await db.execute(_ingestion_base(access, domain))).mappings().all()
+    return [attempt_from_row(r) for r in rows]
+
+
+async def ingestion_attempts(
+    db: AsyncSession, scope_condition: Any, domain: str | None
+) -> list[ingestion_summary.Attempt]:
+    """Mọi lần nhập tệp (đã rút gọn) của các bộ dữ liệu thỏa `scope_condition`."""
+    rows = (await db.execute(ingestion_query(scope_condition, domain))).mappings().all()
+    return [attempt_from_row(r) for r in rows]
+
+
+async def list_ingestion_jobs(
+    db: AsyncSession,
+    access: ManagerAccess,
+    filters: ManagerIngestionFilters,
+) -> ManagerIngestionPage:
+    """Nhật ký nhập liệu (chỉ đọc), kèm lý do lỗi và lần lỗi nào đã được khắc phục."""
+    access.require_scope(filters.domain)
+    job = IngestionJob
+    base = _ingestion_base(access, filters.domain)
     if filters.dataset_id is not None:
         base = base.where(Dataset.dataset_id == filters.dataset_id)
     if filters.processing_status is not None:
-        base = base.where(staff_files.PROCESSING_STATUS == filters.processing_status)
+        base = base.where(filters.processing_status == staff_files.PROCESSING_STATUS)
     if filters.search:
         base = base.where(
             or_(
@@ -1707,36 +1916,74 @@ async def list_ingestion_jobs(
         (await db.execute(select(func.count()).select_from(base.subquery()))).scalar_one() or 0
     )
     rows = (
-        await db.execute(
-            base.order_by(job.created_at.desc().nulls_last(), job.ingestion_job_id.desc())
-            .offset(filters.offset)
-            .limit(filters.limit)
+        (
+            await db.execute(
+                base.order_by(job.created_at.desc().nulls_last(), job.ingestion_job_id.desc())
+                .offset(filters.offset)
+                .limit(filters.limit)
+            )
         )
-    ).mappings().all()
+        .mappings()
+        .all()
+    )
+    # "Đã khắc phục" cần biết lần thành công gần nhất của cả bộ dữ liệu, không chỉ trong trang này.
+    last_success = (
+        ingestion_summary.last_success_by_dataset(await _all_attempts(db, access, filters.domain))
+        if any(r["processing_status"] == ingestion_summary.FAILED_STATUS for r in rows)
+        else {}
+    )
 
-    items = [
-        ManagerIngestionItem(
-            job_id=int(r["job_id"]),
-            file_name=r["file_name"],
-            dataset_id=int(r["dataset_id"]),
-            dataset_name=r["dataset_name"],
-            domain=r["domain"],
-            uploaded_by=r["uploaded_by"],
-            uploaded_at=r["uploaded_at"],
-            processing_status=r["processing_status"],
-            quality_summary=IngestionQualitySummary(
-                valid_rows=r["valid_rows"],
-                merged_rows=r["merged_rows"],
-                rows_to_fix=r["rows_to_fix"],
-            ),
-            synchronization_status=IngestionSyncSummary(
-                gold_status=r["gold_status"],
-                business_sync_status=r["business_sync_status"],
-                synced_records=r["synced_records"],
-            ),
+    items = []
+    for r in rows:
+        failed = r["processing_status"] == ingestion_summary.FAILED_STATUS
+        items.append(
+            ManagerIngestionItem(
+                job_id=int(r["job_id"]),
+                file_name=r["file_name"],
+                dataset_id=int(r["dataset_id"]),
+                dataset_name=r["dataset_name"],
+                domain=r["domain"],
+                uploaded_by=r["uploaded_by"],
+                uploaded_at=r["uploaded_at"],
+                processing_status=r["processing_status"],
+                quality_summary=IngestionQualitySummary(
+                    valid_rows=r["valid_rows"],
+                    merged_rows=r["merged_rows"],
+                    rows_to_fix=r["rows_to_fix"],
+                ),
+                synchronization_status=IngestionSyncSummary(
+                    gold_status=r["gold_status"],
+                    business_sync_status=r["business_sync_status"],
+                    synced_records=r["synced_records"],
+                ),
+                processing_error=r["processing_error"],
+                error_text=ingestion_summary.explain_error(r["processing_error"])[0]
+                if failed
+                else None,
+                resolved_at=ingestion_summary.resolved_at(attempt_from_row(r), last_success),
+            )
         )
-        for r in rows
-    ]
     return ManagerIngestionPage(
         items=items, total=total, limit=filters.limit, offset=filters.offset
     )
+
+
+async def read_ingestion_summary(
+    db: AsyncSession, access: ManagerAccess, domain: DomainName | None
+) -> IngestionSummaryResponse:
+    """Tổng hợp nhập liệu: lỗi còn treo, tình trạng từng bộ dữ liệu, kết luận (xem ingestion_summary)."""
+    access.require_scope(domain)
+    scope_conditions = [
+        and_(Dataset.domain == area, Dataset.owner_department_id == dept_id)
+        for area, dept_id in access.scopes
+    ]
+    query = select(Dataset.dataset_id, Dataset.dataset_code, Dataset.dataset_name).where(
+        Dataset.status == "ACTIVE", or_(*scope_conditions)
+    )
+    if domain is not None:
+        query = query.where(Dataset.domain == domain)
+    datasets = [
+        ingestion_summary.DatasetRef(int(r[0]), str(r[1]), str(r[2]))
+        for r in (await db.execute(query)).all()
+    ]
+    return ingestion_summary.build_summary(await _all_attempts(db, access, domain), datasets)

@@ -61,6 +61,14 @@ class ManagerChart(BaseModel):
 class FilterOption(BaseModel):
     value: str
     label: str | None
+    # Chỉ có ở mảng Đào tạo: số sinh viên (khoa, ngành, khóa) hoặc số lớp (học kỳ) khi chọn
+    # lựa chọn này, để giao diện ẩn lựa chọn chọn vào sẽ không có dữ liệu.
+    count: int | None = None
+    # Khoa: số lớp học phần xác định được thuộc khoa (qua khung chương trình). 0 nghĩa là lọc
+    # trang Tổ chức giảng dạy theo khoa này sẽ không ra lớp nào.
+    class_count: int | None = None
+    # Ngành: mã khoa chứa ngành, để chọn Khoa xong chỉ còn ngành của khoa đó.
+    parent: str | None = None
 
 
 class FilterGroup(BaseModel):
@@ -195,6 +203,9 @@ class DatasetQualitySummaryItem(BaseModel):
     publication_status: str
     gold_sync_status: str
     gold_updated: bool
+    stale_after_days: int = 30  # mốc thử nghiệm "lâu chưa cập nhật" cho bộ dữ liệu này
+    days_since_evaluation: int | None = None
+    is_stale: bool = False  # chưa từng kiểm tra, hoặc lần kiểm tra cuối đã quá mốc
 
 
 class DatasetQualitySupervisionResponse(BaseModel):
@@ -241,6 +252,56 @@ class ManagerIngestionItem(BaseModel):
     processing_status: StaffFileStatus
     quality_summary: IngestionQualitySummary
     synchronization_status: IngestionSyncSummary
+    # Mã lỗi của pipeline khi lần nhập thất bại (ví dụ IMPORT_FACULTY_REIMPORT_REQUIRED).
+    processing_error: str | None = None
+    # Lời giải thích cho trưởng phòng, dựng từ mã lỗi.
+    error_text: str | None = None
+    # Lần nhập lỗi đã được khắc phục: thời điểm có lần nhập thành công sau đó cho cùng bộ dữ liệu.
+    resolved_at: datetime | None = None
+
+
+class IngestionFailureItem(BaseModel):
+    """Một lần nhập lỗi mà sau đó CHƯA có lần nhập thành công cho cùng bộ dữ liệu."""
+
+    job_id: int
+    file_name: str
+    dataset_id: int
+    dataset_name: str
+    uploaded_by: str | None
+    uploaded_at: datetime | None
+    error_code: str | None
+    error_text: str  # lý do bằng lời
+    action: str  # việc cần làm tiếp
+    # Hệ thống vẫn đang dùng dữ liệu của lần nhập thành công này (None: chưa từng có).
+    fallback_at: datetime | None
+
+
+class IngestionDatasetStatus(BaseModel):
+    """Tình trạng nhập của một bộ dữ liệu: lần thành công gần nhất và lần thử gần nhất."""
+
+    dataset_id: int
+    dataset_name: str
+    last_success_at: datetime | None
+    last_success_file: str | None
+    last_success_by: str | None
+    last_success_rows: int | None  # số bản ghi đã cập nhật vào hệ thống
+    latest_attempt_at: datetime | None
+    latest_status: str | None  # trạng thái của lần thử gần nhất (COMPLETED, FAILED…)
+    has_open_failure: bool  # lần thử gần nhất lỗi và chưa có lần thành công sau đó
+    stale_after_days: int
+    days_since_success: int | None
+    is_stale: bool  # chưa từng nhập thành công, hoặc đã quá mốc
+
+
+class IngestionSummaryResponse(BaseModel):
+    window_days: int  # số ngày gần nhất dùng cho các con số "lượt nhập"
+    uploads_recent: int
+    succeeded_recent: int
+    failed_recent: int
+    uploaders_recent: int
+    open_failures: list[IngestionFailureItem]
+    datasets: list[IngestionDatasetStatus]
+    conclusion: list[str]
 
 
 class ManagerIngestionPage(BaseModel):
@@ -301,8 +362,15 @@ class TeachingLecturersResponse(BaseModel):
 class TeachingSectionsFilters(TeachingBaseFilters):
     class_status: str | None = Field(default=None, max_length=50)
     unassigned_only: bool = False
+    # Mức lấp đầy so với sức chứa: low (vắng) / mid / full (vừa đủ) / over (vượt) / no_capacity.
+    fill_band: Literal["low", "mid", "full", "over", "no_capacity"] | None = None
     sort_by: Literal[
-        "class_code", "course_name", "enrolled_count", "max_capacity", "semester_label"
+        "class_code",
+        "course_name",
+        "enrolled_count",
+        "max_capacity",
+        "semester_label",
+        "fill_rate",
     ] = "class_code"
     sort_dir: Literal["asc", "desc"] = "asc"
 
@@ -320,6 +388,25 @@ class TeachingSectionItem(BaseModel):
     semester_label: str
     academic_year: str
     class_status: str
+    fill_rate: float | None = None  # % sĩ số / sức chứa; None khi lớp chưa khai báo sức chứa
+
+
+class TeachingFillSummary(BaseModel):
+    """Mức lấp đầy của mọi lớp trong phạm vi lọc (không phụ thuộc trang, sắp xếp, lọc mức lấp đầy)."""
+
+    low_threshold: float
+    full_threshold: float
+    class_count: int
+    no_capacity_count: int
+    enrolled_total: int
+    capacity_total: int
+    avg_fill_rate: float | None  # tổng sĩ số / tổng sức chứa của các lớp có sức chứa
+    low_count: int
+    mid_count: int
+    full_count: int
+    over_count: int
+    attention: list[TeachingSectionItem]  # vượt sức chứa trước, rồi lớp vắng nhất; tối đa 10
+    attention_total: int
 
 
 class TeachingSectionsResponse(BaseModel):
@@ -327,4 +414,173 @@ class TeachingSectionsResponse(BaseModel):
     total: int
     limit: int
     offset: int
+    fill_summary: TeachingFillSummary | None = None
 
+
+# --- Kết quả học tập theo học phần (từ dữ liệu đã công bố) --------------------------------
+
+
+class CourseResultsFilters(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    academic_year: str | None = Field(default=None, max_length=30)
+    semester_code: str | None = Field(default=None, max_length=50)
+
+
+class AcademicPeriod(BaseModel):
+    academic_year: str
+    semester_code: str
+    label: str
+
+
+class CourseResultsSummary(BaseModel):
+    course_count: int
+    total_enrollments: int
+    graded_count: int
+    failed_count: int
+    pending_count: int
+    failure_rate: float | None
+    grade_completion_rate: float | None
+    courses_above_alert: int
+    courses_below_completion_target: int
+
+
+class CourseResultItem(BaseModel):
+    course_code: str
+    course_name: str | None = None
+    faculty_code: str | None = None  # None: học phần chưa gắn khoa trong chương trình đào tạo
+    faculty_name: str | None = None
+    class_count: int = 0
+    total_enrollments: int
+    graded_count: int
+    passed_count: int
+    failed_count: int
+    pending_count: int
+    failure_rate: float | None
+    grade_completion_rate: float | None
+    avg_midterm_score: float | None = None
+    avg_final_score: float | None = None
+    scored_count: int = 0  # lượt có điểm tổng kết hợp lệ (0-10)
+    avg_total_score: float | None = None
+
+
+class ClassResultItem(BaseModel):
+    course_code: str
+    class_code: str
+    lecturer_code: str | None = None
+    lecturer_name: str | None = None
+    graded_count: int
+    failed_count: int
+    pending_count: int
+    failure_rate: float | None
+    grade_completion_rate: float | None
+    avg_midterm_score: float | None = None
+    avg_final_score: float | None = None
+
+
+class FacultyResultItem(BaseModel):
+    faculty_code: str
+    faculty_name: str
+    course_count: int
+    total_enrollments: int
+    graded_count: int
+    failed_count: int
+    failure_rate: float | None
+    courses_above_alert: int
+
+
+class ScoreBandItem(BaseModel):
+    """Một mức điểm theo thang chữ (điểm tổng kết hệ 10)."""
+
+    key: Literal["A", "B", "C", "D", "F"]
+    label: str  # ví dụ "8,5-10 (A)"
+    min_score: float
+    count: int
+
+
+class CourseResultsResponse(BaseModel):
+    """Số liệu cho trang tổng quan Phòng Đào tạo; cùng nguồn với trợ lý AI."""
+
+    periods: list[AcademicPeriod]
+    period: AcademicPeriod | None
+    previous_period: AcademicPeriod | None
+    alert_failure_rate: float
+    completion_target: float
+    published_at: datetime | None
+    summary: CourseResultsSummary | None
+    previous_summary: CourseResultsSummary | None
+    courses: list[CourseResultItem]
+    classes: list[ClassResultItem]
+    faculties: list[FacultyResultItem] = Field(default_factory=list)
+    unmapped_course_count: int = 0
+    # "course": khoa quản lý học phần (qua khung chương trình); "student": khoa của sinh viên, dùng khi
+    # chưa học phần nào gắn được khoa. Với "student" không lọc được học phần theo khoa.
+    faculty_basis: Literal["course", "student"] = "course"
+    score_bands: list[ScoreBandItem] = Field(default_factory=list)  # rỗng: chưa đọc được điểm
+    scored_count: int = 0
+    avg_total_score: float | None = None
+
+
+# --- Độ đầy đủ & liên kết dữ liệu ------------------------------------------------------------
+
+
+class DataCheckItem(BaseModel):
+    check_id: str
+    category: Literal["completeness", "consistency"]  # Đủ / Khớp
+    title: str  # câu hỏi nghiệp vụ, ví dụ "Học phần đã gắn chương trình đào tạo chưa?"
+    problem_label: str  # mô tả số bị ảnh hưởng, ví dụ "học phần chưa gắn chương trình đào tạo"
+    unit: str
+    affected: int | None  # None: chưa kiểm tra được
+    total: int | None
+    samples: list[str] = Field(default_factory=list)  # tối đa 5 mã để biết bắt đầu sửa từ đâu
+    impact: list[str] = Field(default_factory=list)  # số liệu/trang có thể sai khi còn vấn đề
+    fix_hint: str
+    fix_dataset: str | None = None  # bộ dữ liệu cần nạp lại để sửa
+
+
+class DataChecksResponse(BaseModel):
+    domain: DomainName
+    supported: bool  # hiện chỉ có bộ kiểm tra cho mảng Đào tạo
+    checked_at: datetime
+    items: list[DataCheckItem]
+
+
+class SemesterReportFilters(CourseResultsFilters):
+    faculty_code: str | None = Field(default=None, max_length=50)
+    format: Literal["json", "pdf"] = "json"
+
+
+# --- Chương trình đào tạo ---------------------------------------------------------------------
+
+
+class CurriculumProgramItem(BaseModel):
+    program_code: str
+    program_name: str
+    major_name: str | None = None
+    faculty_name: str | None = None
+    degree_level: str | None = None
+    duration_years: float | None = None
+    status: str
+    curriculum_count: int  # số khung chương trình (phiên bản)
+    current_curriculum: str | None = None  # phiên bản đang áp dụng mới nhất, ví dụ "2026"
+    course_count: int  # học phần trong khung đang áp dụng
+    required_course_count: int
+    total_credits: int
+    student_count: int
+    active_student_count: int
+
+
+class CurriculumSummary(BaseModel):
+    program_count: int
+    active_program_count: int
+    programs_with_students: int
+    curriculum_count: int
+    curricula_without_courses: int
+    course_count: int  # tổng số học phần trong danh mục
+    courses_without_curriculum: int
+    student_count: int
+
+
+class CurriculumResponse(BaseModel):
+    summary: CurriculumSummary
+    programs: list[CurriculumProgramItem]

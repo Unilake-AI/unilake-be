@@ -1,13 +1,22 @@
 from __future__ import annotations
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
-from app.core.exceptions import AppException, app_exception_handler
+from app.core.exceptions import (
+    AppException,
+    app_exception_handler,
+    http_exception_handler,
+    unhandled_exception_handler,
+    validation_exception_handler,
+)
 from app.core.logging import request_id_middleware
 from app.domains.registry import get_domain_registry
 from app.modules.admissions.router import router as admissions_router
+from app.modules.ai.router import router as ai_router
 from app.modules.auth.router import router as auth_router
 from app.modules.datasources.datasets_router import router as datasets_router
 from app.modules.datasources.router import router as datasources_router
@@ -45,6 +54,9 @@ def create_app() -> FastAPI:
 
     application.middleware("http")(request_id_middleware)
     application.add_exception_handler(AppException, app_exception_handler)
+    application.add_exception_handler(RequestValidationError, validation_exception_handler)
+    application.add_exception_handler(StarletteHTTPException, http_exception_handler)
+    application.add_exception_handler(Exception, unhandled_exception_handler)
     application.dependency_overrides[get_nlq_service] = provide_nlq_service
 
     api_prefix = settings.api_v1_prefix
@@ -65,6 +77,7 @@ def create_app() -> FastAPI:
     application.include_router(data_quality_issues_router, prefix=api_prefix)
     application.include_router(governance_router, prefix=api_prefix)
     application.include_router(nlq_router, prefix=api_prefix)
+    application.include_router(ai_router, prefix=api_prefix)
     application.include_router(staff_router, prefix=api_prefix)
     application.include_router(manager_router, prefix=api_prefix)
     application.include_router(viewer_router, prefix=api_prefix)

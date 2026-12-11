@@ -1,0 +1,350 @@
+"""Kiểm tra độ đầy đủ và độ khớp giữa các bộ dữ liệu Đào tạo.
+
+Trang "Chất lượng dữ liệu" chỉ biết từng dòng có đúng định dạng hay không. Ở đây kiểm tra
+những điều mà từng dòng riêng lẻ không thấy được: dữ liệu có đủ để dựng các số liệu tổng hợp
+không, và các bộ dữ liệu có khớp với nhau không. Chỉ đọc, không sửa dữ liệu.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING, Literal
+
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.modules.manager.analytics_schemas import DataCheckItem, DataChecksResponse
+
+if TYPE_CHECKING:
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from app.modules.manager.access import ManagerAccess
+    from app.modules.manager.metric_registry import DomainName
+
+SAMPLE_LIMIT = 5
+_VALID_ENROLLMENT = (
+    "upper(e.enrollment_status) NOT IN ('CANCELLED', 'CANCELED', 'DROPPED', 'WITHDRAWN')"
+)
+_ACTIVE_STUDENT = "upper(s.student_status) IN ('ACTIVE', 'STUDYING', 'ENROLLED')"
+
+_IMPACT_FACULTY = "Số liệu theo khoa ở Tổng quan và Tổ chức giảng dạy"
+_IMPACT_AI = "Câu trả lời của trợ lý AI"
+
+
+@dataclass(frozen=True)
+class DataCheck:
+    check_id: str
+    category: Literal["completeness", "consistency"]
+    title: str
+    problem_label: str
+    unit: str
+    # Mỗi câu SQL trả về: total, affected, samples (mảng mã của các đối tượng có vấn đề).
+    sql: str
+    impact: tuple[str, ...]
+    fix_hint: str
+    fix_dataset: str | None = None  # bộ dữ liệu cần nạp lại để sửa (tên như trong danh mục bộ)
+
+
+def _check_sql(source: str, bad: str, code: str) -> str:
+    return f"""
+    SELECT count(*) AS total,
+           count(*) FILTER (WHERE {bad}) AS affected,
+           (array_agg({code} ORDER BY {code}) FILTER (WHERE {bad}))[1:{SAMPLE_LIMIT}] AS samples
+    {source}
+    """
+
+
+ACADEMIC_CHECKS: tuple[DataCheck, ...] = (
+    # --- Đủ ---------------------------------------------------------------------------------
+    DataCheck(
+        "course_without_curriculum",
+        "completeness",
+        "Học phần đã được gắn vào chương trình đào tạo chưa?",
+        "học phần chưa gắn chương trình đào tạo",
+        "học phần",
+        _check_sql(
+            "FROM app.course c",
+            "NOT EXISTS (SELECT 1 FROM app.curriculum_course cc WHERE cc.course_id = c.course_id)",
+            "c.course_code",
+        ),
+        (_IMPACT_FACULTY, "Tỷ lệ đạt theo khoa", _IMPACT_AI),
+        "Nhập bộ Khung chương trình có danh sách học phần của từng chương trình.",
+        "Khung chương trình",
+    ),
+    DataCheck(
+        "curriculum_without_course",
+        "completeness",
+        "Khung chương trình đã có học phần chưa?",
+        "khung chương trình chưa có học phần nào",
+        "khung chương trình",
+        _check_sql(
+            "FROM app.curriculum cu",
+            "NOT EXISTS (SELECT 1 FROM app.curriculum_course cc"
+            " WHERE cc.curriculum_id = cu.curriculum_id)",
+            "cu.curriculum_code || ' · ' || cu.version",
+        ),
+        ("Trang Chương trình đào tạo", _IMPACT_FACULTY),
+        "Bổ sung danh sách học phần cho từng khung chương trình.",
+        "Khung chương trình",
+    ),
+    DataCheck(
+        "major_without_faculty",
+        "completeness",
+        "Ngành đào tạo đã thuộc khoa nào chưa?",
+        "ngành chưa gắn khoa",
+        "ngành",
+        _check_sql("FROM app.major mj", "mj.faculty_id IS NULL", "mj.major_code"),
+        ("Quy mô đào tạo theo khoa", _IMPACT_FACULTY),
+        "Cập nhật khoa quản lý cho ngành trong bộ Ngành đào tạo.",
+        "Ngành đào tạo",
+    ),
+    DataCheck(
+        "student_without_cohort",
+        "completeness",
+        "Sinh viên đang học đã được xếp lớp sinh hoạt chưa?",
+        "sinh viên đang học chưa xếp lớp sinh hoạt",
+        "sinh viên",
+        _check_sql(
+            "FROM app.student s LEFT JOIN app.cohort_class k"
+            " ON k.cohort_class_id = s.cohort_class_id WHERE " + _ACTIVE_STUDENT,
+            "k.cohort_class_id IS NULL",
+            "s.student_code",
+        ),
+        ("Thống kê theo lớp sinh hoạt", "Theo dõi cố vấn học tập"),
+        "Cập nhật lớp sinh hoạt cho sinh viên trong bộ Sinh viên.",
+        "Sinh viên",
+    ),
+    DataCheck(
+        "cohort_without_advisor",
+        "completeness",
+        "Lớp sinh hoạt đã có cố vấn học tập chưa?",
+        "lớp sinh hoạt chưa có cố vấn học tập",
+        "lớp sinh hoạt",
+        _check_sql(
+            "FROM app.cohort_class k WHERE k.status <> 'RETIRED'",
+            "k.advisor_lecturer_id IS NULL",
+            "k.cohort_code",
+        ),
+        ("Theo dõi cố vấn học tập",),
+        "Phân công cố vấn học tập trong bộ Lớp sinh hoạt.",
+        "Lớp sinh hoạt",
+    ),
+    DataCheck(
+        "student_missing_profile",
+        "completeness",
+        "Hồ sơ sinh viên có đủ ngày sinh và giới tính không?",
+        "sinh viên thiếu ngày sinh hoặc giới tính",
+        "sinh viên",
+        _check_sql(
+            "FROM app.student s WHERE " + _ACTIVE_STUDENT,
+            "s.date_of_birth IS NULL OR s.gender IS NULL",
+            "s.student_code",
+        ),
+        ("Thống kê sinh viên theo giới tính, độ tuổi",),
+        "Bổ sung ngày sinh, giới tính trong bộ Sinh viên.",
+        "Sinh viên",
+    ),
+    DataCheck(
+        "class_without_capacity",
+        "completeness",
+        "Lớp học phần đã khai báo sức chứa chưa?",
+        "lớp học phần chưa có sức chứa",
+        "lớp",
+        _check_sql("FROM app.class k", "COALESCE(k.max_capacity, 0) <= 0", "k.class_code"),
+        ("Tỷ lệ lấp đầy lớp học phần",),
+        "Nhập sức chứa cho lớp trong bộ Lớp học phần.",
+        "Lớp học phần",
+    ),
+    DataCheck(
+        "class_without_lecturer",
+        "completeness",
+        "Lớp học phần đã phân công giảng viên chưa?",
+        "lớp học phần chưa phân công giảng viên",
+        "lớp",
+        _check_sql(
+            "FROM app.class k WHERE upper(k.class_status) NOT IN ('CANCELLED', 'CANCELED')",
+            "NOT EXISTS (SELECT 1 FROM app.class_lecturer cl WHERE cl.class_id = k.class_id)",
+            "k.class_code",
+        ),
+        ("Phân bổ giảng viên", "So sánh kết quả theo lớp và giảng viên"),
+        "Nhập bộ Phân công giảng dạy cho các lớp còn thiếu.",
+        "Phân công giảng dạy",
+    ),
+    DataCheck(
+        "enrollment_without_grade",
+        "completeness",
+        "Học kỳ đã kết thúc, lượt đăng ký nào còn chưa có điểm?",
+        "lượt đăng ký của học kỳ đã kết thúc chưa có điểm",
+        "lượt đăng ký",
+        _check_sql(
+            "FROM app.enrollment e JOIN app.class k ON k.class_id = e.class_id"
+            " JOIN app.semester se ON se.semester_id = k.semester_id"
+            " WHERE se.end_date < CURRENT_DATE AND " + _VALID_ENROLLMENT,
+            "NOT EXISTS (SELECT 1 FROM app.enrollment_grade g"
+            " WHERE g.enrollment_id = e.enrollment_id AND g.total_score IS NOT NULL)",
+            "k.class_code",
+        ),
+        ("Tỷ lệ đạt và tiến độ nhập điểm", _IMPACT_AI),
+        "Nhắc giảng viên nhập điểm, rồi nhập bộ Kết quả học tập.",
+        "Kết quả học tập",
+    ),
+    # --- Khớp -------------------------------------------------------------------------------
+    DataCheck(
+        "class_over_capacity",
+        "consistency",
+        "Lớp nào có số đăng ký vượt sức chứa?",
+        "lớp học phần có số đăng ký vượt sức chứa",
+        "lớp",
+        _check_sql(
+            "FROM (SELECT k.class_code, k.max_capacity,"
+            " (SELECT count(*) FROM app.enrollment e WHERE e.class_id = k.class_id AND "
+            + _VALID_ENROLLMENT
+            + ") AS n FROM app.class k WHERE k.max_capacity > 0) x",
+            "x.n > x.max_capacity",
+            "x.class_code",
+        ),
+        ("Tỷ lệ lấp đầy lớp học phần",),
+        "Kiểm tra lại sức chứa hoặc danh sách đăng ký của lớp.",
+        "Lớp học phần",
+    ),
+    DataCheck(
+        "inactive_student_enrolled",
+        "consistency",
+        "Sinh viên không còn đang học có đăng ký học phần kỳ này không?",
+        "lượt đăng ký của sinh viên không còn đang học",
+        "lượt đăng ký",
+        _check_sql(
+            "FROM app.enrollment e JOIN app.student s ON s.student_id = e.student_id"
+            " JOIN app.class k ON k.class_id = e.class_id"
+            " JOIN app.semester se ON se.semester_id = k.semester_id"
+            " WHERE se.end_date >= CURRENT_DATE AND " + _VALID_ENROLLMENT,
+            "NOT (" + _ACTIVE_STUDENT + ")",
+            "s.student_code",
+        ),
+        ("Lượt đăng ký và sĩ số lớp", "Tỷ lệ lấp đầy lớp học phần"),
+        "Đối chiếu trạng thái sinh viên với danh sách đăng ký học phần.",
+        "Đăng ký học phần",
+    ),
+    DataCheck(
+        "student_program_mismatch",
+        "consistency",
+        "Sinh viên có học đúng chương trình của lớp sinh hoạt không?",
+        "sinh viên khác chương trình với lớp sinh hoạt",
+        "sinh viên",
+        _check_sql(
+            "FROM app.student s JOIN app.cohort_class k ON k.cohort_class_id = s.cohort_class_id",
+            "s.program_id <> k.program_id",
+            "s.student_code",
+        ),
+        ("Quy mô theo ngành và lớp sinh hoạt",),
+        "Kiểm tra lại chương trình của sinh viên hoặc lớp sinh hoạt.",
+        "Sinh viên",
+    ),
+    DataCheck(
+        "grade_out_of_range",
+        "consistency",
+        "Có điểm nào nằm ngoài thang điểm không?",
+        "bản ghi điểm ngoài thang (thang 10, hoặc hệ 4)",
+        "bản ghi điểm",
+        _check_sql(
+            "FROM app.enrollment_grade g JOIN app.enrollment e ON e.enrollment_id = g.enrollment_id"
+            " JOIN app.student s ON s.student_id = e.student_id"
+            " JOIN app.class k ON k.class_id = e.class_id",
+            "g.midterm_score NOT BETWEEN 0 AND 10 OR g.final_score NOT BETWEEN 0 AND 10"
+            " OR g.total_score NOT BETWEEN 0 AND 10 OR g.grade_value NOT BETWEEN 0 AND 4",
+            "s.student_code || ' · ' || k.class_code",
+        ),
+        ("Tỷ lệ đạt và điểm trung bình", _IMPACT_AI),
+        "Sửa điểm trong bộ Kết quả học tập.",
+        "Kết quả học tập",
+    ),
+    DataCheck(
+        "grade_on_cancelled_enrollment",
+        "consistency",
+        "Lượt đăng ký đã hủy có còn điểm không?",
+        "lượt đăng ký đã hủy nhưng vẫn có điểm",
+        "lượt đăng ký",
+        _check_sql(
+            "FROM app.enrollment_grade g JOIN app.enrollment e ON e.enrollment_id = g.enrollment_id"
+            " JOIN app.student s ON s.student_id = e.student_id"
+            " JOIN app.class k ON k.class_id = e.class_id WHERE g.total_score IS NOT NULL",
+            "NOT (" + _VALID_ENROLLMENT + ")",
+            "s.student_code || ' · ' || k.class_code",
+        ),
+        ("Tỷ lệ đạt", _IMPACT_AI),
+        "Xóa điểm của lượt đã hủy hoặc khôi phục trạng thái đăng ký.",
+        "Kết quả học tập",
+    ),
+)
+
+
+ACADEMIC_CHECKS = (
+    *ACADEMIC_CHECKS,
+    DataCheck(
+        "enrollment_outside_curriculum",
+        "consistency",
+        "Sinh viên có đăng ký học phần nằm ngoài khung chương trình của mình không?",
+        "lượt đăng ký học phần không có trong khung chương trình của sinh viên",
+        "lượt đăng ký",
+        _check_sql(
+            "FROM app.enrollment e JOIN app.student s ON s.student_id = e.student_id"
+            " JOIN app.class k ON k.class_id = e.class_id"
+            " WHERE "
+            + _VALID_ENROLLMENT
+            # Chương trình chưa có khung thì đã báo ở phép "khung chưa có học phần".
+            + " AND EXISTS (SELECT 1 FROM app.curriculum cu JOIN app.curriculum_course cc"
+            " ON cc.curriculum_id = cu.curriculum_id WHERE cu.program_id = s.program_id)",
+            "NOT EXISTS (SELECT 1 FROM app.curriculum cu JOIN app.curriculum_course cc"
+            " ON cc.curriculum_id = cu.curriculum_id"
+            " WHERE cu.program_id = s.program_id AND cc.course_id = k.course_id)",
+            "s.student_code || ' · ' || k.class_code",
+        ),
+        ("Tiến độ học tập theo chương trình", "Tỷ lệ đạt theo khoa"),
+        "Kiểm tra lại khung chương trình (có thiếu học phần không) hoặc đăng ký của sinh viên.",
+        "Khung chương trình",
+    ),
+)
+
+
+async def _run(db: AsyncSession, check: DataCheck) -> DataCheckItem:
+    try:
+        async with db.begin_nested():
+            row = (await db.execute(text(check.sql))).mappings().one()
+        total, affected, samples = int(row["total"]), int(row["affected"]), row["samples"] or []
+    except SQLAlchemyError:
+        # Một phép kiểm tra lỗi không làm hỏng cả trang; hiển thị "chưa kiểm tra được".
+        total, affected, samples = None, None, []
+    return DataCheckItem(
+        check_id=check.check_id,
+        category=check.category,
+        title=check.title,
+        problem_label=check.problem_label,
+        unit=check.unit,
+        affected=affected,
+        total=total,
+        samples=[str(s) for s in samples],
+        impact=list(check.impact),
+        fix_hint=check.fix_hint,
+        fix_dataset=check.fix_dataset,
+    )
+
+
+async def run_checks(db: AsyncSession, domain: str) -> list[DataCheckItem]:
+    """Chạy các phép kiểm tra đủ & khớp của một mảng, không kiểm tra quyền (người gọi tự kiểm)."""
+    checks = ACADEMIC_CHECKS if domain == "academic" else ()
+    return [await _run(db, c) for c in checks]
+
+
+async def run_data_checks(
+    db: AsyncSession, access: ManagerAccess, domain: DomainName
+) -> DataChecksResponse:
+    access.require_scope(domain)
+    checks = ACADEMIC_CHECKS if domain == "academic" else ()
+    items = [await _run(db, c) for c in checks]
+    return DataChecksResponse(
+        domain=domain,
+        supported=bool(checks),
+        checked_at=datetime.now(UTC),
+        items=items,
+    )
