@@ -1,4 +1,4 @@
-"""Kiểm tra độ đầy đủ và độ khớp giữa các bộ dữ liệu Đào tạo.
+"""Kiểm tra độ đầy đủ và độ khớp giữa các bộ dữ liệu Đào tạo và Tuyển sinh.
 
 Trang "Chất lượng dữ liệu" chỉ biết từng dòng có đúng định dạng hay không. Ở đây kiểm tra
 những điều mà từng dòng riêng lẻ không thấy được: dữ liệu có đủ để dựng các số liệu tổng hợp
@@ -307,6 +307,180 @@ ACADEMIC_CHECKS = (
 )
 
 
+_ADMISSION = (
+    "FROM app.admission a JOIN app.applicant ap ON ap.applicant_id = a.applicant_id"
+    " LEFT JOIN app.program pr ON pr.program_id = a.program_id"
+)
+# Mẫu hiển thị: tên thí sinh · mã chương trình.
+_ADMISSION_CODE = "ap.full_name || ' · ' || COALESCE(pr.program_code, '—')"
+_DECIDED = "upper(a.admission_status) IN ('ACCEPTED', 'REJECTED')"
+_PENDING = "upper(a.admission_status) IN ('APPLIED', 'WAITLISTED')"
+_PENDING_DAYS = 60
+_IMPACT_RESULTS = "Trang Kết quả xét tuyển"
+_IMPACT_ENROLLMENT = "Trang Phân tích nhập học"
+_HOSO = "Hồ sơ đăng ký xét tuyển"
+
+ADMISSIONS_CHECKS: tuple[DataCheck, ...] = (
+    # --- Đủ ---------------------------------------------------------------------------------
+    DataCheck(
+        "decided_without_score",
+        "completeness",
+        "Hồ sơ đã có kết quả xét tuyển có đủ điểm không?",
+        "hồ sơ đã có kết quả nhưng thiếu điểm xét tuyển",
+        "hồ sơ",
+        _check_sql(f"{_ADMISSION} WHERE {_DECIDED}", "a.admission_score IS NULL", _ADMISSION_CODE),
+        ("Phân bố điểm và điểm trúng tuyển thấp nhất", _IMPACT_RESULTS),
+        "Bổ sung cột điểm xét tuyển cho các hồ sơ này rồi nhập lại.",
+        _HOSO,
+    ),
+    DataCheck(
+        "applicant_without_province",
+        "completeness",
+        "Thí sinh đã có tỉnh/thành phố chưa?",
+        "thí sinh chưa có tỉnh/thành phố",
+        "thí sinh",
+        _check_sql(
+            "FROM app.applicant ap WHERE EXISTS"
+            " (SELECT 1 FROM app.admission a WHERE a.applicant_id = ap.applicant_id)",
+            "NULLIF(trim(ap.province), '') IS NULL",
+            "ap.full_name",
+        ),
+        ("Biểu đồ thí sinh theo tỉnh ở Phân tích tuyển sinh",),
+        "Thêm cột tỉnh/thành phố vào file hồ sơ rồi nhập lại.",
+        _HOSO,
+    ),
+    DataCheck(
+        "admission_without_preference",
+        "completeness",
+        "Hồ sơ đã ghi thứ tự nguyện vọng chưa?",
+        "hồ sơ chưa có thứ tự nguyện vọng",
+        "hồ sơ",
+        _check_sql(_ADMISSION, "a.preference_rank IS NULL", _ADMISSION_CODE),
+        ("Tỷ lệ chọn làm nguyện vọng 1",),
+        "Bổ sung cột nguyện vọng cho các hồ sơ này.",
+        _HOSO,
+    ),
+    DataCheck(
+        "applicant_missing_profile",
+        "completeness",
+        "Thí sinh có đủ ngày sinh và giới tính không?",
+        "thí sinh thiếu ngày sinh hoặc giới tính",
+        "thí sinh",
+        _check_sql(
+            "FROM app.applicant ap WHERE EXISTS"
+            " (SELECT 1 FROM app.admission a WHERE a.applicant_id = ap.applicant_id)",
+            "ap.date_of_birth IS NULL OR ap.gender IS NULL",
+            "ap.full_name",
+        ),
+        ("Thống kê thí sinh theo giới tính, độ tuổi", _IMPACT_AI),
+        "Bổ sung ngày sinh, giới tính trong file hồ sơ.",
+        _HOSO,
+    ),
+    DataCheck(
+        "confirmed_without_date",
+        "completeness",
+        "Thí sinh đã xác nhận nhập học có ngày xác nhận không?",
+        "thí sinh đã xác nhận nhập học nhưng thiếu ngày xác nhận",
+        "thí sinh",
+        _check_sql(
+            f"{_ADMISSION} WHERE upper(a.enrollment_status) = 'CONFIRMED'",
+            "a.enrollment_date IS NULL",
+            _ADMISSION_CODE,
+        ),
+        ("Tiến độ xác nhận nhập học theo ngày", _IMPACT_ENROLLMENT),
+        "Bổ sung ngày xác nhận nhập học rồi nhập lại kết quả nhập học.",
+        _HOSO,
+    ),
+    DataCheck(
+        "pending_too_long",
+        "completeness",
+        f"Hồ sơ nào chờ kết quả quá {_PENDING_DAYS} ngày?",
+        f"hồ sơ chờ kết quả quá {_PENDING_DAYS} ngày",
+        "hồ sơ",
+        _check_sql(
+            f"{_ADMISSION} WHERE {_PENDING}",
+            f"a.application_date < CURRENT_DATE - {_PENDING_DAYS}",
+            _ADMISSION_CODE,
+        ),
+        (_IMPACT_RESULTS, "Tỷ lệ trúng tuyển (hồ sơ chờ không được tính)"),
+        "Cập nhật kết quả xét tuyển cho các hồ sơ này, hoặc đánh dấu hủy nếu thí sinh rút.",
+        _HOSO,
+    ),
+    # --- Khớp -------------------------------------------------------------------------------
+    DataCheck(
+        "enrollment_without_admission",
+        "consistency",
+        "Có thí sinh chưa trúng tuyển mà đã có trạng thái nhập học không?",
+        "hồ sơ chưa trúng tuyển nhưng có trạng thái hoặc ngày nhập học",
+        "hồ sơ",
+        _check_sql(
+            f"{_ADMISSION} WHERE upper(a.admission_status) <> 'ACCEPTED'",
+            "(a.enrollment_status IS NOT NULL AND upper(a.enrollment_status) <> 'PENDING')"
+            " OR a.enrollment_date IS NOT NULL",
+            _ADMISSION_CODE,
+        ),
+        (_IMPACT_ENROLLMENT, "Tỷ lệ xác nhận nhập học"),
+        "Kiểm tra lại kết quả xét tuyển hoặc trạng thái nhập học của các hồ sơ này.",
+        _HOSO,
+    ),
+    DataCheck(
+        "duplicate_first_choice",
+        "consistency",
+        "Thí sinh có nhiều hơn một nguyện vọng 1 trong cùng năm không?",
+        "thí sinh có nhiều nguyện vọng 1 trong cùng năm",
+        "thí sinh",
+        _check_sql(
+            "FROM (SELECT ap.full_name, a.admission_year_id, count(*) FILTER"
+            " (WHERE a.preference_rank = 1) AS first_choices"
+            " FROM app.admission a JOIN app.applicant ap ON ap.applicant_id = a.applicant_id"
+            " GROUP BY ap.applicant_id, ap.full_name, a.admission_year_id) x",
+            "x.first_choices > 1",
+            "x.full_name",
+        ),
+        ("Tỷ lệ chọn làm nguyện vọng 1",),
+        "Sửa thứ tự nguyện vọng để mỗi thí sinh chỉ có một nguyện vọng 1 mỗi năm.",
+        _HOSO,
+    ),
+    DataCheck(
+        "score_out_of_range",
+        "consistency",
+        "Có điểm xét tuyển nào nằm ngoài thang điểm của phương thức không?",
+        "hồ sơ có điểm ngoài thang điểm của phương thức",
+        "hồ sơ",
+        _check_sql(
+            f"{_ADMISSION} LEFT JOIN app.admission_method m"
+            " ON m.admission_method_id = a.admission_method_id"
+            " WHERE a.admission_score IS NOT NULL",
+            "a.admission_score < 0 OR a.admission_score > COALESCE(m.max_score, 30)",
+            _ADMISSION_CODE,
+        ),
+        ("Phân bố điểm và điểm trúng tuyển thấp nhất",),
+        "Sửa điểm xét tuyển hoặc thang điểm của phương thức.",
+        _HOSO,
+    ),
+    DataCheck(
+        "enrollment_before_application",
+        "consistency",
+        "Có ngày xác nhận nhập học nào trước ngày nộp hồ sơ không?",
+        "hồ sơ có ngày xác nhận nhập học trước ngày nộp",
+        "hồ sơ",
+        _check_sql(
+            f"{_ADMISSION} WHERE a.enrollment_date IS NOT NULL AND a.application_date IS NOT NULL",
+            "a.enrollment_date < a.application_date",
+            _ADMISSION_CODE,
+        ),
+        ("Tiến độ xác nhận nhập học theo ngày",),
+        "Kiểm tra lại ngày nộp hồ sơ hoặc ngày xác nhận nhập học.",
+        _HOSO,
+    ),
+)
+
+CHECKS_BY_DOMAIN: dict[str, tuple[DataCheck, ...]] = {
+    "academic": ACADEMIC_CHECKS,
+    "admissions": ADMISSIONS_CHECKS,
+}
+
+
 async def _run(db: AsyncSession, check: DataCheck) -> DataCheckItem:
     try:
         async with db.begin_nested():
@@ -332,7 +506,7 @@ async def _run(db: AsyncSession, check: DataCheck) -> DataCheckItem:
 
 async def run_checks(db: AsyncSession, domain: str) -> list[DataCheckItem]:
     """Chạy các phép kiểm tra đủ & khớp của một mảng, không kiểm tra quyền (người gọi tự kiểm)."""
-    checks = ACADEMIC_CHECKS if domain == "academic" else ()
+    checks = CHECKS_BY_DOMAIN.get(domain, ())
     return [await _run(db, c) for c in checks]
 
 
@@ -340,7 +514,7 @@ async def run_data_checks(
     db: AsyncSession, access: ManagerAccess, domain: DomainName
 ) -> DataChecksResponse:
     access.require_scope(domain)
-    checks = ACADEMIC_CHECKS if domain == "academic" else ()
+    checks = CHECKS_BY_DOMAIN.get(domain, ())
     items = [await _run(db, c) for c in checks]
     return DataChecksResponse(
         domain=domain,

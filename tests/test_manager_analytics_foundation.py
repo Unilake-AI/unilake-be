@@ -30,9 +30,13 @@ from app.modules.manager.analytics_schemas import (
     TeachingSectionItem,
     TeachingSectionsResponse,
 )
-from app.modules.manager.metric_registry import METRIC_REGISTRY, METRICS_BY_KEY
+from app.modules.manager.metric_registry import METRIC_REGISTRY
 from app.modules.manager.router import router
-from app.repositories import manager_analytics_repo, manager_teaching_repo, staff_admissions_analytics
+from app.repositories import (
+    manager_analytics_repo,
+    manager_teaching_repo,
+    staff_admissions_analytics,
+)
 
 
 @pytest.fixture
@@ -291,8 +295,37 @@ async def test_admissions_dashboard_reuses_staff_aggregation_and_rates(monkeypat
     db.execute.side_effect = [
         # active sources
         _mappings_result([{"value": 5, "label": "Portal Tuyển sinh"}]),
-        # namespace lookup
-        _scalar_result("ADMISSIONS_PORTAL"),
+        # namespace lookup: bản ghi gold được gắn theo mã số nguồn (source_system_id)
+        _scalar_result(7),
+        # số hồ sơ theo năm và theo ngày nộp, để so sánh giữa các năm
+        _mappings_result(
+            [
+                {
+                    "year_label": "2026",
+                    "application_date": date(2026, 6, 1),
+                    "applications": 150,
+                    "decided": 120,
+                    "admitted": 90,
+                    "confirmed": 70,
+                },
+                {
+                    "year_label": "2026",
+                    "application_date": date(2026, 6, 4),
+                    "applications": 50,
+                    "decided": 40,
+                    "admitted": 30,
+                    "confirmed": 20,
+                },
+                {
+                    "year_label": "2025",
+                    "application_date": date(2025, 6, 2),
+                    "applications": 170,
+                    "decided": 170,
+                    "admitted": 100,
+                    "confirmed": 80,
+                },
+            ]
+        ),
         # unique applicants (distinct from confirmed applications!)
         _mappings_result([{"unique_applicants": 180, "last_sync": now}]),
         # filter options
@@ -354,9 +387,20 @@ async def test_admissions_dashboard_reuses_staff_aggregation_and_rates(monkeypat
         ),
         scopes=(("admissions", 11),),
     )
+    namespaces: list[str | None] = []
+    query_for = manager_analytics_repo.business.query_for
+
+    def spy_query_for(domain, entity, departments, namespace, **kwargs):
+        namespaces.append(namespace)
+        return query_for(domain, entity, departments, namespace, **kwargs)
+
+    monkeypatch.setattr(manager_analytics_repo.business, "query_for", spy_query_for)
     res = await manager_analytics_repo.read_domain_dashboard(
         db, mgr, ManagerDashboardFilters(domain="admissions", year_label="2026")
     )
+    # Lọc theo "7" như lúc xuất bản; dùng source_code thì không khớp bản ghi nào.
+    assert namespaces
+    assert set(namespaces) == {"7"}
     by_key = {m.metric_key: m for m in res.metrics}
     assert by_key["unique_applicants"].value == 180
     assert by_key["total_applications"].value == 200
@@ -372,6 +416,13 @@ async def test_admissions_dashboard_reuses_staff_aggregation_and_rates(monkeypat
         "breakdown_by_method",
         "registration_trend",
     ]
+    # Năm cũ trước; đường cộng dồn tính từ hồ sơ đầu tiên của mỗi năm.
+    assert res.selected_year == "2026"
+    assert [(y.year_label, y.applications, y.confirmed) for y in res.admission_years] == [
+        ("2025", 170, 80),
+        ("2026", 200, 90),
+    ]
+    assert [(p.day, p.cumulative) for p in res.admission_season[1].points] == [(0, 150), (3, 200)]
 
 
 @pytest.mark.asyncio
@@ -411,7 +462,9 @@ async def test_hr_dashboard_does_not_sum_employees_and_lecturers():
         # qualifications
         _scalar_result(210),
         # employees_by_department & assignments_by_department
-        _mappings_result([{"key": "KCNTT", "label": "Khoa CNTT", "employees": 40, "assignments": 48}]),
+        _mappings_result(
+            [{"key": "KCNTT", "label": "Khoa CNTT", "employees": 40, "assignments": 48}]
+        ),
         # lecturers_by_academic_title
         _mappings_result([{"key": "PGS", "value": 10}, {"key": None, "value": 75}]),
         # lecturers_by_academic_degree
@@ -502,7 +555,9 @@ def test_ingestion_monitoring_returns_safe_fields_without_credentials(env, monke
                 uploaded_by="academic_staff_1",
                 uploaded_at=datetime(2026, 12, 9, 4, 0, tzinfo=UTC),
                 processing_status="COMPLETED",
-                quality_summary=IngestionQualitySummary(valid_rows=200, merged_rows=0, rows_to_fix=0),
+                quality_summary=IngestionQualitySummary(
+                    valid_rows=200, merged_rows=0, rows_to_fix=0
+                ),
                 synchronization_status=IngestionSyncSummary(
                     gold_status="SUCCEEDED", business_sync_status="SYNCED", synced_records=200
                 ),
@@ -633,4 +688,3 @@ def test_teaching_courses_lecturers_sections_contracts(env, monkeypatch):
     assert sec["class_code"] == "CS101-01"
     assert sec["lecturer_name"] is None
     assert sec["enrolled_count"] == 28
-

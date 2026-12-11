@@ -194,6 +194,10 @@ INSERT INTO app.schema_migration (migration_name) VALUES ('20261211_gold_academi
 \ir 20261212_gold_course_class_performance.sql
 INSERT INTO app.schema_migration (migration_name) VALUES ('20261212_gold_course_class_performance.sql') ON CONFLICT DO NOTHING;
 
+\echo Applying 20261213_manager_report_export.sql
+\ir 20261213_manager_report_export.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261213_manager_report_export.sql') ON CONFLICT DO NOTHING;
+
 DO $$
 DECLARE relation_name text;
 BEGIN
@@ -205,7 +209,8 @@ BEGIN
         'app.gold_attempt', 'app.gold_worker', 'gold.aggregate', 'gold.current_metrics',
         'app.notification_read', 'app.catalog_metadata', 'app.import_mapping_revision', 'app.faculty',
         'app.gold_mart_snapshot', 'app.gold_mart_active', 'gold.course_performance',
-        'gold.academic_entity_counts', 'gold.course_class_performance', 'gov_meta.data_quality_summary'
+        'gold.academic_entity_counts', 'gold.course_class_performance', 'gov_meta.data_quality_summary',
+        'app.manager_report_export'
     ] LOOP
         IF to_regclass(relation_name) IS NULL THEN
             RAISE EXCEPTION 'SCHEMA_NOT_READY: missing %', relation_name;

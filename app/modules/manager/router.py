@@ -14,6 +14,7 @@ from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.responses import COMMON_ERROR_RESPONSES
 from app.modules.manager import (
+    admissions_reports,
     dataset_summary,
     exploration,
     history,
@@ -21,7 +22,15 @@ from app.modules.manager import (
     report_center,
     report_exports,
 )
+from app.modules.manager.admissions_reports import (  # noqa: TC001 - FastAPI đọc lúc chạy
+    AdmissionListKind,
+    AdmissionReportKind,
+)
 from app.modules.manager.analytics_schemas import (
+    AdmissionInsights,
+    AdmissionInsightsFilters,
+    AdmissionListFilters,
+    AdmissionReportFilters,
     CourseResultsFilters,
     CourseResultsResponse,
     CurriculumResponse,
@@ -70,9 +79,11 @@ from app.repositories import (
     manager_course_results_repo,
     manager_curriculum_repo,
     manager_data_checks_repo,
+    manager_report_export_repo,
     manager_teaching_repo,
 )
 from app.repositories import manager_report_repo as repository
+from app.repositories.manager_report_export_repo import ReportExportHistory
 
 router = APIRouter(prefix="/manager", tags=["manager"], responses=COMMON_ERROR_RESPONSES)
 
@@ -282,6 +293,21 @@ async def manager_dashboard(
     return await manager_analytics_repo.read_domain_dashboard(db, manager, filters)
 
 
+@router.get("/admissions/insights", response_model=AdmissionInsights)
+async def admissions_insights(
+    db: DB,
+    manager: Manager,
+    filters: Annotated[AdmissionInsightsFilters, Query()],
+) -> AdmissionInsights:
+    """Phân tích tuyển sinh, kết quả xét tuyển và nhập học của năm đang xem so với một năm khác.
+
+    `compare_year` bỏ trống thì so với năm liền trước năm đang xem.
+    """
+    return await manager_analytics_repo.read_admissions_insights(
+        db, manager, filters, filters.compare_year
+    )
+
+
 @router.get("/quality/datasets", response_model=DatasetQualitySupervisionResponse)
 async def quality_datasets(
     db: DB,
@@ -313,6 +339,97 @@ async def ingestion_summary(
 ) -> IngestionSummaryResponse:
     """Nhập liệu nhìn theo việc cần làm: lỗi còn treo, lần cập nhật gần nhất của từng bộ dữ liệu."""
     return await manager_analytics_repo.read_ingestion_summary(db, manager, domain)
+
+
+def _admission_params(filters: AdmissionInsightsFilters) -> dict[str, str | None]:
+    return {
+        "year_label": filters.year_label,
+        "compare_year": filters.compare_year,
+        "major_code": filters.major_code,
+        "method_code": filters.method_code,
+    }
+
+
+@router.get("/admissions/exports", response_model=ReportExportHistory)
+async def admissions_exports(
+    db: DB, manager: Manager, limit: Annotated[int, Query(ge=1, le=50)] = 10
+) -> ReportExportHistory:
+    """Báo cáo và danh sách tuyển sinh đã xuất gần đây (của mọi trưởng phòng cùng phạm vi)."""
+    return await manager_report_export_repo.recent(db, manager, "admissions", limit)
+
+
+@router.get("/admissions/reports/{kind}", response_model=PeriodicReport)
+async def admissions_periodic_report(
+    db: DB,
+    manager: Manager,
+    kind: Annotated[AdmissionReportKind, Path(description="season | results | enrollment")],
+    filters: Annotated[AdmissionReportFilters, Query()],
+) -> PeriodicReport | Response:
+    """Báo cáo tổng hợp của Phòng Tuyển sinh: `format=json` để xem trước, `format=pdf` để tải về.
+
+    Số liệu giống các trang Phân tích tuyển sinh, Kết quả xét tuyển và Phân tích nhập học.
+    """
+    report, year = await manager_analytics_repo.build_admissions_report(db, manager, kind, filters)
+    if filters.format == "json":
+        return report
+    content = await run_in_threadpool(render_report_pdf, report)
+    await manager_report_export_repo.record(
+        db,
+        manager,
+        domain="admissions",
+        kind="report",
+        code=kind,
+        title=report.title,
+        file_format="pdf",
+        # Lưu năm đã dùng (kể cả khi người dùng để mặc định) để tạo lại đúng báo cáo này.
+        params={**_admission_params(filters), "year_label": year if report.sections else None},
+        scope_label=" · ".join(filter(None, [report.period_label, report.faculty_label])),
+        row_count=None,
+    )
+    filename = f"{admissions_reports.REPORT_FILES[kind]}-{year}.pdf"
+    return Response(
+        content,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get("/admissions/lists/{kind}")
+async def admissions_list(
+    db: DB,
+    manager: Manager,
+    kind: Annotated[
+        AdmissionListKind,
+        Path(description="applications | results | enrollment | pending | awaiting"),
+    ],
+    filters: Annotated[AdmissionListFilters, Query()],
+):
+    """Danh sách hồ sơ tuyển sinh theo năm, ngành, phương thức: xem trước hoặc tải Excel."""
+    document = await manager_analytics_repo.build_admissions_list(db, manager, kind, filters)
+    if filters.format == "preview":
+        return JSONResponse(jsonable_encoder(document), headers={"Cache-Control": "no-store"})
+    content = await run_in_threadpool(report_exports.excel, document)
+    year = document["filters"]["Năm tuyển sinh"]
+    await manager_report_export_repo.record(
+        db,
+        manager,
+        domain="admissions",
+        kind="list",
+        code=kind,
+        title=document["report"]["title"],
+        file_format="xlsx",
+        params={**_admission_params(filters), "year_label": year, "compare_year": None},
+        scope_label=f"Năm {year} · {document['filters']['Phạm vi']}",
+        row_count=document["total"],
+    )
+    return Response(
+        content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": f'attachment; filename="tuyen-sinh-{kind}-{year}.xlsx"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.get("/academic/course-results", response_model=CourseResultsResponse)

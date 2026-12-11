@@ -13,7 +13,7 @@ from typing import Any
 import anthropic
 
 from app.core.config import settings
-from app.modules.ai.providers.llm_provider import (
+from app.modules.ai.providers.transport_types import (
     LLMResponse,
     LLMToolCall,
     LLMTransportError,

@@ -389,10 +389,37 @@ async def accounts(db: AsyncSession, search: str, limit: int, offset: int) -> li
                 "employee_id": user.employee_id,
                 "full_name": employee.full_name if employee else None,
                 "roles": sorted(roles),
-                "departments": await active_department_choices(db, user.app_user_id),
+                "departments": await _departments_with_end(db, user.app_user_id),
+                "last_login_at": await db.scalar(
+                    select(func.max(LoginSession.login_at)).where(
+                        LoginSession.app_user_id == user.app_user_id
+                    )
+                ),
             }
         )
     return result
+
+
+async def _departments_with_end(db: AsyncSession, user_id: int) -> list[dict[str, Any]]:
+    """Phòng ban đang phân công, kèm ngày hết hạn (None: không thời hạn) để báo sắp hết hạn."""
+    departments = await active_department_choices(db, user_id)
+    rows = await db.execute(
+        select(Assignment.department_id, Assignment.end_date)
+        .select_from(User)
+        .join(Employee, Employee.employee_id == User.employee_id)
+        .join(Assignment, Assignment.employee_id == Employee.employee_id)
+        .join(Department, Department.department_id == Assignment.department_id)
+        .where(User.app_user_id == user_id, *current_assignment_conditions())
+    )
+    ends: dict[int, Any] = {}
+    for department_id, end_date in rows.all():
+        # Có một phân công không thời hạn thì cả phòng không hết hạn; nếu không lấy ngày muộn nhất.
+        if department_id in ends and ends[department_id] is None:
+            continue
+        ends[department_id] = (
+            None if end_date is None else max(end_date, ends.get(department_id) or end_date)
+        )
+    return [{**d, "end_date": ends.get(d["department_id"])} for d in departments]
 
 
 async def employees(

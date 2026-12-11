@@ -901,3 +901,170 @@ def test_invalid_replacement_file_cannot_move_issue_to_pending_verification(envi
     )
     assert result.status_code == 422
     assert environment.client.get(f"/data-quality-issues/{issue_id}").json()["status"] == "ASSIGNED"
+
+
+def auto_return(environment, run_id=None):
+    from app.repositories.upload_auto_return_repo import auto_return_quarantine
+
+    return auto_return_quarantine(environment.connection, run_id or environment.run_id)
+
+
+def add_run(environment, locators):
+    run_id = str(uuid4())
+    environment.connection.execute(
+        insert(CLEANING_RUNS).values(
+            run_id=run_id,
+            ingestion_job_id=100,
+            dataset_id=9,
+            domain="hr",
+            entity="employee",
+            requested_by="1",
+            session="institution",
+            bronze_version="old",
+            cleaning_status="COMPLETED",
+            publication_status="PUBLISHED_WITH_QUARANTINE",
+            records_published=0,
+            started_at=datetime.now(UTC),
+        )
+    )
+    environment.connection.execute(
+        insert(QUARANTINE_RECORDS),
+        [
+            {
+                "record_id": str(uuid4()),
+                "cleaning_run_id": run_id,
+                "locator": locator,
+                "record_position": position,
+                "issues": [{"code": "MISSING_VALUE", "field": "full_name"}],
+                "error_codes": ["MISSING_VALUE"],
+            }
+            for position, locator in enumerate(locators, start=1)
+        ],
+    )
+    return run_id
+
+
+def issue_rows(environment):
+    return (
+        environment.connection.execute(text("SELECT * FROM app.data_quality_issue"))
+        .mappings()
+        .all()
+    )
+
+
+def test_quarantine_is_returned_to_uploader_without_admin_approval(environment):
+    result = auto_return(environment)
+    assert result["status"] == "RETURNED", result
+    assert result["assignee_user_id"] == 14
+    (issue,) = issue_rows(environment)
+    assert issue["status"] == "ASSIGNED"
+    assert issue["assignment_mode"] == "SOURCE_UPLOADER"
+    assert issue["origin_upload_job_id"] == 100
+    assert issue["department_id"] == 7
+    assert issue["created_by"] == 1
+    assert "bản ghi 1" in issue["description"]
+    assert "MISSING_VALUE" in issue["description"]
+    events = environment.connection.execute(
+        text("SELECT event_type, actor_id, to_status FROM app.data_quality_issue_event")
+    ).all()
+    assert [tuple(row) for row in events] == [("AUTO_RETURNED", 1, "ASSIGNED")]
+
+    # Người nạp thấy và xử lý được ngay; người khác cùng phòng thì không.
+    actor(environment, 14)
+    assert environment.client.get(f"/data-quality-issues/{issue['issue_id']}").status_code == 200
+    actor(environment, 15)
+    assert environment.client.get(f"/data-quality-issues/{issue['issue_id']}").status_code == 404
+    actor(environment, 14)
+    assert environment.client.get("/staff/context").json()["can_resolve_issues"] is True
+    mine = environment.client.get("/data-quality-issues", params={"mine_only": True}).json()
+    assert [item["issue_id"] for item in mine] == [issue["issue_id"]]
+
+    # Yêu cầu đang chờ xác minh: lần chạy lại không mở thêm việc trùng cho cùng file.
+    environment.connection.execute(
+        text("UPDATE app.data_quality_issue SET status='PENDING_VERIFICATION'")
+    )
+    later = add_run(environment, ["csv:record:1"])
+    assert auto_return(environment, later) == {
+        "status": "SKIPPED",
+        "reason": "EXISTING_REQUEST_IN_PROGRESS",
+    }
+    assert len(issue_rows(environment)) == 1
+
+
+def test_rerun_links_only_new_rows_and_never_duplicates_request(environment):
+    first = auto_return(environment)
+    assert auto_return(environment) == {"status": "ALREADY_RETURNED", "issue_id": first["issue_id"]}
+    same = add_run(environment, ["csv:record:1"])
+    assert auto_return(environment, same)["status"] == "ALREADY_RETURNED"
+    more = add_run(environment, ["csv:record:1", "csv:record:7"])
+    assert auto_return(environment, more) == {
+        "status": "LINKED",
+        "issue_id": first["issue_id"],
+        "records": 1,
+    }
+    assert len(issue_rows(environment)) == 1
+    linked = environment.connection.execute(
+        text("SELECT count(*) FROM app.data_quality_issue_record")
+    ).scalar_one()
+    assert linked == 2
+    types = environment.connection.execute(
+        text("SELECT event_type FROM app.data_quality_issue_event ORDER BY event_id")
+    ).scalars()
+    assert list(types) == ["AUTO_RETURNED", "AUTO_RETURN_UPDATED"]
+
+    # Duyệt tay trên đủ hồ sơ của yêu cầu vẫn trả về đúng yêu cầu đã tự giao.
+    record_ids = environment.connection.execute(
+        text("SELECT record_id FROM app.data_quality_issue_record")
+    ).scalars()
+    actor(environment, 1, "DATA_ADMIN")
+    response = environment.client.post(
+        "/data-quality-issues/return-to-uploader",
+        json={"quarantine_record_ids": list(record_ids), "title": "Trả lại"},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["issue_id"] == first["issue_id"]
+
+
+@pytest.mark.parametrize(
+    ("change", "reason"),
+    [
+        ({"requested_by": "19"}, "UPLOADER_UNAVAILABLE"),
+        ({"requested_by": "system"}, "UPLOAD_ORIGIN_UNKNOWN"),
+        ({"job_type": "EXECUTION_V1"}, "NOT_A_USER_UPLOAD"),
+        ({"upload_input": {"quality_issue_id": "x"}}, "RESOLUTION_UPLOAD"),
+    ],
+)
+def test_ineligible_upload_stays_in_quarantine_for_admin(environment, change, reason):
+    environment.connection.execute(
+        update(IngestionJob).where(IngestionJob.ingestion_job_id == 100).values(**change)
+    )
+    result = auto_return(environment)
+    assert (result["status"], result["reason"]) == ("SKIPPED", reason), result
+    assert issue_rows(environment) == []
+
+
+def test_auto_return_can_be_disabled_and_failure_keeps_cleaning_transaction(
+    environment, monkeypatch
+):
+    from app.repositories import upload_auto_return_repo as repo
+
+    monkeypatch.setattr(settings, "quality_auto_return_enabled", False)
+    assert auto_return(environment) == {"status": "SKIPPED", "reason": "DISABLED"}
+    monkeypatch.setattr(settings, "quality_auto_return_enabled", True)
+
+    original = repo._return
+
+    def broken(connection, run_id):
+        original(connection, run_id)
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(repo, "_return", broken)
+    assert auto_return(environment) == {"status": "FAILED", "reason": "AUTO_RETURN_FAILED"}
+    # Phần đã ghi bị hoàn tác trong savepoint; giao dịch làm sạch bên ngoài vẫn dùng được.
+    assert issue_rows(environment) == []
+    assert (
+        environment.connection.execute(
+            text("SELECT count(*) FROM app.quarantine_record")
+        ).scalar_one()
+        == 1
+    )

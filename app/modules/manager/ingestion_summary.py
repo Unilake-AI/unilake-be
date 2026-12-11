@@ -229,7 +229,9 @@ def build_summary(
     recent = [a for a in attempts if a.uploaded_at and _at(a) >= since]
     succeeded = sum(1 for a in recent if a.status in SUCCESS_STATUSES)
     failed = sum(1 for a in recent if a.status == FAILED_STATUS)
-    stale = [r for r in rows if r.is_stale]
+    # Bộ chưa từng nhập thành công không phải "lâu chưa cập nhật": nói riêng để không mâu thuẫn.
+    never = [r for r in rows if r.last_success_at is None and not r.has_open_failure]
+    stale = [r for r in rows if r.is_stale and r.last_success_at is not None]
 
     # --- Kết luận ---------------------------------------------------------------------------------
     healthy = len(rows) - len(open_failures)
@@ -245,6 +247,13 @@ def build_summary(
             f"{healthy}/{len(rows)} bộ dữ liệu nhập thành công ở lần gần nhất; "
             f"{first.dataset_name} nhập lỗi ngày {_fmt_day(first.uploaded_at)}, {fallback}."
             + _others(open_failures[1:])
+        )
+    elif never:
+        names = ", ".join(r.dataset_name for r in never[:3])
+        more = f" và {len(never) - 3} bộ khác" if len(never) > 3 else ""
+        conclusion.append(
+            f"{len(rows) - len(never)}/{len(rows)} bộ dữ liệu đã nhập thành công; "
+            f"{names}{more} chưa từng được nhập."
         )
     else:
         conclusion.append(f"Cả {len(rows)} bộ dữ liệu đều nhập thành công ở lần gần nhất.")

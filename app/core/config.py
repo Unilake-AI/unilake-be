@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     quality_course_pilot_dataset_id: int | None = Field(default=None, gt=0)
     workbook_key_proof_enabled: bool = False
     quality_review_datasets: dict[str, list[int]] = Field(default_factory=dict)
+    # Tự giao dòng bị cách ly cho người đã nạp file, không chờ quản trị duyệt trả.
+    quality_auto_return_enabled: bool = True
     debug: bool = Field(default=False, alias="DEBUG")
     api_v1_prefix: str = Field(default="/api/v1", alias="API_V1_PREFIX")  # MỚI
     cors_origins: str = Field(
