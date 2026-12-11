@@ -44,6 +44,7 @@ class ManualCleaningResponse(BaseModel):
     issues: list[dict[str, Any]]
     publication: dict[str, Any] | None
     quarantine_report: dict[str, Any] | None = None
+    upload_return: dict[str, Any] | None = None
     profile_id: str | None = None
     profile_fingerprint: str | None = None
     profile_approval: dict[str, Any] | None = None

@@ -59,6 +59,7 @@ from app.repositories.silver_governance_repo import (
     reject,
 )
 from app.repositories.silver_profile_repo import load_source_profile
+from app.repositories.upload_auto_return_repo import auto_return_quarantine
 from app.shared.quality_policy import QUALITY_POLICY_VERSION, build_quality_evidence
 
 if TYPE_CHECKING:
@@ -634,6 +635,10 @@ def run_manual_cleaning(
                 quarantine_source=evidence,
                 **counts,
             )
+            # Hồ sơ đã lưu đủ nguồn đọc lại: giao ngay cho người nạp file, cùng giao dịch.
+            upload_return = (
+                auto_return_quarantine(connection, run_id) if total_quarantined else None
+            )
         cleaning_completed = True
         result: dict[str, Any] = {
             "status": "CLEANED",
@@ -653,6 +658,7 @@ def run_manual_cleaning(
             ],
             "publication": None,
             "quarantine_report": None,
+            "upload_return": upload_return,
             "profile_id": profile_id,
             "profile_fingerprint": profile.fingerprint,
             "profile_approval": approvals[0]
