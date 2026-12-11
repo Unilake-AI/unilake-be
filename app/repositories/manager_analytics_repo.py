@@ -1626,7 +1626,7 @@ async def _hr_dashboard(
     a_row = (await db.execute(select(*a_aggs).select_from(a_sub))).mappings().one()
 
     # 4. Qualifications (distinct from unique employees)
-    qual_q, qual_tbl = proj("employee-qualifications")
+    qual_q, _ = proj("employee-qualifications")
     qual_count = int(
         (
             await db.execute(

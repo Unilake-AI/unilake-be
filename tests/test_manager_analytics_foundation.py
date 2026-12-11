@@ -30,7 +30,7 @@ from app.modules.manager.analytics_schemas import (
     TeachingSectionItem,
     TeachingSectionsResponse,
 )
-from app.modules.manager.metric_registry import METRIC_REGISTRY, METRICS_BY_KEY
+from app.modules.manager.metric_registry import METRIC_REGISTRY
 from app.modules.manager.router import router
 from app.repositories import (
     manager_analytics_repo,
@@ -399,7 +399,8 @@ async def test_admissions_dashboard_reuses_staff_aggregation_and_rates(monkeypat
         db, mgr, ManagerDashboardFilters(domain="admissions", year_label="2026")
     )
     # Lọc theo "7" như lúc xuất bản; dùng source_code thì không khớp bản ghi nào.
-    assert namespaces and set(namespaces) == {"7"}
+    assert namespaces
+    assert set(namespaces) == {"7"}
     by_key = {m.metric_key: m for m in res.metrics}
     assert by_key["unique_applicants"].value == 180
     assert by_key["total_applications"].value == 200

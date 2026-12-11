@@ -7,8 +7,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.modules.manager.metric_registry import AvailabilityStatus, DomainName
-from app.modules.staff.schemas import StaffFileStatus
+# Pydantic đọc các kiểu này lúc chạy nên phải import thật, không đưa vào TYPE_CHECKING.
+from app.modules.manager.metric_registry import AvailabilityStatus, DomainName  # noqa: TC001
+from app.modules.staff.contracts import schemas as staff_schemas  # noqa: TC001
 
 
 class MetricDefinitionRead(BaseModel):
@@ -271,7 +272,7 @@ class ManagerIngestionFilters(BaseModel):
 
     domain: DomainName | None = None
     dataset_id: int | None = Field(default=None, gt=0)
-    processing_status: StaffFileStatus | None = None
+    processing_status: staff_schemas.StaffFileStatus | None = None
     search: str | None = Field(default=None, max_length=150)
     limit: int = Field(default=25, ge=1, le=100)
     offset: int = Field(default=0, ge=0)
@@ -297,7 +298,7 @@ class ManagerIngestionItem(BaseModel):
     domain: DomainName
     uploaded_by: str | None
     uploaded_at: datetime | None
-    processing_status: StaffFileStatus
+    processing_status: staff_schemas.StaffFileStatus
     quality_summary: IngestionQualitySummary
     synchronization_status: IngestionSyncSummary
     # Mã lỗi của pipeline khi lần nhập thất bại (ví dụ IMPORT_FACULTY_REIMPORT_REQUIRED).
