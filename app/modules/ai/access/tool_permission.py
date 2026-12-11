@@ -10,14 +10,35 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 from app.core.exceptions import AppException
 from app.core.roles import RoleCode
 from app.modules.ai.access.role_policy import AICapability, DataSourceClass
 
 if TYPE_CHECKING:
-    from app.modules.ai.access.authorization import AIAuthContext
+    from collections.abc import Sequence
+
+    from app.modules.ai.access.domain_scope import AuthorizedScope
+
+
+class ToolAuthSubject(Protocol):
+    """Phần ngữ cảnh phân quyền mà bước cấp quyền tool cần đọc.
+
+    AIAuthContext khớp theo cấu trúc. Khai báo riêng để module này không phụ thuộc ngược
+    vào authorization, nơi gọi get_allowed_tools khi dựng ngữ cảnh.
+    """
+
+    @property
+    def roles(self) -> frozenset[RoleCode]: ...
+    @property
+    def allowed_domains(self) -> frozenset[str]: ...
+    @property
+    def authorized_scopes(self) -> Sequence[AuthorizedScope]: ...
+    @property
+    def allowed_capabilities(self) -> frozenset[AICapability]: ...
+    @property
+    def allowed_data_sources(self) -> frozenset[DataSourceClass]: ...
 
 
 class ToolAvailabilityStatus(StrEnum):
@@ -475,7 +496,7 @@ def _capabilities_satisfied(
     return True
 
 
-def is_tool_authorized(auth: AIAuthContext, spec: ToolSpec) -> bool:
+def is_tool_authorized(auth: ToolAuthSubject, spec: ToolSpec) -> bool:
     """Kiểm tra quyền thực thi tool đồng nhất cho cả 9 roles (không có ngoại lệ đặc biệt cho Viewer)."""
     if not (auth.roles & spec.allowed_roles):
         return False
@@ -504,7 +525,7 @@ def is_tool_authorized(auth: AIAuthContext, spec: ToolSpec) -> bool:
     return _capabilities_satisfied(auth.allowed_capabilities, spec)
 
 
-def get_allowed_tools(auth: AIAuthContext, *, executable_only: bool = True) -> tuple[str, ...]:
+def get_allowed_tools(auth: ToolAuthSubject, *, executable_only: bool = True) -> tuple[str, ...]:
     """Trả về danh sách tên tool được cấp quyền cho user hiện tại."""
     allowed: list[str] = []
     for name, spec in TOOL_REGISTRY.items():
@@ -515,7 +536,7 @@ def get_allowed_tools(auth: AIAuthContext, *, executable_only: bool = True) -> t
     return tuple(allowed)
 
 
-def authorize_tool_execution(auth: AIAuthContext, tool_name: str) -> ToolSpec:
+def authorize_tool_execution(auth: ToolAuthSubject, tool_name: str) -> ToolSpec:
     """Kiểm tra allowlist, trạng thái availability và quyền thực thi tool."""
     spec = TOOL_REGISTRY.get(tool_name)
     if spec is None:
