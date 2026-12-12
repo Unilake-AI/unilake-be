@@ -30,7 +30,7 @@ from app.modules.ingestion.services.academic_catalog import (
     reconcile_catalog,
     workbook_catalog,
 )
-from app.modules.ingestion.services.access import upload_domains
+from app.modules.ingestion.services.access import submit_domains
 from app.modules.ingestion.services.input_validator import InputValidationError, check_excel_size
 from app.modules.ingestion.services.uploads import file_type
 from app.repositories.upload_repo import upload_target
@@ -249,8 +249,8 @@ async def preview_workbook(
 ) -> dict[str, Any]:
     """Confirm creates only missing references and commits before returning prepared rows."""
     try:
-        allowed = upload_domains(user)
-        if allowed is not None and "academic" not in allowed:
+        allowed = submit_domains(user)
+        if "academic" not in allowed:
             raise AppException(
                 "Bạn không có quyền nạp dữ liệu Đào tạo.",
                 code="UPLOAD_DOMAIN_FORBIDDEN",

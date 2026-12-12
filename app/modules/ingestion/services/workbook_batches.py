@@ -15,7 +15,7 @@ from app.core.config import settings
 from app.core.exceptions import AppException
 from app.modules.admissions.contracts import STAFF_ROLES, AdmissionRuleError
 from app.modules.ingestion.business_imports import ImportOptions, fingerprint
-from app.modules.ingestion.services.access import upload_domains
+from app.modules.ingestion.services.access import submit_domains, upload_domains
 from app.modules.ingestion.services.mapping_configuration import destination_scope
 from app.modules.ingestion.services.uploads import receive_upload
 from app.modules.ingestion.services.workbook_dependencies import (
@@ -85,7 +85,7 @@ async def prepare_batch(
         selections,
         configurations,
         use_default_order=False,
-        allowed_domains=upload_domains(user),
+        allowed_domains=submit_domains(user),
     )
     await inspect_dependencies(db, file.file, steps, configurations, namespaces)
     steps = dependency_order(steps)
@@ -252,7 +252,7 @@ async def confirm_batch(
     )
     # Acquire dataset locks in the same order for concurrent batches.
     for dataset_id in sorted({step["dataset_id"] for step in plan["steps"]}):
-        await upload_target(db, dataset_id, "EXCEL", actor, allowed_domains=upload_domains(user))
+        await upload_target(db, dataset_id, "EXCEL", actor, allowed_domains=submit_domains(user))
     for step in plan["steps"]:
         await file.seek(0)
         # Each job retains the original immutable workbook. The plan only

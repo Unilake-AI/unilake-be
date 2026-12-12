@@ -24,7 +24,7 @@ from app.modules.ingestion.business_imports import (
     fingerprint,
 )
 from app.modules.ingestion.contracts.jobs import IngestionJobRead
-from app.modules.ingestion.services.access import upload_domains
+from app.modules.ingestion.services.access import submit_domains, upload_domains
 from app.modules.ingestion.services.dataset_policy import (
     require_upload_workflow,
     resolve_import_type,
@@ -156,7 +156,8 @@ async def receive_upload(
     workbook_batch: dict[str, Any] | None = None,
     close_file: bool = True,
 ) -> IngestionJobRead:
-    allowed_domains = upload_domains(user)
+    # Nạp lại từ bản gốc là việc vận hành của quản trị dữ liệu; tệp mới chỉ do phòng ban nộp.
+    allowed_domains = upload_domains(user) if replay_of_job_id else submit_domains(user)
     try:
         destination = UploadDestination(
             dataset_id=dataset_id, dataset_name=dataset_name, description=description, domain=domain
