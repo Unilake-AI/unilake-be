@@ -13,6 +13,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.repositories.hr_dashboard_repo import (
+    LEVEL_NOTE,
     LEVELS,
     SEMESTER_CTE,
     _dashboard,
@@ -340,6 +341,7 @@ async def workforce_qualification_mix(
         ),
     ]
     level_rows = tuple(LEVELS)
+    level_note = LEVEL_NOTE if known else note
     out.tables = [
         cross_table(
             "level_by_staff_type",
@@ -350,7 +352,7 @@ async def workforce_qualification_mix(
             level_rows,
             STAFF_TYPES,
             by_type,
-            note=note,
+            note=level_note,
             evaluated=known,
         ),
         cross_table(
@@ -362,7 +364,7 @@ async def workforce_qualification_mix(
             level_rows,
             GENDERS,
             by_gender,
-            note=note,
+            note=level_note,
             evaluated=known,
         ),
     ]

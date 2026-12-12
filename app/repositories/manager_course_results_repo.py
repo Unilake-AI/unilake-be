@@ -59,9 +59,10 @@ WHERE owner_department_id = ANY(:departments)
 
 
 # Học phần -> khoa qua chương trình đào tạo (một học phần dùng chung nhiều chương trình thì lấy khoa
-# có mã nhỏ nhất, giống trang Tổ chức giảng dạy).
+# có mã nhỏ nhất, giống trang Tổ chức giảng dạy). Mã và tên lấy từ cùng một dòng khoa: MIN riêng từng
+# cột sẽ ghép mã khoa này với tên khoa khác, làm hai khoa hiện cùng một tên.
 _COURSE_FACULTY_SQL = """
-SELECT c.course_code, MIN(f.faculty_code) AS faculty_code, MIN(f.faculty_name) AS faculty_name
+SELECT DISTINCT ON (c.course_code) c.course_code, f.faculty_code, f.faculty_name
 FROM app.course c
 JOIN app.curriculum_course cc ON cc.course_id = c.course_id
 JOIN app.curriculum cu ON cu.curriculum_id = cc.curriculum_id
@@ -69,7 +70,7 @@ JOIN app.program p ON p.program_id = cu.program_id
 JOIN app.major m ON m.major_id = p.major_id
 JOIN app.faculty f ON f.faculty_id = m.faculty_id
 WHERE c.course_code = ANY(:codes)
-GROUP BY c.course_code
+ORDER BY c.course_code, f.faculty_code
 """
 
 # Dự phòng khi chưa học phần nào gắn được khoa qua khung chương trình: tính tỷ lệ đạt theo KHOA CỦA

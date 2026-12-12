@@ -680,11 +680,27 @@ class AdmissionProvinceCount(BaseModel):
 
 
 class AdmissionScoreBin(BaseModel):
-    score_from: int  # khoảng [score_from, score_from + 1)
+    score_from: float  # khoảng [score_from, score_to)
+    score_to: float
     admitted: int = 0
     rejected: int = 0
     confirmed: int = 0
     declined: int = 0
+
+
+class AdmissionMethodScores(BaseModel):
+    """Phổ điểm của một phương thức xét tuyển: mỗi phương thức có thang điểm riêng
+    (THPT/học bạ thang 30, ĐGNL thang 1200, ĐGTD thang 100) nên không gộp chung một trục."""
+
+    method_code: str
+    method_name: str
+    max_score: float | None = None  # thang điểm khai báo của phương thức
+    bin_width: float  # độ rộng mỗi khoảng điểm
+    decided: int = 0
+    admitted: int = 0
+    min_admitted_score: float | None = None
+    score_missing: int = 0  # hồ sơ đã có kết quả nhưng chưa có điểm
+    bins: list[AdmissionScoreBin] = Field(default_factory=list)
 
 
 class AdmissionCaseItem(BaseModel):
@@ -723,7 +739,8 @@ class AdmissionInsights(BaseModel):
     method_by_major: list[AdmissionMethodShare]
     provinces: list[AdmissionProvinceCount]
     province_missing: int = 0
-    score_bins: list[AdmissionScoreBin]
+    # Phổ điểm theo từng phương thức, phương thức nhiều hồ sơ có kết quả đứng trước.
+    score_methods: list[AdmissionMethodScores] = Field(default_factory=list)
     score_missing: int = 0
     confirmation_season: list[AdmissionSeasonSeries]
     pending_cases: list[AdmissionCaseItem]

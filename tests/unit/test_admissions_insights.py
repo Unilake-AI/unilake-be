@@ -90,9 +90,13 @@ def test_methods_provinces_scores_and_case_lists():
         ("TP. Hồ Chí Minh", 1),
     ]
     assert result.province_missing == 2
-    # Điểm 17 → 24 liên tục, kể cả khoảng không có hồ sơ.
-    bins = {b.score_from: b for b in result.score_bins}
+    # Chỉ THPT có hồ sơ đã có kết quả; điểm 17 → 24 liên tục, kể cả khoảng không có hồ sơ.
+    assert [m.method_code for m in result.score_methods] == ["THPT"]
+    thpt = result.score_methods[0]
+    assert (thpt.bin_width, thpt.decided, thpt.admitted, thpt.min_admitted_score) == (1, 4, 3, 21.0)
+    bins = {int(b.score_from): b for b in thpt.bins}
     assert sorted(bins) == list(range(17, 25))
+    assert all(b.score_to == b.score_from + 1 for b in thpt.bins)
     assert (bins[17].rejected, bins[21].declined, bins[22].confirmed, bins[24].admitted) == (
         1,
         1,
@@ -154,4 +158,37 @@ def test_earliest_year_has_no_previous_and_empty_input_is_safe():
     assert result.previous_totals is None
     assert result.majors[0].previous_applications is None
     empty = build_insights([], None, TODAY)
-    assert (empty.selected_year, empty.totals.applications, empty.score_bins) == (None, 0, [])
+    assert (empty.selected_year, empty.totals.applications, empty.score_methods) == (None, 0, [])
+
+
+def test_score_bins_are_split_by_method_with_scale_based_width():
+    """ĐGNL thang 1200 không được trộn với THPT thang 30 trên cùng một trục điểm."""
+    dgnl = {"method_code": "DGNL", "method_name": "Đánh giá năng lực", "max_score": 1200}
+    thpt = {"max_score": 30}
+    rows = [
+        accepted(1, "2026-2027", 18.25, "CONFIRMED", date(2026, 8, 1), **thpt),
+        row(2, "2026-2027", admission_status="REJECTED", admission_score=15.0, **thpt),
+        accepted(7, "2026-2027", 30.0, **thpt),  # điểm tối đa vào khoảng 29-30
+        accepted(3, "2026-2027", 912.0, "DECLINED", **dgnl),
+        accepted(4, "2026-2027", 987.0, "CONFIRMED", date(2026, 8, 2), **dgnl),
+        row(5, "2026-2027", admission_status="REJECTED", admission_score=640.0, **dgnl),
+        row(6, "2026-2027", admission_status="REJECTED", **dgnl),  # chưa có điểm
+    ]
+    result = build_insights(rows, None, TODAY)
+    by_code = {m.method_code: m for m in result.score_methods}
+    # ĐGNL nhiều hồ sơ có kết quả hơn nên đứng trước.
+    assert [m.method_code for m in result.score_methods] == ["DGNL", "THPT"]  # 4 > 3 hồ sơ
+
+    d = by_code["DGNL"]
+    assert (d.max_score, d.bin_width, d.decided, d.admitted, d.score_missing) == (1200, 50, 4, 2, 1)
+    assert d.min_admitted_score == 912.0
+    assert [(b.score_from, b.score_to) for b in d.bins][:2] == [(600, 650), (650, 700)]
+    assert (d.bins[-1].score_from, d.bins[-1].confirmed) == (950, 1)
+    assert next(b for b in d.bins if b.score_from == 900).declined == 1
+    assert next(b for b in d.bins if b.score_from == 600).rejected == 1
+
+    t = by_code["THPT"]
+    assert t.bin_width == 1
+    assert [(b.score_from, b.score_to) for b in t.bins][-1] == (29, 30)
+    assert [b.score_from for b in t.bins] == list(range(15, 30))
+    assert (t.bins[3].confirmed, t.bins[-1].admitted) == (1, 1)

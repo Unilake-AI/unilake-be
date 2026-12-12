@@ -47,19 +47,24 @@ def _departments(access: ManagerAccess) -> tuple[int, ...]:
 
 
 def course_faculty_subquery():
-    """Map course_id -> (faculty_code, faculty_name) via CurriculumCourse -> Curriculum -> Program -> Major -> Faculty."""
+    """Map course_id -> (faculty_code, faculty_name) via CurriculumCourse -> Curriculum -> Program -> Major -> Faculty.
+
+    Học phần dùng chung nhiều chương trình thì lấy khoa có mã nhỏ nhất, cùng một dòng khoa cho cả
+    mã lẫn tên (lấy MIN riêng từng cột sẽ ghép mã khoa này với tên khoa khác).
+    """
     return (
         select(
             m.CurriculumCourse.course_id.label("course_id"),
-            func.min(m.Faculty.faculty_code).label("faculty_code"),
-            func.min(m.Faculty.faculty_name).label("faculty_name"),
+            m.Faculty.faculty_code.label("faculty_code"),
+            m.Faculty.faculty_name.label("faculty_name"),
         )
         .select_from(m.CurriculumCourse)
         .join(m.Curriculum, m.Curriculum.curriculum_id == m.CurriculumCourse.curriculum_id)
         .join(m.Program, m.Program.program_id == m.Curriculum.program_id)
         .join(m.Major, m.Major.major_id == m.Program.major_id)
         .join(m.Faculty, m.Faculty.faculty_id == m.Major.faculty_id)
-        .group_by(m.CurriculumCourse.course_id)
+        .distinct(m.CurriculumCourse.course_id)
+        .order_by(m.CurriculumCourse.course_id, m.Faculty.faculty_code)
         .subquery("course_faculty")
     )
 
