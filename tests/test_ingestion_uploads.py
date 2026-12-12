@@ -111,7 +111,7 @@ def harness(monkeypatch):
     app = FastAPI()
     app.add_exception_handler(AppException, app_exception_handler)
     app.include_router(router)
-    app.dependency_overrides[get_current_user] = lambda: {"sub": "1", "roles": ["DATA_ADMIN"]}
+    app.dependency_overrides[get_current_user] = lambda: {"sub": "1", "roles": ["HR_STAFF"]}
     app.dependency_overrides[get_db] = lambda: db
     return SimpleNamespace(
         storage=storage, context=context, calls=calls, app=app, db=db, repository=repository
