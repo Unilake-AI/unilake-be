@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import Awaitable
 from dataclasses import dataclass
@@ -22,7 +23,7 @@ from app.modules.ingestion.contracts.uploads import (
     safe_upload_filename,
     supported_parser_options,
 )
-from app.modules.pipeline.contracts import build_issue_comparison
+from app.modules.pipeline.contracts import build_issue_comparison, resolution_coverage_for
 from app.modules.staff.schemas import (
     AssigneeChoice,
     AssignIssue,
@@ -456,6 +457,47 @@ async def upload_resolution_file(
         await file.close()
 
 
+async def _require_complete_resolution(db: AsyncSession, issue_id: str, fix_job_id: int) -> None:
+    """Không nhận bản sửa làm rơi dòng đúng của file gốc khi file gốc chưa vào kho dòng nào."""
+    records = await _read(quality_issue_repo.issue_records(db, issue_id))
+    original_job_ids = sorted({int(row["ingestion_job_id"]) for row in records})
+    try:
+        results = await asyncio.to_thread(
+            resolution_coverage_for,
+            db.get_bind().engine.url,
+            original_job_ids=original_job_ids,
+            fix_job_id=fix_job_id,
+        )
+    except ValueError as exc:
+        if str(exc) == "RESOLUTION_LAYOUT_MISMATCH":
+            raise _error(
+                "RESOLUTION_LAYOUT_MISMATCH", "Bản sửa phải giữ đủ các cột của file gốc"
+            ) from None
+        raise _error(
+            "RESOLUTION_COVERAGE_UNAVAILABLE", "Không thể đối chiếu bản sửa với file gốc", 503
+        ) from None
+    except (SQLAlchemyError, MinioException, HTTPError, OSError):
+        raise _error(
+            "RESOLUTION_COVERAGE_UNAVAILABLE", "Không thể đối chiếu bản sửa với file gốc", 503
+        ) from None
+    missing = [result for result in results if result.missing]
+    if not missing:
+        return
+    total = sum(result.missing for result in missing)
+    samples = [sample for result in missing for sample in result.samples][:10]
+    raise AppException(
+        f"File gốc chưa vào kho dòng nào, nhưng bản sửa thiếu {total} dòng đúng của file gốc. "
+        "Hãy tải lại toàn bộ file đã sửa, giữ nguyên các dòng không lỗi.",
+        code="RESOLUTION_ROWS_MISSING",
+        status_code=422,
+        details={
+            "missing_rows": total,
+            "compared_by": missing[0].mode,
+            "samples": samples,
+        },
+    )
+
+
 async def submit_resolution(
     issue_id: UUID, request: SubmitResolution, db: AsyncSession, actor: IssueActor
 ) -> IssueDetail:
@@ -513,6 +555,7 @@ async def submit_resolution(
             or root.created_at <= previous_root.created_at
         ):
             raise _error("INVALID_RESOLUTION_JOB", "Lần nộp tiếp theo phải dùng một bản tải mới")
+    await _require_complete_resolution(db, str(issue_id), job.ingestion_job_id)
     return await _transition(
         db,
         actor,
