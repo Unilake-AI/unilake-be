@@ -423,10 +423,13 @@ def query_for(
             query = query.where(m.Assignment.department_id.in_(departments))
         elif entity in {"employees", "lecturers", "employee-qualifications"}:
             predicate = exists(
-                select(1).where(
+                select(1)
+                .where(
                     m.Assignment.employee_id == table.c.employee_id,
                     m.Assignment.department_id.in_(departments),
                 )
+                # Callers may join assignment onto this query; only the scoped table correlates.
+                .correlate(table)
             )
             query = query.where(predicate)
     if entity == "lecturers":
