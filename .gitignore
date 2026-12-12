@@ -25,3 +25,8 @@ dist/
 build/
 
 /audit/log/*
+/audit/*.jsonl
+/audit/.gitkeep
+/outputs/quarantine_test/
+/outputs/*.xlsx
+/data/samples/demo/
