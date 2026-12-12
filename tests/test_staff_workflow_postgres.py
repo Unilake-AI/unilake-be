@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
 from unittest.mock import AsyncMock
@@ -42,9 +43,12 @@ from app.modules.pipeline.models import (
 from app.modules.pipeline.routers import data_quality_issues as issues
 from app.modules.pipeline.routers.pipeline import router as pipeline_router
 from app.modules.staff.router import router as staff_router
+from app.modules.staff.services import quality_issues
 from app.modules.users.models import Assignment, Department, Employee, Position, User
 from app.repositories.ingestion_repo import IngestionRepository
 from tests.test_ingestion_uploads import MemoryStore
+
+MIGRATIONS = Path(__file__).resolve().parents[1] / "infra/postgres/migrations"
 
 pytestmark = pytest.mark.skipif(
     os.getenv("STAFF_API_INTEGRATION_TEST") != "1",
@@ -99,6 +103,31 @@ def database_engine():
         ]
         Base.metadata.create_all(engine, tables=tables)
         PIPELINE_LINEAGE.create(engine)
+        with engine.begin() as connection:
+            # Hàng đợi nạp bỏ qua job còn chờ bước trước trong cùng workbook; truy vấn đó đọc
+            # bảng workbook và view trạng thái. Chỉ tạo các cột mà view cần, rồi chạy đúng migration.
+            connection.execute(
+                text("""
+                CREATE TABLE app.auto_pipeline_job (
+                    job_id UUID PRIMARY KEY, ingestion_job_id BIGINT, status VARCHAR(30),
+                    error_code VARCHAR(100), result JSONB, created_at TIMESTAMPTZ DEFAULT now()
+                );
+                CREATE TABLE app.gold_job (
+                    job_id UUID PRIMARY KEY, silver_snapshot_id VARCHAR(100), status VARCHAR(30),
+                    error_code VARCHAR(100), created_at TIMESTAMPTZ DEFAULT now()
+                );
+                CREATE TABLE app.gold_sync_job (
+                    gold_job_id UUID PRIMARY KEY, status VARCHAR(30), error_code VARCHAR(100)
+                );
+                """)
+            )
+            migration = (
+                (MIGRATIONS / "20261204_workbook_batches.sql")
+                .read_text()
+                .replace("BEGIN;", "")
+                .replace("COMMIT;", "")
+            )
+            connection.execute(text(migration))
         yield engine
     finally:
         with engine.begin() as connection:
@@ -107,7 +136,7 @@ def database_engine():
 
 
 def asynchronous(session):
-    result = SimpleNamespace(add=session.add)
+    result = SimpleNamespace(add=session.add, get_bind=session.get_bind)
     for name in ("scalar", "scalars", "execute", "get", "commit", "rollback", "flush"):
         setattr(result, name, AsyncMock(side_effect=getattr(session, name)))
     return cast("AsyncSession", result)
@@ -289,6 +318,15 @@ def environment(database_engine, monkeypatch):
                 raise
 
     store = MemoryStore()
+    coverage_checks = []
+
+    def coverage(_url, *, original_job_ids, fix_job_id):
+        # Kiểm tra độ phủ bản sửa đọc Bronze thật qua kết nối riêng; vùng kiểm thử này dùng schema
+        # và kho trong bộ nhớ riêng, nên chỉ ghi lại lời gọi. Phần so sánh có kiểm thử riêng.
+        coverage_checks.append((original_job_ids, fix_job_id))
+        return []
+
+    monkeypatch.setattr(quality_issues, "resolution_coverage_for", coverage)
     monkeypatch.setattr(uploads, "upload_writer_client", lambda: store)
     monkeypatch.setattr(upload_capture, "upload_reader_client", lambda: store)
     monkeypatch.setattr("app.bronze_capture.bronze_writer_client", lambda: store)
@@ -308,6 +346,7 @@ def environment(database_engine, monkeypatch):
             store=store,
             record_id=record_id,
             run_id=run_id,
+            coverage_checks=coverage_checks,
         )
     transaction.rollback()
     connection.close()
@@ -560,6 +599,8 @@ def test_full_staff_upload_fix_submit_and_admin_verify_with_real_postgres(enviro
     )
     assert response.status_code == 200, response.text
     assert response.json()["status"] == "PENDING_VERIFICATION"
+    # Bước nộp đối chiếu bản sửa với đúng lần nạp gốc có dòng lỗi.
+    assert environment.coverage_checks == [([100], job_id)]
     assert upload(environment, issue_id).status_code == 409
     verified_run = str(uuid4())
     with Session(bind=environment.connection, join_transaction_mode="create_savepoint") as session:
