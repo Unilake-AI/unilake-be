@@ -1987,6 +1987,21 @@ async def read_domain_dashboard(
     return await _hr_dashboard(db, departments, filters)
 
 
+async def read_dashboard_for_departments(
+    db: AsyncSession, domain: DomainName, departments: tuple[int, ...]
+) -> ManagerDashboardResponse:
+    """Dashboard Đào tạo/Tuyển sinh của các phòng sở hữu dữ liệu, không lọc thêm.
+
+    Dùng cho báo cáo toàn trường của VIEWER: cùng cách tính với dashboard của manager.
+    """
+    filters = ManagerDashboardFilters(domain=domain)
+    if domain == "academic":
+        return await _academic_dashboard(db, departments, filters)
+    if domain == "admissions":
+        return await _admissions_dashboard(db, departments, filters)
+    raise ValueError("Nhân sự dùng app.repositories.hr_dashboard_repo")
+
+
 async def dataset_quality_supervision(
     db: AsyncSession,
     access: ManagerAccess,

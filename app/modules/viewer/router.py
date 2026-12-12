@@ -10,6 +10,7 @@ from app.core.exceptions import AppException
 from app.core.responses import COMMON_ERROR_RESPONSES
 from app.modules.viewer import service
 from app.modules.viewer.dependencies import DB, Viewer  # noqa: TC001
+from app.modules.viewer.executive_router import router as executive_router
 from app.modules.viewer.schemas import (
     DomainOverview,  # noqa: TC001
     QualityOverview,  # noqa: TC001
@@ -81,3 +82,7 @@ async def quality_issues(
     _viewer: Viewer, db: DB, filters: Annotated[ViewerIssueFilters, Query()]
 ) -> ViewerIssuePage:
     return await viewer_report_repo.issues(db, filters)
+
+
+# Dashboard điều hành: /viewer/executive/*
+router.include_router(executive_router)

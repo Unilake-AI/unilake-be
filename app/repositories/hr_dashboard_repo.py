@@ -531,7 +531,7 @@ async def manager_workforce(
         ),
         chart(
             "active_by_gender",
-            "Giới tính (đang công tác)",
+            "Giới tính",
             "donut",
             "người",
             "Nhân sự đang công tác theo giới tính.",
@@ -539,7 +539,7 @@ async def manager_workforce(
         ),
         chart(
             "active_by_age",
-            "Độ tuổi (đang công tác)",
+            "Độ tuổi",
             "bar",
             "người",
             "Tuổi tròn năm tính đến hôm nay của nhân sự đang công tác.",
@@ -548,7 +548,7 @@ async def manager_workforce(
         ),
         chart(
             "active_by_tenure",
-            "Thâm niên (đang công tác)",
+            "Thâm niên",
             "bar",
             "người",
             "Số năm tròn từ ngày vào làm đến hôm nay của nhân sự đang công tác.",
@@ -568,7 +568,7 @@ async def manager_workforce(
         ),
         chart(
             "active_by_highest_level",
-            "Trình độ cao nhất (đang công tác)",
+            "Trình độ cao nhất",
             "bar",
             "người",
             "Bậc đào tạo cao nhất của từng người đang công tác, lấy từ văn bằng trong hồ sơ và "
