@@ -17,7 +17,8 @@ from app.dependencies import get_db
 from app.modules.datasources.models import DataLayer, Dataset, SourceSystem
 from app.modules.datasources.schemas import DatasetRead, SourceSystemRead
 from app.modules.staff.contracts import datasets as datasets_service
-from app.repositories import staff_dataset_repo
+from app.repositories import dataset_health_repo, staff_dataset_repo
+from app.repositories.dataset_health_repo import DatasetHealthResponse
 from app.repositories.dataset_ownership_repo import default_dataset_owner, set_dataset_owner
 from app.repositories.department_access_repo import active_departments
 
@@ -61,6 +62,16 @@ class DatasetStats(BaseModel):
 @router.get("/datasets/stats", response_model=DatasetStats)
 async def dataset_stats(db: DB, _admin: Admin) -> DatasetStats:
     return DatasetStats(active=await staff_dataset_repo.count_active_datasets(db))
+
+
+@router.get(
+    "/datasets/health",
+    response_model=DatasetHealthResponse,
+    summary="Tình trạng mọi bộ dữ liệu: lần nạp, số dòng, lỗi mở",
+)
+async def dataset_health(db: DB, _admin: Admin) -> DatasetHealthResponse:
+    """Bộ cần chú ý đứng trước: có lỗi, lâu chưa cập nhật, chưa từng có dữ liệu."""
+    return await dataset_health_repo.dataset_health(db)
 
 
 @router.get(
