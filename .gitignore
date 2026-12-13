@@ -30,3 +30,4 @@ build/
 /outputs/quarantine_test/
 /outputs/*.xlsx
 /data/samples/demo/
+backups/

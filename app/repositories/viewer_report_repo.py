@@ -9,6 +9,7 @@ from sqlalchemy import Select, func, select, text
 from app.modules.datasources.models import Dataset
 from app.modules.pipeline.models import DATA_QUALITY_ISSUES
 from app.modules.staff.schemas import IssueStats
+from app.modules.users.models import Department
 from app.modules.viewer.schemas import ViewerIssue, ViewerIssuePage
 from app.shared.reporting import DOMAIN_NAMES
 
@@ -122,7 +123,9 @@ async def issues(db: AsyncSession, filters: ViewerIssueFilters) -> ViewerIssuePa
         select(
             issue.issue_id,
             issue.dataset_id,
+            Dataset.dataset_name,
             issue.department_id,
+            Department.department_name,
             issue.domain,
             issue.status,
             issue.created_at,
@@ -130,7 +133,7 @@ async def issues(db: AsyncSession, filters: ViewerIssueFilters) -> ViewerIssuePa
         ),
         filters.domain,
         filters.dataset_id,
-    )
+    ).outerjoin(Department, Department.department_id == issue.department_id)
     if filters.status is not None:
         query = query.where(issue.status == filters.status)
     total = (await db.execute(select(func.count()).select_from(query.subquery()))).scalar_one()
