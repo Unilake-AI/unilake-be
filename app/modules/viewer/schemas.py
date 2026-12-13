@@ -86,7 +86,9 @@ class ViewerIssueFilters(ReportFilters):
 class ViewerIssue(BaseModel):
     issue_id: UUID
     dataset_id: int
+    dataset_name: str | None = None
     department_id: int
+    department_name: str | None = None
     domain: Domain
     status: staff_schemas.IssueStatus
     created_at: datetime

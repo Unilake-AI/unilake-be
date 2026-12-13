@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.core.exceptions import AppException
 from app.modules.datasources.models import Dataset
 from app.modules.ingestion.models import IngestionJob
+from app.modules.staff import file_errors
 from app.modules.users.models import User
 from app.providers import bronze_reader_client
 from app.repositories.staff_business_repo import manager_read, missing, scope
@@ -282,6 +283,67 @@ async def detail(db: AsyncSession, user: dict, domain: str, job_id: int):
         ),
         "jobs": [file_item(item, name, uploader, user) for item, name, uploader in related],
     }
+
+
+# Đủ để gom lỗi theo loại; bảng chỉ hiện 100 dòng đầu.
+ERROR_SCAN_LIMIT = 5000
+
+
+async def errors(db: AsyncSession, user: dict, domain: str, job_id: int) -> dict:
+    """Lỗi chi tiết của một lần nạp mà người dùng được xem."""
+    query = await visible_jobs(db, user, domain)
+    row = (
+        await db.execute(with_pipeline(query.where(JOB.ingestion_job_id == job_id)))
+    ).one_or_none()
+    if row is None:
+        raise missing()
+    processing = row._mapping
+    run = (
+        (
+            await db.execute(
+                text("""
+        SELECT c.run_id, c.records_quarantined,
+               c.profile_evidence->'definition'->'field_mapping' AS field_mapping,
+               a.result->'failure'->>'stage' AS stage
+        FROM app.ingestion_job j
+        LEFT JOIN LATERAL (
+            SELECT * FROM app.cleaning_run c WHERE c.ingestion_job_id=j.ingestion_job_id
+            ORDER BY c.started_at DESC, c.run_id DESC LIMIT 1
+        ) c ON true
+        LEFT JOIN LATERAL (
+            SELECT a.result FROM app.auto_pipeline_job a WHERE a.ingestion_job_id=j.ingestion_job_id
+            ORDER BY a.created_at DESC, a.job_id DESC LIMIT 1
+        ) a ON true
+        WHERE j.ingestion_job_id=:job
+    """),
+                {"job": job_id},
+            )
+        )
+        .mappings()
+        .one()
+    )
+    records = []
+    if run["run_id"]:
+        records = (
+            (
+                await db.execute(
+                    text("""
+            SELECT record_position, locator, issues FROM app.quarantine_record
+            WHERE cleaning_run_id=:run ORDER BY record_position LIMIT :limit
+        """),
+                    {"run": run["run_id"], "limit": ERROR_SCAN_LIMIT},
+                )
+            )
+            .mappings()
+            .all()
+        )
+    mapping = run["field_mapping"] if isinstance(run["field_mapping"], dict) else {}
+    return file_errors.build_file_errors(
+        records,
+        total_rows=max(int(run["records_quarantined"] or 0), len(records)),
+        columns={str(k): str(v) for k, v in mapping.items()},
+        failure=file_errors.explain_job_error(processing["processing_error"], run["stage"]),
+    )
 
 
 async def artifact_job(db: AsyncSession, user: dict, domain: str, job_id: int):

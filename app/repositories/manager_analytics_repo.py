@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal
+from time import monotonic
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
@@ -129,8 +130,14 @@ async def _load_filter_options(
 ) -> list[FilterGroup]:
     if domain == "admissions" and namespace is None:
         return []
-    option_queries = []
+    # Các bộ lọc cùng một nguồn (ví dụ 4 bộ lọc tuyển sinh đều từ hồ sơ xét tuyển) dùng chung
+    # một lần lọc theo quyền. Trước đây mỗi bộ lọc quét lại toàn bộ bảng kèm kiểm tra quyền
+    # từng dòng, nên riêng phần bộ lọc đã mất vài trăm ms.
+    by_entity: dict[str, list[tuple[str, str]]] = {}
     for key, (_, entity, name) in staff_dashboard.FILTER_OPTIONS[domain].items():
+        by_entity.setdefault(entity, []).append((key, name))
+    option_queries = []
+    for entity, keys in by_entity.items():
         query, _, _, _ = business.query_for(
             domain,
             entity,
@@ -139,17 +146,22 @@ async def _load_filter_options(
             dataset_id=dataset_id,
             staff_output=True,
         )
-        value, caption = query.selected_columns[key], query.selected_columns[name]
-        option_queries.append(
+        names = list(dict.fromkeys(column for pair in keys for column in pair))
+        base = (
             query.with_only_columns(
-                literal(key).label("key"),
-                value.label("value"),
-                caption.label("label"),
+                *(query.selected_columns[column].label(column) for column in names),
                 maintain_column_froms=True,
             )
-            .where(value.is_not(None), value != "")
             .distinct()
+            .cte(f"filter_source_{entity}")
         )
+        for key, name in keys:
+            value, caption = base.c[key], base.c[name]
+            option_queries.append(
+                select(literal(key).label("key"), value.label("value"), caption.label("label"))
+                .where(value.is_not(None), value != "")
+                .distinct()
+            )
     if not option_queries:
         return []
     rows = (await db.execute(union_all(*option_queries))).mappings().all()
@@ -788,70 +800,89 @@ async def _academic_dashboard(
             )
         return q, tbl
 
+    # "Cập nhật lần cuối" của mỗi nhóm được tính một lần trên tập đã lọc (CTE), không tính
+    # truy vấn con cho từng dòng: bảng đăng ký học phần có hàng trăm nghìn dòng.
+    async def scoped_counts(query, table, key, columns, aggregates, name):
+        rows = query.with_only_columns(
+            key.label("row_key"), *columns, maintain_column_froms=True
+        ).cte(name)
+        sync = business.scoped_last_sync(table, rows.c.row_key, departments, "academic")
+        selected = [aggregate(rows) for aggregate in aggregates]
+        if sync is not None:
+            selected.append(sync.label("last_sync"))
+        return (await db.execute(select(*selected).select_from(rows))).mappings().one()
+
     # 1. Students metrics (unique_students, active_students)
     student_q, student_tbl = proj("students")
-    student_sync = business.last_sync(student_tbl, departments, "academic")
     active_status = func.upper(m.Student.student_status).in_(("ACTIVE", "STUDYING", "ENROLLED"))
-    s_cols = [
-        m.Student.student_id.label("student_id"),
-        active_status.label("is_active"),
-    ]
-    if student_sync is not None:
-        s_cols.append(student_sync.label("last_sync"))
-    s_sub = student_q.with_only_columns(*s_cols, maintain_column_froms=True).distinct().subquery()
-    s_aggs = [
-        func.count(func.distinct(s_sub.c.student_id)).label("unique_students"),
-        func.count(func.distinct(s_sub.c.student_id))
-        .filter(s_sub.c.is_active)
-        .label("active_students"),
-    ]
-    if student_sync is not None:
-        s_aggs.append(func.max(s_sub.c.last_sync).label("last_sync"))
-    s_row = (await db.execute(select(*s_aggs).select_from(s_sub))).mappings().one()
+    s_row = await scoped_counts(
+        student_q,
+        student_tbl,
+        m.Student.student_id,
+        [active_status.label("is_active")],
+        [
+            lambda r: func.count(func.distinct(r.c.row_key)).label("unique_students"),
+            lambda r: (
+                func.count(func.distinct(r.c.row_key))
+                .filter(r.c.is_active)
+                .label("active_students")
+            ),
+        ],
+        "scoped_students",
+    )
 
     # 2. Classes metric (total_classes) - uses same scoped query as teaching_dashboard_extras
     class_q, class_tbl = manager_teaching_repo.build_scoped_classes_query(departments, filters)
-    class_sync = business.last_sync(class_tbl, departments, "academic")
-    c_cols = [m.CourseClass.class_id.label("class_id")]
-    if class_sync is not None:
-        c_cols.append(class_sync.label("last_sync"))
-    c_sub = class_q.with_only_columns(*c_cols, maintain_column_froms=True).distinct().subquery()
-    c_aggs = [func.count(func.distinct(c_sub.c.class_id)).label("total_classes")]
-    if class_sync is not None:
-        c_aggs.append(func.max(c_sub.c.last_sync).label("last_sync"))
-    c_row = (await db.execute(select(*c_aggs).select_from(c_sub))).mappings().one()
+    c_row = await scoped_counts(
+        class_q,
+        class_tbl,
+        m.CourseClass.class_id,
+        [],
+        [lambda r: func.count(func.distinct(r.c.row_key)).label("total_classes")],
+        "scoped_classes",
+    )
 
     # 3. Enrollments + grades metrics
     enr_q, enr_tbl = proj("enrollments")
-    enr_sync = business.last_sync(enr_tbl, departments, "academic")
     enr_graded_q = enr_q.outerjoin(
         m.EnrollmentGrade, m.EnrollmentGrade.enrollment_id == m.Enrollment.enrollment_id
     )
-    e_cols = [
-        m.Enrollment.enrollment_id.label("enrollment_id"),
+
+    # Gom mỗi lượt đăng ký thành một dòng trước (bool_or giữ đúng nghĩa "có ít nhất một dòng
+    # đạt điều kiện" của count(distinct ...) FILTER), rồi đếm một lượt thay vì sắp xếp lại
+    # cả tập cho từng phép count(distinct).
+    enr_rows = enr_graded_q.with_only_columns(
+        m.Enrollment.enrollment_id.label("row_key"),
         m.Enrollment.student_id.label("student_id"),
         m.EnrollmentGrade.total_score.is_not(None).label("is_graded"),
         _passing_grade_predicate().label("is_passed"),
         _failing_grade_predicate().label("is_failed"),
-    ]
-    if enr_sync is not None:
-        e_cols.append(enr_sync.label("last_sync"))
-    e_sub = (
-        enr_graded_q.with_only_columns(*e_cols, maintain_column_froms=True).distinct().subquery()
+        maintain_column_froms=True,
+    ).cte("scoped_enrollments")
+    per_enrollment = (
+        select(
+            enr_rows.c.row_key,
+            enr_rows.c.student_id,
+            func.bool_or(enr_rows.c.is_graded).label("any_graded"),
+            func.bool_or(~enr_rows.c.is_graded).label("any_ungraded"),
+            func.bool_or(enr_rows.c.is_passed).label("any_passed"),
+            func.bool_or(enr_rows.c.is_failed).label("any_failed"),
+        )
+        .group_by(enr_rows.c.row_key, enr_rows.c.student_id)
+        .subquery("per_enrollment")
     )
-    e_aggs = [
-        func.count(func.distinct(e_sub.c.enrollment_id)).label("total_enrollments"),
-        func.count(func.distinct(e_sub.c.student_id)).label("enrolled_students"),
-        func.count(func.distinct(e_sub.c.enrollment_id)).filter(e_sub.c.is_graded).label("graded"),
-        func.count(func.distinct(e_sub.c.enrollment_id))
-        .filter(~e_sub.c.is_graded)
-        .label("ungraded"),
-        func.count(func.distinct(e_sub.c.enrollment_id)).filter(e_sub.c.is_passed).label("passed"),
-        func.count(func.distinct(e_sub.c.enrollment_id)).filter(e_sub.c.is_failed).label("failed"),
+    e_selected = [
+        func.count(func.distinct(per_enrollment.c.row_key)).label("total_enrollments"),
+        func.count(func.distinct(per_enrollment.c.student_id)).label("enrolled_students"),
+        func.count().filter(per_enrollment.c.any_graded).label("graded"),
+        func.count().filter(per_enrollment.c.any_ungraded).label("ungraded"),
+        func.count().filter(per_enrollment.c.any_passed).label("passed"),
+        func.count().filter(per_enrollment.c.any_failed).label("failed"),
     ]
+    enr_sync = business.scoped_last_sync(enr_tbl, enr_rows.c.row_key, departments, "academic")
     if enr_sync is not None:
-        e_aggs.append(func.max(e_sub.c.last_sync).label("last_sync"))
-    e_row = (await db.execute(select(*e_aggs).select_from(e_sub))).mappings().one()
+        e_selected.append(enr_sync.label("last_sync"))
+    e_row = (await db.execute(select(*e_selected).select_from(per_enrollment))).mappings().one()
 
     freshness = _max_dt(s_row.get("last_sync"), c_row.get("last_sync"), e_row.get("last_sync"))
     unique_students = int(s_row["unique_students"] or 0)
@@ -1980,12 +2011,59 @@ async def read_domain_dashboard(
     filters: ManagerDashboardFilters,
 ) -> ManagerDashboardResponse:
     domain = _resolve_domain(access, filters.domain)
-    departments = _departments_for(access, domain)
+    return await dashboard_for(db, domain, _departments_for(access, domain), filters)
+
+
+# Dashboard đọc hàng trăm nghìn dòng nghiệp vụ (Đào tạo mất vài giây) nhưng số liệu chỉ đổi khi
+# có lần đồng bộ Gold mới, bộ dữ liệu đổi trạng thái hoặc hồ sơ tuyển sinh được sửa qua API.
+# Kết quả được giữ lại theo "phiên bản dữ liệu" đó; hết hạn sau DASHBOARD_CACHE_SECONDS để
+# phòng thay đổi nằm ngoài các nguồn trên.
+DASHBOARD_CACHE_SECONDS = 600
+DASHBOARD_CACHE_SIZE = 256
+_dashboard_cache: dict[str, tuple[str, float, ManagerDashboardResponse]] = {}
+DATA_VERSION = text("""
+    SELECT concat_ws('/',
+        (SELECT concat_ws('|', max(finished_at), count(*)) FROM app.gold_sync_job),
+        (SELECT concat_ws('|', max(updated_at), count(*), string_agg(status, ',' ORDER BY dataset_id))
+         FROM app.dataset),
+        (SELECT concat_ws('|', max(created_at), count(*)) FROM app.admission_event),
+        CAST(timezone('Asia/Ho_Chi_Minh', now()) AS date))
+""")
+
+
+async def data_version(db: AsyncSession) -> str | None:
+    """Phiên bản dữ liệu nghiệp vụ hiện tại; None thì không dùng cache."""
+    return str((await db.execute(DATA_VERSION)).scalar_one())
+
+
+async def dashboard_for(
+    db: AsyncSession,
+    domain: DomainName,
+    departments: tuple[int, ...],
+    filters: ManagerDashboardFilters,
+) -> ManagerDashboardResponse:
+    """Chỉ số nghiệp vụ của một lĩnh vực trong phạm vi các phòng ban đã cho."""
+    key = f"{domain}:{sorted(departments)}:{filters.model_dump_json()}"
+    version = await data_version(db)
+    cached = _dashboard_cache.get(key) if version is not None else None
+    if (
+        cached is not None
+        and cached[0] == version
+        and monotonic() - cached[1] < DASHBOARD_CACHE_SECONDS
+    ):
+        return cached[2].model_copy(deep=True)
     if domain == "academic":
-        return await _academic_dashboard(db, departments, filters)
-    if domain == "admissions":
-        return await _admissions_dashboard(db, departments, filters)
-    return await _hr_dashboard(db, departments, filters)
+        result = await _academic_dashboard(db, departments, filters)
+    elif domain == "admissions":
+        result = await _admissions_dashboard(db, departments, filters)
+    else:
+        result = await _hr_dashboard(db, departments, filters)
+    if version is None:
+        return result
+    if len(_dashboard_cache) >= DASHBOARD_CACHE_SIZE:
+        _dashboard_cache.pop(next(iter(_dashboard_cache)))
+    _dashboard_cache[key] = (version, monotonic(), result.model_copy(deep=True))
+    return result
 
 
 async def read_dashboard_for_departments(
@@ -1995,11 +2073,8 @@ async def read_dashboard_for_departments(
 
     Dùng cho báo cáo toàn trường của VIEWER: cùng cách tính với dashboard của manager.
     """
-    filters = ManagerDashboardFilters(domain=domain)
-    if domain == "academic":
-        return await _academic_dashboard(db, departments, filters)
-    if domain == "admissions":
-        return await _admissions_dashboard(db, departments, filters)
+    if domain in {"academic", "admissions"}:
+        return await dashboard_for(db, domain, departments, ManagerDashboardFilters(domain=domain))
     raise ValueError("Nhân sự dùng app.repositories.hr_dashboard_repo")
 
 

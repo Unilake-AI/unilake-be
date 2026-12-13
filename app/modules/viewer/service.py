@@ -13,12 +13,14 @@ from app.modules.viewer.schemas import (
     ViewerOverview,
     ViewerSummary,
 )
-from app.repositories import viewer_report_repo
+from app.repositories import manager_analytics_repo, viewer_report_repo
+from app.repositories.department_access_repo import active_departments
 from app.shared.reporting import DOMAIN_NAMES
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
 
+    from app.modules.manager.contracts import analytics_schemas
     from app.shared.reporting import Domain
 
 
@@ -90,4 +92,18 @@ async def quality_overview(db: AsyncSession) -> QualityOverview:
         quality=await viewer_report_repo.issue_stats(db),
         publication=publication,
         freshness={item.domain: item.last_published_at for item in domains},
+    )
+
+
+async def domain_dashboard(
+    db: AsyncSession, domain: Domain, filters: analytics_schemas.ManagerDashboardFilters
+) -> analytics_schemas.ManagerDashboardResponse:
+    """Chỉ số nghiệp vụ toàn trường của một phân hệ.
+
+    Dùng chung cách tính với trưởng phòng, nhưng phạm vi là mọi phòng ban đang hoạt động:
+    ví dụ nhân sự gồm cán bộ của mọi đơn vị, không chỉ của phòng Nhân sự.
+    """
+    departments = tuple(row["department_id"] for row in await active_departments(db))
+    return await manager_analytics_repo.dashboard_for(
+        db, domain, departments, filters.model_copy(update={"domain": domain})
     )

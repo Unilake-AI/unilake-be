@@ -77,7 +77,7 @@ def explain_error(code: str | None) -> tuple[str, str]:
 
 # Cùng các mã lỗi trên nhưng viết cho chính nhân viên nhập liệu (trang Tổng quan của nhân viên).
 STAFF_ACTIONS: dict[str, str] = {
-    "IMPORT_FACULTY_REIMPORT_REQUIRED": "Danh mục Khoa vừa đổi; bấm Nạp lại và chọn lại tệp này.",
+    "IMPORT_FACULTY_REIMPORT_REQUIRED": "Danh mục Khoa vừa đổi; tải lại tệp này ở trang Nạp dữ liệu.",
     "AUTO_PIPELINE_PROCESSING_FAILED": "Báo quản trị viên kiểm tra, sau đó nạp lại tệp.",
     "AUTO_PIPELINE_DATA_OR_CONFIGURATION_INVALID": (
         "Kiểm tra lại tệp nguồn; nếu tệp đúng thì báo quản trị viên."

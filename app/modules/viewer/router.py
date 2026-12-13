@@ -1,4 +1,4 @@
-"""Tám API báo cáo chỉ đọc dành cho VIEWER."""
+"""Chín API báo cáo chỉ đọc dành cho VIEWER."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from fastapi import APIRouter, Path, Query
 
 from app.core.exceptions import AppException
 from app.core.responses import COMMON_ERROR_RESPONSES
+from app.modules.manager.contracts import analytics_schemas  # noqa: TC001
 from app.modules.viewer import service
 from app.modules.viewer.dependencies import DB, Viewer  # noqa: TC001
 from app.modules.viewer.executive_router import router as executive_router
@@ -39,6 +40,17 @@ async def overview(_viewer: Viewer, db: DB) -> ViewerOverview:
 @router.get("/domains/{domain}/overview")
 async def domain_overview(domain: Domain, _viewer: Viewer, db: DB) -> DomainOverview:
     return await service.domain_overview(db, domain)
+
+
+@router.get("/domains/{domain}/dashboard")
+async def domain_dashboard(
+    domain: Domain,
+    _viewer: Viewer,
+    db: DB,
+    filters: Annotated[analytics_schemas.ManagerDashboardFilters, Query()],
+) -> analytics_schemas.ManagerDashboardResponse:
+    """Chỉ số nghiệp vụ toàn trường (tuyển sinh, đào tạo, nhân sự) cho Ban Giám hiệu."""
+    return await service.domain_dashboard(db, domain, filters)
 
 
 @router.get("/domains/{domain}/analytics")

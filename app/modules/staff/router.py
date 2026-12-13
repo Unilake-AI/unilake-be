@@ -22,7 +22,13 @@ from app.modules.staff.file_previews import (
     SourcePreviewQuery,
 )
 from app.modules.staff.hr_dashboard_router import router as hr_dashboard_router
-from app.modules.staff.schemas import StaffContext, StaffFileDetail, StaffFilePage, StaffFileStatus
+from app.modules.staff.schemas import (
+    StaffContext,
+    StaffFileDetail,
+    StaffFileErrors,
+    StaffFilePage,
+    StaffFileStatus,
+)
 from app.modules.staff.services import context
 from app.modules.staff.services.file_preview_audit import audit_preview
 from app.modules.staff.student_summary import StudentSummary
@@ -208,6 +214,18 @@ async def file_detail(
     supervise: bool = False,
 ):
     return await files.detail(db, reader(user, supervise), domain, job_id)
+
+
+@router.get("/files/{domain}/{job_id}/errors", response_model=StaffFileErrors)
+async def file_errors(
+    domain: Domain,
+    job_id: Annotated[int, Path(gt=0)],
+    db: DB,
+    user: User,
+    supervise: bool = False,
+):
+    """Lỗi chi tiết của lần nạp: vì sao tệp hỏng, các dòng lỗi và đề xuất cách sửa."""
+    return await files.errors(db, reader(user, supervise), domain, job_id)
 
 
 @router.get("/files/{domain}/{job_id}/download")

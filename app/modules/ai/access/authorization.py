@@ -192,17 +192,21 @@ async def build_ai_auth_context(
     # 3. VIEWER (Hiệu trưởng): được đọc published Gold của cả 3 domain
     if RoleCode.VIEWER in role_enums:
         by_domain = await load_all_active_dataset_ids_by_domain(db, ALL_BUSINESS_DOMAINS)
-        all_dept_ids = {int(row["department_id"]) for row in departments}
+        # Mart Gold được lọc theo owner_department_id, nên VIEWER phải mang đủ mọi phòng ban.
+        # Trước đây chỉ lấy một phòng bất kỳ, khiến AI báo "chưa có dữ liệu" cho phân hệ
+        # thuộc phòng khác (ví dụ sinh viên của Phòng Đào tạo).
+        all_dept_ids = sorted({int(row["department_id"]) for row in departments})
         for domain in ALL_BUSINESS_DOMAINS:
-            scopes.append(
-                AuthorizedScope(
-                    role=RoleCode.VIEWER,
-                    domain=domain,
-                    department_id=next(iter(all_dept_ids), None),
-                    dataset_ids=by_domain.get(domain, frozenset()),
-                    capabilities=ROLE_CAPABILITIES[RoleCode.VIEWER],
+            for dept_id in all_dept_ids or [None]:
+                scopes.append(
+                    AuthorizedScope(
+                        role=RoleCode.VIEWER,
+                        domain=domain,
+                        department_id=dept_id,
+                        dataset_ids=by_domain.get(domain, frozenset()),
+                        capabilities=ROLE_CAPABILITIES[RoleCode.VIEWER],
+                    )
                 )
-            )
 
     allowed_domains = frozenset(s.domain for s in scopes)
     department_ids = frozenset(s.department_id for s in scopes if s.department_id is not None)

@@ -271,3 +271,42 @@ class StaffFilePage(BaseModel):
 class StaffFileDetail(BaseModel):
     file: StaffFile
     jobs: list[StaffFile]
+
+
+class StaffFileFailure(BaseModel):
+    code: str
+    reason: str
+    suggestion: str
+    stage_label: str | None = None
+    system_fault: bool = False
+
+
+class StaffFileRowProblem(BaseModel):
+    code: str
+    column: str | None
+    label: str
+    reason: str
+    suggestion: str
+
+
+class StaffFileErrorGroup(StaffFileRowProblem):
+    count: int
+    sample_rows: list[int]
+
+
+class StaffFileErrorRow(BaseModel):
+    row: int
+    sheet: str | None = None
+    locator: str
+    problems: list[StaffFileRowProblem]
+
+
+class StaffFileErrors(BaseModel):
+    """Lỗi chi tiết của một lần nạp: lỗi cả tệp (nếu có), lỗi gom theo loại và từng dòng."""
+
+    failure: StaffFileFailure | None
+    total_rows: int
+    groups: list[StaffFileErrorGroup]
+    rows: list[StaffFileErrorRow]
+    rows_truncated: bool
+    groups_partial: bool

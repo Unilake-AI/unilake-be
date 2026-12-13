@@ -11,12 +11,18 @@ from app.core.config import settings
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator
 
+# Tắt JIT của PostgreSQL cho kết nối của app. Truy vấn dashboard có truy vấn con lồng nhau
+# nên chi phí ước tính vượt ngưỡng JIT dù dữ liệu nhỏ; biên dịch JIT tốn ~0,4 s mỗi truy vấn,
+# lâu hơn nhiều so với thời gian chạy thật (~0,1 s).
+CONNECT_ARGS = {"server_settings": {"jit": "off"}}
+
 engine = create_async_engine(
     settings.database_url,
     echo=settings.db_echo,
     pool_pre_ping=True,
     pool_size=20,
     max_overflow=10,
+    connect_args=CONNECT_ARGS,
 )
 
 async_session_factory = async_sessionmaker(
@@ -42,6 +48,7 @@ readonly_engine = create_async_engine(
     echo=settings.db_echo,
     pool_pre_ping=True,
     pool_size=5,
+    connect_args=CONNECT_ARGS,
 )
 
 readonly_session_factory = async_sessionmaker(

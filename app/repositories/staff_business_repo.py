@@ -699,6 +699,33 @@ def last_sync(record, departments, domain):
     return query.scalar_subquery()
 
 
+def scoped_last_sync(record, keys, departments, domain):
+    """Lần Gold cập nhật gần nhất của đúng các bản ghi có khóa trong `keys`, tính một lần.
+
+    Cùng kết quả với ``max(last_sync(...))`` trên từng dòng, nhưng không chạy truy vấn con cho
+    mỗi dòng (bảng đăng ký học phần có hàng trăm nghìn dòng). `keys` là một cột khóa chính
+    của `record` lấy từ tập đã lọc theo quyền (thường là cột của một CTE).
+    """
+    entity = next((name for name, model in MODELS.items() if model is record), None)
+    pk = list(record.primary_key)
+    if entity is None or len(pk) != 1 or entity == "admission":
+        return None
+    source = Dataset.__table__
+    query = (
+        select(func.max(IDENTITIES.c.updated_at))
+        .select_from(IDENTITIES.join(GOLD_JOB, GOLD_JOB.c.job_id == IDENTITIES.c.last_gold_job_id))
+        .join(source, source.c.dataset_id == GOLD_JOB.c.dataset_id)
+        .where(
+            IDENTITIES.c.entity == entity,
+            source.c.domain == domain,
+            IDENTITIES.c.target_key[pk[0].name].as_string().in_(select(cast(keys, String))),
+        )
+    )
+    if departments is not None:
+        query = query.where(source.c.owner_department_id.in_(departments))
+    return query.scalar_subquery()
+
+
 def current_assignment():
     today = cast(func.timezone("Asia/Ho_Chi_Minh", func.now()), Date)
     return and_(
