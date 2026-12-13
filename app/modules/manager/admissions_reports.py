@@ -32,7 +32,7 @@ from app.modules.manager.report_document import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from app.modules.manager.analytics_schemas import AdmissionInsights
+    from app.modules.manager.analytics_schemas import AdmissionInsights, AdmissionScoreBin
 
 AdmissionReportKind = Literal["season", "results", "enrollment"]
 AdmissionListKind = Literal["applications", "results", "enrollment", "pending", "awaiting"]
@@ -80,6 +80,11 @@ def score(value: float | None) -> str:
     if value is None:
         return "—"
     return f"{value:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def band(item: AdmissionScoreBin) -> str:
+    """Khoảng điểm [từ, đến): "18-19", "900-950"."""
+    return f"{score(item.score_from)}-{score(item.score_to)}"
 
 
 def change_pct(now: int, then: int | None) -> str:
@@ -419,17 +424,22 @@ def build_results_report(
         ReportSection(
             key="scores",
             title="Điểm của hồ sơ đã có kết quả phân bố ra sao?",
-            takeaway="Số hồ sơ trúng tuyển và không trúng tuyển theo từng khoảng 1 điểm.",
+            takeaway=(
+                "Số hồ sơ trúng tuyển và không trúng tuyển theo khoảng điểm, tách theo phương "
+                "thức vì mỗi phương thức có thang điểm riêng."
+            ),
             table=ReportTable(
-                title="Phân bố điểm",
-                columns=["Khoảng điểm", "Trúng tuyển", "Không trúng tuyển"],
+                title="Phân bố điểm theo phương thức",
+                columns=["Phương thức", "Khoảng điểm", "Trúng tuyển", "Không trúng tuyển"],
                 rows=[
                     [
-                        f"{b.score_from}-{b.score_from + 1}",
+                        method.method_name,
+                        band(b),
                         fmt_num(b.admitted),
                         fmt_num(b.rejected),
                     ]
-                    for b in reversed(ins.score_bins)
+                    for method in ins.score_methods
+                    for b in reversed(method.bins)
                     if b.admitted or b.rejected
                 ],
                 empty_text="Chưa có hồ sơ đã có kết quả kèm điểm.",
@@ -557,19 +567,31 @@ def build_enrollment_report(
         ReportSection(
             key="scores",
             title="Thí sinh điểm cao có bỏ trường không?",
-            takeaway="Tỷ lệ xác nhận nhập học theo khoảng điểm của thí sinh trúng tuyển.",
+            takeaway=(
+                "Tỷ lệ xác nhận nhập học theo khoảng điểm của thí sinh trúng tuyển, tách theo "
+                "phương thức xét tuyển."
+            ),
             table=ReportTable(
-                title="Xác nhận theo khoảng điểm",
-                columns=["Khoảng điểm", "Trúng tuyển", "Đã xác nhận", "Từ chối/rút", "Tỷ lệ"],
+                title="Xác nhận theo khoảng điểm và phương thức",
+                columns=[
+                    "Phương thức",
+                    "Khoảng điểm",
+                    "Trúng tuyển",
+                    "Đã xác nhận",
+                    "Từ chối/rút",
+                    "Tỷ lệ",
+                ],
                 rows=[
                     [
-                        f"{b.score_from}-{b.score_from + 1}",
+                        method.method_name,
+                        band(b),
                         fmt_num(b.admitted),
                         fmt_num(b.confirmed),
                         fmt_num(b.declined),
                         pct(b.confirmed, b.admitted),
                     ]
-                    for b in reversed(ins.score_bins)
+                    for method in ins.score_methods
+                    for b in reversed(method.bins)
                     if b.admitted
                 ],
                 empty_text="Chưa có thí sinh trúng tuyển kèm điểm.",

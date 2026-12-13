@@ -2,8 +2,8 @@
 
 Hàm thuần (không truy cập DB) để dễ kiểm thử. Mỗi dòng đầu vào là một hồ sơ, có các khóa:
 admission_id, applicant_id, year_label, major_code, major_name, method_code, method_name,
-preference_rank, application_date, admission_score, admission_status, enrollment_status,
-enrollment_date, full_name, province, last_sync.
+max_score (thang điểm của phương thức), preference_rank, application_date, admission_score,
+admission_status, enrollment_status, enrollment_date, full_name, province, last_sync.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from app.modules.manager.analytics_schemas import (
     AdmissionMajorInsight,
     AdmissionMajorYear,
     AdmissionMethodInsight,
+    AdmissionMethodScores,
     AdmissionMethodShare,
     AdmissionProvinceCount,
     AdmissionScoreBin,
@@ -134,6 +135,58 @@ def _case(row: Row, today: date) -> AdmissionCaseItem:
     )
 
 
+def bin_width(scale: float) -> float:
+    """Độ rộng khoảng điểm theo thang: thang 10 -> 0,5; thang 30 -> 1; thang 100 -> 5;
+    thang 1200 -> 50. Giữ khoảng 20-30 khoảng trên toàn thang."""
+    for limit, width in ((10, 0.5), (40, 1), (150, 5), (600, 25)):
+        if scale <= limit:
+            return width
+    return 50
+
+
+def _method_scores(code: str, name: str, rows: list[Row]) -> AdmissionMethodScores:
+    scored = [(r, s) for r in rows if (s := _score(r)) is not None]
+    declared = next(
+        (float(r["max_score"]) for r in rows if r.get("max_score") not in (None, 0)), None
+    )
+    # Thiếu thang khai báo thì suy từ điểm cao nhất đã có.
+    width = bin_width(declared or max((s for _, s in scored), default=30.0))
+    bins: dict[int, AdmissionScoreBin] = {}
+    for row, value in scored:
+        index = math.floor(value / width + 1e-9)
+        if declared and value >= declared:
+            # Điểm tối đa (30/30) thuộc khoảng cuối của thang, không mở thêm khoảng vượt thang.
+            index = math.ceil(declared / width - 1e-9) - 1
+        item = bins.setdefault(index, _bin(index, width))
+        if is_admitted(row):
+            item.admitted += 1
+            item.confirmed += is_confirmed(row)
+            item.declined += is_declined(row)
+        else:
+            item.rejected += 1
+    if bins:
+        # Lấp khoảng trống để trục điểm liên tục.
+        for index in range(min(bins), max(bins) + 1):
+            bins.setdefault(index, _bin(index, width))
+    return AdmissionMethodScores(
+        method_code=code,
+        method_name=name,
+        max_score=declared,
+        bin_width=width,
+        decided=len(rows),
+        admitted=sum(1 for r in rows if is_admitted(r)),
+        min_admitted_score=_min_admitted_score(rows),
+        score_missing=len(rows) - len(scored),
+        bins=[bins[k] for k in sorted(bins)],
+    )
+
+
+def _bin(index: int, width: float) -> AdmissionScoreBin:
+    return AdmissionScoreBin(
+        score_from=round(index * width, 2), score_to=round((index + 1) * width, 2)
+    )
+
+
 def build_insights(
     rows: list[Row], requested_year: str | None, today: date, compare_year: str | None = None
 ) -> AdmissionInsights:
@@ -225,24 +278,17 @@ def build_insights(
         for name, count in sorted(province_counts.items(), key=lambda kv: (-kv[1], kv[0]))
     ][:PROVINCE_LIMIT]
 
-    bins: dict[int, AdmissionScoreBin] = {}
     decided = [r for r in current if _status(r) in {"ACCEPTED", "REJECTED"}]
+    decided_by_method: dict[str, list[Row]] = defaultdict(list)
     for row in decided:
-        score = _score(row)
-        if score is None:
-            continue
-        start = math.floor(score)
-        item = bins.setdefault(start, AdmissionScoreBin(score_from=start))
-        if is_admitted(row):
-            item.admitted += 1
-            item.confirmed += is_confirmed(row)
-            item.declined += is_declined(row)
-        else:
-            item.rejected += 1
-    if bins:
-        # Lấp khoảng trống để trục điểm liên tục.
-        for start in range(min(bins), max(bins) + 1):
-            bins.setdefault(start, AdmissionScoreBin(score_from=start))
+        decided_by_method[row.get("method_code") or "—"].append(row)
+    score_methods = sorted(
+        (
+            _method_scores(code, method_names.get(code) or "Chưa rõ phương thức", items)
+            for code, items in decided_by_method.items()
+        ),
+        key=lambda m: (-m.decided, m.method_name),
+    )
 
     pending = sorted(
         (r for r in current if _status(r) in PENDING),
@@ -288,7 +334,7 @@ def build_insights(
         ],
         provinces=provinces,
         province_missing=sum(1 for p in applicant_province.values() if not p),
-        score_bins=[bins[k] for k in sorted(bins)],
+        score_methods=score_methods,
         score_missing=sum(1 for r in decided if _score(r) is None),
         confirmation_season=[
             _confirmation_series(label, items)

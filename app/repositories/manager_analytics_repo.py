@@ -1866,6 +1866,7 @@ async def read_admissions_rows(
     sync = business.last_sync(table, departments, "admissions")
     query = query.add_columns(
         m.Admission.applicant_id,
+        m.AdmissionMethod.max_score,
         m.Applicant.province,
         m.Applicant.gender,
         m.Applicant.date_of_birth,

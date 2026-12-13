@@ -192,8 +192,13 @@ LEVELS = (
     ("doctor", "Tiến sĩ"),
     ("master", "Thạc sĩ"),
     ("bachelor", "Đại học"),
-    ("other", "Chỉ có chứng chỉ hoặc văn bằng chưa rõ bậc"),
-    ("none", "Chưa có văn bằng trong hồ sơ"),
+    ("other", "Chưa rõ bậc"),
+    ("none", "Chưa có bằng"),
+)
+# Nhãn trục ngắn để không đè nhau; nghĩa đầy đủ ghi ở phần ghi chú dưới biểu đồ.
+LEVEL_NOTE = (
+    "Chưa rõ bậc: chỉ có chứng chỉ hoặc văn bằng chưa xác định bậc; "
+    "Chưa có bằng: hồ sơ chưa ghi nhận văn bằng nào."
 )
 LEVEL_RANK = {
     "doctor": 3,
@@ -579,7 +584,7 @@ async def manager_workforce(
                 )
                 for key, label in LEVELS
             ],
-            note=None if qualifications_known else "Chưa có dữ liệu văn bằng trong phạm vi.",
+            note=LEVEL_NOTE if qualifications_known else "Chưa có dữ liệu văn bằng trong phạm vi.",
             evaluated=qualifications_known,
         ),
     ]
