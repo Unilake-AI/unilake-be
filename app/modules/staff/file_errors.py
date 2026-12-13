@@ -54,6 +54,12 @@ ROW_ERRORS: dict[str, tuple[str, str, str]] = {
         "hệ thống không biết dòng nào đúng.",
         "Giữ lại một dòng đúng cho mỗi mã, hoặc sửa mã của các dòng còn lại cho khác nhau.",
     ),
+    "IMPORT_CONFLICTING_ROWS": (
+        "Trùng mã nhưng nội dung khác nhau",
+        "Dòng này dùng cùng mã với một dòng khác trong tệp nhưng giá trị ở cột {column} khác "
+        "nhau, nên hệ thống không lưu được tệp vào bảng nghiệp vụ.",
+        "Giữ lại một dòng đúng cho mỗi mã, hoặc sửa mã của dòng còn lại cho khác nhau.",
+    ),
     "DUPLICATE_KEY_COLLISION": (
         "Trùng mã",
         "Nhiều dòng dùng chung mã ở cột {column}.",
@@ -222,6 +228,12 @@ UNKNOWN_ROW_ERROR = (
 
 # Lỗi của cả lần nạp, ngoài các mã AUTO_PIPELINE_* đã có lời giải thích sẵn.
 JOB_ERRORS: dict[str, tuple[str, str]] = {
+    "BUSINESS_ROWS_QUARANTINED": (
+        "Tệp đã được lưu vào Bronze, nhưng có dòng lỗi nghiệp vụ (giá trị sai, mã tham chiếu "
+        "không có, trùng mã) bị giữ lại ở bước kiểm tra Silver nên cả tệp chưa được lưu vào "
+        "hệ thống.",
+        "Mở yêu cầu sửa lỗi được giao cho bạn, sửa các dòng được liệt kê rồi nộp lại tệp.",
+    ),
     "INGESTION_VALIDATING_FAILED": (
         "Tệp không qua được bước kiểm tra cấu trúc (tiêu đề cột, trang tính, định dạng tệp).",
         "Đối chiếu tệp với tệp mẫu của bộ dữ liệu: đúng tên cột, đúng trang tính, lưu dạng .xlsx hoặc .csv.",

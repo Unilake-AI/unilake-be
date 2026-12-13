@@ -26,6 +26,7 @@ from app.modules.ingestion.reference_lookup import (
     reference_workflow_mismatch,
     resolve_codes,
 )
+from app.modules.ingestion.services.duplicate_keys import DuplicateKeyTracker
 from app.modules.ingestion.services.reference_scan import scan_reference_rows
 from app.modules.ingestion.services.write_requirements import missing_create_values
 from app.repositories.business_identity import IDENTITIES, MODELS, canonical
@@ -118,6 +119,7 @@ async def scan_import_issues(
     }
     columns = set(mapping.values())
     result = []
+    duplicates = DuplicateKeyTracker(contract, mapping)
     try:
         with closing(scan_reference_rows(stream, source_type, parser, layout, columns)) as batches:
             while (batch := await run_io(next, batches, None)) is not None:
@@ -170,6 +172,7 @@ async def scan_import_issues(
                                 }
                             )
                     else:
+                        result.extend(duplicates.check(values, locator, sheet, number))
                         normalized_rows.append((locator, values))
                         locations[locator] = {"sheet": sheet, "row_number": number}
                         if on_row is not None:

@@ -67,10 +67,13 @@ def _row_label(locator: str) -> str:
     return locator
 
 
-def _description(source_table: str, run_id: str, records: list[dict[str, Any]]) -> str:
+def _description(
+    source_table: str, run_id: str, records: list[dict[str, Any]], summary: str | None = None
+) -> str:
     lines = [
         f"Hệ thống tự trả về sau khi kiểm tra chất lượng file {source_table} (lần chạy {run_id}).",
-        f"Có {len(records)} dòng bị giữ lại, các dòng hợp lệ khác được xử lý bình thường.",
+        summary
+        or f"Có {len(records)} dòng bị giữ lại, các dòng hợp lệ khác được xử lý bình thường.",
     ]
     for record in records[:DESCRIPTION_SAMPLE]:
         details = []
@@ -233,7 +236,7 @@ def _link_to_existing(
     return {"status": "LINKED", "issue_id": issue["issue_id"], "records": len(added)}
 
 
-def _return(connection: Connection, run_id: str) -> dict[str, Any]:
+def _return(connection: Connection, run_id: str, summary: str | None = None) -> dict[str, Any]:
     route = _route(connection, run_id)
     if route.get("status") == "SKIPPED":
         return route
@@ -264,7 +267,7 @@ def _return(connection: Connection, run_id: str) -> dict[str, Any]:
             department_id=route["department"],
             domain=route["domain"],
             title=f"Cần sửa {len(records)} dòng trong file {root.source_table}"[:200],
-            description=_description(root.source_table, run_id, records),
+            description=_description(root.source_table, run_id, records, summary),
             status="ASSIGNED",
             created_by=actor,
             resolution_job_id=None,
@@ -297,13 +300,15 @@ def _return(connection: Connection, run_id: str) -> dict[str, Any]:
     }
 
 
-def auto_return_quarantine(connection: Connection, run_id: str) -> dict[str, Any]:
+def auto_return_quarantine(
+    connection: Connection, run_id: str, *, summary: str | None = None
+) -> dict[str, Any]:
     """Giao hồ sơ quarantine của lần chạy cho người nạp; lỗi ở đây không làm hỏng lần chạy."""
     if not settings.quality_auto_return_enabled:
         return _skip("DISABLED")
     savepoint = connection.begin_nested()
     try:
-        result = _return(connection, run_id)
+        result = _return(connection, run_id, summary)
     except Exception:
         savepoint.rollback()
         logger.exception("Không tự trả được hồ sơ lỗi của lần chạy %s", run_id)
