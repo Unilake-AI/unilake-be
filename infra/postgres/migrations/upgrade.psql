@@ -202,6 +202,10 @@ INSERT INTO app.schema_migration (migration_name) VALUES ('20261213_manager_repo
 \ir 20261214_gold_record_identity_target_indexes.sql
 INSERT INTO app.schema_migration (migration_name) VALUES ('20261214_gold_record_identity_target_indexes.sql') ON CONFLICT DO NOTHING;
 
+\echo Applying 20261215_gold_record_identity_statistics.sql
+\ir 20261215_gold_record_identity_statistics.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261215_gold_record_identity_statistics.sql') ON CONFLICT DO NOTHING;
+
 DO $$
 DECLARE relation_name text;
 BEGIN
