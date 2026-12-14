@@ -10,6 +10,7 @@ from io import BytesIO
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
+import pyarrow.compute as pc
 import pyarrow.parquet as pq
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -24,13 +25,39 @@ from app.repositories.business_import_repo import (
     PREPARATION_ENTITIES,
     describe_import_plan,
     plan_import_records,
+    require_import_contract,
 )
 from app.repositories.gold_business_sync_repo import BusinessSyncBlockedError, sync_records
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from sqlalchemy.engine import Engine
 
 RECIPE = "gold-business-records-v1"
+
+
+def _provenance_loader(
+    job: dict[str, Any], silver: MinioSilverStore
+) -> Callable[[], dict[str, Any] | None]:
+    """Chỉ đọc manifest Silver khi thật sự cần dựng bằng chứng nguồn cho hồ sơ cách ly."""
+
+    def load() -> dict[str, Any] | None:
+        from app.modules.pipeline.services.sync_conflict_quarantine import lineage_provenance
+
+        ref = job["silver_manifest_ref"]
+        source_ref = ObjectRef(**(json.loads(ref) if isinstance(ref, str) else ref))
+        return lineage_provenance(json.loads(silver.get(source_ref)))
+
+    return load
+
+
+def _quarantine_blocked_rows(
+    conn: Any, job: dict[str, Any], report: dict[str, Any], silver: MinioSilverStore
+) -> None:
+    from app.modules.pipeline.services.sync_conflict_quarantine import quarantine_sync_conflicts
+
+    quarantine_sync_conflicts(conn, job, report, _provenance_loader(job, silver))
 
 
 def _prepare(job: dict[str, Any], silver: MinioSilverStore, gold: MinioSilverStore) -> ObjectRef:
@@ -44,6 +71,8 @@ def _prepare(job: dict[str, Any], silver: MinioSilverStore, gold: MinioSilverSto
         or source.get("activation_allowed") is not True
     ):
         raise ValueError("GOLD_SYNC_SOURCE_INVALID")
+    source_binding = (source.get("business_import") or {}).get("source_binding")
+    delta_batch = source.get("business_sync_batch_id")
     entities = {}
     total_bytes = 0
     total_rows = 0
@@ -81,21 +110,50 @@ def _prepare(job: dict[str, Any], silver: MinioSilverStore, gold: MinioSilverSto
         if not artifact.get("lineage") and artifact["rows"]:
             raise ValueError("GOLD_SYNC_SOURCE_EVIDENCE_REQUIRED")
         for batch in artifact.get("lineage", []):
+            provenance = batch.get("provenance") or {}
             if batch["key"]["domain_id"] != job["domain"] or str(
-                (batch.get("provenance") or {}).get("dataset_id")
+                provenance.get("dataset_id")
             ) != str(job["dataset_id"]):
                 raise ValueError("GOLD_SYNC_SOURCE_EVIDENCE_REQUIRED")
+            if source_binding is not None and any(
+                str(source_binding.get(key)) != str(provenance.get(key))
+                for key in ("dataset_id", "source_system_id", "data_source_id")
+            ):
+                raise ValueError("GOLD_SYNC_SOURCE_EVIDENCE_REQUIRED")
+        rows = artifact["rows"]
+        if delta_batch is not None:
+            from app.shared.publication_capabilities import manifest_capability
+            from app.shared.quality_policy import SUPPORTED_QUALITY_POLICY_VERSIONS
+
+            business = source.get("business_import") or {}
+            if (
+                len(source["entities"]) != 1
+                or manifest_capability(entity, business) is None
+                or business.get("quality_policy_version") not in SUPPORTED_QUALITY_POLICY_VERSIONS
+                or not artifact.get("business_object")
+            ):
+                raise ValueError("GOLD_SYNC_DELTA_EVIDENCE_INVALID")
+            table = pq.read_table(BytesIO(data))
+            table = table.filter(pc.equal(table["_batch_id"], delta_batch))
+            rows = table.num_rows
+            if not rows or table["_business_import_row"].null_count:
+                raise ValueError("GOLD_SYNC_DELTA_EVIDENCE_INVALID")
+            buffer = BytesIO()
+            pq.write_table(table, buffer)
+            data = buffer.getvalue()
         output = gold.put(prefix + entity + "-" + checksum(data) + ".parquet", data)
         gold.get(output)
         entities[entity] = {
             "object": asdict(output),
-            "rows": artifact["rows"],
+            "rows": rows,
             "source": asdict(input_ref),
         }
     manifest = {
         "format": "unilake-gold-records-v1",
         "recipe_version": RECIPE,
         "gold_job_id": job["gold_job_id"],
+        "dataset_id": str(job["dataset_id"]),
+        "domain": job["domain"],
         "scope": job["scope"],
         "silver_snapshot_id": job["silver_snapshot_id"],
         "source_manifest": asdict(source_ref),
@@ -118,6 +176,8 @@ def _records(
         or manifest.get("gold_job_id") != job["gold_job_id"]
         or manifest.get("scope") != job["scope"]
         or manifest.get("silver_snapshot_id") != job["silver_snapshot_id"]
+        or manifest.get("dataset_id", str(job["dataset_id"])) != str(job["dataset_id"])
+        or manifest.get("domain", job["domain"]) != job["domain"]
     ):
         raise ValueError("GOLD_SYNC_MANIFEST_INVALID")
     payload = {}
@@ -194,7 +254,8 @@ def _actor(
         try:
             roles = actor_roles(conn, int(row[0]), lock=lock)
             if roles & DATA_WRITE_ROLES or any(
-                UPLOAD_STAFF_DOMAINS.get(role) == job["domain"] for role in roles
+                role in roles and domain == job["domain"]
+                for role, domain in UPLOAD_STAFF_DOMAINS.items()
             ):
                 return None
         except AdmissionRuleError:
@@ -209,6 +270,7 @@ def _prepare_import(
     source_ref: ObjectRef,
     entity: str,
     records: list[dict[str, Any]],
+    silver: MinioSilverStore | None = None,
 ) -> str | None:
     preview: dict[str, Any] = {
         "attempt_number": job["attempt_number"],
@@ -219,9 +281,18 @@ def _prepare_import(
     try:
         with engine.begin() as conn:
             conn.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
+            require_import_contract(entity, job["domain"], prepare=True)
             namespace = str(records[0]["_source_system_id"])
             actor = _actor(conn, job, entity, namespace, lock=False)
-            planner = plan_import_records(conn, entity, records, actor=actor, lock_rows=False)
+            planner = plan_import_records(
+                conn,
+                entity,
+                records,
+                actor=actor,
+                lock_rows=False,
+                domain=job["domain"],
+                dataset_id=job["dataset_id"],
+            )
         buffer = BytesIO()
         with gzip.GzipFile(fileobj=buffer, mode="wb", mtime=0) as archive:
             archive.write((json.dumps(asdict(source_ref), sort_keys=True) + "\n").encode())
@@ -265,6 +336,8 @@ def _prepare_import(
         ).rowcount
         if changed != 1:
             raise ValueError("GOLD_SYNC_LEASE_EXPIRED")
+        if failed is not None and silver is not None:
+            _quarantine_blocked_rows(conn, job, failed, silver)
     return expected_plan
 
 
@@ -321,7 +394,7 @@ def run_once(engine: Engine) -> bool:
         )
         expected_plan = None
         if entity is not None and entity in PREPARATION_ENTITIES and payload[entity]:
-            expected_plan = _prepare_import(engine, job, gold, ref, entity, payload[entity])
+            expected_plan = _prepare_import(engine, job, gold, ref, entity, payload[entity], silver)
             if expected_plan is None:
                 return True
         with engine.begin() as conn:
@@ -356,11 +429,21 @@ def run_once(engine: Engine) -> bool:
             try:
                 with conn.begin_nested():
                     actor = _actor(conn, job, entity if namespace is not None else None, namespace)
+                    if entity is not None:
+                        from app.modules.pipeline.services.publication_safety import (
+                            recheck_publication_dependencies,
+                        )
+                        from app.repositories.business_import_repo import ImportBlockedError
+
+                        conflicts = recheck_publication_dependencies(conn, entity, payload[entity])
+                        if conflicts:
+                            raise ImportBlockedError(conflicts)
                     counts = sync_records(
                         conn,
                         payload,
                         job["gold_job_id"],
                         domain=job["domain"],
+                        dataset_id=job["dataset_id"],
                         actor=actor,
                         expected_plan=expected_plan,
                     )
@@ -401,6 +484,8 @@ def run_once(engine: Engine) -> bool:
                     ),
                     {**job, "code": report["code"], "report": json.dumps(report)},
                 )
+                if isinstance(exc, BusinessSyncBlockedError):
+                    _quarantine_blocked_rows(conn, job, report, silver)
     except Exception as exc:
         code = (
             str(exc)

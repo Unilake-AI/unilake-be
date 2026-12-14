@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.modules.admissions.policy import STAFF_ROLES as STAFF_ROLES
 from app.modules.admissions.policy import AdmissionRuleError as AdmissionRuleError
 
 ResultState = Literal["APPLIED", "WAITLISTED", "ACCEPTED", "REJECTED"]

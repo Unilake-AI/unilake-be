@@ -136,6 +136,17 @@ services:
       - DB_NAME=${DB_NAME:-unilake}
       - DB_READONLY_USER=${DB_READONLY_USER:-unilake_reader}
       - DB_READONLY_PASSWORD=${DB_READONLY_PASSWORD:-unilake_reader}
+      - AI_GOLD_DB_USER=${AI_GOLD_DB_USER:-ai_gold_reader}
+      - AI_GOLD_DB_PASSWORD=${AI_GOLD_DB_PASSWORD:-}
+      - AI_GOV_DB_USER=${AI_GOV_DB_USER:-ai_governance_reader}
+      - AI_GOV_DB_PASSWORD=${AI_GOV_DB_PASSWORD:-}
+      - LLM_PROVIDER=${LLM_PROVIDER:-mock}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_MODELS=${GROQ_MODELS:-qwen/qwen3.8-27b,openai/gpt-oss-20b,openai/gpt-oss-120b}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODELS=${GEMINI_MODELS:-gemini-2.5-flash,gemini-2.5-flash-lite}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_MODELS=${OPENROUTER_MODELS:-meta-llama/llama-3.3-70b-instruct:free,qwen/qwen3-32b:free}
       - MINIO_ENDPOINT=minio:9000
       - MINIO_SECURE=${MINIO_SECURE:-false}
       - MINIO_BUCKET_BRONZE=${MINIO_BUCKET_BRONZE:-bronze}

@@ -8,6 +8,63 @@ Tài liệu này tổng hợp toàn bộ các vai trò **MANAGER (Trưởng phò
 
 ---
 
+## Audit triển khai không gian Manager · 07-12-2026
+
+Áp dụng cho HR_MANAGER (PNS), ACADEMIC_MANAGER (PDT) và ADMISSIONS_MANAGER (PTS). Menu được chia thành Tổng quan, Quản lý phòng ban, Quản lý chất lượng, Báo cáo và Cá nhân. Trên màn hình lớn, menu mở thành thanh bên. Bảng dưới đây mô tả giao diện và quyền hiện hành. Các phần đặc tả tiếp theo cung cấp chi tiết kỹ thuật cho API.
+
+| Màn hình | Phân loại trước khi sửa | Kết quả triển khai | API |
+| --- | --- | --- | --- |
+| Tổng quan phòng ban · /manager | Đã có đầy đủ | Giữ KPI từ báo cáo tổng hợp. Hiển thị riêng tình trạng cập nhật báo cáo và số đếm yêu cầu sửa đã ghi nhận. | GET /manager/context, /manager/overview, /manager/analytics |
+| Dữ liệu nghiệp vụ · /manager/records | Có dịch vụ đọc của Staff. Trang Manager chuyển hướng về Tổng quan. | Dùng chung danh sách, tìm kiếm, phân trang, chi tiết và dữ liệu liên quan. Chế độ giám sát xác định phạm vi Manager tại backend. | GET /staff/business/{domain}, /{entity}, /{key}, /relations/{related} |
+| Hồ sơ tuyển sinh | Có API đọc, xem trước và áp dụng đính chính. Thiếu UI Manager. | Tra cứu hồ sơ, kết quả và xác nhận nhập học theo bộ dữ liệu. Trưởng phòng Tuyển sinh xem trước các trường thay đổi rồi xác nhận đính chính trong phạm vi quyền hiện hành. | GET /admissions/registrations, POST /admissions/corrections, POST /admissions/corrections/{id}/apply |
+| Tệp dữ liệu · /manager/files | Có dịch vụ tệp cho Staff. Thiếu UI Manager. | Hiển thị tệp, người nạp, thời gian, số dòng nguồn, các bước và kết quả xử lý. Lọc theo bộ dữ liệu, người nạp, thời gian và trạng thái. | GET /staff/files/{domain}, GET /staff/files/{domain}/{job_id} |
+| Theo dõi công việc · /manager/work | Có kết quả xử lý từng bước. Thiếu màn hình giám sát. | Theo dõi các lần nạp và lượt thử lại. Mặc định lọc công việc đang xử lý. | API tệp với include_attempts=true và supervise=true. |
+| Hoạt động nhân viên · /manager/activity | Có dữ liệu người nạp và thời gian. Thiếu màn hình tra cứu. | Theo dõi các lượt nạp gốc theo nhân viên, ngày và bộ dữ liệu. | API tệp với các bộ lọc tương ứng. |
+| Chất lượng dữ liệu · /manager/catalog | Đã có danh mục và tóm tắt. UI còn dùng mã kỹ thuật. | Xem lượt nạp gần nhất, kết quả kiểm tra, số dòng cần sửa và báo cáo liên quan. | GET /manager/catalog, GET /manager/catalog/{dataset_id}/summary |
+| Theo dõi yêu cầu sửa lỗi · /manager/quality-issues | Đã có UI và API. Thiếu bộ lọc nghiệp vụ và tên tài khoản. | Lọc theo bộ dữ liệu, người phụ trách và trạng thái. Hiển thị vị trí dòng nguồn, lý do đã diễn giải và lịch sử xử lý. | GET /manager/issues, /manager/issues/stats, /manager/issues/{issue_id} |
+| Phê duyệt · /manager/review-queue | Đã có hàng đợi, grant và thao tác. UI dùng nội dung mẫu và JSON. | Menu hiện khi API trả grant hiệu lực. Thẻ hiển thị bộ dữ liệu, phiên bản, phạm vi và cột thay đổi. API kiểm tra role, phân công còn hiệu lực, cấp quyền và sở hữu của bộ dữ liệu. | GET /pipeline/profiles/review-queue, GET /pipeline/profiles/{id}/revisions, API phê duyệt và thu hồi hiện có. |
+| Báo cáo và thống kê · /manager/analytics | Có số liệu đã tổng hợp. Thiếu các nhóm nghiệp vụ và xuất dữ liệu. | Bổ sung báo cáo từ bản ghi nghiệp vụ, lọc theo bộ dữ liệu, thời điểm cập nhật và nhóm. CSV dùng bộ lọc đang áp dụng. | GET /manager/analysis-options, /manager/analytics, /manager/business-statistics/{domain}/{report} |
+| Thông báo và tài khoản | Có chuông và hồ sơ. Thiếu trang thông báo riêng. | /manager/notifications liệt kê thông báo trong phạm vi Manager. /manager/profile chuyển tới hồ sơ chung. | GET /notifications?workspace=MANAGER và hồ sơ hiện hành. |
+| Báo cáo đã lưu | Chưa có lưu cấu hình bộ lọc báo cáo. | Lịch sử câu hỏi AI đã có. Để lưu báo cáo cần xác định chủ sở hữu, quyền chia sẻ và cách chạy lại cấu hình. Chưa triển khai trong lượt này. | GET /manager/query-history phục vụ lịch sử AI. |
+| Tạo bộ dữ liệu | Có đường dẫn và biểu mẫu cũ của Manager. API giới hạn quyền cho Data Admin. | Bỏ thao tác khỏi danh mục và menu. Đường dẫn cũ chuyển về Chất lượng dữ liệu. | POST /datasets giữ quyền Data Admin. |
+
+### Nội dung nghiệp vụ theo phòng
+
+| Vai trò | Tra cứu | Báo cáo |
+| --- | --- | --- |
+| Nhân sự | Nhân viên, chức vụ, phân công công tác, trình độ chuyên môn, danh mục trình độ | Cơ cấu theo tình trạng làm việc, phân công theo chức vụ và trạng thái, trình độ chuyên môn. Chưa công bố biến động theo kỳ vì dữ liệu hiện có chưa đủ để tái lập quân số từng thời điểm. |
+| Đào tạo | Khoa, ngành, chương trình, sinh viên, học phần, học kỳ, lớp sinh hoạt, lớp học phần, phân công giảng dạy, khung chương trình, đăng ký học phần và kết quả học tập | Quy mô sinh viên theo tình trạng, phân bố điểm chữ, trạng thái đăng ký, vai trò giảng dạy và chất lượng theo bộ dữ liệu. |
+| Tuyển sinh | Thí sinh, hồ sơ, kết quả, xác nhận nhập học, năm và phương thức | Hồ sơ theo năm, ngành, chương trình và phương thức. Kết quả xét tuyển và xác nhận nhập học của hồ sơ trúng tuyển. |
+
+### Ranh giới và cách đọc số liệu
+
+- Backend đối chiếu nguồn ghi của bản ghi nghiệp vụ với bộ dữ liệu thuộc phòng phụ trách. Với hồ sơ nhân sự hình thành ngoài luồng nạp, phân công trực tiếp cung cấp bằng chứng về phòng ban. Các bản ghi cũ chưa xác định được phạm vi sẽ vắng mặt trong kết quả. Một số danh mục và báo cáo Đào tạo chưa có bản ghi đủ bằng chứng trong dữ liệu QA.
+- Báo cáo tổng hợp lọc theo ngày cập nhật báo cáo. Báo cáo nghiệp vụ lọc theo lần cập nhật có thể truy vết. Người dùng có thể chọn nhóm năm tuyển sinh trên báo cáo Tuyển sinh.
+- Giá trị 0 do API trả hiển thị là 0. Báo cáo chưa được cập nhật và bảng chưa có dữ liệu khớp bộ lọc có thông báo riêng. UI phê duyệt ghi rõ khi phiên bản chưa có lý do hoặc kết quả kiểm thử đính kèm.
+- Manager giám sát tệp và yêu cầu sửa. Phân công, xác minh, nạp tệp gốc, quản lý tiến trình và tạo bộ dữ liệu tiếp tục đi theo quyền hiện hành. Chế độ supervise=true giới hạn theo phạm vi Manager đối với tài khoản có thêm vai trò khác.
+- Các thay đổi sử dụng dữ liệu và ràng buộc hiện hành, không cần migration.
+
+### Dấu vết code
+
+| Phần | Tệp chính |
+| --- | --- |
+| Phạm vi, tra cứu và giám sát tệp | app/modules/manager/access.py, app/modules/staff/router.py, app/repositories/staff_business_repo.py, app/repositories/staff_file_repo.py |
+| Báo cáo, chất lượng và yêu cầu sửa | app/modules/manager/router.py, app/modules/manager/schemas.py, app/repositories/manager_business_repo.py, app/repositories/manager_report_repo.py, app/repositories/report_read_repo.py |
+| Phê duyệt và Tuyển sinh | app/modules/pipeline/routers/profiles.py, app/repositories/silver_governance_repo.py, app/modules/admissions/router.py, app/repositories/admission_api_repo.py, app/repositories/admission_workflow_repo.py |
+| Frontend | src/app/manager, src/config/menu.ts, src/components/layout/workspace-navigation.tsx, src/views/manager, src/views/staff/staff-workspace-view.tsx, src/views/staff/staff-file-details.tsx, src/api/manager/reports.ts, src/api/manager/reviews.ts |
+| Hồi quy | tests/test_manager_workspace_live.py, tests/test_silver_profile_governance.py, các ca Vitest về menu, màn hình Manager và xuất báo cáo |
+
+### Kiểm thử
+
+- Backend đạt 1.907 ca. Có 158 ca mặc định bỏ qua vì cần bật môi trường kiểm thử riêng.
+- Docker QA đạt 4 ca tích hợp cho ba Manager và Staff trên PostgreSQL và MinIO. Bộ hồi quy nghiệp vụ Tuyển sinh đạt 13 ca. Governance đạt 45/45, gồm duyệt với quyền hợp lệ, từ chối khi chưa có quyền và báo xung đột với phiên bản cũ.
+- TypeScript, Ruff, ESLint trong phạm vi cập nhật và Production Build đạt. Full Vitest đạt 265/269. Bốn ca còn lỗi và sáu cảnh báo ESLint toàn dự án nằm ở UserMenu, liên quan đến mục Chế độ giao diện đã được gỡ trong thay đổi có sẵn.
+- Xuất CSV được kiểm thử ở frontend với bộ lọc và giá trị 0 trả từ API. Các nhóm dữ liệu và giới hạn phạm vi được kiểm tra bằng API thật. Lượt này chưa kiểm tra giao diện tương tác trực tiếp trên Chrome.
+
+Bằng chứng kiểm thử và số liệu thực tế theo phòng ban có trong [UniLake_Manager_Workspace_Evidence.json](../outputs/UniLake_Manager_Workspace_Evidence.json).
+
+---
+
 ## 1. Phân định Vai trò MANAGER theo từng Phòng ban
 
 | Role Code | Tên hiển thị | Miền nghiệp vụ (`domain`) | Phòng ban phụ trách | Phạm vi dữ liệu quản lý |

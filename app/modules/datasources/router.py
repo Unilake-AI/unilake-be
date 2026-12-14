@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Body, Depends
+from fastapi import APIRouter, Body, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import get_current_user
+from app.core.deps import get_current_user, require_role
 from app.core.responses import COMMON_ERROR_RESPONSES
+from app.core.roles import RoleCode
 from app.dependencies import get_db
 from app.modules.datasources.schemas import (
     DataSourceCreate,
@@ -22,6 +23,14 @@ from app.modules.datasources.service import (
     ALLOWED_DATA_SOURCE_WRITE_ROLES_RESPONSE,
     DataSourceService,
 )
+from app.repositories import (
+    business_distribution_repo,
+    data_file_overview_repo,
+    data_source_overview_repo,
+)
+from app.repositories.business_distribution_repo import Distribution
+from app.repositories.data_file_overview_repo import FileOverview
+from app.repositories.data_source_overview_repo import DataSourceOverview
 
 router = APIRouter(prefix="/datasources", tags=["datasources"])
 
@@ -57,6 +66,35 @@ async def get_data_source(
 
     service = DataSourceService(db)
     return await service.get_data_source(filters, current_user)
+
+
+@router.get("/overview", response_model=DataSourceOverview)
+async def data_source_overview(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    _admin: Annotated[dict[str, Any], Depends(require_role(RoleCode.DATA_ADMIN))],
+) -> DataSourceOverview:
+    """Mọi nguồn: nạp vào bộ nào, của phòng nào, 5 lần chạy gần nhất. Nguồn đang hỏng đứng trước."""
+    return await data_source_overview_repo.data_source_overview(db)
+
+
+@router.get("/files", response_model=FileOverview)
+async def data_file_overview(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    _admin: Annotated[dict[str, Any], Depends(require_role(RoleCode.DATA_ADMIN))],
+    days: Annotated[int, Query(ge=0, le=3650)] = 7,
+) -> FileOverview:
+    """Tệp phòng ban đã nạp trong `days` ngày (0 = tất cả); lần thất bại liền trước được gộp."""
+    return await data_file_overview_repo.file_overview(db, days)
+
+
+@router.get("/business-charts/{domain}", response_model=Distribution)
+async def business_distribution(
+    domain: str,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    _admin: Annotated[dict[str, Any], Depends(require_role(RoleCode.DATA_ADMIN))],
+) -> Distribution:
+    """Biểu đồ phân bố dữ liệu nghiệp vụ của một lĩnh vực (academic, admissions, hr)."""
+    return await business_distribution_repo.distribution(db, domain)
 
 
 @router.get(

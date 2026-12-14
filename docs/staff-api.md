@@ -38,23 +38,15 @@ Response gồm:
 
 Các role chỉ có `VIEWER` hoặc `*_MANAGER` không được sử dụng màn hình upload STAFF qua endpoint này. Quyền của MANAGER trong phân hệ yêu cầu sửa trước đó vẫn được giữ, không tự bổ sung quyền upload cho MANAGER.
 
-## 3. Chọn hoặc tạo bộ dữ liệu và nạp file
+## 3. Chọn bộ dữ liệu và nạp file
 
 | API | Mục đích |
 | --- | --- |
 | `GET /datasets?search=...&domain=...&limit=20&offset=0` | Tìm bộ dữ liệu theo tên trong lĩnh vực được phép |
 | `GET /datasets/{dataset_id}` | Xem thông tin bộ được phép nạp; mã ngoài phạm vi trả `404` |
-| `POST /ingestion/uploads` | Nạp file vào bộ cũ hoặc tạo bộ mới trong cùng yêu cầu |
+| `POST /ingestion/uploads` | Nạp file vào bộ nhận đã cấu hình. Data Admin có thể đăng ký bộ mới |
 
-Tạo mới dùng multipart:
-
-```text
-file = file người dùng chọn
-dataset_name = Danh sách nhân viên
-description = mô tả tùy chọn
-```
-
-STAFF có một lĩnh vực không cần gửi `domain`; nhiều lĩnh vực cần chọn một mục từ `domains`. Không gửi `dataset_id` khi tạo mới.
+Staff chọn bộ tiếp nhận có sẵn. Data Admin có thể đăng ký bộ mới bằng `dataset_name` và `domain`. API trả `403 UPLOAD_DATASET_CREATION_FORBIDDEN` khi Staff yêu cầu tạo bộ mới.
 
 Nạp tiếp vào bộ đã có: UI cho chọn theo tên và tự gửi `dataset_id`; không gửi `dataset_name`, `description` hoặc `domain`. Không bắt người dùng gõ mã số. Bộ dữ liệu trùng tên không tự được tạo lại ở mỗi lần nạp. Số dòng thay đổi không phải lý do để tạo dataset mới.
 

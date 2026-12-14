@@ -75,3 +75,29 @@ GOLD_LIVE_TEST=1 .venv/bin/pytest tests/test_gold_live.py::test_manager_reads_cu
 ```
 
 Live test chỉ chạy khi bật rõ ràng, dùng dữ liệu kiểm thử riêng.
+
+## Trung tâm báo cáo
+
+- `GET /manager/reports/{domain}` trả danh mục theo phạm vi phòng ban hiện hành và grant phê duyệt. Các báo cáo dùng chung có mặt trong từng danh mục.
+- `GET /manager/reports/{domain}/{code}` nhận `dataset_id`, `start`, `end`, `search`, `limit`, `offset` và `format`. Mặc định là `preview`; `pdf` và `xlsx` áp dụng lại đúng bộ lọc, bỏ phân trang xem trước và giới hạn 2.000 dòng cho mỗi lần xuất. Nếu vượt giới hạn, API yêu cầu thu hẹp bộ lọc.
+- Registry quy định loại báo cáo, cột cho phép và mốc thời gian. Báo cáo nghiệp vụ đếm dữ liệu đã ghi vào hệ thống theo bằng chứng nguồn sở hữu hoặc phân công Nhân sự hiện hành. Bộ lọc ngày trên loại này dùng thời điểm cập nhật truy vết được. Báo cáo tuyển sinh theo năm dùng năm nghiệp vụ và có chú thích khi kết quả chỉ gồm một năm.
+- Báo cáo tệp dựa vào các lượt nạp có phòng sở hữu. Tiếp nhận, kiểm tra, tổng hợp và cập nhật vào hệ thống dùng kết quả riêng. Các lần chưa kiểm tra giữ số liệu chất lượng ở trạng thái chưa có, còn giá trị 0 do PostgreSQL trả giữ nguyên.
+- Báo cáo phê duyệt dùng dữ liệu quyết định hiện hành, chỉ trả những phiên bản thuộc bộ dữ liệu mà người dùng đang có quyền xem. Tên nội bộ, định danh kỹ thuật và địa chỉ kho tệp chỉ dùng để kiểm tra ở Backend.
+- Các định dạng xuất dùng danh sách cột cho phép. Họ tên dùng ở danh sách và báo cáo hồ sơ cần đối chiếu, thông tin liên hệ, ngày sinh và số định danh cá nhân không có trong bộ cột xuất.
+- Thời điểm tạo trong bản xem trước và bản tải phản ánh lúc truy vấn của từng bản. Hệ thống hiện có lịch sử truy vấn AI, chưa có tài nguyên lưu báo cáo, thành phẩm PDF/Excel hoặc chính sách tải lại. Chưa có chuỗi dữ liệu lịch sử đủ để tính biến động nhân sự theo kỳ.
+- Thư viện PDF dùng Inter theo giấy phép OFL của tài sản giao diện hiện có. Tệp Excel chứa ba trang tính, định dạng ngày và số theo kiểu dữ liệu, đồng thời ghi dữ liệu văn bản dưới kiểu chuỗi.
+
+### Kiểm chứng ngày 07-12-2026
+
+- Chạy fixture tích hợp cho Nhân sự, Đào tạo và Tuyển sinh trên PostgreSQL local. Fixture cung cấp danh tính kiểm thử và thực hiện đối chiếu role, phạm vi bộ dữ liệu và truy vấn báo cáo với Backend thật. Các ca gọi mã báo cáo lạ, sai lĩnh vực, bộ dữ liệu không hợp lệ, truyền phòng ban tùy ý và xuất lịch sử thiếu grant được kiểm tra.
+- Đã xuất và kiểm tra A4, tiếng Việt và bảng dữ liệu từ ba báo cáo tổng quan. Tệp Excel được mở lại bằng openpyxl để kiểm tra kiểu số, dữ liệu trống, ngày tháng, bộ lọc, cố định hàng và giá trị giống công thức.
+- Kiểm thử Frontend bao gồm xem trước, áp dụng ngày và bộ dữ liệu, xuất đúng bộ lọc và khóa nút xuất sau khi đổi điều kiện.
+- Đối chiếu riêng danh sách Nhân sự với tổng quan trên cùng phạm vi cho kết quả 114 hồ sơ. PDF chi tiết gồm 5 trang, lặp tiêu đề bảng và có số trang.
+- Full Backend đạt 1.908 ca, 161 ca bỏ qua theo cấu hình. Ba vai trò và kiểm thử định dạng đạt 4/4 trên PostgreSQL local. TypeScript, ESLint trong phần báo cáo và Production Build đạt. Full Vitest còn các lỗi ở bộ kiểm tra menu, điều hướng và Chế độ giao diện từ trạng thái workspace ngoài thay đổi báo cáo. Full ESLint còn vấn đề ở các thành phần điều hướng ngoài phạm vi báo cáo.
+
+### Nhãn nghiệp vụ và nguồn số liệu phân tích
+
+- Cả hai trang Manager dùng tài liệu xem trước và xuất từ cùng Report Registry. Danh mục phân tích dùng `analysis=true` để bỏ chủ đề hiện chưa có bản ghi trong phạm vi Manager.
+- Nguyên nhân giao diện cũ là danh mục lập trực tiếp từ các cặp entity/metric kỹ thuật, trong khi bộ diễn giải nhỏ hơn danh mục thực tế. Dòng tổng có dimensions rỗng bị gắn số thứ tự. Một số chiều hợp lệ có giá trị trống, và chiều danh mục trước đây bị rút gọn theo số ký tự. PostgreSQL vẫn giữ entity, metric, dimensions, dataset_id, scope, phiên bản đã xuất bản và giá trị.
+- Các chủ đề số liệu đã tổng hợp chỉ dùng cặp entity/metric đã đăng ký và phiên bản hiện hành của từng nguồn. Hiển thị nguồn, lần nạp nếu truy vết được và thời điểm cập nhật. Giữ riêng các nguồn kể cả khi cùng nhãn. Đơn vị là số dòng của từng nguồn. Không có mẫu số liên nguồn được xác thực nên giao diện hiển thị số lượng. Các chiều chưa diễn giải có thể tra trong log module `app.repositories.manager_reporting_repo`.
+- Các báo cáo từ dữ liệu nghiệp vụ dùng phạm vi đã kiểm chứng của bản ghi. Nhóm chức vụ, ngành, chương trình và phương thức có tên kèm mã nghiệp vụ để tách các danh mục cùng tên. Không có thay đổi Pipeline, Quality Policy, quyền hay migration.

@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from datetime import datetime
+from io import BytesIO
 from typing import cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
+from openpyxl import load_workbook
 from sqlalchemy import Table, create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
@@ -19,6 +22,7 @@ from app.main import create_app
 from app.modules.auth.models import LoginSession, Role, UserRole
 from app.modules.datasources.models import DataLayer, Dataset
 from app.modules.governance.models import CatalogColumn, CatalogMetadata, CatalogTable
+from app.modules.ingestion.models import IngestionJob
 from app.modules.users.models import User
 
 CATALOG = "/api/v1/governance/catalog"
@@ -98,6 +102,11 @@ def client(monkeypatch) -> Iterator[TestClient]:
             db = MagicMock()
             db.scalars = AsyncMock(side_effect=session.scalars)
             db.execute = AsyncMock(side_effect=session.execute)
+            db.scalar = AsyncMock(side_effect=session.scalar)
+            db.get = AsyncMock(side_effect=session.get)
+            db.flush = AsyncMock(side_effect=session.flush)
+            db.refresh = AsyncMock(side_effect=session.refresh)
+            db.get_bind.return_value = engine
             yield db
 
     application.dependency_overrides[get_db] = override_db
@@ -399,3 +408,103 @@ def test_real_registered_dataset_visible_and_metadata_override_persists(client):
     assert client.get(url, headers=headers()).json()["description"] == "Đã xác minh"
     assert client.delete(url, headers=headers()).status_code == 204
     assert client.get(CATALOG, params={"domain_id": "hr"}, headers=headers()).json() == []
+
+
+@pytest.mark.parametrize("role", ["ADMIN", "HR_STAFF", "ACADEMIC_MANAGER", "VIEWER"])
+def test_governance_reports_and_dataset_admin_actions_are_scoped(client, role):
+    auth = headers(role)
+    assert client.get("/api/v1/governance/reports", headers=auth).status_code == 403
+    assert (
+        client.get("/api/v1/governance/reports/overview?format=xlsx", headers=auth).status_code
+        == 403
+    )
+    assert (
+        client.patch(
+            "/api/v1/datasets/1",
+            headers=auth,
+            json={
+                "dataset_name": "Tên mới",
+                "expected_dataset_name": "Tên cũ",
+                "expected_description": None,
+            },
+        ).status_code
+        == 403
+    )
+
+
+def test_dataset_metadata_and_upload_workflows_admit_only_current_domain_contracts(client):
+    path = "/api/v1/datasets/41"
+    with Session(client.app.state.test_engine) as db, db.begin():
+        db.add(DataLayer(data_layer_id=1, layer_code="BRONZE", layer_name="Tiếp nhận tệp"))
+        db.add(
+            Dataset(
+                dataset_id=41,
+                dataset_code="QA_COURSES",
+                dataset_name="Học phần",
+                domain="academic",
+                data_layer_id=1,
+            )
+        )
+    data = {
+        "dataset_name": "Học phần đã cập nhật",
+        "expected_dataset_name": "Học phần",
+        "expected_description": None,
+        "expected_upload_import_types": None,
+        "upload_import_types": ["hr_position_catalog"],
+    }
+    assert client.patch(path, json=data, headers=headers()).status_code == 422
+    data["upload_import_types"] = ["academic_course"]
+    success = client.patch(path, json=data, headers=headers())
+    assert success.status_code == 200, success.text
+    assert success.json()["upload_import_types"] == ["academic_course"]
+    assert success.json()["dataset_name"] == "Học phần đã cập nhật"
+    assert client.patch(path, json=data, headers=headers()).status_code == 409
+
+
+def test_report_preview_and_exports_use_same_filtered_counts(client):
+    engine = client.app.state.test_engine
+    IngestionJob.__table__.create(engine)
+    with Session(engine) as db, db.begin():
+        db.add(DataLayer(data_layer_id=1, layer_code="BRONZE", layer_name="Tiếp nhận tệp"))
+        for dataset_id, domain in enumerate(("hr", "academic", "admissions"), 1):
+            db.add(
+                Dataset(
+                    dataset_id=dataset_id,
+                    dataset_code=domain,
+                    dataset_name=domain,
+                    domain=domain,
+                    data_layer_id=1,
+                )
+            )
+        for idx, (dataset_id, status) in enumerate(
+            ((1, "FAILED"), (2, "SUCCESS"), (2, "REJECTED"), (3, "SUCCESS")), 1
+        ):
+            db.add(
+                IngestionJob(
+                    ingestion_job_id=idx,
+                    data_source_id=1,
+                    dataset_id=dataset_id,
+                    target_layer_id=1,
+                    status=status,
+                    created_at=datetime(2026, 12, 7, 5),
+                )
+            )
+    path = "/api/v1/governance/reports/overview"
+    filters = {"domain": "academic", "start": "2026-12-07", "end": "2026-12-07"}
+    preview = client.get(path, params=filters, headers=headers())
+    assert preview.status_code == 200, preview.text
+    assert preview.json()["rows"] == [["2026-12-07", 2, 1, 1]]
+    assert preview.json()["chart_rows"] == preview.json()["rows"]
+    export = client.get(path, params=filters | {"format": "xlsx"}, headers=headers())
+    assert export.status_code == 200, export.text
+    sheet = load_workbook(BytesIO(export.content))["Chi tiết dữ liệu"]
+    assert [sheet.cell(2, col).value for col in range(1, 5)] == ["2026-12-07", 2, 1, 1]
+    pdf_export = client.get(path, params=filters | {"format": "pdf"}, headers=headers())
+    assert pdf_export.status_code == 200
+    assert pdf_export.content.startswith(b"%PDF-")
+    invalid_scope = client.get(path, params=filters | {"dataset_id": 3}, headers=headers())
+    assert invalid_scope.status_code == 404
+    assert (
+        client.get(path, params=filters | {"start": "2026-12-08"}, headers=headers()).status_code
+        == 422
+    )

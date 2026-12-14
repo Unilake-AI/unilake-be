@@ -31,3 +31,5 @@ alembic/versions/__pycache__/
 *.db
 *.sqlite*
 *.parquet
+
+audit/log/

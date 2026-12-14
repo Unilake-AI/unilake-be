@@ -54,6 +54,11 @@ def classify_failure(exc: Exception) -> tuple[str, bool]:
     return "AUTO_PIPELINE_PROCESSING_FAILED", False
 
 
+def failure_detail(stage: str, exc: Exception) -> dict[str, str]:
+    """Bước hỏng và lỗi gốc (rút gọn) cho quản trị viên; nhân viên chỉ thấy bước và lời giải thích."""
+    return {"stage": stage, "exception": type(exc).__name__, "message": str(exc)[:500]}
+
+
 def run_once(engine: Engine, worker_id: str) -> bool:
     repository = AutoPipelineRepository(engine)
     job = repository.claim(worker_id, settings.silver_lease_seconds)
@@ -74,9 +79,12 @@ def run_once(engine: Engine, worker_id: str) -> bool:
 
     thread = Thread(target=pulse, daemon=True)
     thread.start()
+    # Việc đang làm khi hỏng; lưu lại để trang lỗi nói được hỏng ở đâu.
+    stage = "prepare"
     try:
         automatic = job["policy"].get("mode") == "automatic"
         if automatic:
+            stage = "profile"
             from app.modules.pipeline.services.cleaning_setup import automatic_source_profile
 
             if job["policy"].get("recipe_version") != AUTOMATIC_RECIPE_VERSION:
@@ -97,6 +105,7 @@ def run_once(engine: Engine, worker_id: str) -> bool:
                     ),
                     {"policy": json.dumps(job["policy"]), "id": job["job_id"]},
                 )
+        stage = "cleaning"
         result = run_manual_cleaning(
             job["ingestion_job_id"],
             requested_by=job["policy"]["requested_by"],
@@ -106,16 +115,18 @@ def run_once(engine: Engine, worker_id: str) -> bool:
             auto_context=job,
             engine_override=engine,
         )
+        stage = "publish"
         repository.finish(job, result)
     except Exception as exc:
         code, retryable = classify_failure(exc)
+        logger.exception("Lượt Silver %s hỏng ở bước %s (%s)", job["job_id"], stage, code)
         try:
             from app.modules.ingestion.contracts.business_imports import ImportValidationError
 
             if isinstance(exc, ImportValidationError):
                 repository.fail(job, str(exc), False, exc.report())
             else:
-                repository.fail(job, code, retryable)
+                repository.fail(job, code, retryable, failure=failure_detail(stage, exc))
         except ValueError:
             # Quyền đã hết hoặc kết quả đã công bố; không được ghi đè trạng thái của lượt khác.
             logger.warning("Lượt Silver không còn quyền cập nhật: %s", job["job_id"])

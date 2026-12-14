@@ -1,0 +1,7 @@
+BEGIN;
+
+ALTER TABLE app.value_mapping_request
+    ADD COLUMN IF NOT EXISTS kind VARCHAR(10) NOT NULL DEFAULT 'VALUE'
+    CHECK (kind IN ('VALUE', 'HEADER'));
+
+COMMIT;

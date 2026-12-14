@@ -111,10 +111,14 @@ def sources(
     db: DB,
     user: Reader,
     domain: Domain | None = None,
+    dataset_id: Annotated[int | None, Query(gt=0)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[dict[str, Any]]:
     clause, params = access(user, domain, "cr")
+    if dataset_id is not None:
+        clause += " AND cr.dataset_id = :dataset_id"
+        params["dataset_id"] = dataset_id
     with db.connect() as conn:
         rows = (
             conn.execute(

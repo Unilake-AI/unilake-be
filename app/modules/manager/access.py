@@ -53,23 +53,24 @@ async def manager_access(db: AsyncSession, user: dict[str, Any]) -> ManagerAcces
         if row["department_code"] == code
     )
     allowed_ids = {department for _, department in scopes}
+    allowed_domains = tuple(dict.fromkeys(domain for domain, _ in scopes))
     return ManagerAccess(
         ManagerContext(
             user_id=user_id,
             roles=sorted(roles),
             domains=[
                 staff_schemas.DomainChoice(domain=domain, name=DOMAIN_NAMES[domain])
-                for domain, _ in managers.values()
+                for domain in allowed_domains
             ],
             departments=[
                 staff_schemas.DepartmentChoice(**row)
                 for row in departments
                 if row["department_id"] in allowed_ids
             ],
-            default_domain=next(iter(managers.values()))[0] if len(managers) == 1 else None,
+            default_domain=allowed_domains[0] if len(allowed_domains) == 1 else None,
             needs_department_assignment=False,
             needs_department_configuration=len({domain for domain, _ in scopes}) < len(managers),
-            note="Gold chỉ đọc từ dataset đang hoạt động thuộc phòng phụ trách theo role. PNS → hr, PDT → academic, PTS → admissions. Dataset chưa gán phòng sở hữu không được hiển thị.",
+            note="Báo cáo chỉ hiển thị các bộ dữ liệu đang hoạt động thuộc phòng phụ trách.",
         ),
         scopes,
     )

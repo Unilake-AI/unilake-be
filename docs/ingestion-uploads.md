@@ -4,11 +4,11 @@ Ngày cập nhật: 10/11/2026.
 
 ## 1. Mục đích và phạm vi
 
-`POST /api/v1/ingestion/uploads` nhận nội dung file trực tiếp từ máy người dùng. Người dùng chọn bộ dữ liệu Bronze đã có hoặc nhập tên để tạo bộ mới trong cùng yêu cầu. STAFF không phải nhập mã dataset, nguồn hay hệ thống nguồn khi tạo mới; backend tự cấp các mã và chuẩn bị nguồn upload.
+`POST /api/v1/ingestion/uploads` nhận nội dung file trực tiếp từ máy người dùng. Staff chọn bộ dữ liệu Bronze đã được cấu hình. Data Admin có thể đăng ký bộ tiếp nhận mới bằng tên và lĩnh vực.
 
 Hỗ trợ CSV, Excel `.xlsx` và `.xlsm`. File phải có dòng tiêu đề. Bản đầu tiên yêu cầu tên file không dấu, chỉ gồm chữ, số, dấu gạch ngang, gạch dưới và dấu chấm, tối đa 200 ký tự; không nhận đường dẫn con. Không hỗ trợ `.xls`, PDF, Word hoặc file nén tùy ý.
 
-`ADMIN` và `DATA_ADMIN` được tải file vào mọi bộ dữ liệu Bronze hợp lệ. STAFF chỉ tải/tạo trong lĩnh vực được cấp: `HR_STAFF` → `hr`, `ACADEMIC_STAFF` → `academic`, `ADMISSIONS_STAFF` → `admissions`. Với bộ đã có, lấy lĩnh vực từ dataset, không cho thay đổi qua form. Với bộ mới, tự lấy từ role nếu chỉ có một lĩnh vực; quản trị hoặc tài khoản nhiều lĩnh vực phải chọn `domain`, backend kiểm tra lại quyền. `VIEWER` và role `*_MANAGER` không có thêm role upload vẫn không được tải hoặc tạo bộ qua API này.
+`DATA_ADMIN` được nạp vào mọi bộ dữ liệu Bronze hợp lệ và được đăng ký bộ tiếp nhận mới. Staff chỉ được nạp vào bộ tiếp nhận thuộc lĩnh vực được cấp. `HR_STAFF` dùng `hr`, `ACADEMIC_STAFF` dùng `academic` và `ADMISSIONS_STAFF` dùng `admissions`. Tài khoản Manager hoặc Viewer cần thêm vai trò được phép nạp để sử dụng endpoint này.
 
 Phạm vi upload hiện theo ba lĩnh vực, chưa phải từng đơn vị con. Nguồn upload được quản lý chung theo lĩnh vực (`UPLOAD_HR`, `UPLOAD_ACADEMIC`, `UPLOAD_ADMISSIONS`). Khi tạo nguồn lần đầu, `owner_department_id` chưa được gán; backend không đoán đơn vị từ tên file hoặc tạo đơn vị giả. Quy trình nhận yêu cầu, tải bản sửa và nộp xác nhận đã có API riêng theo đơn vị và người phụ trách, xem [hướng dẫn STAFF](staff-api.md).
 
@@ -52,19 +52,20 @@ Nguồn tải lên được dùng lại theo bộ dữ liệu và loại file, v
 
 ## 4. Cách gọi API
 
-### STAFF tạo bộ dữ liệu mới và tải CSV
+### Data Admin đăng ký bộ dữ liệu mới và tải CSV
 
-Đăng nhập bằng `HR_STAFF`, chỉ cần tên bộ dữ liệu và file:
+Data Admin gửi tên bộ dữ liệu, lĩnh vực và file.
 
 ```sh
 curl -X POST 'http://localhost:8000/api/v1/ingestion/uploads' \
   -H "Authorization: Bearer $TOKEN" \
   -F 'dataset_name=Danh sách nhân viên' \
+  -F 'domain=hr' \
   -F 'description=Dữ liệu nhân viên kỳ hiện tại' \
   -F 'file=@/duong-dan/hr_employees_20000_valid.csv'
 ```
 
-Không gửi `dataset_id`, `source_system_id` hay `data_source_id`. Lĩnh vực tự là `hr`. Nếu là `ADMIN`/`DATA_ADMIN`, hoặc có nhiều role STAFF khác lĩnh vực, gửi thêm `domain=hr` hoặc một lĩnh vực khác được phép. Nhập tên trùng trong nguồn upload của cùng lĩnh vực trả `409 UPLOAD_DATASET_NAME_CONFLICT`, không tự nối vào bộ cũ. Backend chuẩn hóa khoảng trắng và Unicode của tên, kiểm tra trùng không phân biệt hoa/thường. Hãy gọi `GET /api/v1/datasets` và chọn lại bộ có sẵn nếu muốn nạp tiếp.
+Data Admin gửi `dataset_name` và `domain` khi tạo. Trùng tên trong cùng lĩnh vực trả `409 UPLOAD_DATASET_NAME_CONFLICT`. Staff gửi `dataset_name` nhận `403 UPLOAD_DATASET_CREATION_FORBIDDEN` và chọn bộ có sẵn qua `GET /api/v1/datasets`.
 
 ### Nạp tiếp vào bộ dữ liệu đã chọn
 

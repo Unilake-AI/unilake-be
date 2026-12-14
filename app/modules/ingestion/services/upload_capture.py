@@ -114,8 +114,10 @@ class UploadCapture(BronzeCapture):
             raise ValueError("UPLOAD_INPUT_REQUIRED")
         options = dict(request.configuration)
         parser = {"kind": request.source_type, **options}
+        sheets = parser.pop("sheet_names", None)
+        parser.pop("sheet_layouts", None)
         if request.source_type == "EXCEL" and not parser.get("sheet_name"):
-            parser["sheet_name"] = "first-sheet"
+            parser["sheet_name"] = sheets[0] if sheets else "first-sheet"
         limits = dict(evidence["limits"])
         # Giới hạn máy chủ vẫn có hiệu lực nếu cấu hình được siết lại sau khi nhận file.
         for name, current in {
@@ -181,7 +183,7 @@ class UploadCapture(BronzeCapture):
                 check_excel_size(
                     path, min(evidence["max_expanded_bytes"], settings.upload_max_expanded_bytes)
                 )
-                if not options.get("sheet_name"):
+                if not options.get("sheet_name") and not sheets:
                     workbook = load_workbook(path, read_only=True, data_only=False)
                     try:
                         options["sheet_name"] = workbook.sheetnames[0]
@@ -195,7 +197,15 @@ class UploadCapture(BronzeCapture):
                         }
                     )
                     validator = UploadValidator(policy, self.job.ingestion_job_id)
-            validator.file(path)
+            if sheets:
+                # Keep one budget and report for every selected sheet.
+                for name in sheets:
+                    validator.policy = policy.model_copy(
+                        update={"parser": policy.parser.model_copy(update={"sheet_name": name})}
+                    )
+                    validator.file(path)
+            else:
+                validator.file(path)
             validator.pass_rules("IN-COM-008")
         except Exception as exc:
             raise ValidationBlockedError(validator.failure_report(exc)) from None

@@ -46,9 +46,15 @@ from app.modules.ingestion.business_imports import (
     contract_for,
     fingerprint,
     issue,
+    issue_report_details,
     normalize_row,
     packed,
     supported_contract_fingerprints,
+)
+from app.modules.ingestion.reference_lookup import (
+    reference_fields,
+    reference_workflow_mismatch,
+    resolve_codes,
 )
 from app.repositories.business_identity import (
     IDENTITIES,
@@ -56,9 +62,12 @@ from app.repositories.business_identity import (
     BusinessSyncBlockedError,
     _save_identity,
     canonical,
+    requires_value_on_create,
 )
+from app.repositories.workbook_key_proof import KEY_FIELDS, verify_workbook_keys
 
 if TYPE_CHECKING:
+    from gzip import GzipFile
     from typing import BinaryIO
 
 IMPORT_PLAN_VERSION = 1
@@ -69,6 +78,20 @@ PREPARATION_TYPES = {
     "hr_qualification_catalog": (("qualification", "qualification_name", "qualification_name"),),
     "admissions_year_catalog": (),
     "admissions_method_catalog": (),
+    "academic_faculty": (),
+    "academic_major": (("faculty", "faculty_code", "faculty_code"),),
+    "academic_program": (("major", "major_code", "major_code"),),
+    "academic_cohort_class": (
+        ("program", "program_code", "program_code"),
+        ("admission_year", "year_label", "year_label"),
+        ("employee", "employee_code", "advisor_employee_code"),
+    ),
+    "academic_course": (),
+    "academic_semester": (),
+    "academic_class_lecturer": (
+        ("class", "class_code", "class_code"),
+        ("employee", "employee_code", "employee_code"),
+    ),
     "admissions_registration": (
         ("program", "program_code", "program_code"),
         ("admission_year", "year_label", "year_label"),
@@ -79,6 +102,7 @@ PREPARATION_TYPES = {
         ("course", "course_code", "course_code"),
         ("course", "course_code", "prerequisite_course_code"),
     ),
+    "academic_curriculum_catalog": (("program", "program_code", "program_code"),),
     "academic_student": (
         ("program", "program_code", "program_code"),
         ("admission_year", "year_label", "year_label"),
@@ -121,7 +145,7 @@ class ImportBlockedError(BusinessSyncBlockedError):
         self.errors = errors
 
     def report(self) -> dict[str, Any]:
-        return {**super().report(), "issues": self.errors[:200], "issue_count": len(self.errors)}
+        return {**super().report(), **issue_report_details(self.errors)}
 
 
 @dataclass(frozen=True)
@@ -172,6 +196,9 @@ class Planner:
         self.origin: dict[str, Any] = {}
         self.lookup_cache: dict[str, Any] = {}
         self.row_checks: dict[str, Any] = {}
+        self.workbook_key_decisions: list[dict] = []
+        self.workbook_binding: dict = {}
+
         self.inactive_admission_methods: set[int] = set()
         self.actor = actor
         self.lock_rows = lock_rows
@@ -193,17 +220,17 @@ class Planner:
                 for target in self.connection.execute(self.lock(query, shared=True)).mappings():
                     key = canonical([entity, {column: target[column]}])
                     self.lookup_cache[key].append(target)
-        if contract.name == "academic_enrollment_grade":
-            self.preload_grade_enrollments(rows)
 
     def preload_grade_enrollments(self, rows: list[dict[str, Any]]) -> None:
         fields = ("student_id", "class_id")
         keys = set()
         for row in rows:
-            students = self.lookup_cache[
-                canonical(["student", {"student_code": row["student_code"]}])
-            ]
-            classes = self.lookup_cache[canonical(["class", {"class_code": row["class_code"]}])]
+            students = self.lookup_cache.get(
+                canonical(["student", {"student_code": row["student_code"]}]), []
+            )
+            classes = self.lookup_cache.get(
+                canonical(["class", {"class_code": row["class_code"]}]), []
+            )
             if len(students) == len(classes) == 1:
                 keys.add((students[0]["student_id"], classes[0]["class_id"]))
         matches = self.matching_rows(MODELS["enrollment"], fields, keys, shared=True)
@@ -236,6 +263,54 @@ class Planner:
                 result[tuple(row[name] for name in fields)] = row
         return result
 
+    def resolve_program_targets(self, operations: list[Operation]) -> None:
+        # The input anchors identify an Excel layout. Only program_code identifies a Program.
+        table = MODELS["program"]
+        by_code = {op.values["program_code"]: op for op in operations}
+        identity_keys = IDENTITIES.c.source_key
+        # Legacy descriptors used {"natural": [code, name, major_code, degree]}.
+        # Validate each historical binding against the unique code; preserve the old rows.
+        bindings: dict[str, list[Any]] = defaultdict(list)
+        remaining = iter(sorted(by_code))
+        while codes := list(islice(remaining, 200)):
+            targets: dict[str, list[Any]] = defaultdict(list)
+            query = (
+                select(table).where(table.c.program_code.in_(codes)).order_by(table.c.program_id)
+            )
+            for record in self.connection.execute(self.lock(query)).mappings():
+                targets[record["program_code"]].append(record)
+            exact_keys = [by_code[code].source_key for code in codes]
+            prefixes = [canonical({"natural": [code]})[:-2] + "," for code in codes]
+            identities = select(identity_keys, IDENTITIES.c.target_key).where(
+                IDENTITIES.c.namespace == self.namespace,
+                IDENTITIES.c.entity == "program",
+                or_(
+                    identity_keys.in_(exact_keys),
+                    *(identity_keys.startswith(prefix, autoescape=True) for prefix in prefixes),
+                ),
+            )
+            for identity in self.connection.execute(self.lock(identities, shared=True)).mappings():
+                code = json.loads(identity["source_key"])["natural"][0]
+                bindings[code].append(identity["target_key"])
+            for code in codes:
+                op = by_code[code]
+                self.origin = op.origins[0]
+                matches = targets[code]
+                if len(matches) > 1:
+                    self.error("IMPORT_TARGET_AMBIGUOUS", "program", "program_code")
+                    continue
+                target = matches[0] if matches else None
+                if bindings[code] and (
+                    target is None
+                    or any(
+                        binding != {"program_id": target["program_id"]}
+                        for binding in bindings[code]
+                    )
+                ):
+                    self.error("IMPORT_PROGRAM_IDENTITY_CONFLICT", "program", "program_code")
+                    continue
+                op.target = target
+
     def resolve_existing(self, contract: ImportContract) -> None:
         by_entity: dict[str, list[Operation]] = defaultdict(list)
         for op in self.operations.values():
@@ -243,6 +318,9 @@ class Planner:
         for entity in contract.writes:
             operations = by_entity[entity]
             if not operations:
+                continue
+            if entity == "program":
+                self.resolve_program_targets(operations)
                 continue
             table = MODELS[entity]
             pk = tuple(col.name for col in table.primary_key)
@@ -295,6 +373,44 @@ class Planner:
                 **extra,
             )
         )
+
+    def resolve_reference_names(
+        self, contract: ImportContract, rows: list[tuple[str, dict[str, Any]]]
+    ) -> list[tuple[str, dict[str, Any]]]:
+        lookups = reference_fields(contract)
+        candidates = {
+            name: resolve_codes(
+                self.connection,
+                MODELS[reference.entity],
+                reference,
+                {row[name] for _, row in rows if row.get(name)},
+                lock_rows=self.lock_rows,
+            )
+            for name, reference in lookups.items()
+        }
+        resolved = []
+        for locator, row in rows:
+            self.origin = {"locator": locator, "columns": self.mapping}
+            values = dict(row)
+            previous_errors = len(self.errors)
+            for name, reference in lookups.items():
+                if not (value := row.get(name)):
+                    continue
+                matches = candidates[name][value]
+                if not matches and contract.name == "hr_assignment" and name == "department_code":
+                    # The assignment policy owns the error for unknown or non-system departments.
+                    continue
+                if len(matches) != 1:
+                    self.error(
+                        "IMPORT_REFERENCE_AMBIGUOUS" if matches else "IMPORT_REFERENCE_MISSING",
+                        reference.entity,
+                        name,
+                    )
+                else:
+                    values[name] = matches[0]
+            if len(self.errors) == previous_errors:
+                resolved.append((locator, values))
+        return resolved
 
     def lookup_row(
         self,
@@ -540,8 +656,11 @@ class Planner:
             )
             self.operations[reference.operation].target = target
             self._workflow(reference, contract.name, row.get("expected_revision"))
-        elif contract.name == "academic_curriculum":
+        elif contract.name in {"academic_curriculum", "academic_curriculum_catalog"}:
             program = self.lookup("program", {"program_code": row["program_code"]}, "program_code")
+            if contract.name == "academic_curriculum_catalog":
+                self.add_curriculum(row, program)
+                return
             course = self.lookup("course", {"course_code": row["course_code"]}, "course_code")
             prerequisite = (
                 self.lookup(
@@ -552,15 +671,7 @@ class Planner:
                 if row.get("prerequisite_course_code")
                 else None
             )
-            curriculum = self.operation(
-                "curriculum",
-                {"natural": [program, row["version"]]},
-                {
-                    **self.fields("curriculum", row),
-                    "program_id": program,
-                },
-                ("program_id", "version"),
-            )
+            curriculum = self.add_curriculum(row, program)
             self.operation(
                 "curriculum_course",
                 {"curriculum_course": [program, row["version"], course]},
@@ -577,6 +688,14 @@ class Planner:
         elif contract.name in CATALOG_IMPORTS:
             self.add_catalog_row(contract, row)
 
+    def add_curriculum(self, row: dict[str, Any], program: Any) -> Ref:
+        return self.operation(
+            "curriculum",
+            {"natural": [program, row["version"]]},
+            {**self.fields("curriculum", row), "program_id": program},
+            ("program_id", "version"),
+        )
+
     def add_catalog_row(self, contract: ImportContract, row: dict[str, Any]) -> None:
         entity = contract.writes[0]
         key = [row[field] for field in contract.anchors]
@@ -585,13 +704,74 @@ class Planner:
             if len(matches) > 1:
                 self.error("IMPORT_QUALIFICATION_NAME_AMBIGUOUS", entity, "qualification_name")
                 return
-        self.operation(entity, {"natural": key}, self.fields(entity, row), contract.anchors)
+        values = self.fields(entity, row)
+        foreign_keys = self.catalog_foreign_keys(contract, entity, row)
+        if foreign_keys is None:
+            return
+        if entity == "program" and row.get("faculty_code") and row.get("major_code"):
+            major = self.lookup_row("major", {"major_code": row["major_code"]}, "major_code")
+            faculty = self.lookup_row(
+                "faculty", {"faculty_code": row["faculty_code"], "status": "ACTIVE"}, "faculty_code"
+            )
+            if major is None or faculty is None:
+                return
+            if major["faculty_id"] != faculty["faculty_id"]:
+                self.error(
+                    "IMPORT_PROGRAM_FACULTY_MISMATCH",
+                    entity,
+                    "faculty_code",
+                    message="Mã khoa không khớp với khoa quản lý ngành đào tạo.",
+                )
+                return
+        if entity == "program":
+            key = [row["program_code"]]
+            natural = ("program_code",)
+        else:
+            natural = (
+                contract.anchors
+                if all(field in MODELS[entity].c for field in contract.anchors)
+                else tuple(foreign_keys)
+            )
+        self.operation(entity, {"natural": key}, {**values, **foreign_keys}, natural)
+
+    def catalog_foreign_keys(
+        self, contract: ImportContract, entity: str, row: dict[str, Any]
+    ) -> dict[str, Any] | None:
+        values = {}
+        for target, code, field_name in PREPARATION_TYPES.get(contract.name, ()):
+            if row.get(field_name) is None:
+                continue
+            # Employee codes identify the lecturer through its employee primary key.
+            relation = (
+                "lecturer" if target == "employee" and "lecturer" in contract.lookups else target
+            )
+            keys = [
+                key for key in MODELS[entity].foreign_keys if key.column.table is MODELS[relation]
+            ]
+            if not keys:
+                continue
+            filters = {code: row[field_name]}
+            if target == "faculty":
+                filters["status"] = "ACTIVE"
+            record = self.lookup_row(target, filters, field_name)
+            if record is None:
+                return None
+            if relation != target:
+                record = self.lookup_row(
+                    relation, {"employee_id": record["employee_id"]}, field_name
+                )
+                if record is None:
+                    return None
+            for key in keys:
+                values[key.parent.name] = record[key.column.name]
+        return values
 
     def add_academic_row(self, contract: ImportContract, row: dict[str, Any]) -> None:
         entity = contract.writes[0]
         references = {
             target: self.lookup_row(target, {column: row[field]}, field)
             for target, column, field in PREPARATION_TYPES[contract.name]
+            if row.get(field) is not None
         }
         if any(target is None for target in references.values()):
             return
@@ -599,6 +779,24 @@ class Planner:
 
         if entity == "student":
             natural = key = ("student_code",)
+            if cohort_code := row.get("cohort_code"):
+                cohort = self.lookup_row(
+                    "cohort_class", {"cohort_code": cohort_code}, "cohort_code"
+                )
+                if cohort is None:
+                    return
+                if any(
+                    field in foreign_keys and cohort[field] != foreign_keys[field]
+                    for field in ("program_id", "admission_year_id")
+                ):
+                    self.error(
+                        "IMPORT_STUDENT_COHORT_SCOPE_MISMATCH",
+                        entity,
+                        "cohort_code",
+                        message="Lớp sinh hoạt phải thuộc cùng chương trình và khóa tuyển sinh của sinh viên.",
+                    )
+                    return
+                foreign_keys["cohort_class_id"] = cohort["cohort_class_id"]
         elif entity == "class":
             natural = key = ("class_code",)
         else:
@@ -716,7 +914,7 @@ class Planner:
                     ("course_code", "course_id"),
                     ("semester_code", "semester_id"),
                 ):
-                    if op.values[column] != op.target[column]:
+                    if column in op.values and op.values[column] != op.target[column]:
                         self.error(
                             "IMPORT_CLASS_REFERENCE_CHANGE",
                             op.entity,
@@ -738,7 +936,7 @@ class Planner:
                 ("program_code", "program_id"),
                 ("year_label", "admission_year_id"),
             ):
-                if op.values[column] != op.target[column]:
+                if column in op.values and op.values[column] != op.target[column]:
                     self.error(
                         "IMPORT_STUDENT_REFERENCE_CHANGE",
                         op.entity,
@@ -836,9 +1034,22 @@ class Planner:
 
     def validate(self) -> None:
         unique_values: dict[str, Operation] = {}
+        contract = CONTRACTS[self.options.import_type]
+        primary = contract.write_mode_entity or contract.writes[0]
         for op in self.operations.values():
             self.origin = op.origins[0]
             table = MODELS[op.entity]
+            if (
+                op.entity == primary
+                and self.options.write_mode == "INSERT"
+                and op.target is not None
+            ):
+                self.error("IMPORT_INSERT_TARGET_EXISTS", op.entity)
+            if op.entity == primary and self.options.write_mode == "UPDATE" and op.target is None:
+                self.error("IMPORT_UPDATE_TARGET_MISSING", op.entity)
+
+            if op.entity == "major" and op.target is None and op.values.get("faculty_id") is None:
+                self.error("IMPORT_REQUIRED_FIELD", "major", "faculty_code")
             if self.options.import_type in ACADEMIC_RECORD_IMPORTS:
                 self.validate_academic_row(op)
             if self.options.import_type == "hr_qualification_catalog":
@@ -865,13 +1076,7 @@ class Planner:
                 name = column.name
                 value = op.values.get(name)
                 if value is None:
-                    if (
-                        op.target is None
-                        and not column.nullable
-                        and column.autoincrement is not True
-                        and not column.server_default
-                        and not column.default
-                    ):
+                    if op.target is None and requires_value_on_create(column):
                         self.error("IMPORT_REQUIRED_FIELD", op.entity, name)
                     continue
                 if isinstance(value, Ref):
@@ -970,9 +1175,17 @@ class Planner:
             raise ImportBlockedError(self.errors)
 
     def execute(self, job_id: str, input_rows: int) -> ImportResult:
+        from app.repositories.admission_workflow_repo import (
+            evidence_for,
+            set_context,
+            write_changes,
+        )
+
         targets: dict[str, dict[str, Any]] = {}
         tables: dict[str, dict[str, int]] = {}
         admission_results: list[dict[str, int]] = []
+        contract = CONTRACTS[self.options.import_type]
+        approved_defaults = dict(contract.approved_defaults)
         for op in self.operations.values():
             table = MODELS[op.entity]
             values = {
@@ -980,6 +1193,10 @@ class Planner:
                 for n, v in op.values.items()
                 if v is not None
             }
+            if op.target is None:
+                for field, default_value in approved_defaults.items():
+                    if field in table.c and field not in values:
+                        values[field] = default_value
             counts = tables.setdefault(op.entity, {"inserted": 0, "updated": 0, "unchanged": 0})
             changed = (
                 values
@@ -988,8 +1205,6 @@ class Planner:
             )
             if op.target is None:
                 if op.entity == "admission":
-                    from app.repositories.admission_workflow_repo import evidence_for, set_context
-
                     set_context(
                         self.connection,
                         evidence_for(
@@ -1023,11 +1238,6 @@ class Planner:
                 action = "updated" if changed else "unchanged"
                 if changed:
                     if op.entity == "admission":
-                        from app.repositories.admission_workflow_repo import (
-                            evidence_for,
-                            write_changes,
-                        )
-
                         after = write_changes(
                             self.connection,
                             op.target,
@@ -1097,6 +1307,14 @@ class Planner:
                                     if op.target
                                     else {},
                                     "after": changed,
+                                    **(
+                                        {
+                                            "workbook_batch": self.workbook_binding,
+                                            "business_key": values.get(KEY_FIELDS[op.entity]),
+                                        }
+                                        if self.workbook_binding and op.entity in KEY_FIELDS
+                                        else {}
+                                    ),
                                 }
                             )
                         ),
@@ -1108,6 +1326,61 @@ class Planner:
         return result
 
 
+def require_import_contract(
+    entity: str, domain: str | None = None, *, prepare: bool = False
+) -> ImportContract:
+    contract = next(
+        (candidate for candidate in CONTRACTS.values() if candidate.entity == entity), None
+    )
+    if entity in {"import_academic_faculty_v1", "import_academic_major_v1"}:
+        raise ImportBlockedError([issue("IMPORT_FACULTY_REIMPORT_REQUIRED", entity=entity)])
+    if contract is None or not contract.enabled:
+        raise ImportBlockedError([issue("IMPORT_CONTRACT_NOT_REGISTERED", entity=entity)])
+    if domain is not None and contract.domain != domain:
+        raise ImportBlockedError([issue("IMPORT_DOMAIN_MISMATCH", entity=entity)])
+    if prepare and entity not in PREPARATION_ENTITIES:
+        raise ImportBlockedError([issue("IMPORT_PREPARATION_UNSUPPORTED", entity=entity)])
+    return contract
+
+
+def validate_source_binding(
+    evidence: dict[str, Any],
+    options: ImportOptions,
+    contract: ImportContract,
+    dataset_id: int | None,
+    namespace: str,
+    locator: str,
+) -> None:
+    if options.mapping_revision is not None and options.mapping_revision != evidence.get(
+        "mapping_revision", 0
+    ):
+        raise ValueError("IMPORT_MAPPING_REVISION_MISMATCH")
+    binding = evidence.get("source_binding")
+    if binding is None:
+        return  # Existing published snapshots bind the dataset through their lineage.
+    if (
+        not isinstance(binding, dict)
+        or binding.get("domain") != contract.domain
+        or str(binding.get("source_system_id")) != namespace
+        or (dataset_id is not None and str(binding.get("dataset_id")) != str(dataset_id))
+    ):
+        raise ValueError("IMPORT_SOURCE_BINDING_MISMATCH")
+    sheet_names = binding.get("sheet_names", [])
+    if not isinstance(sheet_names, list) or any(
+        not isinstance(sheet, str) for sheet in sheet_names
+    ):
+        raise ValueError("IMPORT_SHEET_BINDING_MISMATCH")
+    if sheet_names:
+        sheet, marker, row = locator.rpartition(":row:")
+        if (
+            not marker
+            or not row.isdecimal()
+            or sheet.removeprefix("sheet:") not in sheet_names
+            or not sheet.startswith("sheet:")
+        ):
+            raise ValueError("IMPORT_SHEET_BINDING_MISMATCH")
+
+
 def plan_import_records(
     connection: Any,
     entity: str,
@@ -1115,12 +1388,15 @@ def plan_import_records(
     *,
     actor: AdmissionActor | None = None,
     lock_rows: bool = True,
+    domain: str | None = None,
+    dataset_id: int | None = None,
 ) -> Planner:
-    expected = next((c for c in CONTRACTS.values() if c.entity == entity), None)
-    if expected is None or (not lock_rows and entity not in PREPARATION_ENTITIES):
-        raise ImportBlockedError([issue("IMPORT_TYPE_OR_DOMAIN_INVALID")])
+    expected = require_import_contract(entity, domain, prepare=not lock_rows)
+    if any(target not in MODELS for target in expected.writes):
+        raise ImportBlockedError([issue("IMPORT_WORKFLOW_TARGET_UNAVAILABLE", entity=entity)])
     planner = None
     signature = None
+    workbook_evidence = {}
     errors: list[dict[str, Any]] = []
     rows: list[tuple[str, dict[str, Any]]] = []
     for record in records:
@@ -1138,16 +1414,31 @@ def plan_import_records(
                 or evidence["contract_fingerprint"] not in supported_contract_fingerprints(contract)
             ):
                 raise ValueError("IMPORT_EVIDENCE_INVALID")
+            locator = encoded["locator"]
+            if not isinstance(locator, str) or not locator:
+                raise ValueError("IMPORT_EVIDENCE_INVALID")
+            try:
+                validate_source_binding(evidence, options, contract, dataset_id, namespace, locator)
+            except ValueError as exc:
+                errors.append(issue(str(exc), locator=locator))
+                continue
             identity = fingerprint({"contract": evidence, "namespace": namespace})
             if signature is not None and signature != identity:
                 raise ValueError("IMPORT_EVIDENCE_INVALID")
             signature = identity
             if planner is None:
+                workbook_evidence = evidence
+                mapping = evidence["field_mapping"]
+                if "columns" in evidence:
+                    mismatch = reference_workflow_mismatch(contract, evidence["columns"], mapping)
+                    if mismatch is not None:
+                        errors.append(mismatch)
+                        break
                 planner = Planner(
                     connection,
                     namespace,
                     options,
-                    evidence["field_mapping"],
+                    mapping,
                     actor,
                     lock_rows=lock_rows,
                 )
@@ -1160,18 +1451,31 @@ def plan_import_records(
                 values,
                 {n: n for n in values},
                 options.model_copy(update={"date_format": "%Y-%m-%d"}),
-                encoded["locator"],
+                locator,
             )
-            rows.append((encoded["locator"], normalized))
+            rows.append((locator, normalized))
         except ImportValidationError as exc:
             errors.extend(exc.issues)
         except (KeyError, TypeError, ValueError):
             errors.append(issue("IMPORT_EVIDENCE_INVALID"))
     if planner is None:
         raise ImportBlockedError(errors or [issue("IMPORT_EVIDENCE_INVALID")])
-    planner.preload_catalogs(expected, [row for _, row in rows])
     planner.errors.extend(errors)
-    for locator, row in rows:
+    resolved_rows = planner.resolve_reference_names(expected, rows)
+    binding = workbook_evidence.get("workbook_batch") or {}
+    if binding.get("proof_version"):
+        planner.workbook_binding = binding
+    workbook_errors, planner.workbook_key_decisions = verify_workbook_keys(
+        connection,
+        workbook_evidence,
+        resolved_rows,
+        lock=lock_rows,
+    )
+    planner.errors.extend(workbook_errors)
+    planner.preload_catalogs(expected, [row for _, row in resolved_rows])
+    if expected.name == "academic_enrollment_grade":
+        planner.preload_grade_enrollments([row for _, row in resolved_rows])
+    for locator, row in resolved_rows:
         planner.origin = {"locator": locator, "columns": planner.mapping}
         try:
             planner.add_row(expected, row)
@@ -1184,7 +1488,7 @@ def plan_import_records(
 
 
 def describe_import_plan(
-    planner: Planner, input_rows: int, archive: BinaryIO | None = None
+    planner: Planner, input_rows: int, archive: BinaryIO | GzipFile | None = None
 ) -> dict[str, Any]:
     tables: dict[str, dict[str, int]] = {}
     sample: list[dict[str, Any]] = []
@@ -1196,6 +1500,11 @@ def describe_import_plan(
         "contract_version": planner.options.version,
         "context": planner.options.context,
         "input_rows": input_rows,
+        **(
+            {"workbook_key_decisions": planner.workbook_key_decisions}
+            if planner.workbook_key_decisions
+            else {}
+        ),
     }
 
     def append(record: dict[str, Any]) -> None:
@@ -1264,12 +1573,19 @@ def sync_import_records(
     *,
     actor: AdmissionActor | None = None,
     expected_plan: str | None = None,
+    domain: str | None = None,
+    dataset_id: int | None = None,
 ) -> ImportResult:
     if not records:
         return ImportResult({}, 0)
-    planner = plan_import_records(connection, entity, records, actor=actor)
+    planner = plan_import_records(
+        connection, entity, records, actor=actor, domain=domain, dataset_id=dataset_id
+    )
     if expected_plan is not None:
         observed = describe_import_plan(planner, len(records))["plan_fingerprint"]
         if observed != expected_plan:
             raise ImportBlockedError([issue("IMPORT_PLAN_STALE")])
-    return planner.execute(job_id, len(records))
+    result = planner.execute(job_id, len(records))
+    if planner.workbook_key_decisions:
+        result.report["workbook_key_decisions"] = planner.workbook_key_decisions
+    return result

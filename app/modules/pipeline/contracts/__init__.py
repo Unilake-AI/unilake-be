@@ -8,7 +8,10 @@ from app.modules.pipeline.contracts.pipeline import (
     PipelineEvent,
     PipelineEventSink,
     PipelineRunResult,
+    ResolutionCoverage,
     build_issue_comparison,
+    resolution_coverage,
+    resolution_coverage_for,
 )
 
 __all__ = [
@@ -17,5 +20,8 @@ __all__ = [
     "PipelineEvent",
     "PipelineEventSink",
     "PipelineRunResult",
+    "ResolutionCoverage",
     "build_issue_comparison",
+    "resolution_coverage",
+    "resolution_coverage_for",
 ]

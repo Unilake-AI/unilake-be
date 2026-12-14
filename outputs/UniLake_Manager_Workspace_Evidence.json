@@ -1,0 +1,335 @@
+{
+  "date": "2026-12-07",
+  "environment": {
+    "api": "Docker Governance QA",
+    "database": "PostgreSQL",
+    "storage": "MinIO"
+  },
+  "tests": {
+    "backend": {
+      "passed": 1907,
+      "skipped": 158
+    },
+    "governance": {
+      "PASS": 45
+    },
+    "manager_and_staff_workspace_live": 4,
+    "admissions_live": 13,
+    "typescript": "PASS",
+    "eslint_changed_scope": "PASS",
+    "eslint_project": {
+      "warnings": 6,
+      "file": "src/components/layout/user-menu.tsx"
+    },
+    "vitest": {
+      "passed": 265,
+      "failed": 4,
+      "total": 269,
+      "remaining_failures": [
+        "src/components/layout/user-menu.test.tsx > UserMenu > expands account actions directly under the user name and logs out",
+        "src/components/layout/user-menu.test.tsx > UserMenu > mở trang hồ sơ trực tiếp và giữ không gian VIEWER",
+        "src/components/layout/user-menu.test.tsx > UserMenu > mở trang hồ sơ trực tiếp và giữ không gian ACADEMIC_STAFF",
+        "src/components/layout/user-menu.test.tsx > UserMenu > đổi giao diện trong cài đặt và giữ lựa chọn khi mở lại"
+      ]
+    },
+    "production_build": "PASS",
+    "navigation_after_sidebar_change": {
+      "passed": 12
+    },
+    "browser_ui": "NOT_RUN"
+  },
+  "roles": {
+    "hr": {
+      "business": {
+        "employees": 2,
+        "positions": 23,
+        "assignments": 2,
+        "employee-qualifications": 0,
+        "qualifications": 0
+      },
+      "reports": {
+        "workforce": 1,
+        "positions": 1,
+        "qualifications": 0,
+        "assignments": 1
+      },
+      "file": {
+        "job_id": 290,
+        "processing_status": "COMPLETED"
+      }
+    },
+    "academic": {
+      "business": {
+        "faculties": 21,
+        "majors": 15,
+        "programs": 0,
+        "courses": 205,
+        "semesters": 0,
+        "students": 0,
+        "cohorts": 0,
+        "classes": 0,
+        "teaching": 0,
+        "curricula": 0,
+        "enrollments": 0,
+        "grades": 0
+      },
+      "reports": {
+        "students": 0,
+        "grades": 0,
+        "enrollments": 0,
+        "teaching": 0
+      },
+      "file": {
+        "job_id": 299,
+        "processing_status": "RECEIVED"
+      }
+    },
+    "admissions": {
+      "business": {
+        "years": 1,
+        "methods": 1
+      },
+      "reports": {
+        "years": 1,
+        "programs": 1,
+        "majors": 1,
+        "methods": 1,
+        "results": 1,
+        "enrollment": 0
+      },
+      "registrations": 1,
+      "file": {
+        "job_id": 291,
+        "processing_status": "COMPLETED"
+      }
+    }
+  },
+  "authorization": {
+    "GOV-040-HR-allowed": {
+      "http": 200,
+      "endpoint": "manager/issues/d139caf4-9da9-48fe-899e-1d9a1194f01e"
+    },
+    "GOV-040-HR-denied": {
+      "http": 404,
+      "endpoint": "manager/issues/d139caf4-9da9-48fe-899e-1d9a1194f01e"
+    },
+    "GOV-041-profile": {
+      "http": 201,
+      "endpoint": "pipeline/profiles"
+    },
+    "GOV-041-queue": {
+      "http": 200,
+      "endpoint": "pipeline/profiles/review-queue"
+    },
+    "GOV-042": {
+      "http": 201,
+      "endpoint": "pipeline/profiles/gov-qa-course-078af6c9/approve"
+    },
+    "GOV-043-no-grant": {
+      "http": 403,
+      "endpoint": "pipeline/profiles/gov-qa-course-078af6c9/approve"
+    },
+    "GOV-044-stale": {
+      "http": 409,
+      "endpoint": "pipeline/profiles/gov-qa-course-078af6c9/approve"
+    },
+    "GOV-045": {
+      "http": 200,
+      "endpoint": "pipeline/profiles/gov-qa-course-078af6c9/revisions/1/revoke"
+    },
+    "GOV-046-manager-update": {
+      "http": 403,
+      "endpoint": "pipeline/profiles/gov-qa-course-078af6c9"
+    },
+    "GOV-046-jobs-denied": {
+      "http": 403,
+      "endpoint": "ingestion/uploads"
+    },
+    "GOV-047": {
+      "http": 403,
+      "endpoint": "data-quality-issues/3c99b2fa-4b8f-485e-8543-d7615406e9da/assignment"
+    }
+  },
+  "governance_cases": [
+    {
+      "case": "GOV-001",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-002",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-003",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-004",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-005",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-010",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-011",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-012",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-013",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-014",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-015",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-016",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-017",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-018",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-019",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-020",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-021",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-022",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-023",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-024",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-025",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-026",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-027",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-028",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-029",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-030",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-031",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-032",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-033",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-034",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-035",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-036",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-037",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-038",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-039",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-040",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-041",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-042",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-043",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-044",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-045",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-046",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-048",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-049",
+      "status": "PASS"
+    },
+    {
+      "case": "GOV-050",
+      "status": "PASS"
+    }
+  ]
+}

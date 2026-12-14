@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
 from openpyxl import load_workbook
+
+from app.modules.ingestion.mapping_engine import normalized_name
 
 from .contract import ReadRequest, ReadResult
 
@@ -29,7 +32,7 @@ class ExcelReader:
         # sheet_name: sheet cần đọc; header_row: dòng header; skip_rows: số dòng metadata bỏ qua.
         config = request.configuration
 
-        sheet_name = _required_text(config, "sheet_name")
+        sheet_names = config.get("sheet_names") or [_required_text(config, "sheet_name")]
         header_row = _required_int(config, "header_row", minimum=1)
         skip_rows = _required_int(config, "skip_rows", minimum=0)
 
@@ -67,65 +70,65 @@ class ExcelReader:
             data_only=False,
         )
 
-        iterator = None
         try:
-            # 6. Kiểm tra sheet trước khi đọc dữ liệu.
-            if sheet_name not in workbook.sheetnames:
-                raise ValueError(f"Không tìm thấy sheet: {sheet_name}")
-
-            sheet = workbook[sheet_name]
-            iterator = sheet.iter_rows()
-
-            # header_row được tính sau skip_rows.
-            # Ví dụ skip_rows=2, header_row=1 nghĩa là bỏ 2 dòng metadata,
-            # rồi lấy dòng tiếp theo làm header.
-            rows_to_skip = skip_rows + header_row - 1
-
-            for _ in range(rows_to_skip):
-                next(iterator, None)
-
-            # 7. Đọc và chuẩn hóa header.
-            header_values = next(iterator, None)
-
-            if header_values is None:
-                raise ValueError("Không tìm thấy dòng header")
-
-            if any(cell.data_type in {"f", "e"} for cell in header_values):
-                raise ValueError("EXCEL_UNSUPPORTED_HEADER_CELL")
-            columns = excel_column_names(tuple(cell.value for cell in header_values))
-
-            if not columns or any(not col for col in columns):
-                raise ValueError("Header chứa tên cột trống")
-
-            if len(columns) != len(set(columns)):
-                raise ValueError("Header chứa tên cột trùng nhau")
-
-            # 8. Đọc các dòng dữ liệu theo đúng số cột header.
-            # Bỏ dòng hoàn toàn trống để tránh sinh record rỗng ở cuối sheet.
+            columns: list[str] = []
             rows = []
             locators = []
-            for row_number, row in enumerate(iterator, start=rows_to_skip + 2):
-                # Đánh dấu batch lỗi trước khi ánh xạ, kể cả các dòng chỉ chứa công thức.
-                # Không đưa giá trị thô hoặc nội dung công thức vào thông báo lỗi.
-                for cell in row:
-                    if cell.data_type in {"f", "e"}:
-                        code = (
-                            "EXCEL_FORMULA_UNSUPPORTED"
-                            if cell.data_type == "f"
-                            else "EXCEL_CELL_ERROR"
+            for name in sheet_names:
+                if name not in workbook.sheetnames:
+                    raise ValueError(f"Không tìm thấy sheet: {name}")
+                sheet = workbook[name]
+                sheet.reset_dimensions()
+                with closing(sheet.iter_rows()) as iterator:
+                    rows_to_skip = skip_rows + header_row - 1
+                    for _ in range(rows_to_skip):
+                        next(iterator, None)
+                    cells = next(iterator, ())
+                    if any(cell.data_type in {"f", "e"} for cell in cells):
+                        raise ValueError("EXCEL_UNSUPPORTED_HEADER_CELL")
+                    sheet_columns = excel_column_names(tuple(cell.value for cell in cells))
+                    if not sheet_columns or any(not col for col in sheet_columns):
+                        raise ValueError("Header chứa tên cột trống")
+                    if len(sheet_columns) != len(set(sheet_columns)):
+                        raise ValueError("Header chứa tên cột trùng nhau")
+                    if not columns:
+                        columns = sheet_columns
+                    order = list(range(len(columns)))
+                    if len(sheet_names) > 1:
+                        layouts = config.get("sheet_layouts")
+                        positions = {
+                            key: i
+                            for i, key in enumerate(
+                                sheet_columns if layouts else map(normalized_name, sheet_columns)
+                            )
+                        }
+                        keys = (
+                            layouts[name] if layouts else [normalized_name(col) for col in columns]
                         )
-                        raise ValueError(f"{code}: row={row_number}, cell={cell.coordinate}")
-                if any(cell.value is not None for cell in row[len(columns) :]):
-                    raise ValueError(f"EXCEL_UNNAMED_COLUMN: row={row_number}")
-                normalized_row = tuple(cell.value for cell in row[: len(columns)])
-
-                if all(value is None for value in normalized_row):
-                    continue
-
-                rows.append(normalized_row)
-                locators.append(f"sheet:{sheet_name}:row:{row_number}")
-
-            # 9. Trả dữ liệu về format chung của ingestion reader.
+                        if (
+                            len(positions) != len(sheet_columns)
+                            or len(set(keys)) != len(keys)
+                            or set(positions) != set(keys)
+                        ):
+                            raise ValueError("IMPORT_SHEET_LAYOUT_MISMATCH")
+                        order = [positions[key] for key in keys]
+                    for row_number, row in enumerate(iterator, start=rows_to_skip + 2):
+                        for cell in row:
+                            if cell.data_type in {"f", "e"}:
+                                code = (
+                                    "EXCEL_FORMULA_UNSUPPORTED"
+                                    if cell.data_type == "f"
+                                    else "EXCEL_CELL_ERROR"
+                                )
+                                raise ValueError(
+                                    f"{code}: row={row_number}, cell={cell.coordinate}"
+                                )
+                        if any(cell.value is not None for cell in row[len(columns) :]):
+                            raise ValueError(f"EXCEL_UNNAMED_COLUMN: row={row_number}")
+                        values = tuple(row[i].value if i < len(row) else None for i in order)
+                        if any(value is not None for value in values):
+                            rows.append(values)
+                            locators.append(f"sheet:{name}:row:{row_number}")
             return ReadResult(
                 columns=columns,
                 rows=rows,
@@ -133,10 +136,7 @@ class ExcelReader:
                 record_locators=tuple(locators),
                 workbook_epoch="1904" if workbook.epoch.year == 1904 else "1900",
             )
-
         finally:
-            if iterator is not None:
-                iterator.close()
             workbook.close()
 
 

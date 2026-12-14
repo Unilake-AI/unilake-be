@@ -17,6 +17,7 @@ from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.roles import MANAGER_SCOPES
 from app.modules.auth.models import Role, UserRole
+from app.modules.datasources.models import Dataset
 from app.modules.pipeline.contracts.automation import AUTOMATIC_RECIPE_VERSION
 from app.modules.pipeline.contracts.identity import digest
 from app.modules.pipeline.models.profiles import (
@@ -42,29 +43,62 @@ def reject(code: str, status: int = 409) -> NoReturn:
     )
 
 
-def manager_authorized(connection: Connection, user_id: str, domain: str) -> bool:
-    scope = next(
-        ((role, code) for role, (name, code) in MANAGER_SCOPES.items() if name == domain), None
-    )
-    if scope is None or not user_id.isdecimal():
-        return False
-    role, department = scope
-    found = connection.execute(
-        select(User.app_user_id)
+def eligible_managers(role: str, department: str):
+    return (
+        select(User.app_user_id, User.username, Department.department_name)
         .join(UserRole, UserRole.app_user_id == User.app_user_id)
         .join(Role, Role.role_id == UserRole.role_id)
         .join(Employee, Employee.employee_id == User.employee_id)
         .join(Assignment, Assignment.employee_id == Employee.employee_id)
         .join(Department, Department.department_id == Assignment.department_id)
         .where(
-            User.app_user_id == int(user_id),
             Role.role_code == role,
             Department.department_code == department,
             *current_assignment_conditions(),
         )
+    )
+
+
+def account_names(connection: Connection, actor_ids: set[int]) -> dict[int, str]:
+    if not actor_ids:
+        return {}
+    rows = connection.execute(
+        select(User.app_user_id, User.username).where(User.app_user_id.in_(actor_ids))
+    )
+    return dict(rows.all())
+
+
+def manager_authorized(connection: Connection, user_id: str, domain: str) -> bool:
+    scope = next(
+        ((role, code) for role, (name, code) in MANAGER_SCOPES.items() if name == domain), None
+    )
+    if scope is None or not user_id.isdecimal():
+        return False
+    found = connection.execute(
+        eligible_managers(*scope)
+        .where(User.app_user_id == int(user_id))
         .with_for_update(read=True, of=(User, UserRole, Employee, Assignment, Department))
     ).first()
     return found is not None
+
+
+def review_dataset(connection, definition: dict[str, Any]) -> str | None:
+    domain = definition["domain"]
+    department = next((code for area, code in MANAGER_SCOPES.values() if area == domain), None)
+    if department is None:
+        return None
+    return connection.scalar(
+        select(Dataset.dataset_name)
+        .join(Department, Department.department_id == Dataset.owner_department_id)
+        .where(
+            Dataset.dataset_id == definition["dataset_id"],
+            Dataset.domain == domain,
+            Dataset.status == "ACTIVE",
+            Department.department_code == department,
+            Department.status == "ACTIVE",
+        )
+        .with_for_update(read=True, of=(Dataset, Department))
+    )
 
 
 def require_manager(connection: Connection, user_id: str, domain: str) -> None:

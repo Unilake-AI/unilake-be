@@ -1,0 +1,5042 @@
+[
+ {
+  "code": "ACC 201",
+  "name": "Nguyên Lý Kế Toán 1",
+  "unit": "Kế Toán",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 2439,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ACC 202",
+  "name": "Nguyên Lý Kế Toán 2",
+  "unit": "Kế Toán",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 909,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ACC 301",
+  "name": "Kế Toán Quản Trị 1",
+  "unit": "Kế Toán",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 121,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ACC 303",
+  "name": "Kế Toán Quản Trị 2",
+  "unit": "Kế Toán",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 125,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ACC 304",
+  "name": "Kế Toán Tài Chính 2",
+  "unit": "Kế Toán",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 91,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "ACC 403",
+  "name": "Kế Toán Máy",
+  "unit": "Kế Toán",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 14,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ACC 411",
+  "name": "Phân Tích Hoạt Động Kinh Doanh",
+  "unit": "Kế Toán",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 70,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ACC 421",
+  "name": "Phân Tích Báo Cáo Tài Chính",
+  "unit": "Kế Toán",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 48,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ACC 452",
+  "name": "Kế Toán Tài Chính Nâng Cao",
+  "unit": "Kế Toán",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 45,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "AES 251",
+  "name": "Đại Cương Mỹ Học",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 132,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "AET 301",
+  "name": "Lý Thuyết Ô Tô",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 389,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "AET 302",
+  "name": "Nguyên Lý Động Cơ Đốt Trong",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 468,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "AET 323",
+  "name": "Kết Cấu & Tính Toán Động Cơ Đốt Trong",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 457,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "AET 347",
+  "name": "Đồ án CDIO",
+  "unit": "Cơ Khí",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 472,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "AET 383",
+  "name": "Ô Tô Điện",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 60,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "AET 385",
+  "name": "Ô Tô Hybrid",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 64,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "AET 414",
+  "name": "Điều Hòa Không Khí trên Ô Tô",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 36,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "AET 431",
+  "name": "Trang Bị Điện Ô Tô",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 180,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "AET 432",
+  "name": "Hệ Thống Điện Động Cơ Ô Tô",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 176,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "AET 441",
+  "name": "Bảo Dưỡng - Sửa Chữa Khung Gầm Ô Tô",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 194,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "AET 443",
+  "name": "Công Nghệ Chế Tạo & Lắp Ráp Ô Tô",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 30,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "AET 447",
+  "name": "Đồ án CDIO",
+  "unit": "Cơ Khí",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 397,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "AET 464",
+  "name": "Nhiên Liệu & Năng Lượng Mới Trong Ô Tô",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 175,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "AHI 101",
+  "name": "Lịch Sử Nghệ Thuật Đại Cương",
+  "unit": "Nghệ Thuật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 23,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "AHI 392",
+  "name": "Lịch Sử Kiến Trúc Phương Tây",
+  "unit": "Kiến Trúc",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 120,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "ANA 201",
+  "name": "Giải Phẫu Học 1",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 64,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ANA 203",
+  "name": "Mô Phôi",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 231,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ANA 251",
+  "name": "Giải Phẫu Y Khoa 1",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 99,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ANA 301",
+  "name": "Mô Phôi Cho Y Khoa",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 151,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ANA 556",
+  "name": "Phẫu Thuật Hàm Mặt 1",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 77,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "ANA 607",
+  "name": "Phẫu Thuật Miệng 2",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 74,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "APY 251",
+  "name": "Đại Cương Nhân Chủng Học",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 129,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ARC 100",
+  "name": "Kiến Trúc Nhập Môn",
+  "unit": "Kiến Trúc",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 159,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ARC 111",
+  "name": "Hình Họa 1",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 185,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ARC 272",
+  "name": "Kiến Trúc Nhà Công Cộng",
+  "unit": "Kiến Trúc",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 128,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ART 161",
+  "name": "Định Luật Xa Gần trong Đồ Họa",
+  "unit": "Mỹ thuật Ứng dụng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 49,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ART 205",
+  "name": "Design Creativity & Cognition",
+  "unit": "Mỹ thuật Ứng dụng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 139,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ART 224",
+  "name": "Giải Phẫu Tạo Hình",
+  "unit": "Mỹ thuật Ứng dụng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 175,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "AUD 351",
+  "name": "Kiểm Toán Căn Bản",
+  "unit": "Kế Toán",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 63,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "AUD 403",
+  "name": "Tổ Chức Công Tác Kiểm Toán",
+  "unit": "Kế Toán",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 64,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "AUD 404",
+  "name": "Kiểm Toán Tài Chính 2",
+  "unit": "Kế Toán",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 102,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "AVI 303",
+  "name": "Vận Hành và Quản Trị Hàng Không",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 18,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "BIO 101",
+  "name": "Sinh Học Đại Cương",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, PM",
+  "students": 576,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "BIO 205",
+  "name": "Nhập Môn Công Nghệ Sinh Học",
+  "unit": "Kỹ Thuật Y Học",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 13,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "BIO 213",
+  "name": "Sinh Lý Học",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 169,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "BIO 220",
+  "name": "Cơ Sở Di Truyền Học",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 268,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "BIO 221",
+  "name": "Di Truyền Học",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 15,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "BIO 252",
+  "name": "Sinh Học Phân Tử",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 221,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "BIO 352",
+  "name": "Chẩn Đoán Phân Tử",
+  "unit": "Kỹ Thuật Y Học",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 14,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "BIO 361",
+  "name": "Công Nghệ Lên Men",
+  "unit": "Kỹ Thuật Y Học",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 14,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "BIO 457",
+  "name": "Công Nghệ Sinh Học cho Dược",
+  "unit": "Kỹ Thuật Y Học",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 14,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "BME 201",
+  "name": "Nhập Môn Ngành Kỹ Thuật Y Sinh",
+  "unit": "Kỹ Thuật Y Học",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 11,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "BNK 354",
+  "name": "Thanh Toán Quốc Tế",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 178,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "BNK 404",
+  "name": "Nghiệp Vụ Ngân Hàng Thương Mại",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 30,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "BNK 405",
+  "name": "Nghiệp Vụ Bảo Hiểm",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 154,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHE 101",
+  "name": "Hóa Học Đại Cương",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 451,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHE 273",
+  "name": "Hóa Hữu Cơ cho Dược",
+  "unit": "Dược",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 98,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CHE 373",
+  "name": "Hóa Dược 2",
+  "unit": "Dược",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 16,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CHI 101",
+  "name": "Trung Ngữ Sơ Cấp 1",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 186,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 105",
+  "name": "Ngữ Âm & Chữ Viết Tiếng Trung",
+  "unit": "Tiếng Trung",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 877,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 116",
+  "name": "Nói (tiếng Trung) 1",
+  "unit": "Tiếng Trung",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 881,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 118",
+  "name": "Nghe (tiếng Trung) 1",
+  "unit": "Tiếng Trung",
+  "exam_form": "Nghe, Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 878,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 151",
+  "name": "Tiếng Trung Quốc Tổng Hợp 1",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 845,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 166",
+  "name": "Nói (tiếng Trung) 2",
+  "unit": "Tiếng Trung",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 151,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 167",
+  "name": "Viết (tiếng Trung) 2",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 217,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 168",
+  "name": "Nghe (tiếng Trung) 2",
+  "unit": "Tiếng Trung",
+  "exam_form": "Nghe, Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 322,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 169",
+  "name": "Đọc (tiếng Trung) 2",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 322,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 201",
+  "name": "Trung Ngữ Trung Cấp 1",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 134,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 202",
+  "name": "Trung Ngữ Trung Cấp 2",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 54,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 216",
+  "name": "Nói (tiếng Trung) 3",
+  "unit": "Tiếng Trung",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 318,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 217",
+  "name": "Viết (tiếng Trung) 3",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 127,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 219",
+  "name": "Đọc (tiếng Trung) 3",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 161,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 231",
+  "name": "Tiếng Trung Thương Mại",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 49,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 251",
+  "name": "Tiếng Trung Quốc Tổng Hợp 3",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 683,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 252",
+  "name": "Tiếng Trung Quốc Tổng Hợp 4",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 356,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 263",
+  "name": "Ngữ Pháp Hán Ngữ Hiện Đại 2",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 369,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 266",
+  "name": "Nói (tiếng Trung) 4",
+  "unit": "Tiếng Trung",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 506,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 267",
+  "name": "Viết (tiếng Trung) 4",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 242,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 268",
+  "name": "Nghe (tiếng Trung) 4",
+  "unit": "Tiếng Trung",
+  "exam_form": "Nghe, Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 468,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 301",
+  "name": "Trung Ngữ Cao Cấp 1",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 89,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 355",
+  "name": "Ngôn Ngữ Học Đối Chiếu (Tiếng Trung)",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 60,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 371",
+  "name": "Phiên Dịch (Tiếng Trung)",
+  "unit": "Tiếng Trung",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 380,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 376",
+  "name": "Biên Dịch (Tiếng Trung)",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 345,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 414",
+  "name": "Ngữ Pháp cho Khảo Sát HSK",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 45,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CHI 420",
+  "name": "Biên - Phiên Dịch (Tiếng Trung) Nâng Cao",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 9,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 422",
+  "name": "Tiếng Trung trong Nghiệp Vụ Lữ Hành",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 60,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 424",
+  "name": "Phiên Dịch Tiếng Trung trong Du Lịch",
+  "unit": "Tiếng Trung",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 304,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 438",
+  "name": "Dịch Thuật trong Tin Tức – Thời Sự",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 56,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CHI 483",
+  "name": "Tiếng Trung trong Nghiệp Vụ Xuất Nhập Khẩu",
+  "unit": "Tiếng Trung",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 121,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CIE 111",
+  "name": "Vẽ Kỹ Thuật & CAD",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 396,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CIE 376",
+  "name": "Kết Cấu Bê Tông Cốt Thép",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 62,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CIE 378",
+  "name": "Kết Cấu Thép",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 59,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CIE 383",
+  "name": "Nghiệp Vụ Đấu Thầu",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 19,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CIE 404",
+  "name": "Tổ Chức Thi Công",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 60,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CIE 416",
+  "name": "Thiết Kế Cầu Bê Tông Cốt Thép",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 1,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CIE 433",
+  "name": "Tổ Chức Thi Công Công Trình Dân Dụng & Công Nghiệp",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 28,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CIE 450",
+  "name": "An Toàn Lao Động",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 59,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CIE 475",
+  "name": "Kết Cấu Nhà Cao Tầng",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 42,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CIE 481",
+  "name": "Quản Lý Hồ Sơ & Hợp Đồng Xây Dựng",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 35,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CMU-CS 252",
+  "name": "Introduction to Network & Telecommunications Technology",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 157,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CMU-CS 303",
+  "name": "Fundamentals of Computing 1",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, PM",
+  "students": 40,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CMU-CS 316",
+  "name": "Fundamentals of Computing 2",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 91,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CMU-CS 376",
+  "name": "Elements of Network Security",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 67,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CMU-CS 429",
+  "name": "Incident Response",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 49,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CMU-CS 480",
+  "name": "Security Architecture",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 50,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CMU-IS 100",
+  "name": "Introduction to Information Systems",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 89,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CMU-IS 401",
+  "name": "Information System Applications",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 268,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CMU-IS 432",
+  "name": "Software Project Management",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 156,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CMU-IS 482",
+  "name": "Business Value & Relationship Management",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 90,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CMU-SE 100",
+  "name": "Introduction to Software Engineering",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 59,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CMU-SE 214",
+  "name": "Requirements Engineering",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 260,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CMU-SE 252",
+  "name": "Computer Science for Practicing Engineers (Software Construction)",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 167,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CMU-SE 303",
+  "name": "Software Testing (Verification & Validation)",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 229,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CMU-SE 403",
+  "name": "Software Architecture & Design",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 288,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CMU-SE 433",
+  "name": "Software Process & Quality Management",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 248,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "COM 201",
+  "name": "Nhập Môn Truyền Thông",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 427,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "COM 332",
+  "name": "Biên Tập Nội Dung Truyền Thông",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 60,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "COM 335",
+  "name": "Tổ Chức Sự Kiện",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 214,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "COM 344",
+  "name": "Nghi Lễ & Nghi Thức PR",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 55,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "COM 413",
+  "name": "Kỹ Năng Dẫn Chương Trình",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 105,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "COM 423",
+  "name": "Điều Tra và Phóng Sự",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 288,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "COM 424",
+  "name": "Copywriting",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 35,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "COM 435",
+  "name": "Quan Hệ Công Chúng",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 121,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "COM 443",
+  "name": "Quản Lý Chiến Dịch Truyền Thông",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 33,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CR 100",
+  "name": "Giới Thiệu về Kỹ Nghệ Máy Tính",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 533,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CR 151",
+  "name": "Introduction to Electrical and Computer Engineering Technology",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 44,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CR 200",
+  "name": "Giới Thiệu về Thiết Kế Vi Mạch & Bán Dẫn",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 52,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CR 210",
+  "name": "Lắp Ráp & Bảo Trì Hệ Thống",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 93,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CR 250",
+  "name": "Nền Tảng Hệ Thống Máy Tính",
+  "unit": "KTMMT & TT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 372,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CR 251",
+  "name": "Kiến Trúc Máy Tính & Hệ Điều Hành",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 78,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CR 332",
+  "name": "Nhập Môn Lập Trình Vi Điều Khiển",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 159,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CR 347",
+  "name": "Đồ án CDIO",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 26,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CR 384",
+  "name": "Ngôn Ngữ Mô Tả Phần Cứng VHDL",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 33,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CR 424",
+  "name": "Lập Trình Ứng Dụng cho các Thiết Bị Di Động",
+  "unit": "CNTT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 516,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CS 201",
+  "name": "Tin Học Ứng Dụng",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, PM",
+  "students": 2747,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CS 211",
+  "name": "Lập Trình Cơ Sở",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, PM",
+  "students": 659,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CS 226",
+  "name": "Hệ Điều Hành Unix / Linux",
+  "unit": "KTMMT & TT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 99,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CS 252",
+  "name": "Mạng Máy Tính",
+  "unit": "KTMMT & TT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 143,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CS 303",
+  "name": "Phân Tích & Thiết Kế Hệ Thống",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, Phòng LT",
+  "students": 501,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CS 311",
+  "name": "Lập Trình Hướng Đối Tượng",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, PM",
+  "students": 559,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CS 312",
+  "name": "Thiết Kế Web",
+  "unit": "CNTT",
+  "exam_form": "Trắc nghiệm + Tự luận, PM",
+  "students": 133,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CS 314",
+  "name": "Lập Trình C trong UNIX/Linux",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, PM",
+  "students": 50,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CS 316",
+  "name": "Giới Thiệu Cấu Trúc Dữ Liệu & Giải Thuật",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, Phòng LT",
+  "students": 161,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CS 341",
+  "name": "Tin Học Trong Cơ Khí",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 345,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CS 376",
+  "name": "Giới Thiệu An Ninh Mạng",
+  "unit": "KTMMT & TT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 74,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CS 403",
+  "name": "Công Nghệ Phần Mềm",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, Phòng LT",
+  "students": 255,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CS 417",
+  "name": "Trí Tuệ Nhân Tạo (Biểu Diễn & Giải Thuật)",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, Phòng LT",
+  "students": 381,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CS 420",
+  "name": "Hệ Phân Tán (J2EE, .NET)",
+  "unit": "CNTT",
+  "exam_form": "Trắc nghiệm + Tự luận, PM",
+  "students": 246,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CS 421",
+  "name": "Thiết Kế Mạng",
+  "unit": "KTMMT & TT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 40,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CS 429",
+  "name": "Phản Ứng Tình Huống Tấn Công Mạng",
+  "unit": "KTMMT & TT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 36,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CS 430",
+  "name": "Kỹ Nghệ Bảo Mật",
+  "unit": "KTMMT & TT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 51,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CS 434",
+  "name": "Công Cụ & Phương Pháp Thiết Kế - Quản Lý (Phần Mềm)",
+  "unit": "CNTT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 174,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CS 445",
+  "name": "Đồ Án Chuyên Ngành: Tích Hợp Hệ Thống (COTS)",
+  "unit": "CNTT",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 212,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CS 446",
+  "name": "Đồ Án Chuyên Ngành: Kỹ Thuật Mạng",
+  "unit": "KTMMT & TT",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 56,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CS 462",
+  "name": "Kiểm Thử & Đảm Bảo Chất Lượng Phần Mềm",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, Phòng LT",
+  "students": 250,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CS 466",
+  "name": "Perl & Python",
+  "unit": "KTMMT & TT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 97,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CS 467",
+  "name": "Trí Tuệ Nhân Tạo Nâng Cao",
+  "unit": "KHMT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 35,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CS 475",
+  "name": "Trí Tuệ Nhân Tạo trong An Toàn Thông Tin",
+  "unit": "KTMMT & TT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 34,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CS 479",
+  "name": "Điều Tra & Pháp Chứng Kỹ Thuật Số",
+  "unit": "KTMMT & TT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 33,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CSN 161",
+  "name": "Ẩm Thực Việt Nam - Lý Thuyết & Thực Hành",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 52,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CSU-ARC 200",
+  "name": "Lý Thuyết Kiến Trúc",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 7,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CSU-CHE 101",
+  "name": "Hoá Học Đại Cương",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 36,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "CSU-CIE 111",
+  "name": "Vẽ Kỹ Thuật & CAD",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 43,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CSU-MEC 201",
+  "name": "Cơ Lý Thuyết 1",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 41,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CSU-MEC 306",
+  "name": "Cơ Học Kết Cấu 1 (gồm SAP)",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 39,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CSU-MEC 316",
+  "name": "Cơ Học Đất",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 17,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CUL 213",
+  "name": "Phân Vùng Văn Hóa Việt Nam",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 36,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CUL 251",
+  "name": "Cơ Sở Văn Hóa Việt Nam",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 932,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CUL 325",
+  "name": "Văn Hóa Doanh Nghiệp Hàn Quốc",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 140,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "CUL 378",
+  "name": "Văn Hóa Mỹ",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 121,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "CUL 420",
+  "name": "Văn Hóa Champa",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 37,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "DEN 471",
+  "name": "Nội Nha & Chữa Răng 1",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 82,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "DEN 481",
+  "name": "Nha Chu 1",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 79,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "DEN 591",
+  "name": "Chỉnh Hình Răng - Mặt 1",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 74,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "DEN 593",
+  "name": "Phục Hình 2",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 74,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "DEN 614",
+  "name": "Răng Trẻ Em 2",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 75,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "DEN 634",
+  "name": "Nha Khoa Cấy Ghép",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 75,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "DEN 663",
+  "name": "Nhân Học Răng & Pháp Nha",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 79,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "DEN 664",
+  "name": "Điều Trị Loạn Năng Hệ Thống Nhai",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 82,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "DEN 685",
+  "name": "Nha Khoa Phục Hồi Tổng Quát 2",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 83,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "DEN 713",
+  "name": "Tổ Chức Hành Nghề Bác Sĩ Răng Hàm Mặt",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 86,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "DEN 736",
+  "name": "Nha Khoa Dự Phòng và Phát Triển",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 83,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "DS 103",
+  "name": "Các Ứng Dụng AI (Artificial Intelligence) Cơ Bản",
+  "unit": "KHMT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 3530,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "DS 321",
+  "name": "Machine Learning 1",
+  "unit": "KHMT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 123,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "DS 347",
+  "name": "Đồ Án CDIO",
+  "unit": "KHMT",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 74,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "DS 441",
+  "name": "Blockchain: Theory & Practices",
+  "unit": "KHMT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 32,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "DS 445",
+  "name": "Đồ Án Chuyên Ngành: Khoa Học Dữ Liệu",
+  "unit": "KHMT",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 71,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "DS 447",
+  "name": "Đồ Án CDIO",
+  "unit": "KHMT",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 35,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "DTE-CS 231",
+  "name": "Asia Community with IT",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm, Phòng LT",
+  "students": 142,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ECO 151",
+  "name": "Căn Bản Kinh Tế Vi Mô",
+  "unit": "QTKD",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 2257,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ECO 152",
+  "name": "Căn Bản Kinh Tế Vĩ Mô",
+  "unit": "QTKD",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 1049,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ECO 302",
+  "name": "Kinh Tế Trong Quản Trị",
+  "unit": "QTKD",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 386,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "EE 200",
+  "name": "Mạch và Linh Kiện Điện Tử",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 352,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "EE 201",
+  "name": "Điện Tử Tương Tự",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 67,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "EE 219",
+  "name": "Các Nguồn Năng Lượng Tái Tạo",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 175,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "EE 222",
+  "name": "PCB Layout Design",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 55,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "EE 242",
+  "name": "Ngôn Ngữ Lập Trình cho Tự Động Hóa",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 214,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "EE 251",
+  "name": "Kỹ Thuật Điện",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 190,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "EE 252",
+  "name": "Kỹ Thuật Số",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 110,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "EE 271",
+  "name": "Thiết Kế & Mô Phỏng Mạch Điện Tử bằng Máy Tính",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 117,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "EE 302",
+  "name": "Lý Thuyết Mạch",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 25,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "EE 314",
+  "name": "Kỹ Thuật Điện Cao Áp",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 75,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "EE 320",
+  "name": "Điện Tử Công Suất",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 44,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "EE 347",
+  "name": "Đồ án CDIO",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 191,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "EE 364",
+  "name": "Nhà Máy Điện & Trạm Biến Áp",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 37,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "EE 365",
+  "name": "Máy Điện",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 77,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "EE 384",
+  "name": "Kỹ Thuật Truyền Số Liệu",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 23,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "EE 391",
+  "name": "Lý Thuyết Điều Khiển Tự Động",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 157,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "EE 401",
+  "name": "Truyền Động Điện",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 103,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "EE 413",
+  "name": "Mạng Điện",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 91,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "EE 414",
+  "name": "Thiết Bị Điện",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 90,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "EE 442",
+  "name": "Điều Khiển Logic & PLC (Programmable Logic Control)",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 80,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "EE 447",
+  "name": "Đồ án CDIO",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 120,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "ENG 104",
+  "name": "Ngữ Pháp Anh Văn Căn Bản",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 369,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "ENG 105",
+  "name": "Luyện Âm (tiếng Anh)",
+  "unit": "Tiếng Anh",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 366,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ENG 106",
+  "name": "Đọc 1",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 368,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 107",
+  "name": "Viết 1",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 375,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 116",
+  "name": "Reading - Level 1",
+  "unit": "TT Ngoại Ngữ",
+  "exam_form": "Trắc nghiệm, Phòng LT",
+  "students": 263,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 117",
+  "name": "Writing - Level 1",
+  "unit": "TT Ngoại Ngữ",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 1128,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ENG 118",
+  "name": "Listening - Level 1",
+  "unit": "TT Ngoại Ngữ",
+  "exam_form": "Nghe, Trắc nghiệm, Phòng LT",
+  "students": 1110,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 119",
+  "name": "Speaking - Level 1",
+  "unit": "TT Ngoại Ngữ",
+  "exam_form": "Trắc nghiệm + Vấn đáp, Phòng LT",
+  "students": 1711,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 126",
+  "name": "Reading - Level 1 (International School)",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 527,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "ENG 127",
+  "name": "Writing - Level 1 (International School)",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 462,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 128",
+  "name": "Listening - Level 1 (International School)",
+  "unit": "Tiếng Anh",
+  "exam_form": "Nghe, Trắc nghiệm, Phòng LT",
+  "students": 384,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ENG 129",
+  "name": "Speaking - Level 1 (International School)",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 397,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 135",
+  "name": "Anh Văn Cho Y và Sinh",
+  "unit": "TTTH Mô phỏng Y khoa",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 309,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "ENG 166",
+  "name": "Reading - Level 2",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 1766,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 167",
+  "name": "Writing - Level 2",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 1806,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 168",
+  "name": "Listening - Level 2",
+  "unit": "Tiếng Anh",
+  "exam_form": "Nghe, Trắc nghiệm, Phòng LT",
+  "students": 923,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 169",
+  "name": "Speaking - Level 2",
+  "unit": "Tiếng Anh",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 1158,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 204",
+  "name": "Ngữ Pháp Anh Văn Nâng Cao",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 219,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 206",
+  "name": "Đọc 2",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 216,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ENG 207",
+  "name": "Viết 2",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 223,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 208",
+  "name": "Nghe 2",
+  "unit": "Tiếng Anh",
+  "exam_form": "Nghe, Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 170,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 209",
+  "name": "Nói 2",
+  "unit": "Tiếng Anh",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 190,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 216",
+  "name": "Reading - Level 3",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 1319,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 217",
+  "name": "Writing - Level 3",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 1376,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 218",
+  "name": "Listening - Level 3",
+  "unit": "Tiếng Anh",
+  "exam_form": "Nghe, Trắc nghiệm, Phòng LT",
+  "students": 1057,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 219",
+  "name": "Speaking - Level 3",
+  "unit": "Tiếng Anh",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 609,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 220",
+  "name": "Lý Thuyết Dịch Anh Văn",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 132,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ENG 226",
+  "name": "Reading - Level 2 (International School)",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 471,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 227",
+  "name": "Writing - Level 2 (International School)",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 233,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "ENG 228",
+  "name": "Listening - Level 2 (International School)",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Nghe, Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 217,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 229",
+  "name": "Speaking - Level 2 (International School)",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 302,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 235",
+  "name": "Anh Văn Y Khoa 1",
+  "unit": "TTTH Mô phỏng Y khoa",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 22,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 236",
+  "name": "Anh Văn Y Khoa 2",
+  "unit": "TTTH Mô phỏng Y khoa",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 280,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 266",
+  "name": "Reading - Level 4",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 160,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 269",
+  "name": "Speaking - Level 4",
+  "unit": "Tiếng Anh",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 85,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 271",
+  "name": "Biên Dịch 1",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 117,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 276",
+  "name": "Phiên Dịch 1",
+  "unit": "Tiếng Anh",
+  "exam_form": "Nghe dịch, Phòng LT",
+  "students": 99,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 301",
+  "name": "Anh Ngữ Cao Cấp 1",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 13,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ENG 330",
+  "name": "Anh Văn Chuyên Ngành Xây Dựng",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 80,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "ENG 331",
+  "name": "Anh Văn Chuyên Ngành Môi Trường",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 22,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 332",
+  "name": "Anh Văn Chuyên Ngành Điện-Điện Tử",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 82,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "ENG 333",
+  "name": "Anh Văn Chuyên Ngành cho Công Nghệ Sinh Học 1",
+  "unit": "Kỹ Thuật Y Học",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 15,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 356",
+  "name": "Đọc 4",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 242,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ENG 357",
+  "name": "Viết 4",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 228,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 358",
+  "name": "Nghe 4",
+  "unit": "Tiếng Anh",
+  "exam_form": "Nghe, Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 180,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 359",
+  "name": "Nói 4",
+  "unit": "Tiếng Anh",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 46,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ENG 372",
+  "name": "Dịch Báo Cáo Văn Hóa - Xã Hội",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 38,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 382",
+  "name": "Anh Văn Chuyên Ngành Điện-Điện Tử Nâng Cao",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 25,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ENG 428",
+  "name": "Thời Sự Quốc Tế - Anh-Việt",
+  "unit": "Tiếng Anh",
+  "exam_form": "Nghe dịch, Phòng LT",
+  "students": 106,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ENG 430",
+  "name": "Dịch Hội Nghị",
+  "unit": "Tiếng Anh",
+  "exam_form": "Nghe dịch, Phòng LT",
+  "students": 86,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 431",
+  "name": "Anh Văn Thương Mại",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 90,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 432",
+  "name": "Anh Văn Thư Tín Thương Mại",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 121,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 434",
+  "name": "Anh Văn Đàm Phán",
+  "unit": "Tiếng Anh",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 57,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 471",
+  "name": "Biên Dịch Nâng Cao",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 15,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ENG 476",
+  "name": "Phiên Dịch Nâng Cao",
+  "unit": "Tiếng Anh",
+  "exam_form": "Nghe dịch, Phòng LT",
+  "students": 14,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ESL 101",
+  "name": "ESL Level 1",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 213,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ESL 102",
+  "name": "ESL Level 2",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 213,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "ESL 201",
+  "name": "ESL Level 3",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 91,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "EVR 205",
+  "name": "Sức Khỏe Môi Trường",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 634,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "EVR 350",
+  "name": "ISO 14000 & Kiểm Toán Môi Trường",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 15,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "EVR 405",
+  "name": "Quản Lý Môi Trường Đô Thị & Công Nghiệp",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 10,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "EVR 413",
+  "name": "Quản Lý Tài Nguyên Khoáng Sản",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 13,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "EVR 415",
+  "name": "Quản Lý Tài Nguyên Rừng",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 18,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "EVR 434",
+  "name": "Kỹ Thuật Kiểm Soát Ô Nhiễm Không Khí, Tiếng Ồn & Phóng Xạ",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 20,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "EVR 450",
+  "name": "Đánh Giá Tác Động Môi Trường & Rủi Ro",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 19,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "EVR 455",
+  "name": "Mô Hình Hóa Môi Trường",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 14,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "EVR 457",
+  "name": "Quản Lý Môi Trường Biển",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 16,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "EVT 201",
+  "name": "Giới Thiệu về Quản Trị Sự Kiện",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 173,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "EVT 305",
+  "name": "Quản Trị Dự Án Sự Kiện & Giải Trí",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 127,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "EVT 362",
+  "name": "Quản Trị Sự Kiện Thể Thao",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 115,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "FIN 271",
+  "name": "Nhập Môn Tài Chính Tiền Tệ 1",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 209,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "FIN 301",
+  "name": "Quản Trị Tài Chính 1",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 1142,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "FIN 302",
+  "name": "Quản Trị Tài Chính 2",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 30,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "FIN 373",
+  "name": "Mô Hình Hóa Tài Chính",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, PM",
+  "students": 13,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "FIN 380",
+  "name": "Tài Chính Công",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 18,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "FIN 402",
+  "name": "Tài Chính Đầu Tư",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 96,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "FIN 406",
+  "name": "Thẩm Định Dự Án Đầu Tư",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 140,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "FIN 425",
+  "name": "Công Nghệ Tài Chính (FinTech)",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 79,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "FIN 444",
+  "name": "Định Giá Đầu Tư Bất Động Sản",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 64,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "FIN 473",
+  "name": "Quản Trị Rủi Ro",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 165,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "FSE 101",
+  "name": "Đại Cương Khoa Học và Công Nghệ Thực Phẩm",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 26,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "FSE 302",
+  "name": "Quy Trình & Thiết Bị trong Công Nghệ Thực Phẩm 1",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 16,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "FSE 406",
+  "name": "Công Nghệ Chế Biến Thủy Hải Sản",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 21,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "FSE 408",
+  "name": "Công Nghệ Chế Biến Rau Củ Quả",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 21,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "FSE 452",
+  "name": "Công Nghệ Sản Phẩm Lên Men và Đồ Uống",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 22,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "FSH 110",
+  "name": "Nhân Trắc Học May Mặc",
+  "unit": "Mỹ thuật Ứng dụng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 17,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "FSH 123",
+  "name": "Vật Liệu May & Xử Lý Bề Mặt Vải",
+  "unit": "Mỹ thuật Ứng dụng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 15,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "FSH 443",
+  "name": "Quản Lý Chất Lượng Sản Phẩm May",
+  "unit": "Mỹ thuật Ứng dụng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 24,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "FST 414",
+  "name": "Tổ Chức Công Tác Kế Toán",
+  "unit": "Kế Toán",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 156,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "GEO 372",
+  "name": "Địa Lý Kinh Tế Xã Hội Thế Giới",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 170,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "HIS 161",
+  "name": "Tổng Quan Lịch Sử Việt Nam",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 233,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "HIS 213",
+  "name": "Lịch Sử Nhà Nước và Pháp Luật Việt Nam",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 65,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "HIS 218",
+  "name": "Lịch Sử Trang Phục",
+  "unit": "Mỹ thuật Ứng dụng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 14,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "HIS 221",
+  "name": "Lịch Sử Văn Minh Thế Giới 1",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 2293,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "HIS 222",
+  "name": "Lịch Sử Văn Minh Thế Giới 2",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 260,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "HIS 314",
+  "name": "Lịch Sử Quan Hệ Đối Ngoại của Việt Nam",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 6,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "HIS 362",
+  "name": "Lịch Sử Đảng Cộng Sản Việt Nam",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 2005,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "HIS 374",
+  "name": "Lịch Sử Quan Hệ Quốc Tế",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 18,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "HOS 151",
+  "name": "Tổng Quan Ngành Lưu Trú",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 254,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "HOS 200",
+  "name": "Xây Dựng Hình Ảnh Bản Thân",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 188,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "HOS 250",
+  "name": "Tài Nguyên Du Lịch",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 905,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "HRM 301",
+  "name": "Quản Trị Nhân Lực",
+  "unit": "QTKD",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 801,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "HRM 303",
+  "name": "Quản Trị Nhân Lực Trong Du Lịch",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 389,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "IB 351",
+  "name": "Thương Mại Quốc Tế",
+  "unit": "QTKD",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 453,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "IB 404",
+  "name": "Nghiệp Vụ Xuất Nhập Khẩu",
+  "unit": "QTKD",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 254,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "ID 431",
+  "name": "Thiết Kế Mỹ Thuật Công Nghiệp trong Cơ Khí",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, PM",
+  "students": 32,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IE 151",
+  "name": "Introduction to Engineering Technology",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 106,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IMD 251",
+  "name": "Nội Cơ Sở 1",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 268,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "IMD 413",
+  "name": "Huyết Học",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 91,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "IMD 506",
+  "name": "Nội Bệnh Lý cho Răng - Hàm - Mặt",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 83,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IMD 508",
+  "name": "Nội Bệnh Lý I",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 68,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "IMD 708",
+  "name": "Nội Bệnh Lý III",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 185,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "IMD 709",
+  "name": "Nội Bệnh Lý IV",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 125,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "INR 301",
+  "name": "Nhập Môn Quan Hệ Quốc Tế",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 97,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "INR 450",
+  "name": "Các Vấn Đề Toàn Cầu",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 15,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "IS 251",
+  "name": "Hệ Thống Thông Tin Quản Lý",
+  "unit": "CNTT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 120,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "IS 252",
+  "name": "Hệ Thống Thông Tin Kế Toán",
+  "unit": "CNTT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 25,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS 253",
+  "name": "Hệ Thống Thông Tin Du Lịch",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 160,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "IS 301",
+  "name": "Cơ Sở Dữ Liệu",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, Phòng LT",
+  "students": 518,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "IS 356",
+  "name": "Hệ Thống Thông Tin Bệnh Viện",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 84,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "IS 381",
+  "name": "Thương Mại Điện Tử",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 450,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "IS 385",
+  "name": "Kỹ Thuật Thương Mại Điện Tử",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, PM",
+  "students": 614,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS 401",
+  "name": "Hệ Quản Trị Cơ Sở Dữ Liệu",
+  "unit": "CNTT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 16,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS 402",
+  "name": "Hệ Hỗ Trợ Ra Quyết Định",
+  "unit": "CNTT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 89,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "IS 425",
+  "name": "Search Engine Optimization (SEO)",
+  "unit": "CNTT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 240,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "IS 434",
+  "name": "Hệ Thống Hoạch Định Nguồn Lực Doanh Nghiệp (ERP)",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 223,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "IS 437",
+  "name": "Hệ Thống Thông Tin Quản Lý Dược Khoa",
+  "unit": "Dược",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 33,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS 484",
+  "name": "Hệ Thống Thông Tin Quản Lý Khách Sạn",
+  "unit": "CNTT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 5,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS-ACC 301",
+  "name": "Managerial Accounting",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 21,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS-CS 101",
+  "name": "Basic Computer Skills",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 27,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS-CS 211",
+  "name": "Basics of Programming (Java)",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, PM",
+  "students": 25,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS-CS 466",
+  "name": "Introduction to Data Science in Python",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 101,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "IS-CS 468",
+  "name": "Artificial Intelligence (for Business)",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 35,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "IS-ECO 152",
+  "name": "Introduction to Macroeconomics",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 38,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "IS-ENG 136",
+  "name": "English for International School - Level 1",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Nghe, Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 665,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "IS-ENG 181",
+  "name": "IELTS - Level 2",
+  "unit": "ADP",
+  "exam_form": "Nghe - Đọc - Viết, Phòng LT",
+  "students": 128,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS-ENG 236",
+  "name": "English for International School - Level 5",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Nghe, Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 704,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "IS-HIS 221",
+  "name": "Lịch Sử Văn Minh Thế Giới 1",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 27,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS-IS 301",
+  "name": "Database",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 24,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS-LIT 121",
+  "name": "World Literature Before 1660",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 11,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "IS-LIT 378",
+  "name": "American Literature",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 29,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "IS-MGT 200",
+  "name": "Principles of Management",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 15,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS-MKT 251",
+  "name": "Principles of Marketing",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 20,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "IS-MTH 101",
+  "name": "Advanced Mathematics C1",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 20,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS-MTH 103",
+  "name": "Advanced Mathematics A1",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 22,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS-MTH 254",
+  "name": "Discrete Math & Statistical Applications",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 26,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS-PHY 101",
+  "name": "Introduction to Physics",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 25,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS-STA 151",
+  "name": "Principles of Statistics & Probabilities",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 36,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "IS-STA 271",
+  "name": "Thống Kê Kinh Tế",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 64,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "ITD 201",
+  "name": "Cơ Sở Thiết Kế Nội Thất",
+  "unit": "Kiến Trúc",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 30,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "ITD 403",
+  "name": "Vật Liệu Thiết Kế Nội Thất",
+  "unit": "Kiến Trúc",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 55,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "ITD 405",
+  "name": "Lịch Sử Thiết Kế Nội Thất",
+  "unit": "Kiến Trúc",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 48,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "JAP 101",
+  "name": "Nhật Ngữ Sơ Cấp 1",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 124,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "JAP 102",
+  "name": "Nhật Ngữ Sơ Cấp 2",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 46,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "JAP 151",
+  "name": "Tiếng Nhật Tổng Hợp 1",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 28,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "JAP 152",
+  "name": "Tiếng Nhật Tổng Hợp 2",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 27,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "JAP 181",
+  "name": "Tiếng Nhật Cơ Bản 1",
+  "unit": "Viện KT & CN Việt - Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 103,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "JAP 183",
+  "name": "Tiếng Nhật Cơ Bản 3",
+  "unit": "Viện KT & CN Việt - Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 119,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "JAP 201",
+  "name": "Nhật Ngữ Trung Cấp 1",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 21,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "JAP 206",
+  "name": "Đọc 1",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 25,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "JAP 207",
+  "name": "Viết 1",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 28,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "JAP 251",
+  "name": "Tiếng Nhật Tổng Hợp 5",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 38,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "JAP 252",
+  "name": "Tiếng Nhật Tổng Hợp 6",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 39,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "JAP 282",
+  "name": "Tiếng Nhật Nâng Cao 2",
+  "unit": "Viện KT & CN Việt - Nhật",
+  "exam_form": "Nghe, Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 69,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "JAP 296",
+  "name": "Tranh tài giải pháp PBL",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm, PM",
+  "students": 39,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "JAP 302",
+  "name": "Nhật Ngữ Cao Cấp 2",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 19,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "JAP 351",
+  "name": "Tiếng Nhật Tổng Hợp 9",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 20,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "JAP 354",
+  "name": "Đối Chiếu Ngôn Ngữ Nhật – Việt",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 23,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "JAP 400",
+  "name": "Đất Nước Học Nhật Bản",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 22,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "JAP 431",
+  "name": "Giao Dịch Thương Mại Tiếng Nhật",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 16,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "JAP 435",
+  "name": "Tiếng Nhật Văn Phòng",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 39,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "JAP 472",
+  "name": "Phiên Dịch Nâng Cao (Tiếng Nhật)",
+  "unit": "Tiếng Nhật",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 21,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "JOU 251",
+  "name": "Cơ Sở Lý Luận Báo Chí",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 394,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "JOU 335",
+  "name": "Báo In",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 285,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "JOU 412",
+  "name": "Quan Hệ Báo Giới",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 38,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "JOU 435",
+  "name": "Báo Điện Tử",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 122,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "JOU 439",
+  "name": "Truyền Hình",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 47,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "KC-LA 101",
+  "name": "Music Appreciation",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 15,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "KOR 101",
+  "name": "Hàn Ngữ Sơ Cấp 1",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 19,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "KOR 102",
+  "name": "Hàn Ngữ Sơ Cấp 2",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 96,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "KOR 106",
+  "name": "Đọc 1",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 162,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "KOR 107",
+  "name": "Viết 1",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 162,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "KOR 108",
+  "name": "Nghe 1",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Nghe, Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 159,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "KOR 109",
+  "name": "Nói 1",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 163,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "KOR 162",
+  "name": "Từ Vựng Tiếng Hàn",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 43,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "KOR 301",
+  "name": "Hàn Ngữ Cao Cấp 1",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 37,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "KOR 306",
+  "name": "Đọc 3",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 214,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "KOR 307",
+  "name": "Viết 3",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 195,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "KOR 308",
+  "name": "Nghe 3",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Nghe, Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 214,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "KOR 309",
+  "name": "Nói 3",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 191,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "KOR 371",
+  "name": "Biên Dịch 1 (Tiếng Hàn)",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 21,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "KOR 372",
+  "name": "Phiên Dịch 1 (Tiếng Hàn)",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Trắc nghiệm + Vấn đáp, Phòng LT",
+  "students": 34,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "KOR 408",
+  "name": "Nghe 5",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Nghe, Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 109,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "KOR 409",
+  "name": "Nói 5",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 246,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "KOR 421",
+  "name": "Biên Dịch 2 (Tiếng Hàn)",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Tự luận, Phòng LT",
+  "students": 147,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "KOR 422",
+  "name": "Phiên Dịch 2 (Tiếng Hàn)",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 112,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "KOR 434",
+  "name": "Tiếng Hàn trong Hướng Dẫn Du Lịch",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 40,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "KOR 436",
+  "name": "Hội Thoại Thương Mại Tiếng Hàn Nâng Cao",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 36,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "KOR 472",
+  "name": "Phiên Dịch Nâng Cao",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 6,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "KOR 476",
+  "name": "Biên Dịch Nâng Cao",
+  "unit": "Tiếng Hàn",
+  "exam_form": "Tự luận, Phòng LT",
+  "students": 7,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "LAW 105",
+  "name": "Lý Luận Chung về Nhà Nước và Pháp Luật",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 71,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "LAW 201",
+  "name": "Pháp Luật Đại Cương",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm, Phòng LT",
+  "students": 959,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "LAW 203",
+  "name": "Luật Hiến Pháp",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 39,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "LAW 207",
+  "name": "Luật Thương Mại 1",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 93,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "LAW 230",
+  "name": "Luật Hành Chính",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 79,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "LAW 241",
+  "name": "Luật Hình Sự I",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 79,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "LAW 261",
+  "name": "Xây Dựng Văn Bản Pháp Luật",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 245,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "LAW 283",
+  "name": "Luật Lao Động",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 181,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "LAW 308",
+  "name": "Luật Dân Sự 2",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 147,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "LAW 327",
+  "name": "Luật Biển",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 34,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "LAW 336",
+  "name": "Luật Tố Tụng Dân Sự",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 164,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "LAW 341",
+  "name": "Luật Xây Dựng",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 60,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "LAW 352",
+  "name": "Luật Pháp Quốc Tế",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 35,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "LAW 358",
+  "name": "Luật Dân Sự 3",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 62,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "LAW 389",
+  "name": "Kỹ Năng Tham Gia Giải Quyết Các Vụ Án Hình Sự",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 54,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "LAW 392",
+  "name": "Pháp Chế Dược",
+  "unit": "Dược",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 124,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "LAW 403",
+  "name": "Cơ Sở Luật Kinh Tế",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm, Phòng LT",
+  "students": 828,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "LAW 413",
+  "name": "Pháp Luật Du Lịch (Việt Nam)",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm, Phòng LT",
+  "students": 297,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "LAW 425",
+  "name": "Luật Chứng Khoán",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 113,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "LAW 458",
+  "name": "Áp Dụng Pháp Luật Thi Hành Án Dân Sự",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 54,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "LAW 476",
+  "name": "Luật Thương Mại Quốc tế",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 365,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "LIN 150",
+  "name": "Dẫn Luận Ngôn Ngữ Học",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 479,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "LIT 301",
+  "name": "Lý Luận Văn Học 1",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 56,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "LIT 372",
+  "name": "Văn Học Phương Tây",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 197,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "LIT 376",
+  "name": "Văn Học Anh",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 68,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "LIT 378",
+  "name": "Văn Học Mỹ",
+  "unit": "Tiếng Anh",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 113,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "LIT 412",
+  "name": "Văn Học Việt Nam từ 1945 đến nay",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 17,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MCC 201",
+  "name": "Thực Vật Dược",
+  "unit": "Dược",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 111,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "MCH 507",
+  "name": "Phụ Sản II",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 181,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "MCH 509",
+  "name": "Nhi Khoa II",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 178,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MCH 706",
+  "name": "Phụ Sản III",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 125,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "MCH 708",
+  "name": "Nhi Khoa III",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 128,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MEC 111",
+  "name": "Vẽ Kỹ Thuật Cơ Khí",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 517,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MEC 201",
+  "name": "Cơ Lý Thuyết 1",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 114,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MEC 202",
+  "name": "Cơ Lý Thuyết 2",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 227,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MEC 205",
+  "name": "Nguyên Lý Máy",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 873,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MEC 210",
+  "name": "Sức Bền Vật Liệu",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 924,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MEC 211",
+  "name": "Sức Bền Vật Liệu 1",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 42,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MEC 305",
+  "name": "Cơ Học Kết Cấu",
+  "unit": "Xây Dựng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 50,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MED 362",
+  "name": "Y Học Cổ Truyền",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 85,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "MED 410",
+  "name": "Tiền Lâm Sàng 2",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 154,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "MED 415",
+  "name": "Quản Lý Thiết Bị Y Tế",
+  "unit": "Kỹ Thuật Y Học",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 7,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "MED 709",
+  "name": "Y Học Thảm Họa",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 97,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MET 447",
+  "name": "Đồ án CDIO",
+  "unit": "Cơ Khí",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 25,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "MGO 301",
+  "name": "Quản Trị Hoạt Động & Sản Xuất",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 715,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MGO 403",
+  "name": "Các Mô Hình Ra Quyết Định",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 787,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MGT 201",
+  "name": "Quản Trị Học",
+  "unit": "QTKD",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 821,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MGT 392",
+  "name": "Quản Trị Kinh Doanh Dược Phẩm",
+  "unit": "Dược",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 72,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MGT 402",
+  "name": "Quản Trị Dự Án Đầu Tư",
+  "unit": "QTKD",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 33,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MGT 403",
+  "name": "Quản Trị Chiến Lược",
+  "unit": "QTKD",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 1873,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MGT 406",
+  "name": "Khởi Sự Doanh Nghiệp",
+  "unit": "QTKD",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 334,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MGT 433",
+  "name": "Quản Lý Điều Dưỡng",
+  "unit": "Điều Dưỡng",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 127,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MIB 251",
+  "name": "Căn Bản Vi Sinh Học",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 201,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MIB 253",
+  "name": "Ký Sinh Trùng",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 294,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MKT 251",
+  "name": "Tiếp Thị Căn Bản",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 992,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MKT 253",
+  "name": "Tiếp Thị Du Lịch",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 670,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MKT 364",
+  "name": "Quảng Cáo & Chiêu Thị",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 258,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MKT 379",
+  "name": "Truyền Thông Xã Hội và Tiếp Thị Di Động",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 88,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "MKT 401",
+  "name": "Quản Trị Thu Mua",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 130,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MKT 402",
+  "name": "Quản Trị Bán Hàng",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 230,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MKT 404",
+  "name": "Hành Vi Tiêu Dùng",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 100,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MKT 406",
+  "name": "Quản Trị Phát Triển Sản Phẩm",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 64,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MKT 423",
+  "name": "Tiếp Thị & Truyền Thông trong Sự Kiện & Giải Trí",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 122,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MKT 424",
+  "name": "Hành Vi Tiêu Dùng Trong Du Lịch",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 142,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MKT 425",
+  "name": "Digital Marketing",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 510,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MKT 474",
+  "name": "Hành Vi Giải Trí & Du Lịch",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 114,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MMT 223",
+  "name": "Dung Sai & Kỹ Thuật Đo",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 64,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "MMT 301",
+  "name": "Thiết Kế Máy",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 68,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "MMT 347",
+  "name": "Đồ Án CDIO",
+  "unit": "Cơ Khí",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 52,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MMT 364",
+  "name": "Nguyên Lý & Dụng Cụ Cắt",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 55,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MMT 421",
+  "name": "Công Nghệ CAE",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 17,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MMT 447",
+  "name": "Đồ Án CDIO",
+  "unit": "Cơ Khí",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 11,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MTH 100",
+  "name": "Toán Cao Cấp C",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 491,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MTH 101",
+  "name": "Toán Cao Cấp C1",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 2573,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MTH 103",
+  "name": "Toán Cao Cấp A1",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 2544,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MTH 104",
+  "name": "Toán Cao Cấp A2",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 171,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "MTH 135",
+  "name": "Toán Giải Tích cho Y-Dược",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 63,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MTH 254",
+  "name": "Toán Rời Rạc & Ứng Dụng",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, Phòng LT",
+  "students": 52,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "MTH 292",
+  "name": "Toán Ứng Dụng cho Điện – Điện Tử",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 396,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MTH 296",
+  "name": "Toán Ứng Dụng Cho Cơ Khí",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 370,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "MUS 101",
+  "name": "Lý Thuyết Âm Nhạc 1",
+  "unit": "Nghệ Thuật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 143,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "MUS 242",
+  "name": "Hòa Thanh 1",
+  "unit": "Nghệ Thuật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 9,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "MUS 243",
+  "name": "Dân Ca Việt Nam",
+  "unit": "Nghệ Thuật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 9,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "NTR 413",
+  "name": "Tiết chế",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 268,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "NTR 431",
+  "name": "Thực Phẩm Chức Năng",
+  "unit": "Dược",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 91,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "OB 251",
+  "name": "Tổng Quan Hành Vi Tổ Chức",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 646,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "OB 253",
+  "name": "Tổng Quan Hành Vi Tổ Chức trong Du Lịch",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 382,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "OB 408",
+  "name": "Nghệ Thuật Lãnh Đạo trong Du Lịch - Dịch Vụ",
+  "unit": "ADP",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 13,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PHC 351",
+  "name": "Bào Chế & Sinh Dược Học 1",
+  "unit": "Dược",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 138,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PHC 401",
+  "name": "Công Nghệ Sản Xuất Dược Phẩm 1",
+  "unit": "Dược",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 18,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PHI 150",
+  "name": "Triết Học Marx - Lenin",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 2674,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "PHI 306",
+  "name": "Logic Học",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 35,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "PHI 321",
+  "name": "Tư Tưởng Phương Đông",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 14,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "PHI 461",
+  "name": "Phương Pháp Nghiên Cứu Khoa Hoc Trong Y Học",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 98,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PHM 447",
+  "name": "Thực Hành Dược Khoa I",
+  "unit": "Dược",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 192,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PHY 101",
+  "name": "Vật Lý Đại Cương 1",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, PM",
+  "students": 372,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PHY 102",
+  "name": "Vật Lý Đại Cương 2",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, PM",
+  "students": 1158,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PMY 302",
+  "name": "Dược Lý Căn Bản 1",
+  "unit": "Dược",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 114,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PMY 400",
+  "name": "Dược Lý Học Nâng Cao cho Y",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 66,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PMY 443",
+  "name": "Mỹ Phẩm",
+  "unit": "Dược",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 73,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "PNU-CR 363",
+  "name": "Operating System with Embedded System Design",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 15,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PNU-CS 211",
+  "name": "Structured C++ Programming for Electromechanical Systems",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, PM",
+  "students": 175,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PNU-EE 302",
+  "name": "AC Circuits and Analysis",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 38,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PNU-EE 320",
+  "name": "Power Electronics",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 26,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PNU-EE 391",
+  "name": "Introduction to Process Control",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 27,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "PNU-EE 442",
+  "name": "Programmable Logic Controllers",
+  "unit": "Điện - Điện Tử",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 41,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PNU-HYD 301",
+  "name": "Fluid Power",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 26,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PNU-IE 211",
+  "name": "Production Drawing & CAD",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 71,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PNU-IE 230",
+  "name": "Manufacturing Processes",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 58,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PNU-IE 432",
+  "name": "Machine Elements",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 24,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PNU-MEC 202",
+  "name": "Dynamics",
+  "unit": "Cơ Khí",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 26,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "POS 151",
+  "name": "Kinh Tế Chính Trị Marx - Lenin",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 1521,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "POS 351",
+  "name": "Chủ Nghĩa Xã Hội Khoa Học",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 2133,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "POS 361",
+  "name": "Tư Tưởng Hồ Chí Minh",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 1200,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "PSU-ACC 201",
+  "name": "Nguyên Lý Kế Toán 1",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 415,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-ACC 202",
+  "name": "Nguyên Lý Kế Toán 2",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 247,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PSU-ACC 300",
+  "name": "Kế Toán Tài Chính 1",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 52,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-ACC 301",
+  "name": "Kế Toán Quản Trị 1",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 122,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-ACC 405",
+  "name": "Kế Toán Quốc Tế",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 49,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-ACC 421",
+  "name": "Phân Tích Báo Cáo Tài Chính",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 68,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-AUD 351",
+  "name": "Kiểm Toán Căn Bản",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 52,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PSU-ECO 151",
+  "name": "Căn Bản Kinh Tế Vi Mô",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 417,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-ECO 152",
+  "name": "Căn Bản Kinh Tế Vĩ Mô",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 503,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-ENG 130",
+  "name": "Anh Văn Chuyên Ngành cho Sinh Viên PSU 1",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 64,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-ENG 133",
+  "name": "Anh Văn Chuyên Ngành cho Sinh Viên PSU Du Lịch 1",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 66,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "PSU-FIN 271",
+  "name": "Nhập Môn Tài Chính Tiền Tệ 1",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 90,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-FIN 301",
+  "name": "Quản Trị Tài Chính 1",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 241,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-FIN 302",
+  "name": "Quản Trị Tài Chính 2",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 99,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-FIN 373",
+  "name": "Giới Thiệu về Mô Hình Hóa Tài Chính",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, PM",
+  "students": 66,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PSU-FIN 402",
+  "name": "Tài Chính Đầu Tư",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 73,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-HOS 151",
+  "name": "Tổng Quan Ngành Lưu Trú",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 126,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PSU-HOS 401",
+  "name": "Quản Trị Nhà Hàng",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 15,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "PSU-HOS 403",
+  "name": "Quản Trị Cơ Sở Vật Chất Khách Sạn",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 32,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-HOS 464",
+  "name": "Làm Đồ Ăn & Phục Vụ Ăn Uống Nâng Cao",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 16,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PSU-HRM 301",
+  "name": "Quản Trị Nhân Lực",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 251,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-MGT 201",
+  "name": "Quản Trị Học",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 236,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PSU-MGT 296",
+  "name": "Tranh Tài Giải Pháp PBL",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm, PM",
+  "students": 26,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PSU-MGT 403",
+  "name": "Quản Trị Chiến Lược",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 112,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PSU-MKT 251",
+  "name": "Tiếp Thị Căn Bản",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 78,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PSU-MKT 364",
+  "name": "Quảng Cáo & Chiêu Thị",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 171,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-MKT 403",
+  "name": "Điều Nghiên Tiếp Thị",
+  "unit": "Đào Tạo Quốc Tế",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 65,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "PSU-TOU 151",
+  "name": "Giới Thiệu về Du Lịch & Giải Trí Thương Mại",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 162,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-TOU 414",
+  "name": "Meetings & Events (Intermediate)",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 72,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PSU-TOU 443",
+  "name": "Commercial Recreation Management",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 42,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "PSY 151",
+  "name": "Đại Cương Tâm Lý Học",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 35,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "PSY 324",
+  "name": "Tâm Lý Học Nhân Sự",
+  "unit": "QHQT & QHCC",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 139,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "PTH 456",
+  "name": "Bệnh Học Miệng & Hàm Mặt 1",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 76,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "PTH 603",
+  "name": "Da Liễu 1",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 184,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PTH 604",
+  "name": "Thần Kinh (Bệnh Học)",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 82,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "PTH 655",
+  "name": "Lao 1",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 104,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "PTY 601",
+  "name": "Tâm Thần 1",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 103,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SCM 400",
+  "name": "Quản Trị Kênh Phân Phối",
+  "unit": "Marketing",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 495,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SCM-A 201",
+  "name": "Giới Thiệu Logistics & Quản lý Chuỗi cung Ứng",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 288,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SCM-A 231",
+  "name": "Quản trị Cảng",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 172,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "SCM-A 330",
+  "name": "Kinh Tế Vận Tải",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 291,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "SCM-A 355",
+  "name": "Hệ thống Thông tin Cảng & Logistics",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 186,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SCM-A 402",
+  "name": "Quản Trị Dự Án & Logistics",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 47,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SCM-A 405",
+  "name": "Quản Trị Nhà Máy & Sản Xuất Thông minh",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 194,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SCM-A 413",
+  "name": "Quản Trị Rủi Ro trong Logistics",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 232,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SCM-A 425",
+  "name": "Quản Trị Vận tải & Hàng Hóa",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 236,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SE 243",
+  "name": "Game Design Tools & Processes",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, Phòng LT",
+  "students": 17,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "SE 347",
+  "name": "Đồ Án CDIO",
+  "unit": "CNTT",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 131,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SE 444",
+  "name": "VR/AR Development for Games",
+  "unit": "CNTT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 27,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "SE 445",
+  "name": "Tích Hợp Hệ Thống",
+  "unit": "CNTT",
+  "exam_form": "Tự luận, Phòng LT",
+  "students": 247,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SE 447",
+  "name": "Đồ Án CDIO",
+  "unit": "CNTT",
+  "exam_form": "Vấn đáp, Phòng LT",
+  "students": 290,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "SE 490",
+  "name": "Game Architecture & Design",
+  "unit": "CNTT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 15,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "SMI-ECO 151",
+  "name": "Căn Bản Kinh Tế Vi Mô",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 212,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-ECO 152",
+  "name": "Căn Bản Kinh Tế Vĩ Mô",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 271,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-ECO 302",
+  "name": "Kinh Tế Trong Quản Trị",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 31,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-ENG 130",
+  "name": "Anh Văn Chuyên Ngành cho Sinh Viên SMI",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 79,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-FIN 301",
+  "name": "Quản Trị Tài Chính 1",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 115,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-FIN 473",
+  "name": "Quản Trị Rủi Ro",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 18,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SMI-IB 351",
+  "name": "Thương Mại Quốc Tế",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 68,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-IS 251",
+  "name": "Hệ Thống Thông Tin Quản Lý",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 160,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SMI-LAW 403",
+  "name": "Cơ Sở Luật Kinh Tế",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 204,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-MGO 301",
+  "name": "Quản Trị Hoạt Động & Sản Xuất",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 108,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-MGT 201",
+  "name": "Quản Trị Học",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 194,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-MGT 402",
+  "name": "Quản Trị Dự Án Đầu Tư",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 24,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-MGT 403",
+  "name": "Quản Trị Chiến Lược",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 179,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "SMI-MKT 251",
+  "name": "Tiếp Thị Căn Bản",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 294,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-MKT 402",
+  "name": "Quản Trị Bán Hàng",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 67,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-MKT 404",
+  "name": "Hành Vi Tiêu Dùng",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 66,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SMI-MKT 425",
+  "name": "Digital Marketing",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 65,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-OB 251",
+  "name": "Tổng Quan Hành Vi Tổ Chức",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 147,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-SCM 201",
+  "name": "Introduction to Logistics & Supply Chain Management",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 269,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "SMI-SCM 335",
+  "name": "Smart Port Cities",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 139,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-SCM 341",
+  "name": "Digital Marketing for Logistics",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 142,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-SCM 344",
+  "name": "Product Quality, Packing and Handling of Materials",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 137,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-SCM 400",
+  "name": "Quản Trị Kênh Phân Phối",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 65,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SMI-SCM 413",
+  "name": "Port Logistics Risk Management",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 107,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SMI-SCM 425",
+  "name": "Shipping & Cargo Management",
+  "unit": "Quản Lý Nam Khuê",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 111,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SOC 151",
+  "name": "Đại Cương Xã Hội Học",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 550,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SOC 323",
+  "name": "Dân Số Học - Kế Hoạch Hóa Gia Đình - Sức Khỏe Gia Đình",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 70,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SOC 404",
+  "name": "Tội Phạm Học",
+  "unit": "Luật",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 60,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SPM 200",
+  "name": "Truyền Thông & Giáo Dục Sức Khỏe",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 70,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SPM 302",
+  "name": "Dịch Tễ Học",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 70,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SPM 413",
+  "name": "Tổ Chức Y Tế - Chương Trình Y Tế Quốc Gia",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 69,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SPM 616",
+  "name": "Nha Khoa Công Cộng",
+  "unit": "Răng - Hàm - Mặt",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 74,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "STA 151",
+  "name": "Lý Thuyết Xác Suất & Thống Kê Toán",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 2386,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "STA 155",
+  "name": "Xác Suất Thống Kê Cho Y - Dược",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 230,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "STA 271",
+  "name": "Nguyên Lý Thống Kê Kinh Tế (với SPSS)",
+  "unit": "Kinh tế - Tài chính",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 480,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "STA 277",
+  "name": "Xác Suất Thống Kê cho Môi Trường",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 30,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "STA 285",
+  "name": "Probability Theory, Random Processes and Statistical Inference",
+  "unit": "KHMT",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 89,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "STA 312",
+  "name": "Toán Xác Suất cho Điện – Điện Tử",
+  "unit": "MT & KHTN",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 20,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "STA 423",
+  "name": "Phân Tích Thống Kê Du Lịch",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 207,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SUR 251",
+  "name": "Ngoại Cơ Sở 1",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 270,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "SUR 506",
+  "name": "Ngọai Bệnh Lý cho Răng - Hàm - Mặt",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 84,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SUR 508",
+  "name": "Ngoại Bệnh Lý I",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 70,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SUR 708",
+  "name": "Ngoại Bệnh Lý III",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 187,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "SUR 709",
+  "name": "Ngoại Bệnh Lý IV",
+  "unit": "Y",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 128,
+  "campus": "K7/25 Quang Trung"
+ },
+ {
+  "code": "THE 311",
+  "name": "Tín Ngưỡng của Các Dân Tộc ở Việt Nam",
+  "unit": "KHXH & NV",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 17,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "TOU 151",
+  "name": "Tổng Quan Du Lịch",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 527,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "TOU 362",
+  "name": "Nguyên Lý Điều Hành Tour Du Lịch Nước Ngoài",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 83,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "TOU 364",
+  "name": "Nghiệp Vụ Hướng Dẫn Du Lịch",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 235,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "TOU 404",
+  "name": "Quản Trị Kinh Doanh Lữ Hành",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 161,
+  "campus": "Hòa Khánh Nam"
+ },
+ {
+  "code": "TOU 431",
+  "name": "Tuyến Điểm Du Lịch Việt Nam",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 90,
+  "campus": "254 Nguyễn Văn Linh"
+ },
+ {
+  "code": "TOU 481",
+  "name": "Tuyến Điểm Du Lịch Việt Nam Nâng Cao",
+  "unit": "Trường Du Lịch",
+  "exam_form": "Trắc nghiệm + Tự luận, Phòng LT",
+  "students": 60,
+  "campus": "Hòa Khánh Nam"
+ }
+]

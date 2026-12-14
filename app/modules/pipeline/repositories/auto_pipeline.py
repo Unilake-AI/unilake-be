@@ -91,7 +91,10 @@ class AutoPipelineRepository:
                     UPDATE app.auto_pipeline_job j SET status='CANCELLED',
                         error_code='AUTO_PIPELINE_POLICY_CHANGED', finished_at=now()
                     WHERE j.status IN ('QUEUED','RETRY_WAIT') AND (
-                        (j.policy->>'mode'='automatic' AND EXISTS (
+                        EXISTS (SELECT 1 FROM app.ingestion_job i
+                            WHERE i.ingestion_job_id=j.ingestion_job_id
+                            AND i.upload_input->'quality_review'='true'::jsonb)
+                        OR (j.policy->>'mode'='automatic' AND EXISTS (
                             SELECT 1 FROM app.auto_pipeline_policy p WHERE p.dataset_id=j.dataset_id AND NOT p.enabled))
                         OR (coalesce(j.policy->>'mode','custom')<>'automatic' AND NOT EXISTS (
                         SELECT 1 FROM app.auto_pipeline_policy p WHERE p.dataset_id=j.dataset_id
@@ -181,7 +184,12 @@ class AutoPipelineRepository:
             self._complete(connection, job["job_id"], "QUARANTINED", result)
 
     def fail(
-        self, job: dict[str, Any], code: str, retryable: bool, report: dict[str, Any] | None = None
+        self,
+        job: dict[str, Any],
+        code: str,
+        retryable: bool,
+        report: dict[str, Any] | None = None,
+        failure: dict[str, Any] | None = None,
     ) -> None:
         with self.engine.begin() as connection:
             current = self.fence(connection, job["job_id"], job["lease_token"])
@@ -204,7 +212,14 @@ class AutoPipelineRepository:
                     "code": code,
                     "delay": delay,
                     "terminal": not retry,
-                    "report": json.dumps({"error_report": report}) if report else None,
+                    "report": json.dumps(
+                        {
+                            **({"error_report": report} if report else {}),
+                            **({"failure": failure} if failure else {}),
+                        }
+                    )
+                    if report or failure
+                    else None,
                 },
             )
             connection.execute(

@@ -8,6 +8,15 @@ from typing import TYPE_CHECKING, Protocol
 from app.modules.pipeline.services.issue_comparison import (
     build_issue_comparison as build_issue_comparison,
 )
+from app.modules.pipeline.services.resolution_coverage import (
+    ResolutionCoverage as ResolutionCoverage,
+)
+from app.modules.pipeline.services.resolution_coverage import (
+    resolution_coverage as resolution_coverage,
+)
+from app.modules.pipeline.services.resolution_coverage import (
+    resolution_coverage_for as resolution_coverage_for,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence

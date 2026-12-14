@@ -13,7 +13,6 @@ from copy import deepcopy
 from dataclasses import asdict
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, NoReturn
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -37,17 +36,18 @@ from app.modules.pipeline.services.source_cleaning import (
 )
 from app.modules.pipeline.services.source_profiles import SourceProfile
 from app.modules.pipeline.services.source_schema_builder import (
+    audit_properties,
     column_names,
     generic_schema,
     source_contract,
 )
+from app.modules.pipeline.services.source_schema_builder import load_silver_templates as _templates
 from app.modules.pipeline.standardization.duckdb_engine import DuckDBStandardizationEngine
 from app.repositories.silver_profile_repo import active_reference_sources
 
 if TYPE_CHECKING:
     from app.modules.ingestion.contracts.readers import ReadResult
 
-ROOT = Path(__file__).resolve().parents[4]
 DATE_FORMATS = {"YMD": "%Y-%m-%d", "DMY": "%d/%m/%Y", "MDY": "%m/%d/%Y"}
 
 
@@ -88,29 +88,6 @@ def _name(value: str) -> str:
     # Chỉ gợi ý từ tên cột tương ứng; không suy đoán ý nghĩa từ vài giá trị trong file.
     normalized = unicodedata.normalize("NFKC", value).casefold()
     return re.sub(r"[\W_]+", "", normalized)
-
-
-def _templates(domain: str) -> tuple[dict[str, Any], dict[str, Any]]:
-    if domain not in {"hr", "academic", "admissions"}:
-        _reject("Lĩnh vực này chưa có quy định cấu trúc Silver để đối chiếu")
-    source = json.loads((ROOT / f"docs/data-schema/{domain}_v1.schema.json").read_text())
-    contracts = {
-        name: json.loads((ROOT / f"docs/standardization/silver-schemas/{name}.json").read_text())
-        for name in ("hr", "academic", "admissions")
-    }
-    # Cấu trúc Silver đã quy định chỉ lấy năm sinh và bỏ một số thông tin cá nhân.
-    # Chuẩn bị quy tắc cho các trường sẽ lưu; cột bị bỏ vẫn cần được người dùng xác nhận.
-    processing = deepcopy(source)
-    for entity, schema in processing["entities"].items():
-        if entity not in contracts[domain]["$defs"]:
-            continue
-        source_columns = {column["name"]: column for column in schema["columns"]}
-        schema["columns"] = [
-            {**source_columns[spec.get("x-derived-from", name)], "name": name}
-            for name, spec in contracts[domain]["$defs"][entity]["properties"].items()
-            if not name.startswith("_")
-        ]
-    return processing, contracts
 
 
 def _capture(engine: Engine, job_id: int) -> tuple[dict[str, Any], ReadResult]:
@@ -360,11 +337,7 @@ def _source_definition(
     if is_file:
         if any(choices.field_types.get(name, "string") != "string" for name in identifiers):
             _reject("Cột mã nhận diện cần giữ dạng chữ để không mất số 0 ở đầu")
-        audit = {
-            name: value
-            for name, value in contracts["hr"]["$defs"]["position"]["properties"].items()
-            if name.startswith("_")
-        }
+        audit = audit_properties(contracts[context["domain"]])
         source, contract = generic_schema(
             context["domain"],
             choices.entity,
@@ -728,6 +701,35 @@ def automatic_source_profile(engine: Engine, job_id: int) -> SourceProfile:
 
     business_profile = build_import_profile(context, parsed, contracts)
     if business_profile is not None:
+        upload = context.get("upload_input") or {}
+        if upload.get("import_reference_guard_version") == 1 and not upload.get("business_import"):
+            from app.modules.ingestion.contracts.business_imports import (
+                ImportOptions,
+                ImportValidationError,
+                UploadFileLayout,
+                contract_for,
+                evaluate_reference_sample,
+            )
+
+            assert business_profile.business_import is not None
+            options = ImportOptions.model_validate(business_profile.business_import["options"])
+            contract = contract_for(options, context["domain"])
+            with engine.begin() as connection:
+                issues = evaluate_reference_sample(
+                    connection,
+                    contract,
+                    options,
+                    UploadFileLayout(columns=parsed.columns, sample=parsed.rows[:20]),
+                    None,
+                    source_system_id=context["source_system_id"],
+                )
+            if issues:
+                raise ImportValidationError(
+                    [
+                        {key: value for key, value in item.items() if key != "value"}
+                        for item in issues
+                    ]
+                )
         return business_profile
     proposals = _entity_proposals(context, parsed, source, contracts)
     protected = {

@@ -1,0 +1,2447 @@
+{
+  "preview": {
+    "version": "quality-v1",
+    "binding": {
+      "bronze_version": "7ea34370-b276-48e1-ad94-82573b3725a2",
+      "contract_fingerprint": "60dd2254855f4c67f40e2699691aa2c34ff90517f702f9f13eb01d32e7c4fbd0",
+      "mapping_revision": 0
+    },
+    "counts": {
+      "source_rows": 40,
+      "valid_rows": 38,
+      "normalized_rows": 38,
+      "quarantined_rows": 2,
+      "blocked_rows": 0,
+      "blocking_groups": 0,
+      "affected_rows": 40
+    },
+    "severity": {
+      "CRITICAL": 0,
+      "ERROR": 2,
+      "WARNING": 0,
+      "INFO": 38
+    },
+    "groups": [
+      {
+        "rule_id": "IMPORT_VALUE_INVALID",
+        "rule_version": "quality-v1",
+        "severity": "ERROR",
+        "scope": "ROW",
+        "action": "QUARANTINE",
+        "reason": "IMPORT_VALUE_INVALID",
+        "field": "credit_hours",
+        "stage": "IMPORT_CONTRACT",
+        "occurrences": 2,
+        "locations": [
+          {
+            "locator": "sheet:Học phần:row:31",
+            "sheet": "Học phần",
+            "row_number": 31,
+            "value": "abc"
+          },
+          {
+            "locator": "sheet:Học phần:row:36",
+            "sheet": "Học phần",
+            "row_number": 36,
+            "value": "abc"
+          }
+        ],
+        "affected_rows": 2
+      },
+      {
+        "rule_id": "IMPORT_VALUE_NORMALIZED",
+        "rule_version": "quality-v1",
+        "severity": "INFO",
+        "scope": "ROW",
+        "action": "NORMALIZED",
+        "reason": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "stage": "IMPORT_CONTRACT",
+        "occurrences": 38,
+        "locations": [
+          {
+            "locator": "sheet:Học phần:row:2",
+            "sheet": "Học phần",
+            "row_number": 2
+          },
+          {
+            "locator": "sheet:Học phần:row:3",
+            "sheet": "Học phần",
+            "row_number": 3
+          },
+          {
+            "locator": "sheet:Học phần:row:4",
+            "sheet": "Học phần",
+            "row_number": 4
+          },
+          {
+            "locator": "sheet:Học phần:row:5",
+            "sheet": "Học phần",
+            "row_number": 5
+          },
+          {
+            "locator": "sheet:Học phần:row:6",
+            "sheet": "Học phần",
+            "row_number": 6
+          }
+        ],
+        "affected_rows": 38
+      }
+    ],
+    "groups_truncated": false,
+    "publication": null
+  },
+  "first": {
+    "run_id": "459df652-b8d3-441b-8145-2bdda29b8846",
+    "status": "PUBLISHED_WITH_QUARANTINE",
+    "ingestion_job_id": 139,
+    "requested_by": "2",
+    "domain": "academic",
+    "entity": "import_academic_course_v1",
+    "input_version": "sha256:e0d4ab260b03adbb014c109487fa9a0c5fefa949ed1db17e682132540ecab7e1",
+    "records_read": 40,
+    "records_passed": 38,
+    "records_quarantined": 2,
+    "records_collapsed": 0,
+    "issues": [
+      {
+        "code": "IMPORT_VALUE_INVALID",
+        "field": "Số tín chỉ",
+        "locator": "sheet:Học phần:row:31",
+        "column": "Số tín chỉ",
+        "target_field": "credit_hours",
+        "value": "abc",
+        "severity": "error",
+        "disposition": "QUARANTINED",
+        "stage": "IMPORT_CONTRACT"
+      },
+      {
+        "code": "IMPORT_VALUE_INVALID",
+        "field": "Số tín chỉ",
+        "locator": "sheet:Học phần:row:36",
+        "column": "Số tín chỉ",
+        "target_field": "credit_hours",
+        "value": "abc",
+        "severity": "error",
+        "disposition": "QUARANTINED",
+        "stage": "IMPORT_CONTRACT"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:2",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:3",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:4",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:5",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:6",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:7",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:8",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:9",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:10",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:11",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:12",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:13",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:14",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:15",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:16",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:17",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:18",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:19",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:20",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:21",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:22",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:23",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:24",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:25",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:26",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:27",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:28",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:29",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:30",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:32",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:33",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:34",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:35",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:37",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:38",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:39",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:40",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:41",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      }
+    ],
+    "publication": {
+      "status": "PUBLISHED_WITH_QUARANTINE",
+      "snapshot_id": "66a6a7d4-8bc7-4d07-a276-9199e0829af6",
+      "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+      "mode": "production",
+      "reused": false,
+      "records_published": 38,
+      "base_snapshot": null,
+      "entity": "import_academic_course_v1"
+    },
+    "quarantine_report": {
+      "key": "silver/reports/459df652-b8d3-441b-8145-2bdda29b8846/report-3f2541369b7f0261cf6a51364d78462ed2dc2d4266a5102fb38228bd3096b3d2.json",
+      "sha256": "3f2541369b7f0261cf6a51364d78462ed2dc2d4266a5102fb38228bd3096b3d2",
+      "size": 11549,
+      "version_id": null
+    },
+    "profile_id": "course-quality-a869fee8c05dbe642ab99f15f80fa09b",
+    "profile_fingerprint": "a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+    "profile_approval": {
+      "status": "APPROVED",
+      "profile_id": "course-quality-a869fee8c05dbe642ab99f15f80fa09b",
+      "revision": 1,
+      "fingerprint": "a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+      "rule_version": "auto-source-v1:a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+      "grant_id": "15b89131-12ce-49ad-b3a2-7de8553999f9",
+      "approved_by": "6",
+      "approved_at": "2026-12-06T09:21:01.102612+00:00",
+      "evidence": "Approved test policy for course key and partial publication.",
+      "allow_partial_publication": true,
+      "mapping_key": {
+        "source_system_id": "6",
+        "domain_id": "academic",
+        "entity": "import_academic_course_v1",
+        "source_schema_version": "source-1",
+        "mapping_id": "source-20-dataset-65",
+        "mapping_version": "auto-source-v1:a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+        "target_schema_version": "source-1"
+      },
+      "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+      "schema_fingerprint": "c5019c84253220e1aab90c0182c5c60fdef1314a395a5d2cdcad3e099f77fde2"
+    },
+    "partial_key_check": {
+      "status": "PASSED",
+      "version": "course-key-v1"
+    },
+    "quality_evidence": {
+      "version": "quality-v1",
+      "binding": {
+        "ingestion_job_id": 139,
+        "mapping_revision": 0,
+        "contract_fingerprint": "60dd2254855f4c67f40e2699691aa2c34ff90517f702f9f13eb01d32e7c4fbd0",
+        "bronze_version": "7ea34370-b276-48e1-ad94-82573b3725a2",
+        "batch_id": "job-139-b3560cca911e4e9a99dbb4ddb46b6c7b",
+        "workbook_batch_id": null
+      },
+      "counts": {
+        "source_rows": 40,
+        "valid_rows": 38,
+        "normalized_rows": 38,
+        "quarantined_rows": 2,
+        "blocked_rows": 0,
+        "blocking_groups": 0,
+        "affected_rows": 40
+      },
+      "severity": {
+        "CRITICAL": 0,
+        "ERROR": 2,
+        "WARNING": 0,
+        "INFO": 38
+      },
+      "groups": [
+        {
+          "rule_id": "IMPORT_VALUE_INVALID",
+          "rule_version": "quality-v1",
+          "severity": "ERROR",
+          "scope": "ROW",
+          "action": "QUARANTINE",
+          "reason": "IMPORT_VALUE_INVALID",
+          "field": "credit_hours",
+          "stage": "IMPORT_CONTRACT",
+          "occurrences": 2,
+          "locations": [
+            {
+              "locator": "sheet:Học phần:row:31",
+              "sheet": "Học phần",
+              "row_number": 31,
+              "value": "abc"
+            },
+            {
+              "locator": "sheet:Học phần:row:36",
+              "sheet": "Học phần",
+              "row_number": 36,
+              "value": "abc"
+            }
+          ],
+          "affected_rows": 2
+        },
+        {
+          "rule_id": "IMPORT_VALUE_NORMALIZED",
+          "rule_version": "quality-v1",
+          "severity": "INFO",
+          "scope": "ROW",
+          "action": "NORMALIZED",
+          "reason": "IMPORT_VALUE_NORMALIZED",
+          "field": "status",
+          "stage": "IMPORT_CONTRACT",
+          "occurrences": 38,
+          "locations": [
+            {
+              "locator": "sheet:Học phần:row:2",
+              "sheet": "Học phần",
+              "row_number": 2
+            },
+            {
+              "locator": "sheet:Học phần:row:3",
+              "sheet": "Học phần",
+              "row_number": 3
+            },
+            {
+              "locator": "sheet:Học phần:row:4",
+              "sheet": "Học phần",
+              "row_number": 4
+            },
+            {
+              "locator": "sheet:Học phần:row:5",
+              "sheet": "Học phần",
+              "row_number": 5
+            },
+            {
+              "locator": "sheet:Học phần:row:6",
+              "sheet": "Học phần",
+              "row_number": 6
+            }
+          ],
+          "affected_rows": 38
+        }
+      ],
+      "groups_truncated": false,
+      "publication": "PUBLISHED_WITH_QUARANTINE",
+      "publication_reason": "SILVER_CHECKS_PASSED"
+    }
+  },
+  "first_gold": {
+    "job_id": "1643c2d6-bf30-4936-be5e-e3382171f2dc",
+    "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+    "dataset_id": 65,
+    "domain": "academic",
+    "generation": 1,
+    "silver_snapshot_id": "66a6a7d4-8bc7-4d07-a276-9199e0829af6",
+    "recipe_version": "group-counts-v2",
+    "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+    "status": "SUCCEEDED",
+    "attempt_number": 1,
+    "max_attempts": 3,
+    "lease_until": null,
+    "worker_id": "58d640065d2d",
+    "next_attempt_at": "2026-12-06T16:21:01.520560+07:00",
+    "error_code": null,
+    "manifest_ref": {
+      "key": "gold/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/1643c2d6-bf30-4936-be5e-e3382171f2dc/manifest-c21bf0690e95875d8daef2d48096d193ad0d00ba7ebcad7436ec9a67f1596124.json",
+      "size": 2924,
+      "sha256": "c21bf0690e95875d8daef2d48096d193ad0d00ba7ebcad7436ec9a67f1596124",
+      "version_id": null
+    },
+    "result": {
+      "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+      "domain": "academic",
+      "format": "unilake-gold-v1",
+      "object": {
+        "key": "gold/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/1643c2d6-bf30-4936-be5e-e3382171f2dc/aggregate-ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3.parquet",
+        "size": 1401,
+        "sha256": "ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3",
+        "version_id": null
+      },
+      "lineage": {
+        "mode": "production",
+        "run_ref": "1643c2d6-bf30-4936-be5e-e3382171f2dc",
+        "derivations": [
+          {
+            "inputs": [
+              {
+                "uri": "s3://silver/silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/66a6a7d4-8bc7-4d07-a276-9199e0829af6/manifest-b360fc9a2329db7df5b4059291ae3d4ea142a731a55fe6836284dff98c8791ca.json",
+                "layer": "SILVER",
+                "domain": "academic",
+                "version": "66a6a7d4-8bc7-4d07-a276-9199e0829af6",
+                "asset_id": "silver:production:course-quality-89180da36bba77eb25f33ecd",
+                "checksum": "b360fc9a2329db7df5b4059291ae3d4ea142a731a55fe6836284dff98c8791ca",
+                "producer_run_ref": null
+              }
+            ],
+            "output": {
+              "uri": "s3://gold/gold/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/1643c2d6-bf30-4936-be5e-e3382171f2dc/aggregate-ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3.parquet",
+              "layer": "GOLD",
+              "domain": "academic",
+              "version": "1643c2d6-bf30-4936-be5e-e3382171f2dc",
+              "asset_id": "gold:production:course-quality-89180da36bba77eb25f33ecd",
+              "checksum": "ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3",
+              "producer_run_ref": "1643c2d6-bf30-4936-be5e-e3382171f2dc"
+            },
+            "transformations": [
+              {
+                "name": "GROUPED_RECORD_COUNTS",
+                "version": "group-counts-v2",
+                "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+              }
+            ]
+          }
+        ],
+        "parent_snapshot": null,
+        "contract_version": "dataset-lineage-v1"
+      },
+      "dataset_id": 65,
+      "generation": 1,
+      "records_read": 38,
+      "aggregate_rows": 1,
+      "recipe_version": "group-counts-v2",
+      "source_objects": [
+        {
+          "rows": 38,
+          "entity": "import_academic_course_v1",
+          "object": {
+            "key": "silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/66a6a7d4-8bc7-4d07-a276-9199e0829af6/import_academic_course_v1-819e49fb4073f7fc936f23efb9c53e5c361fe6cc678a7b1e8336fc729e015027.parquet",
+            "size": 7015,
+            "sha256": "819e49fb4073f7fc936f23efb9c53e5c361fe6cc678a7b1e8336fc729e015027",
+            "version_id": null
+          }
+        }
+      ],
+      "silver_manifest": {
+        "key": "silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/66a6a7d4-8bc7-4d07-a276-9199e0829af6/manifest-b360fc9a2329db7df5b4059291ae3d4ea142a731a55fe6836284dff98c8791ca.json",
+        "size": 21248,
+        "sha256": "b360fc9a2329db7df5b4059291ae3d4ea142a731a55fe6836284dff98c8791ca",
+        "version_id": null
+      },
+      "gold_snapshot_id": "1643c2d6-bf30-4936-be5e-e3382171f2dc",
+      "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+      "silver_snapshot_id": "66a6a7d4-8bc7-4d07-a276-9199e0829af6"
+    },
+    "created_at": "2026-12-06T16:21:01.520560+07:00",
+    "finished_at": "2026-12-06T16:21:02.417448+07:00",
+    "silver_manifest_ref": {
+      "key": "silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/66a6a7d4-8bc7-4d07-a276-9199e0829af6/manifest-b360fc9a2329db7df5b4059291ae3d4ea142a731a55fe6836284dff98c8791ca.json",
+      "size": 21248,
+      "sha256": "b360fc9a2329db7df5b4059291ae3d4ea142a731a55fe6836284dff98c8791ca",
+      "version_id": null
+    },
+    "database_sync_status": "SYNCED",
+    "database_sync_error": null,
+    "database_sync_report": null,
+    "database_sync_result": {
+      "atomic": true,
+      "source": "GOLD",
+      "tables": {
+        "course": {
+          "updated": 0,
+          "inserted": 38,
+          "unchanged": 0
+        }
+      },
+      "entities": {
+        "course": 38
+      },
+      "input_rows": 38,
+      "recipe_version": "gold-business-records-v1",
+      "records_synced": 38
+    },
+    "business_import_preparation": {
+      "status": "READY",
+      "tables": {
+        "course": {
+          "updated": 0,
+          "inserted": 38,
+          "unchanged": 0
+        }
+      },
+      "context": {},
+      "input_rows": 38,
+      "operations": [
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:2"
+          ],
+          "operation_id": 1,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:3"
+          ],
+          "operation_id": 2,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:4"
+          ],
+          "operation_id": 3,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:5"
+          ],
+          "operation_id": 4,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:6"
+          ],
+          "operation_id": 5,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:7"
+          ],
+          "operation_id": 6,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:8"
+          ],
+          "operation_id": 7,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:9"
+          ],
+          "operation_id": 8,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:10"
+          ],
+          "operation_id": 9,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:11"
+          ],
+          "operation_id": 10,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:12"
+          ],
+          "operation_id": 11,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:13"
+          ],
+          "operation_id": 12,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:14"
+          ],
+          "operation_id": 13,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:15"
+          ],
+          "operation_id": 14,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:16"
+          ],
+          "operation_id": 15,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:17"
+          ],
+          "operation_id": 16,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:18"
+          ],
+          "operation_id": 17,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:19"
+          ],
+          "operation_id": 18,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:20"
+          ],
+          "operation_id": 19,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:21"
+          ],
+          "operation_id": 20,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:22"
+          ],
+          "operation_id": 21,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:23"
+          ],
+          "operation_id": 22,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:24"
+          ],
+          "operation_id": 23,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:25"
+          ],
+          "operation_id": 24,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:26"
+          ],
+          "operation_id": 25,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:27"
+          ],
+          "operation_id": 26,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:28"
+          ],
+          "operation_id": 27,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:29"
+          ],
+          "operation_id": 28,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:30"
+          ],
+          "operation_id": 29,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:32"
+          ],
+          "operation_id": 30,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:33"
+          ],
+          "operation_id": 31,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:34"
+          ],
+          "operation_id": 32,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:35"
+          ],
+          "operation_id": 33,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:37"
+          ],
+          "operation_id": 34,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:38"
+          ],
+          "operation_id": 35,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:39"
+          ],
+          "operation_id": 36,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:40"
+          ],
+          "operation_id": 37,
+          "source_row_count": 1
+        },
+        {
+          "table": "course",
+          "action": "inserted",
+          "fields": [
+            "course_code",
+            "course_name",
+            "credit_hours",
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:41"
+          ],
+          "operation_id": 38,
+          "source_row_count": 1
+        }
+      ],
+      "import_type": "academic_course",
+      "prepared_at": "2026-12-06T09:21:02.450605+00:00",
+      "attempt_number": 1,
+      "format_version": 1,
+      "operation_count": 38,
+      "contract_version": "1",
+      "silver_snapshot_id": "66a6a7d4-8bc7-4d07-a276-9199e0829af6"
+    }
+  },
+  "incremental": {
+    "run_id": "14b5a411-8661-4bef-a4bc-5c539436811e",
+    "status": "PUBLISHED_WITH_QUARANTINE",
+    "ingestion_job_id": 140,
+    "requested_by": "2",
+    "domain": "academic",
+    "entity": "import_academic_course_v1",
+    "input_version": "sha256:8faa7d48d58a748f104a034ad425b7c5800ef28d09b634d5c93f865ed1c9b953",
+    "records_read": 2,
+    "records_passed": 1,
+    "records_quarantined": 1,
+    "records_collapsed": 0,
+    "issues": [
+      {
+        "code": "IMPORT_VALUE_INVALID",
+        "field": "Số tín chỉ",
+        "locator": "sheet:Học phần:row:3",
+        "column": "Số tín chỉ",
+        "target_field": "credit_hours",
+        "value": "invalid QA credits",
+        "severity": "error",
+        "disposition": "QUARANTINED",
+        "stage": "IMPORT_CONTRACT"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:2",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      }
+    ],
+    "publication": {
+      "status": "PUBLISHED_WITH_QUARANTINE",
+      "snapshot_id": "550d9fc9-82bb-409e-ae67-0211360bada1",
+      "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+      "mode": "production",
+      "reused": false,
+      "records_published": 1,
+      "base_snapshot": "66a6a7d4-8bc7-4d07-a276-9199e0829af6",
+      "entity": "import_academic_course_v1"
+    },
+    "quarantine_report": {
+      "key": "silver/reports/14b5a411-8661-4bef-a4bc-5c539436811e/report-3dddaba38f1ecab2ca46cfef32da9410563c706a70014e02a616ff47b7962317.json",
+      "sha256": "3dddaba38f1ecab2ca46cfef32da9410563c706a70014e02a616ff47b7962317",
+      "size": 3483,
+      "version_id": null
+    },
+    "profile_id": "course-quality-a869fee8c05dbe642ab99f15f80fa09b",
+    "profile_fingerprint": "a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+    "profile_approval": {
+      "status": "APPROVED",
+      "profile_id": "course-quality-a869fee8c05dbe642ab99f15f80fa09b",
+      "revision": 1,
+      "fingerprint": "a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+      "rule_version": "auto-source-v1:a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+      "grant_id": "15b89131-12ce-49ad-b3a2-7de8553999f9",
+      "approved_by": "6",
+      "approved_at": "2026-12-06T09:21:01.102612+00:00",
+      "evidence": "Approved test policy for course key and partial publication.",
+      "allow_partial_publication": true,
+      "mapping_key": {
+        "source_system_id": "6",
+        "domain_id": "academic",
+        "entity": "import_academic_course_v1",
+        "source_schema_version": "source-1",
+        "mapping_id": "source-20-dataset-65",
+        "mapping_version": "auto-source-v1:a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+        "target_schema_version": "source-1"
+      },
+      "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+      "schema_fingerprint": "c5019c84253220e1aab90c0182c5c60fdef1314a395a5d2cdcad3e099f77fde2"
+    },
+    "partial_key_check": {
+      "status": "PASSED",
+      "version": "course-key-v1"
+    },
+    "quality_evidence": {
+      "version": "quality-v1",
+      "binding": {
+        "ingestion_job_id": 140,
+        "mapping_revision": 0,
+        "contract_fingerprint": "60dd2254855f4c67f40e2699691aa2c34ff90517f702f9f13eb01d32e7c4fbd0",
+        "bronze_version": "84b4f520-ddad-4ed7-8cea-d1c5a82a3aaa",
+        "batch_id": "job-140-9a81cedf793b425c94ed9087a6cc37cc",
+        "workbook_batch_id": null
+      },
+      "counts": {
+        "source_rows": 2,
+        "valid_rows": 1,
+        "normalized_rows": 1,
+        "quarantined_rows": 1,
+        "blocked_rows": 0,
+        "blocking_groups": 0,
+        "affected_rows": 2
+      },
+      "severity": {
+        "CRITICAL": 0,
+        "ERROR": 1,
+        "WARNING": 0,
+        "INFO": 1
+      },
+      "groups": [
+        {
+          "rule_id": "IMPORT_VALUE_INVALID",
+          "rule_version": "quality-v1",
+          "severity": "ERROR",
+          "scope": "ROW",
+          "action": "QUARANTINE",
+          "reason": "IMPORT_VALUE_INVALID",
+          "field": "credit_hours",
+          "stage": "IMPORT_CONTRACT",
+          "occurrences": 1,
+          "locations": [
+            {
+              "locator": "sheet:Học phần:row:3",
+              "sheet": "Học phần",
+              "row_number": 3,
+              "value": "invalid QA credits"
+            }
+          ],
+          "affected_rows": 1
+        },
+        {
+          "rule_id": "IMPORT_VALUE_NORMALIZED",
+          "rule_version": "quality-v1",
+          "severity": "INFO",
+          "scope": "ROW",
+          "action": "NORMALIZED",
+          "reason": "IMPORT_VALUE_NORMALIZED",
+          "field": "status",
+          "stage": "IMPORT_CONTRACT",
+          "occurrences": 1,
+          "locations": [
+            {
+              "locator": "sheet:Học phần:row:2",
+              "sheet": "Học phần",
+              "row_number": 2
+            }
+          ],
+          "affected_rows": 1
+        }
+      ],
+      "groups_truncated": false,
+      "publication": "PUBLISHED_WITH_QUARANTINE",
+      "publication_reason": "SILVER_CHECKS_PASSED"
+    }
+  },
+  "incremental_gold": {
+    "job_id": "bfa17894-6b6b-4e96-93c9-895b8f3fa038",
+    "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+    "dataset_id": 65,
+    "domain": "academic",
+    "generation": 2,
+    "silver_snapshot_id": "550d9fc9-82bb-409e-ae67-0211360bada1",
+    "recipe_version": "group-counts-v2",
+    "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+    "status": "SUCCEEDED",
+    "attempt_number": 1,
+    "max_attempts": 3,
+    "lease_until": null,
+    "worker_id": "58d640065d2d",
+    "next_attempt_at": "2026-12-06T16:21:05.019386+07:00",
+    "error_code": null,
+    "manifest_ref": {
+      "key": "gold/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/bfa17894-6b6b-4e96-93c9-895b8f3fa038/manifest-a1e0be7d193cadc161a10e54a1a9b7aa07499064d6761db8445176becc2d9b10.json",
+      "size": 2924,
+      "sha256": "a1e0be7d193cadc161a10e54a1a9b7aa07499064d6761db8445176becc2d9b10",
+      "version_id": null
+    },
+    "result": {
+      "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+      "domain": "academic",
+      "format": "unilake-gold-v1",
+      "object": {
+        "key": "gold/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/bfa17894-6b6b-4e96-93c9-895b8f3fa038/aggregate-ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3.parquet",
+        "size": 1401,
+        "sha256": "ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3",
+        "version_id": null
+      },
+      "lineage": {
+        "mode": "production",
+        "run_ref": "bfa17894-6b6b-4e96-93c9-895b8f3fa038",
+        "derivations": [
+          {
+            "inputs": [
+              {
+                "uri": "s3://silver/silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/550d9fc9-82bb-409e-ae67-0211360bada1/manifest-96dd4ea25820363c578d3ca4e184ec837ab650ebaa857c16f57e8b566c3c1fe4.json",
+                "layer": "SILVER",
+                "domain": "academic",
+                "version": "550d9fc9-82bb-409e-ae67-0211360bada1",
+                "asset_id": "silver:production:course-quality-89180da36bba77eb25f33ecd",
+                "checksum": "96dd4ea25820363c578d3ca4e184ec837ab650ebaa857c16f57e8b566c3c1fe4",
+                "producer_run_ref": null
+              }
+            ],
+            "output": {
+              "uri": "s3://gold/gold/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/bfa17894-6b6b-4e96-93c9-895b8f3fa038/aggregate-ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3.parquet",
+              "layer": "GOLD",
+              "domain": "academic",
+              "version": "bfa17894-6b6b-4e96-93c9-895b8f3fa038",
+              "asset_id": "gold:production:course-quality-89180da36bba77eb25f33ecd",
+              "checksum": "ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3",
+              "producer_run_ref": "bfa17894-6b6b-4e96-93c9-895b8f3fa038"
+            },
+            "transformations": [
+              {
+                "name": "GROUPED_RECORD_COUNTS",
+                "version": "group-counts-v2",
+                "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+              }
+            ]
+          }
+        ],
+        "parent_snapshot": null,
+        "contract_version": "dataset-lineage-v1"
+      },
+      "dataset_id": 65,
+      "generation": 2,
+      "records_read": 38,
+      "aggregate_rows": 1,
+      "recipe_version": "group-counts-v2",
+      "source_objects": [
+        {
+          "rows": 38,
+          "entity": "import_academic_course_v1",
+          "object": {
+            "key": "silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/550d9fc9-82bb-409e-ae67-0211360bada1/import_academic_course_v1-1cbf83adc1b5b7a4827b83040e16e6489ca3389e654ab64722e1702ae905f09e.parquet",
+            "size": 7159,
+            "sha256": "1cbf83adc1b5b7a4827b83040e16e6489ca3389e654ab64722e1702ae905f09e",
+            "version_id": null
+          }
+        }
+      ],
+      "silver_manifest": {
+        "key": "silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/550d9fc9-82bb-409e-ae67-0211360bada1/manifest-96dd4ea25820363c578d3ca4e184ec837ab650ebaa857c16f57e8b566c3c1fe4.json",
+        "size": 27613,
+        "sha256": "96dd4ea25820363c578d3ca4e184ec837ab650ebaa857c16f57e8b566c3c1fe4",
+        "version_id": null
+      },
+      "gold_snapshot_id": "bfa17894-6b6b-4e96-93c9-895b8f3fa038",
+      "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+      "silver_snapshot_id": "550d9fc9-82bb-409e-ae67-0211360bada1"
+    },
+    "created_at": "2026-12-06T16:21:05.019386+07:00",
+    "finished_at": "2026-12-06T16:21:06.555586+07:00",
+    "silver_manifest_ref": {
+      "key": "silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/550d9fc9-82bb-409e-ae67-0211360bada1/manifest-96dd4ea25820363c578d3ca4e184ec837ab650ebaa857c16f57e8b566c3c1fe4.json",
+      "size": 27613,
+      "sha256": "96dd4ea25820363c578d3ca4e184ec837ab650ebaa857c16f57e8b566c3c1fe4",
+      "version_id": null
+    },
+    "database_sync_status": "SYNCED",
+    "database_sync_error": null,
+    "database_sync_report": null,
+    "database_sync_result": {
+      "atomic": true,
+      "source": "GOLD",
+      "tables": {
+        "course": {
+          "updated": 1,
+          "inserted": 0,
+          "unchanged": 0
+        }
+      },
+      "entities": {
+        "course": 1
+      },
+      "input_rows": 1,
+      "recipe_version": "gold-business-records-v1",
+      "records_synced": 1
+    },
+    "business_import_preparation": {
+      "status": "READY",
+      "tables": {
+        "course": {
+          "updated": 1,
+          "inserted": 0,
+          "unchanged": 0
+        }
+      },
+      "context": {},
+      "input_rows": 1,
+      "operations": [
+        {
+          "table": "course",
+          "action": "updated",
+          "fields": [
+            "course_name"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:2"
+          ],
+          "operation_id": 1,
+          "source_row_count": 1
+        }
+      ],
+      "import_type": "academic_course",
+      "prepared_at": "2026-12-06T09:21:06.581146+00:00",
+      "attempt_number": 1,
+      "format_version": 1,
+      "operation_count": 1,
+      "contract_version": "1",
+      "silver_snapshot_id": "550d9fc9-82bb-409e-ae67-0211360bada1"
+    }
+  },
+  "retained": {
+    "before": 38,
+    "after": 38,
+    "keys": [
+      "GOV-B5E994D8-002",
+      "GOV-B5E994D8-003",
+      "GOV-B5E994D8-004",
+      "GOV-B5E994D8-005",
+      "GOV-B5E994D8-006",
+      "GOV-B5E994D8-007",
+      "GOV-B5E994D8-008",
+      "GOV-B5E994D8-009",
+      "GOV-B5E994D8-010",
+      "GOV-B5E994D8-011",
+      "GOV-B5E994D8-012",
+      "GOV-B5E994D8-013",
+      "GOV-B5E994D8-014",
+      "GOV-B5E994D8-015",
+      "GOV-B5E994D8-016",
+      "GOV-B5E994D8-017",
+      "GOV-B5E994D8-018",
+      "GOV-B5E994D8-019",
+      "GOV-B5E994D8-020",
+      "GOV-B5E994D8-021",
+      "GOV-B5E994D8-022",
+      "GOV-B5E994D8-023",
+      "GOV-B5E994D8-024",
+      "GOV-B5E994D8-025",
+      "GOV-B5E994D8-026",
+      "GOV-B5E994D8-027",
+      "GOV-B5E994D8-028",
+      "GOV-B5E994D8-029",
+      "GOV-B5E994D8-030",
+      "GOV-B5E994D8-032",
+      "GOV-B5E994D8-033",
+      "GOV-B5E994D8-034",
+      "GOV-B5E994D8-035",
+      "GOV-B5E994D8-037",
+      "GOV-B5E994D8-038",
+      "GOV-B5E994D8-039",
+      "GOV-B5E994D8-040",
+      "GOV-B5E994D8-041"
+    ]
+  },
+  "collision": {
+    "run_id": "540057b2-0175-4ad6-8030-96e3f2461bc3",
+    "status": "QUARANTINED",
+    "ingestion_job_id": 141,
+    "requested_by": "2",
+    "domain": "academic",
+    "entity": "import_academic_course_v1",
+    "input_version": "sha256:e9390e21901df8328aefe4dc2a74b855d928fed6189b6ff8ea721904d0dbf01b",
+    "records_read": 2,
+    "records_passed": 0,
+    "records_quarantined": 1,
+    "records_collapsed": 0,
+    "issues": [
+      {
+        "code": "IMPORT_VALUE_INVALID",
+        "field": "Số tín chỉ",
+        "locator": "sheet:Học phần:row:3",
+        "column": "Số tín chỉ",
+        "target_field": "credit_hours",
+        "value": "invalid QA credits",
+        "severity": "error",
+        "disposition": "QUARANTINED",
+        "stage": "IMPORT_CONTRACT"
+      },
+      {
+        "code": "QUALITY_COURSE_KEY_COLLISION",
+        "field": "course_code",
+        "locator": "sheet:Học phần:row:2",
+        "severity": "CRITICAL"
+      },
+      {
+        "code": "QUALITY_COURSE_KEY_COLLISION",
+        "field": "course_code",
+        "locator": "sheet:Học phần:row:3",
+        "severity": "CRITICAL"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:2",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      }
+    ],
+    "publication": null,
+    "quarantine_report": {
+      "key": "silver/reports/540057b2-0175-4ad6-8030-96e3f2461bc3/report-f752db347b5b5b35d52536432d73f886b1687b802d9cb71ab02fc66e574aa80c.json",
+      "sha256": "f752db347b5b5b35d52536432d73f886b1687b802d9cb71ab02fc66e574aa80c",
+      "size": 4440,
+      "version_id": null
+    },
+    "profile_id": "course-quality-a869fee8c05dbe642ab99f15f80fa09b",
+    "profile_fingerprint": "a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+    "profile_approval": {
+      "status": "APPROVED",
+      "profile_id": "course-quality-a869fee8c05dbe642ab99f15f80fa09b",
+      "revision": 1,
+      "fingerprint": "a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+      "rule_version": "auto-source-v1:a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+      "grant_id": "15b89131-12ce-49ad-b3a2-7de8553999f9",
+      "approved_by": "6",
+      "approved_at": "2026-12-06T09:21:01.102612+00:00",
+      "evidence": "Approved test policy for course key and partial publication.",
+      "allow_partial_publication": true,
+      "mapping_key": {
+        "source_system_id": "6",
+        "domain_id": "academic",
+        "entity": "import_academic_course_v1",
+        "source_schema_version": "source-1",
+        "mapping_id": "source-20-dataset-65",
+        "mapping_version": "auto-source-v1:a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+        "target_schema_version": "source-1"
+      },
+      "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+      "schema_fingerprint": "c5019c84253220e1aab90c0182c5c60fdef1314a395a5d2cdcad3e099f77fde2"
+    },
+    "partial_key_check": {
+      "status": "BLOCKED",
+      "blockers": [
+        {
+          "code": "QUALITY_COURSE_KEY_COLLISION",
+          "field": "course_code",
+          "locator": "sheet:Học phần:row:2",
+          "severity": "CRITICAL"
+        },
+        {
+          "code": "QUALITY_COURSE_KEY_COLLISION",
+          "field": "course_code",
+          "locator": "sheet:Học phần:row:3",
+          "severity": "CRITICAL"
+        }
+      ]
+    },
+    "quality_evidence": {
+      "version": "quality-v1",
+      "binding": {
+        "ingestion_job_id": 141,
+        "mapping_revision": 0,
+        "contract_fingerprint": "60dd2254855f4c67f40e2699691aa2c34ff90517f702f9f13eb01d32e7c4fbd0",
+        "bronze_version": "3042f045-132e-4590-b446-f9c3615362a7",
+        "batch_id": "job-141-b0e4e521d47a440f804162a704ff2b5d",
+        "workbook_batch_id": null
+      },
+      "counts": {
+        "source_rows": 2,
+        "valid_rows": 0,
+        "normalized_rows": 1,
+        "quarantined_rows": 1,
+        "blocked_rows": 2,
+        "blocking_groups": 1,
+        "affected_rows": 2
+      },
+      "severity": {
+        "CRITICAL": 2,
+        "ERROR": 1,
+        "WARNING": 0,
+        "INFO": 1
+      },
+      "groups": [
+        {
+          "rule_id": "IMPORT_VALUE_INVALID",
+          "rule_version": "quality-v1",
+          "severity": "ERROR",
+          "scope": "ROW",
+          "action": "QUARANTINE",
+          "reason": "IMPORT_VALUE_INVALID",
+          "field": "credit_hours",
+          "stage": "IMPORT_CONTRACT",
+          "occurrences": 1,
+          "locations": [
+            {
+              "locator": "sheet:Học phần:row:3",
+              "sheet": "Học phần",
+              "row_number": 3,
+              "value": "invalid QA credits"
+            }
+          ],
+          "affected_rows": 1
+        },
+        {
+          "rule_id": "QUALITY_COURSE_KEY_COLLISION",
+          "rule_version": "quality-v1",
+          "severity": "CRITICAL",
+          "scope": "DEPENDENCY",
+          "action": "BLOCK",
+          "reason": "QUALITY_COURSE_KEY_COLLISION",
+          "field": "course_code",
+          "stage": "SILVER_CLEANING",
+          "occurrences": 2,
+          "locations": [
+            {
+              "locator": "sheet:Học phần:row:2",
+              "sheet": "Học phần",
+              "row_number": 2
+            },
+            {
+              "locator": "sheet:Học phần:row:3",
+              "sheet": "Học phần",
+              "row_number": 3
+            }
+          ],
+          "affected_rows": 2
+        },
+        {
+          "rule_id": "IMPORT_VALUE_NORMALIZED",
+          "rule_version": "quality-v1",
+          "severity": "INFO",
+          "scope": "ROW",
+          "action": "NORMALIZED",
+          "reason": "IMPORT_VALUE_NORMALIZED",
+          "field": "status",
+          "stage": "IMPORT_CONTRACT",
+          "occurrences": 1,
+          "locations": [
+            {
+              "locator": "sheet:Học phần:row:2",
+              "sheet": "Học phần",
+              "row_number": 2
+            }
+          ],
+          "affected_rows": 1
+        }
+      ],
+      "groups_truncated": false,
+      "publication": "BLOCKED",
+      "publication_reason": "QUALITY_INTEGRITY_BLOCKED"
+    }
+  },
+  "retry_gold": {
+    "job_id": "34defc6f-a253-47c7-be6c-577412968c8b",
+    "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+    "dataset_id": 65,
+    "domain": "academic",
+    "generation": 3,
+    "silver_snapshot_id": "3efcf2b4-c0f3-4cea-9628-22106eac9f6d",
+    "recipe_version": "group-counts-v2",
+    "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+    "status": "SUCCEEDED",
+    "attempt_number": 1,
+    "max_attempts": 3,
+    "lease_until": null,
+    "worker_id": "58d640065d2d",
+    "next_attempt_at": "2026-12-06T16:21:09.074322+07:00",
+    "error_code": null,
+    "manifest_ref": {
+      "key": "gold/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/34defc6f-a253-47c7-be6c-577412968c8b/manifest-dea20084e625d2cbf6762c04b6981d68982c12b77968a95fa77cb79d72d05873.json",
+      "size": 2924,
+      "sha256": "dea20084e625d2cbf6762c04b6981d68982c12b77968a95fa77cb79d72d05873",
+      "version_id": null
+    },
+    "result": {
+      "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+      "domain": "academic",
+      "format": "unilake-gold-v1",
+      "object": {
+        "key": "gold/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/34defc6f-a253-47c7-be6c-577412968c8b/aggregate-ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3.parquet",
+        "size": 1401,
+        "sha256": "ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3",
+        "version_id": null
+      },
+      "lineage": {
+        "mode": "production",
+        "run_ref": "34defc6f-a253-47c7-be6c-577412968c8b",
+        "derivations": [
+          {
+            "inputs": [
+              {
+                "uri": "s3://silver/silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/3efcf2b4-c0f3-4cea-9628-22106eac9f6d/manifest-b60c65119ba64750553a00fd8ed7ed07c8618907a8afa8e660c99f1d6d5d3513.json",
+                "layer": "SILVER",
+                "domain": "academic",
+                "version": "3efcf2b4-c0f3-4cea-9628-22106eac9f6d",
+                "asset_id": "silver:production:course-quality-89180da36bba77eb25f33ecd",
+                "checksum": "b60c65119ba64750553a00fd8ed7ed07c8618907a8afa8e660c99f1d6d5d3513",
+                "producer_run_ref": null
+              }
+            ],
+            "output": {
+              "uri": "s3://gold/gold/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/34defc6f-a253-47c7-be6c-577412968c8b/aggregate-ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3.parquet",
+              "layer": "GOLD",
+              "domain": "academic",
+              "version": "34defc6f-a253-47c7-be6c-577412968c8b",
+              "asset_id": "gold:production:course-quality-89180da36bba77eb25f33ecd",
+              "checksum": "ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3",
+              "producer_run_ref": "34defc6f-a253-47c7-be6c-577412968c8b"
+            },
+            "transformations": [
+              {
+                "name": "GROUPED_RECORD_COUNTS",
+                "version": "group-counts-v2",
+                "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+              }
+            ]
+          }
+        ],
+        "parent_snapshot": null,
+        "contract_version": "dataset-lineage-v1"
+      },
+      "dataset_id": 65,
+      "generation": 3,
+      "records_read": 38,
+      "aggregate_rows": 1,
+      "recipe_version": "group-counts-v2",
+      "source_objects": [
+        {
+          "rows": 38,
+          "entity": "import_academic_course_v1",
+          "object": {
+            "key": "silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/3efcf2b4-c0f3-4cea-9628-22106eac9f6d/import_academic_course_v1-14216361885a657b797d0a223148dba54c2d7b6d75ad72cfff22d02a14a18c6c.parquet",
+            "size": 7159,
+            "sha256": "14216361885a657b797d0a223148dba54c2d7b6d75ad72cfff22d02a14a18c6c",
+            "version_id": null
+          }
+        }
+      ],
+      "silver_manifest": {
+        "key": "silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/3efcf2b4-c0f3-4cea-9628-22106eac9f6d/manifest-b60c65119ba64750553a00fd8ed7ed07c8618907a8afa8e660c99f1d6d5d3513.json",
+        "size": 27613,
+        "sha256": "b60c65119ba64750553a00fd8ed7ed07c8618907a8afa8e660c99f1d6d5d3513",
+        "version_id": null
+      },
+      "gold_snapshot_id": "34defc6f-a253-47c7-be6c-577412968c8b",
+      "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+      "silver_snapshot_id": "3efcf2b4-c0f3-4cea-9628-22106eac9f6d"
+    },
+    "created_at": "2026-12-06T16:21:09.074322+07:00",
+    "finished_at": "2026-12-06T16:21:10.635820+07:00",
+    "silver_manifest_ref": {
+      "key": "silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/3efcf2b4-c0f3-4cea-9628-22106eac9f6d/manifest-b60c65119ba64750553a00fd8ed7ed07c8618907a8afa8e660c99f1d6d5d3513.json",
+      "size": 27613,
+      "sha256": "b60c65119ba64750553a00fd8ed7ed07c8618907a8afa8e660c99f1d6d5d3513",
+      "version_id": null
+    },
+    "database_sync_status": "SYNCED",
+    "database_sync_error": null,
+    "database_sync_report": null,
+    "database_sync_result": {
+      "atomic": true,
+      "source": "GOLD",
+      "tables": {
+        "course": {
+          "updated": 0,
+          "inserted": 0,
+          "unchanged": 1
+        }
+      },
+      "entities": {
+        "course": 1
+      },
+      "input_rows": 1,
+      "recipe_version": "gold-business-records-v1",
+      "records_synced": 1
+    },
+    "business_import_preparation": {
+      "status": "READY",
+      "tables": {
+        "course": {
+          "updated": 0,
+          "inserted": 0,
+          "unchanged": 1
+        }
+      },
+      "context": {},
+      "input_rows": 1,
+      "operations": [
+        {
+          "table": "course",
+          "action": "unchanged",
+          "fields": [],
+          "source_rows": [
+            "sheet:Học phần:row:2"
+          ],
+          "operation_id": 1,
+          "source_row_count": 1
+        }
+      ],
+      "import_type": "academic_course",
+      "prepared_at": "2026-12-06T09:21:10.660249+00:00",
+      "attempt_number": 1,
+      "format_version": 1,
+      "operation_count": 1,
+      "contract_version": "1",
+      "silver_snapshot_id": "3efcf2b4-c0f3-4cea-9628-22106eac9f6d"
+    }
+  },
+  "retained_with_dependency": {
+    "run_id": "637b0277-ee0e-422d-a9ab-6d60f294c007",
+    "status": "PUBLISHED_WITH_QUARANTINE",
+    "ingestion_job_id": 140,
+    "requested_by": "2",
+    "domain": "academic",
+    "entity": "import_academic_course_v1",
+    "input_version": "sha256:8faa7d48d58a748f104a034ad425b7c5800ef28d09b634d5c93f865ed1c9b953",
+    "records_read": 2,
+    "records_passed": 1,
+    "records_quarantined": 1,
+    "records_collapsed": 0,
+    "issues": [
+      {
+        "code": "IMPORT_VALUE_INVALID",
+        "field": "Số tín chỉ",
+        "locator": "sheet:Học phần:row:3",
+        "column": "Số tín chỉ",
+        "target_field": "credit_hours",
+        "value": "invalid QA credits",
+        "severity": "error",
+        "disposition": "QUARANTINED",
+        "stage": "IMPORT_CONTRACT"
+      },
+      {
+        "code": "IMPORT_VALUE_NORMALIZED",
+        "field": "status",
+        "column": "Trạng thái",
+        "locator": "sheet:Học phần:row:2",
+        "stage": "IMPORT_CONTRACT",
+        "severity": "INFO",
+        "disposition": "NORMALIZED"
+      }
+    ],
+    "publication": {
+      "status": "PUBLISHED_WITH_QUARANTINE",
+      "snapshot_id": "2d8bf5cf-5fe3-44b5-85f1-5d935f9e9f10",
+      "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+      "mode": "production",
+      "reused": false,
+      "records_published": 1,
+      "base_snapshot": "3efcf2b4-c0f3-4cea-9628-22106eac9f6d",
+      "entity": "import_academic_course_v1"
+    },
+    "quarantine_report": {
+      "key": "silver/reports/637b0277-ee0e-422d-a9ab-6d60f294c007/report-752383c01757195c4f37f6d02a243e483f4db46087385d7a199ede4f3607dee1.json",
+      "sha256": "752383c01757195c4f37f6d02a243e483f4db46087385d7a199ede4f3607dee1",
+      "size": 3483,
+      "version_id": null
+    },
+    "profile_id": "course-quality-a869fee8c05dbe642ab99f15f80fa09b",
+    "profile_fingerprint": "a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+    "profile_approval": {
+      "status": "APPROVED",
+      "profile_id": "course-quality-a869fee8c05dbe642ab99f15f80fa09b",
+      "revision": 1,
+      "fingerprint": "a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+      "rule_version": "auto-source-v1:a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+      "grant_id": "15b89131-12ce-49ad-b3a2-7de8553999f9",
+      "approved_by": "6",
+      "approved_at": "2026-12-06T09:21:01.102612+00:00",
+      "evidence": "Approved test policy for course key and partial publication.",
+      "allow_partial_publication": true,
+      "mapping_key": {
+        "source_system_id": "6",
+        "domain_id": "academic",
+        "entity": "import_academic_course_v1",
+        "source_schema_version": "source-1",
+        "mapping_id": "source-20-dataset-65",
+        "mapping_version": "auto-source-v1:a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+        "target_schema_version": "source-1"
+      },
+      "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+      "schema_fingerprint": "c5019c84253220e1aab90c0182c5c60fdef1314a395a5d2cdcad3e099f77fde2"
+    },
+    "partial_key_check": {
+      "status": "PASSED",
+      "version": "course-key-v1"
+    },
+    "quality_evidence": {
+      "version": "quality-v1",
+      "binding": {
+        "ingestion_job_id": 140,
+        "mapping_revision": 0,
+        "contract_fingerprint": "60dd2254855f4c67f40e2699691aa2c34ff90517f702f9f13eb01d32e7c4fbd0",
+        "bronze_version": "84b4f520-ddad-4ed7-8cea-d1c5a82a3aaa",
+        "batch_id": "job-140-7c40a5be9c944a119d2a2836d9ec5e2d",
+        "workbook_batch_id": null
+      },
+      "counts": {
+        "source_rows": 2,
+        "valid_rows": 1,
+        "normalized_rows": 1,
+        "quarantined_rows": 1,
+        "blocked_rows": 0,
+        "blocking_groups": 0,
+        "affected_rows": 2
+      },
+      "severity": {
+        "CRITICAL": 0,
+        "ERROR": 1,
+        "WARNING": 0,
+        "INFO": 1
+      },
+      "groups": [
+        {
+          "rule_id": "IMPORT_VALUE_INVALID",
+          "rule_version": "quality-v1",
+          "severity": "ERROR",
+          "scope": "ROW",
+          "action": "QUARANTINE",
+          "reason": "IMPORT_VALUE_INVALID",
+          "field": "credit_hours",
+          "stage": "IMPORT_CONTRACT",
+          "occurrences": 1,
+          "locations": [
+            {
+              "locator": "sheet:Học phần:row:3",
+              "sheet": "Học phần",
+              "row_number": 3,
+              "value": "invalid QA credits"
+            }
+          ],
+          "affected_rows": 1
+        },
+        {
+          "rule_id": "IMPORT_VALUE_NORMALIZED",
+          "rule_version": "quality-v1",
+          "severity": "INFO",
+          "scope": "ROW",
+          "action": "NORMALIZED",
+          "reason": "IMPORT_VALUE_NORMALIZED",
+          "field": "status",
+          "stage": "IMPORT_CONTRACT",
+          "occurrences": 1,
+          "locations": [
+            {
+              "locator": "sheet:Học phần:row:2",
+              "sheet": "Học phần",
+              "row_number": 2
+            }
+          ],
+          "affected_rows": 1
+        }
+      ],
+      "groups_truncated": false,
+      "publication": "PUBLISHED_WITH_QUARANTINE",
+      "publication_reason": "SILVER_CHECKS_PASSED"
+    }
+  },
+  "dependency_block": {
+    "run_id": "f3cc8400-d881-46aa-8d67-0b7ecb1787f8",
+    "status": "QUARANTINED",
+    "ingestion_job_id": 142,
+    "requested_by": "2",
+    "domain": "academic",
+    "entity": "import_academic_course_v1",
+    "input_version": "sha256:7cf2a0996752d2f383b367172f78b8f0033c85263567f1508a68eff0e9ef44a2",
+    "records_read": 1,
+    "records_passed": 0,
+    "records_quarantined": 0,
+    "records_collapsed": 0,
+    "issues": [
+      {
+        "code": "QUALITY_COURSE_DEPENDENTS",
+        "field": "course_code",
+        "locator": "sheet:Học phần:row:2",
+        "severity": "CRITICAL"
+      }
+    ],
+    "publication": null,
+    "quarantine_report": null,
+    "profile_id": "course-quality-a869fee8c05dbe642ab99f15f80fa09b",
+    "profile_fingerprint": "a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+    "profile_approval": {
+      "status": "APPROVED",
+      "profile_id": "course-quality-a869fee8c05dbe642ab99f15f80fa09b",
+      "revision": 1,
+      "fingerprint": "a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+      "rule_version": "auto-source-v1:a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+      "grant_id": "15b89131-12ce-49ad-b3a2-7de8553999f9",
+      "approved_by": "6",
+      "approved_at": "2026-12-06T09:21:01.102612+00:00",
+      "evidence": "Approved test policy for course key and partial publication.",
+      "allow_partial_publication": true,
+      "mapping_key": {
+        "source_system_id": "6",
+        "domain_id": "academic",
+        "entity": "import_academic_course_v1",
+        "source_schema_version": "source-1",
+        "mapping_id": "source-20-dataset-65",
+        "mapping_version": "auto-source-v1:a869fee8c05dbe642ab99f15f80fa09bff4141cb53e780a5e22c2ba4e144cf9f",
+        "target_schema_version": "source-1"
+      },
+      "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+      "schema_fingerprint": "c5019c84253220e1aab90c0182c5c60fdef1314a395a5d2cdcad3e099f77fde2"
+    },
+    "partial_key_check": {
+      "status": "BLOCKED",
+      "blockers": [
+        {
+          "code": "QUALITY_COURSE_DEPENDENTS",
+          "field": "course_code",
+          "locator": "sheet:Học phần:row:2",
+          "severity": "CRITICAL"
+        }
+      ]
+    },
+    "quality_evidence": {
+      "version": "quality-v1",
+      "binding": {
+        "ingestion_job_id": 142,
+        "mapping_revision": 0,
+        "contract_fingerprint": "60dd2254855f4c67f40e2699691aa2c34ff90517f702f9f13eb01d32e7c4fbd0",
+        "bronze_version": "2f45cbbf-fd98-47ec-a281-4d30a44de829",
+        "batch_id": "job-142-9d9979eec0fc4400ae2d3be0ddea209f",
+        "workbook_batch_id": null
+      },
+      "counts": {
+        "source_rows": 1,
+        "valid_rows": 0,
+        "normalized_rows": 0,
+        "quarantined_rows": 0,
+        "blocked_rows": 1,
+        "blocking_groups": 1,
+        "affected_rows": 1
+      },
+      "severity": {
+        "CRITICAL": 1,
+        "ERROR": 0,
+        "WARNING": 0,
+        "INFO": 0
+      },
+      "groups": [
+        {
+          "rule_id": "QUALITY_COURSE_DEPENDENTS",
+          "rule_version": "quality-v1",
+          "severity": "CRITICAL",
+          "scope": "DEPENDENCY",
+          "action": "BLOCK",
+          "reason": "QUALITY_COURSE_DEPENDENTS",
+          "field": "course_code",
+          "stage": "SILVER_CLEANING",
+          "occurrences": 1,
+          "locations": [
+            {
+              "locator": "sheet:Học phần:row:2",
+              "sheet": "Học phần",
+              "row_number": 2
+            }
+          ],
+          "affected_rows": 1
+        }
+      ],
+      "groups_truncated": false,
+      "publication": "BLOCKED",
+      "publication_reason": "QUALITY_INTEGRITY_BLOCKED"
+    }
+  },
+  "concurrent_reference": {
+    "job_id": "96233b39-2192-4f8a-be2c-3f4ef969562c",
+    "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+    "dataset_id": 65,
+    "domain": "academic",
+    "generation": 5,
+    "silver_snapshot_id": "61d81693-24fa-4bfb-9767-78b72c624797",
+    "recipe_version": "group-counts-v2",
+    "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+    "status": "SUCCEEDED",
+    "attempt_number": 1,
+    "max_attempts": 3,
+    "lease_until": null,
+    "worker_id": "58d640065d2d",
+    "next_attempt_at": "2026-12-06T16:21:18.671640+07:00",
+    "error_code": null,
+    "manifest_ref": {
+      "key": "gold/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/96233b39-2192-4f8a-be2c-3f4ef969562c/manifest-003596c5fbe9506249206c96332cdaf2fcf2061d9bb3a1c1aabe028ccbc018fd.json",
+      "size": 2924,
+      "sha256": "003596c5fbe9506249206c96332cdaf2fcf2061d9bb3a1c1aabe028ccbc018fd",
+      "version_id": null
+    },
+    "result": {
+      "scope": "production:course-quality-89180da36bba77eb25f33ecd",
+      "domain": "academic",
+      "format": "unilake-gold-v1",
+      "object": {
+        "key": "gold/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/96233b39-2192-4f8a-be2c-3f4ef969562c/aggregate-ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3.parquet",
+        "size": 1401,
+        "sha256": "ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3",
+        "version_id": null
+      },
+      "lineage": {
+        "mode": "production",
+        "run_ref": "96233b39-2192-4f8a-be2c-3f4ef969562c",
+        "derivations": [
+          {
+            "inputs": [
+              {
+                "uri": "s3://silver/silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/61d81693-24fa-4bfb-9767-78b72c624797/manifest-c93814b4e02750894ddcfbb2eea2011ad577e929b411668702356f862ad575fa.json",
+                "layer": "SILVER",
+                "domain": "academic",
+                "version": "61d81693-24fa-4bfb-9767-78b72c624797",
+                "asset_id": "silver:production:course-quality-89180da36bba77eb25f33ecd",
+                "checksum": "c93814b4e02750894ddcfbb2eea2011ad577e929b411668702356f862ad575fa",
+                "producer_run_ref": null
+              }
+            ],
+            "output": {
+              "uri": "s3://gold/gold/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/96233b39-2192-4f8a-be2c-3f4ef969562c/aggregate-ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3.parquet",
+              "layer": "GOLD",
+              "domain": "academic",
+              "version": "96233b39-2192-4f8a-be2c-3f4ef969562c",
+              "asset_id": "gold:production:course-quality-89180da36bba77eb25f33ecd",
+              "checksum": "ab905be20a1c17d168350fe71c98ad75ad0ca35b0d0735d35afa254fa35ff8f3",
+              "producer_run_ref": "96233b39-2192-4f8a-be2c-3f4ef969562c"
+            },
+            "transformations": [
+              {
+                "name": "GROUPED_RECORD_COUNTS",
+                "version": "group-counts-v2",
+                "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+              }
+            ]
+          }
+        ],
+        "parent_snapshot": null,
+        "contract_version": "dataset-lineage-v1"
+      },
+      "dataset_id": 65,
+      "generation": 5,
+      "records_read": 38,
+      "aggregate_rows": 1,
+      "recipe_version": "group-counts-v2",
+      "source_objects": [
+        {
+          "rows": 38,
+          "entity": "import_academic_course_v1",
+          "object": {
+            "key": "silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/61d81693-24fa-4bfb-9767-78b72c624797/import_academic_course_v1-9822e872ca1316bacc235ba4af6dd1c7c722053b33142db8e408c16d5323feb9.parquet",
+            "size": 7257,
+            "sha256": "9822e872ca1316bacc235ba4af6dd1c7c722053b33142db8e408c16d5323feb9",
+            "version_id": null
+          }
+        }
+      ],
+      "silver_manifest": {
+        "key": "silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/61d81693-24fa-4bfb-9767-78b72c624797/manifest-c93814b4e02750894ddcfbb2eea2011ad577e929b411668702356f862ad575fa.json",
+        "size": 33270,
+        "sha256": "c93814b4e02750894ddcfbb2eea2011ad577e929b411668702356f862ad575fa",
+        "version_id": null
+      },
+      "gold_snapshot_id": "96233b39-2192-4f8a-be2c-3f4ef969562c",
+      "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+      "silver_snapshot_id": "61d81693-24fa-4bfb-9767-78b72c624797"
+    },
+    "created_at": "2026-12-06T16:21:18.671640+07:00",
+    "finished_at": "2026-12-06T16:21:20.871805+07:00",
+    "silver_manifest_ref": {
+      "key": "silver/production/2470c6cd36d6d4d168abb1390beba2454633c296546eafa1589a28975fe5c362/61d81693-24fa-4bfb-9767-78b72c624797/manifest-c93814b4e02750894ddcfbb2eea2011ad577e929b411668702356f862ad575fa.json",
+      "size": 33270,
+      "sha256": "c93814b4e02750894ddcfbb2eea2011ad577e929b411668702356f862ad575fa",
+      "version_id": null
+    },
+    "database_sync_status": "BLOCKED",
+    "database_sync_error": "QUALITY_COURSE_DEPENDENTS",
+    "database_sync_report": {
+      "code": "QUALITY_COURSE_DEPENDENTS",
+      "field": null,
+      "entity": "import",
+      "issues": [
+        {
+          "code": "QUALITY_COURSE_DEPENDENTS",
+          "locator": "sheet:Học phần:row:2"
+        }
+      ],
+      "issue_count": 1,
+      "issue_groups": [
+        {
+          "code": "QUALITY_COURSE_DEPENDENTS",
+          "count": 1,
+          "field": null
+        }
+      ]
+    },
+    "database_sync_result": null,
+    "business_import_preparation": {
+      "status": "READY",
+      "tables": {
+        "course": {
+          "updated": 1,
+          "inserted": 0,
+          "unchanged": 0
+        }
+      },
+      "context": {},
+      "input_rows": 1,
+      "operations": [
+        {
+          "table": "course",
+          "action": "updated",
+          "fields": [
+            "status"
+          ],
+          "source_rows": [
+            "sheet:Học phần:row:2"
+          ],
+          "operation_id": 1,
+          "source_row_count": 1
+        }
+      ],
+      "import_type": "academic_course",
+      "prepared_at": "2026-12-06T09:21:20.899018+00:00",
+      "attempt_number": 1,
+      "format_version": 1,
+      "operation_count": 1,
+      "contract_version": "1",
+      "silver_snapshot_id": "61d81693-24fa-4bfb-9767-78b72c624797"
+    }
+  }
+}

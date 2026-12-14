@@ -36,8 +36,21 @@ class DatasetLineage(BaseModel):
     note: str = "Chỉ hiển thị các bước có bằng chứng gắn với bộ dữ liệu này; thiếu bước không được suy diễn là đã chạy."
 
 
-async def catalog(db: AsyncSession, manager: ManagerAccess, filters: ReportFilters) -> ExplorerPage:
-    return await report_read_repo.catalog(db, dataset_scope(manager, filters), filters)
+async def catalog(
+    db: AsyncSession,
+    manager: ManagerAccess,
+    filters: ReportFilters,
+    *,
+    search: str | None = None,
+) -> ExplorerPage:
+    clause, params = dataset_scope(manager, filters)
+    if search and (search := search.strip()):
+        clause += (
+            " AND (strpos(lower(d.dataset_name),lower(:search))>0"
+            " OR strpos(lower(d.dataset_code),lower(:search))>0)"
+        )
+        params["search"] = search
+    return await report_read_repo.catalog(db, (clause, params), filters)
 
 
 async def dataset(db: AsyncSession, manager: ManagerAccess, dataset_id: int) -> ExplorerDataset:

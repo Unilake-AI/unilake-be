@@ -9,6 +9,7 @@ from sqlalchemy import Select, func, select, text
 from app.modules.datasources.models import Dataset
 from app.modules.pipeline.models import DATA_QUALITY_ISSUES
 from app.modules.staff.schemas import IssueStats
+from app.modules.users.models import Department
 from app.modules.viewer.schemas import ViewerIssue, ViewerIssuePage
 from app.shared.reporting import DOMAIN_NAMES
 
@@ -61,6 +62,13 @@ async def publication(db: AsyncSession, domain: Domain | None = None) -> list[di
                 FROM datasets d
                 LEFT JOIN sources s ON s.dataset_id=d.dataset_id AND s.domain=d.domain
                 GROUP BY d.domain
+            ), published_entities AS (
+                SELECT m.domain, array_agg(DISTINCT m.entity ORDER BY m.entity) AS published_entities,
+                       array_agg(DISTINCT m.metric ORDER BY m.metric) AS published_metrics
+                FROM gold.current_metrics m
+                JOIN sources s ON s.scope=m.scope AND s.dataset_id=m.dataset_id AND s.domain=m.domain
+                WHERE s.is_current
+                GROUP BY m.domain
             ), highlights AS (
                 SELECT m.domain, m.dataset_id, m.scope, m.entity, m.value,
                        count(*) OVER (PARTITION BY m.domain) AS metric_count
@@ -70,8 +78,12 @@ async def publication(db: AsyncSession, domain: Domain | None = None) -> list[di
                 WHERE p.current=p.total AND p.datasets_without_scope=0 AND s.is_current
                       AND m.metric='record_count' AND m.dimensions='{}'::jsonb
             )
-            SELECT p.*, h.dataset_id, h.scope, h.entity, h.value
-            FROM summary p LEFT JOIN highlights h ON h.domain=p.domain AND h.metric_count=1
+            SELECT p.*, h.dataset_id, h.scope, h.entity, h.value,
+                   coalesce(e.published_entities, ARRAY[]::text[]) AS published_entities,
+                   coalesce(e.published_metrics, ARRAY[]::text[]) AS published_metrics
+            FROM summary p
+            LEFT JOIN highlights h ON h.domain=p.domain AND h.metric_count=1
+            LEFT JOIN published_entities e ON e.domain=p.domain
             """
         ),
         params,
@@ -111,7 +123,9 @@ async def issues(db: AsyncSession, filters: ViewerIssueFilters) -> ViewerIssuePa
         select(
             issue.issue_id,
             issue.dataset_id,
+            Dataset.dataset_name,
             issue.department_id,
+            Department.department_name,
             issue.domain,
             issue.status,
             issue.created_at,
@@ -119,7 +133,7 @@ async def issues(db: AsyncSession, filters: ViewerIssueFilters) -> ViewerIssuePa
         ),
         filters.domain,
         filters.dataset_id,
-    )
+    ).outerjoin(Department, Department.department_id == issue.department_id)
     if filters.status is not None:
         query = query.where(issue.status == filters.status)
     total = (await db.execute(select(func.count()).select_from(query.subquery()))).scalar_one()

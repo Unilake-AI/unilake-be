@@ -8,8 +8,10 @@ from decimal import Decimal
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    CheckConstraint,
     Date,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     Numeric,
@@ -30,6 +32,7 @@ __all__ = [
     "Applicant",
     "Assignment",
     "ClassLecturer",
+    "CohortClass",
     "Course",
     "CourseClass",
     "Curriculum",
@@ -39,6 +42,7 @@ __all__ = [
     "EmployeeQualification",
     "Enrollment",
     "EnrollmentGrade",
+    "Faculty",
     "Lecturer",
     "Major",
     "Position",
@@ -51,7 +55,7 @@ __all__ = [
 
 
 class Department(Base):
-    """Đơn vị tổ chức dùng chung cho dữ liệu đào tạo, nhân sự và quản trị."""
+    """Phòng ban phục vụ phân quyền và phạm vi quản lý dữ liệu."""
 
     __tablename__ = "department"
     __table_args__ = (
@@ -73,10 +77,32 @@ class Department(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
 
 
+class Faculty(Base):
+    __tablename__ = "faculty"
+    __table_args__ = (
+        CheckConstraint("faculty_type = 'Faculty'", name="ck_faculty_type"),
+        CheckConstraint(
+            "upper(trim(faculty_code)) NOT IN ('PDT', 'PNS', 'PTS')",
+            name="ck_faculty_not_system_department",
+        ),
+        {"schema": "app"},
+    )
+
+    faculty_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    faculty_code: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
+    faculty_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    faculty_type: Mapped[str] = mapped_column(
+        String(50), server_default=text("'Faculty'"), nullable=False
+    )
+    status: Mapped[str] = mapped_column(String(20), server_default=text("'ACTIVE'"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
+
+
 class Major(Base):
     __tablename__ = "major"
     __table_args__ = (
         Index("ix_major_department_id", "department_id"),
+        Index("ix_major_faculty_id", "faculty_id"),
         Index("ix_major_status", "status"),
         {"schema": "app"},
     )
@@ -86,8 +112,11 @@ class Major(Base):
     )
     major_code: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
     major_name: Mapped[str] = mapped_column(String(200), nullable=False)
-    department_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("app.department.department_id"), nullable=False
+    department_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("app.department.department_id"), nullable=True
+    )
+    faculty_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("app.faculty.faculty_id"), nullable=True
     )
     status: Mapped[str] = mapped_column(String(20), server_default=text("'ACTIVE'"), nullable=False)
 
@@ -213,9 +242,42 @@ class Admission(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
 
 
+class CohortClass(Base):
+    __tablename__ = "cohort_class"
+    __table_args__ = (
+        UniqueConstraint(
+            "cohort_class_id", "program_id", "admission_year_id", name="uq_cohort_class_scope"
+        ),
+        CheckConstraint("status IN ('DRAFT', 'ACTIVE', 'RETIRED')", name="ck_cohort_class_status"),
+        Index("ix_cohort_class_program_year", "program_id", "admission_year_id"),
+        Index("ix_cohort_class_advisor", "advisor_lecturer_id"),
+        {"schema": "app"},
+    )
+
+    cohort_class_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    cohort_code: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
+    cohort_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    program_id: Mapped[int] = mapped_column(ForeignKey("app.program.program_id"), nullable=False)
+    admission_year_id: Mapped[int] = mapped_column(
+        ForeignKey("app.admission_year.admission_year_id"), nullable=False
+    )
+    advisor_lecturer_id: Mapped[int | None] = mapped_column(ForeignKey("app.lecturer.employee_id"))
+    status: Mapped[str] = mapped_column(String(20), server_default=text("'ACTIVE'"), nullable=False)
+
+
 class Student(Base):
     __tablename__ = "student"
     __table_args__ = (
+        ForeignKeyConstraint(
+            ("cohort_class_id", "program_id", "admission_year_id"),
+            (
+                "app.cohort_class.cohort_class_id",
+                "app.cohort_class.program_id",
+                "app.cohort_class.admission_year_id",
+            ),
+            name="fk_student_cohort_class_scope",
+        ),
+        Index("ix_student_cohort_class_id", "cohort_class_id"),
         Index("ix_student_program_id", "program_id"),
         Index("ix_student_admission_year_id", "admission_year_id"),
         Index("ix_student_student_status", "student_status"),
@@ -225,6 +287,7 @@ class Student(Base):
     student_id: Mapped[int] = mapped_column(
         BigInteger, primary_key=True, autoincrement=True, index=True
     )
+    cohort_class_id: Mapped[int | None] = mapped_column(BigInteger)
     student_code: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
     applicant_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("app.applicant.applicant_id"), unique=True, nullable=True

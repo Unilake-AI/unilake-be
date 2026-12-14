@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
@@ -222,3 +223,90 @@ class IssueComparisonResponse(BaseModel):
     records: list[ComparisonRecordItem]
     manual_verification_required: bool = True
     note: str
+
+
+StaffFileStatus = Literal[
+    "PROCESSING", "AWAITING_REVIEW", "RECEIVED", "COMPLETED", "FAILED", "NEEDS_FIX", "NO_DATA"
+]
+
+
+class StaffFile(BaseModel):
+    job_id: int
+    root_job_id: int
+    filename: str
+    dataset_id: int
+    dataset: str
+    import_type: str | None
+    status: str
+    uploader: str | None
+    uploaded_at: datetime | None
+    rows: int | None
+    size_bytes: int | None
+    sha256: str | None
+    bronze_version: str | None
+    batch_id: str | None
+    sheets: list[str]
+    sheet_count: int | None
+    mapping_revision: int | None
+    quality_policy_version: str | None
+    source_type: str | None
+    can_download: bool
+    processing_status: StaffFileStatus | None = None
+    cleaning_status: str | None = None
+    review_status: str | None = None
+    summary_status: str | None = None
+    update_status: str | None = None
+    valid_rows: int | None = None
+    merged_rows: int | None = None
+    rows_to_fix: int | None = None
+    synced_records: int | None = None
+    processing_error: str | None = None
+
+
+class StaffFilePage(BaseModel):
+    items: list[StaffFile]
+    total: int
+
+
+class StaffFileDetail(BaseModel):
+    file: StaffFile
+    jobs: list[StaffFile]
+
+
+class StaffFileFailure(BaseModel):
+    code: str
+    reason: str
+    suggestion: str
+    stage_label: str | None = None
+    system_fault: bool = False
+
+
+class StaffFileRowProblem(BaseModel):
+    code: str
+    column: str | None
+    label: str
+    reason: str
+    suggestion: str
+
+
+class StaffFileErrorGroup(StaffFileRowProblem):
+    count: int
+    sample_rows: list[int]
+
+
+class StaffFileErrorRow(BaseModel):
+    row: int
+    sheet: str | None = None
+    locator: str
+    problems: list[StaffFileRowProblem]
+
+
+class StaffFileErrors(BaseModel):
+    """Lỗi chi tiết của một lần nạp: lỗi cả tệp (nếu có), lỗi gom theo loại và từng dòng."""
+
+    failure: StaffFileFailure | None
+    total_rows: int
+    groups: list[StaffFileErrorGroup]
+    rows: list[StaffFileErrorRow]
+    rows_truncated: bool
+    groups_partial: bool

@@ -265,6 +265,15 @@ async def build_issue_comparison(
         data_source_id=new_data_source_id if isinstance(new_data_source_id, int) else None,
     )
 
+    pinned_key_columns = [
+        tuple((rec.get("quarantine_source") or {}).get("business_key_columns", ()))
+        for rec in old_records
+    ]
+    if pinned_key_columns and all(
+        columns == pinned_key_columns[0] for columns in pinned_key_columns
+    ):
+        key_fields = pinned_key_columns[0] or key_fields
+
     # Nhóm bản ghi cũ theo old_cleaning_run_id để chỉ tải và đọc mỗi phiên bản Bronze một lần.
     old_loads: dict[str, _SnapshotLoad] = {}
     allowed_by_old_run: dict[str, set[str] | None] = {}

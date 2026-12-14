@@ -42,6 +42,7 @@ if TYPE_CHECKING:
 
 NATURAL = {
     "department": ("department_code",),
+    "faculty": ("faculty_code",),
     "position": ("position_code",),
     "employee": ("employee_code",),
     "major": ("major_code",),
@@ -87,6 +88,7 @@ def sync_records(
     gold_job_id: str,
     *,
     domain: str | None = None,
+    dataset_id: int | None = None,
     actor: Any = None,
     expected_plan: str | None = None,
 ) -> dict[str, int]:
@@ -95,18 +97,25 @@ def sync_records(
             text("SELECT pg_advisory_xact_lock(hashtextextended('gold.business.sync',0))")
         )
     if any(name.startswith("import_") for name in payload):
-        from app.repositories.business_import_repo import ImportBlockedError, sync_import_records
+        from app.repositories.business_import_repo import (
+            ImportBlockedError,
+            require_import_contract,
+            sync_import_records,
+        )
 
         if len(payload) != 1:
             raise ImportBlockedError([{"code": "IMPORT_MIXED_CONTRACTS_NOT_ALLOWED"}])
         entity, records = next(iter(payload.items()))
-        if domain is not None:
-            from app.modules.ingestion.business_imports import CONTRACTS
-
-            if not any(c.entity == entity and c.domain == domain for c in CONTRACTS.values()):
-                raise ImportBlockedError([{"code": "IMPORT_TYPE_OR_DOMAIN_INVALID"}])
+        require_import_contract(entity, domain)
         return sync_import_records(
-            connection, entity, records, gold_job_id, actor=actor, expected_plan=expected_plan
+            connection,
+            entity,
+            records,
+            gold_job_id,
+            actor=actor,
+            expected_plan=expected_plan,
+            domain=domain,
+            dataset_id=dataset_id,
         )
     pending: list[tuple[str, dict[str, Any]]] = []
     for entity, rows in payload.items():
@@ -172,6 +181,10 @@ def _upsert(connection: Connection, entity: str, row: dict[str, Any], job_id: st
         _save_identity(connection, namespace, entity, key, target_key, job_id, identity is not None)
         return
     values = {name: value for name, value in row.items() if name in table.c}
+    if entity == "major":
+        # The previous input column represented an RBAC linkage, not a faculty.
+        values.pop("department_id", None)
+
     # Ứng dụng dùng mã trạng thái viết hoa; Silver giữ enum theo hợp đồng nguồn.
     for field, value in values.items():
         if isinstance(value, str) and (field == "status" or field.endswith("_status")):
@@ -225,6 +238,8 @@ def _upsert(connection: Connection, entity: str, row: dict[str, Any], job_id: st
             .mappings()
             .first()
         )
+    if entity == "major" and target is None and values.get("faculty_id") is None:
+        raise BusinessSyncBlockedError("GOLD_SYNC_REQUIRED_FIELD", entity, "faculty_id")
     # Khóa chính tự sinh thuộc DB; chỉ PK đồng thời là FK mới được mang từ mapping.
     for name in pk_names:
         if not table.c[name].foreign_keys:

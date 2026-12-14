@@ -373,7 +373,9 @@ async def verification_run(
     return dict(row) if row is not None else None
 
 
-async def issue_records_with_sources(db: AsyncSession, issue_id: str) -> list[dict[str, Any]]:
+async def issue_records_with_sources(
+    db: AsyncSession, issue_id: str, *, record_id: str | None = None
+) -> list[dict[str, Any]]:
     query = (
         _linked_jobs(issue_id)
         .with_only_columns(
@@ -396,6 +398,8 @@ async def issue_records_with_sources(db: AsyncSession, issue_id: str) -> list[di
         )
         .order_by(R.started_at, Q.record_position, Q.record_id)
     )
+    if record_id is not None:
+        query = query.where(Q.record_id == record_id)
     return [dict(row) for row in (await db.execute(query)).mappings()]
 
 

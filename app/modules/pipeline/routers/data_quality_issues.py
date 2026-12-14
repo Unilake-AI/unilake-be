@@ -4,15 +4,29 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 from uuid import UUID
+from zipfile import BadZipFile
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
+from minio.error import MinioException
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.concurrency import run_in_threadpool
+from urllib3.exceptions import HTTPError
 
 from app.core.deps import get_current_user
+from app.core.exceptions import AppException
 from app.dependencies import get_db
+from app.modules.ingestion.contracts.business_imports import (
+    ImportOptions,
+    contract_for,
+    resolve,
+    selected_configuration,
+)
 from app.modules.ingestion.contracts.jobs import IngestionJobRead
+from app.modules.pipeline.cleaning.quarantine import read_quarantine_source
 from app.modules.staff.contracts import quality_issues as service
 from app.modules.staff.contracts import schemas, upload_returns
+from app.repositories.quality_issue_repo import issue_records_with_sources
+from app.repositories.staff_dataset_repo import get_dataset
 
 router = APIRouter(prefix="/data-quality-issues", tags=["data-quality-issues"])
 DB = Annotated[AsyncSession, Depends(get_db)]
@@ -118,6 +132,51 @@ async def compare_issue(
 ) -> schemas.IssueComparisonResponse:
     response.headers["Cache-Control"] = "no-store"
     return await service.compare_issue(issue_id, db, actor, cleaning_run_id=cleaning_run_id)
+
+
+@router.get("/{issue_id}/records/{record_id}/source")
+async def issue_record_source(
+    issue_id: UUID, record_id: UUID, db: DB, actor: Actor, response: Response
+):
+    issue = await service.get_issue(issue_id, db, actor)
+    if not actor.is_admin and (
+        issue.assignee_user_id != actor.user_id or not actor.can_work_on(issue.model_dump())
+    ):
+        raise AppException("Không có quyền xem dòng nguồn.", code="FORBIDDEN", status_code=403)
+    records = await issue_records_with_sources(db, str(issue_id), record_id=str(record_id))
+    if not records:
+        raise AppException(
+            "Dòng nguồn không thuộc yêu cầu.",
+            code="QUALITY_ISSUE_RECORD_NOT_FOUND",
+            status_code=404,
+        )
+    record = records[0]
+    snapshot = record.get("quarantine_source") or {}
+    allowed = set(snapshot.get("allowed_columns", ()))
+    if not allowed or not await get_dataset(db, record["dataset_id"], None):
+        raise AppException("Không có quyền xem dòng nguồn.", code="FORBIDDEN", status_code=403)
+    try:
+        source = record.get("job_upload_input") or {}
+        options = ImportOptions.model_validate(source.get("business_import"))
+        contract = contract_for(options, record["domain"])
+        row = await run_in_threadpool(read_quarantine_source, record)
+        config = selected_configuration(source.get("import_mapping_revision"), list(row))
+        mapped = resolve(contract, list(row), options, config)
+        columns = {
+            mapped.mapping.get(field.name)
+            for field in contract.fields
+            if not field.private
+            and field.name not in {"full_name", "national_id", "phone", "email", "date_of_birth"}
+        }
+    except (MinioException, HTTPError, OSError, ValueError, BadZipFile):
+        raise AppException(
+            "Không thể xác minh dòng Bronze.", code="QUARANTINE_SOURCE_UNAVAILABLE", status_code=503
+        ) from None
+    response.headers["Cache-Control"] = "no-store"
+    return {
+        "locator": record["locator"],
+        "values": {key: value for key, value in row.items() if key in allowed and key in columns},
+    }
 
 
 @router.patch("/{issue_id}/assignment", response_model=schemas.IssueDetail)

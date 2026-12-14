@@ -23,6 +23,7 @@ from app.modules.users.schemas import (
     IAMAuditEvent,
 )
 from app.repositories import account_configuration_repo as repo
+from app.repositories import iam_audit_repo
 from app.repositories.department_access_repo import active_departments
 
 if TYPE_CHECKING:
@@ -110,6 +111,28 @@ async def audit(
 ) -> list[dict[str, Any]]:
     response.headers["Cache-Control"] = "no-store"
     return await repo.audit_events(db, limit, offset)
+
+
+@router.get("/audit/timeline", response_model=list[iam_audit_repo.AuditEntry])
+async def audit_timeline(
+    db: DB,
+    response: Response,
+    kind: Annotated[str, Query(pattern="^(changes|rejected|logins)$")] = "changes",
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[iam_audit_repo.AuditEntry]:
+    """Nhật ký viết thành câu: thay đổi tài khoản, thao tác bị từ chối hoặc đăng nhập."""
+    response.headers["Cache-Control"] = "no-store"
+    if kind == "logins":
+        return await iam_audit_repo.login_timeline(db, limit, offset)
+    return await iam_audit_repo.changes_timeline(
+        db, limit, offset, rejected_only=kind == "rejected"
+    )
+
+
+@router.get("/audit/summary", response_model=iam_audit_repo.AuditSummary)
+async def audit_summary(db: DB) -> iam_audit_repo.AuditSummary:
+    return await iam_audit_repo.audit_summary(db)
 
 
 @router.get("/employees")

@@ -22,7 +22,7 @@ from app.modules.notifications.router import current_actor, router
 from app.modules.pipeline.models import DATA_QUALITY_ISSUE_EVENTS, DATA_QUALITY_ISSUES
 from app.modules.staff.services.quality_issues import IssueActor
 from app.modules.users.models import Department
-from app.repositories.notification_repo import READS
+from app.repositories.notification_repo import DATASETS, MAPPING_READS, MAPPING_REQUESTS, READS
 
 
 @pytest.fixture
@@ -41,6 +41,9 @@ def environment():
         DATA_QUALITY_ISSUES,
         DATA_QUALITY_ISSUE_EVENTS,
         READS,
+        DATASETS,
+        MAPPING_REQUESTS,
+        MAPPING_READS,
     ):
         cast("Table", table).create(engine)
     ids = [str(uuid4()) for _ in range(3)]
@@ -103,7 +106,7 @@ def environment():
     app.add_exception_handler(AppException, app_exception_handler)
     app.include_router(router)
     user = {"sub": "11", "roles": ["HR_MANAGER"]}
-    state = {"actor": IssueActor(11, False, frozenset({7}), frozenset({"hr"}))}
+    state = {"actor": IssueActor(11, False, frozenset({7}), frozenset({"hr"})), "engine": engine}
 
     async def database():
         with Session(engine) as session:
@@ -177,3 +180,43 @@ def test_staff_scope_and_multi_role_workspace_do_not_mix_departments(environment
 def test_invalid_read_requests(environment, payload):
     client, *_ = environment
     assert client.post("/notifications/read", json=payload).status_code == 422
+
+
+def test_mapping_notification_is_visible_and_readable_only_by_data_admin(environment):
+    client, user, state, _ = environment
+    now = datetime.now(UTC)
+    with state["engine"].begin() as conn:
+        conn.execute(
+            insert(DATASETS).values(dataset_id=4, dataset_name="Danh mục chức vụ", domain="hr")
+        )
+        conn.execute(
+            insert(MAPPING_REQUESTS).values(
+                request_id=1,
+                dataset_id=4,
+                source_type="EXCEL",
+                workflow="hr_position_catalog",
+                requested_by="11",
+                status="PENDING",
+                created_at=now,
+            )
+        )
+    request = {"value_mapping_request_ids": [1]}
+    assert client.post("/notifications/read", json=request).status_code == 404
+    assert all(
+        item["value_mapping_request_id"] is None
+        for item in client.get("/notifications").json()["items"]
+    )
+    user["roles"] = ["DATA_ADMIN"]
+    state["actor"] = IssueActor(11, True, frozenset(), frozenset())
+    feed = client.get("/notifications?workspace=DATA_ADMIN").json()
+    notice = next(item for item in feed["items"] if item["value_mapping_request_id"] == 1)
+    assert notice["issue_id"] is None
+    assert (
+        notice["href"]
+        == "/data/profiles?dataset_id=4&source_type=EXCEL&workflow=hr_position_catalog#value-mapping-requests"
+    )
+    assert client.post("/notifications/read", json=request).status_code == 204
+    assert client.post("/notifications/read", json=request).status_code == 204
+    latest = client.get("/notifications?workspace=DATA_ADMIN&unread_only=true").json()
+    assert latest["unread_count"] == feed["unread_count"] - 1
+    assert any(item["event_id"] == 1 for item in latest["items"])

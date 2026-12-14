@@ -1,0 +1,1650 @@
+{
+  "contract": "hr_position_catalog",
+  "dataset_id": 63,
+  "approval": {
+    "revision": 1,
+    "decision": {
+      "status": "APPROVED"
+    }
+  },
+  "initial": {
+    "job_id": 121,
+    "silver": {
+      "run_id": "744b42f6-dfd8-4c57-aacb-795c7ec51693",
+      "status": "PUBLISHED_WITH_QUARANTINE",
+      "ingestion_job_id": 121,
+      "requested_by": "2",
+      "domain": "hr",
+      "entity": "import_hr_position_catalog_v1",
+      "input_version": "sha256:23d586f4f948f2c2c25ba20bcdb60b633b169582d9711d2aef60777d95975403",
+      "records_read": 4,
+      "records_passed": 3,
+      "records_quarantined": 1,
+      "records_collapsed": 0,
+      "issues": [
+        {
+          "code": "IMPORT_VALUE_REQUIRED",
+          "field": "Tên chức vụ",
+          "locator": "sheet:Catalog QA:row:5",
+          "column": "Tên chức vụ",
+          "target_field": "position_name",
+          "value": "None",
+          "severity": "error",
+          "disposition": "QUARANTINED",
+          "stage": "IMPORT_CONTRACT"
+        }
+      ],
+      "publication": {
+        "status": "PUBLISHED_WITH_QUARANTINE",
+        "snapshot_id": "6ea08d54-6e2f-45ef-9f56-524da808b79d",
+        "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+        "mode": "production",
+        "reused": false,
+        "records_published": 3,
+        "base_snapshot": null,
+        "entity": "import_hr_position_catalog_v1"
+      },
+      "quarantine_report": {
+        "key": "silver/reports/744b42f6-dfd8-4c57-aacb-795c7ec51693/report-27c2bea48de4facde44c844e9a55acb492b231d073fbaf1a2fbda38d1108e5fc.json",
+        "sha256": "27c2bea48de4facde44c844e9a55acb492b231d073fbaf1a2fbda38d1108e5fc",
+        "size": 2885,
+        "version_id": null
+      },
+      "profile_id": "quality-0b5e324068f49eac23ea236067f0c259",
+      "profile_fingerprint": "0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+      "profile_approval": {
+        "status": "APPROVED",
+        "profile_id": "quality-0b5e324068f49eac23ea236067f0c259",
+        "revision": 1,
+        "fingerprint": "0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+        "rule_version": "auto-source-v1:0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+        "grant_id": "571857da-ea5c-4d89-8fda-fb972ba17c6b",
+        "approved_by": "8",
+        "approved_at": "2026-12-06T09:19:13.308900+00:00",
+        "evidence": "Verified catalogue key isolation in the QA fixture.",
+        "allow_partial_publication": true,
+        "mapping_key": {
+          "source_system_id": "7",
+          "domain_id": "hr",
+          "entity": "import_hr_position_catalog_v1",
+          "source_schema_version": "source-1",
+          "mapping_id": "source-18-dataset-63",
+          "mapping_version": "auto-source-v1:0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+          "target_schema_version": "source-1"
+        },
+        "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+        "schema_fingerprint": "0bb64b44ed47460c30a997a526a7fe6d101d2a2f7ff290993139399f3100d825"
+      },
+      "partial_key_check": {
+        "status": "PASSED",
+        "version": "publication-safety-v1"
+      },
+      "quality_evidence": {
+        "version": "quality-v1",
+        "binding": {
+          "ingestion_job_id": 121,
+          "mapping_revision": 0,
+          "contract_fingerprint": "bb5d33d71acc67a66288cb707e9b4aaf186b43b3a26b93847ac98c0bc8ddf5ca",
+          "bronze_version": "58b837a3-0c73-4fd5-895a-441e2f442c44",
+          "batch_id": "job-121-1d90421732994332873f7313f2c39f74",
+          "workbook_batch_id": null
+        },
+        "counts": {
+          "source_rows": 4,
+          "valid_rows": 3,
+          "normalized_rows": 0,
+          "quarantined_rows": 1,
+          "blocked_rows": 0,
+          "blocking_groups": 0,
+          "affected_rows": 1
+        },
+        "severity": {
+          "CRITICAL": 0,
+          "ERROR": 1,
+          "WARNING": 0,
+          "INFO": 0
+        },
+        "groups": [
+          {
+            "rule_id": "IMPORT_VALUE_REQUIRED",
+            "rule_version": "quality-v1",
+            "severity": "ERROR",
+            "scope": "ROW",
+            "action": "QUARANTINE",
+            "reason": "IMPORT_VALUE_REQUIRED",
+            "field": "position_name",
+            "stage": "IMPORT_CONTRACT",
+            "occurrences": 1,
+            "locations": [
+              {
+                "locator": "sheet:Catalog QA:row:5",
+                "sheet": "Catalog QA",
+                "row_number": 5,
+                "value": "None"
+              }
+            ],
+            "affected_rows": 1
+          }
+        ],
+        "groups_truncated": false,
+        "publication": "PUBLISHED_WITH_QUARANTINE",
+        "publication_reason": "SILVER_CHECKS_PASSED"
+      }
+    },
+    "gold": {
+      "job_id": "86edf392-6a63-4362-8246-66b7a85d7c09",
+      "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+      "dataset_id": 63,
+      "domain": "hr",
+      "generation": 1,
+      "silver_snapshot_id": "6ea08d54-6e2f-45ef-9f56-524da808b79d",
+      "recipe_version": "group-counts-v2",
+      "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+      "status": "SUCCEEDED",
+      "attempt_number": 1,
+      "max_attempts": 3,
+      "lease_until": null,
+      "worker_id": "58d640065d2d",
+      "next_attempt_at": "2026-12-06T16:19:13.837386+07:00",
+      "error_code": null,
+      "manifest_ref": {
+        "key": "gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/86edf392-6a63-4362-8246-66b7a85d7c09/manifest-65e4779138a008e3bb76e58bbe00d21b8f1008926ac06c4301699e8907943874.json",
+        "size": 2903,
+        "sha256": "65e4779138a008e3bb76e58bbe00d21b8f1008926ac06c4301699e8907943874",
+        "version_id": null
+      },
+      "result": {
+        "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+        "domain": "hr",
+        "format": "unilake-gold-v1",
+        "object": {
+          "key": "gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/86edf392-6a63-4362-8246-66b7a85d7c09/aggregate-a934bae4591f4a2fd3639fe4c6a48472d74b34c4d8f138b5e9f645a38ec4c8eb.parquet",
+          "size": 1421,
+          "sha256": "a934bae4591f4a2fd3639fe4c6a48472d74b34c4d8f138b5e9f645a38ec4c8eb",
+          "version_id": null
+        },
+        "lineage": {
+          "mode": "production",
+          "run_ref": "86edf392-6a63-4362-8246-66b7a85d7c09",
+          "derivations": [
+            {
+              "inputs": [
+                {
+                  "uri": "s3://silver/silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/6ea08d54-6e2f-45ef-9f56-524da808b79d/manifest-35bd7ccfbefc084c9ac60f77dcfa8f094dbe23565a2ea0f70c69ad850219007b.json",
+                  "layer": "SILVER",
+                  "domain": "hr",
+                  "version": "6ea08d54-6e2f-45ef-9f56-524da808b79d",
+                  "asset_id": "silver:production:quality-d2bfc24acbbb79b892be9f7f1651",
+                  "checksum": "35bd7ccfbefc084c9ac60f77dcfa8f094dbe23565a2ea0f70c69ad850219007b",
+                  "producer_run_ref": null
+                }
+              ],
+              "output": {
+                "uri": "s3://gold/gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/86edf392-6a63-4362-8246-66b7a85d7c09/aggregate-a934bae4591f4a2fd3639fe4c6a48472d74b34c4d8f138b5e9f645a38ec4c8eb.parquet",
+                "layer": "GOLD",
+                "domain": "hr",
+                "version": "86edf392-6a63-4362-8246-66b7a85d7c09",
+                "asset_id": "gold:production:quality-d2bfc24acbbb79b892be9f7f1651",
+                "checksum": "a934bae4591f4a2fd3639fe4c6a48472d74b34c4d8f138b5e9f645a38ec4c8eb",
+                "producer_run_ref": "86edf392-6a63-4362-8246-66b7a85d7c09"
+              },
+              "transformations": [
+                {
+                  "name": "GROUPED_RECORD_COUNTS",
+                  "version": "group-counts-v2",
+                  "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+                }
+              ]
+            }
+          ],
+          "parent_snapshot": null,
+          "contract_version": "dataset-lineage-v1"
+        },
+        "dataset_id": 63,
+        "generation": 1,
+        "records_read": 3,
+        "aggregate_rows": 1,
+        "recipe_version": "group-counts-v2",
+        "source_objects": [
+          {
+            "rows": 3,
+            "entity": "import_hr_position_catalog_v1",
+            "object": {
+              "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/6ea08d54-6e2f-45ef-9f56-524da808b79d/import_hr_position_catalog_v1-886127ec6f1abb49eb85d5b689c1aecaa19741bcfeca879c5edd8818750c7429.parquet",
+              "size": 4234,
+              "sha256": "886127ec6f1abb49eb85d5b689c1aecaa19741bcfeca879c5edd8818750c7429",
+              "version_id": null
+            }
+          }
+        ],
+        "silver_manifest": {
+          "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/6ea08d54-6e2f-45ef-9f56-524da808b79d/manifest-35bd7ccfbefc084c9ac60f77dcfa8f094dbe23565a2ea0f70c69ad850219007b.json",
+          "size": 11819,
+          "sha256": "35bd7ccfbefc084c9ac60f77dcfa8f094dbe23565a2ea0f70c69ad850219007b",
+          "version_id": null
+        },
+        "gold_snapshot_id": "86edf392-6a63-4362-8246-66b7a85d7c09",
+        "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+        "silver_snapshot_id": "6ea08d54-6e2f-45ef-9f56-524da808b79d"
+      },
+      "created_at": "2026-12-06T16:19:13.837386+07:00",
+      "finished_at": "2026-12-06T16:19:14.705990+07:00",
+      "silver_manifest_ref": {
+        "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/6ea08d54-6e2f-45ef-9f56-524da808b79d/manifest-35bd7ccfbefc084c9ac60f77dcfa8f094dbe23565a2ea0f70c69ad850219007b.json",
+        "size": 11819,
+        "sha256": "35bd7ccfbefc084c9ac60f77dcfa8f094dbe23565a2ea0f70c69ad850219007b",
+        "version_id": null
+      },
+      "database_sync_status": "SYNCED",
+      "database_sync_error": null,
+      "database_sync_report": null,
+      "database_sync_result": {
+        "atomic": true,
+        "source": "GOLD",
+        "tables": {
+          "position": {
+            "updated": 0,
+            "inserted": 3,
+            "unchanged": 0
+          }
+        },
+        "entities": {
+          "position": 3
+        },
+        "input_rows": 3,
+        "recipe_version": "gold-business-records-v1",
+        "records_synced": 3
+      },
+      "business_import_preparation": {
+        "status": "READY",
+        "tables": {
+          "position": {
+            "updated": 0,
+            "inserted": 3,
+            "unchanged": 0
+          }
+        },
+        "context": {},
+        "input_rows": 3,
+        "operations": [
+          {
+            "table": "position",
+            "action": "inserted",
+            "fields": [
+              "position_code",
+              "position_level",
+              "position_name"
+            ],
+            "source_rows": [
+              "sheet:Catalog QA:row:2"
+            ],
+            "operation_id": 1,
+            "source_row_count": 1
+          },
+          {
+            "table": "position",
+            "action": "inserted",
+            "fields": [
+              "position_code",
+              "position_level",
+              "position_name"
+            ],
+            "source_rows": [
+              "sheet:Catalog QA:row:3"
+            ],
+            "operation_id": 2,
+            "source_row_count": 1
+          },
+          {
+            "table": "position",
+            "action": "inserted",
+            "fields": [
+              "position_code",
+              "position_level",
+              "position_name"
+            ],
+            "source_rows": [
+              "sheet:Catalog QA:row:4"
+            ],
+            "operation_id": 3,
+            "source_row_count": 1
+          }
+        ],
+        "import_type": "hr_position_catalog",
+        "prepared_at": "2026-12-06T09:19:14.736869+00:00",
+        "attempt_number": 1,
+        "format_version": 1,
+        "operation_count": 3,
+        "contract_version": "1",
+        "silver_snapshot_id": "6ea08d54-6e2f-45ef-9f56-524da808b79d"
+      }
+    }
+  },
+  "bronze": {
+    "sha256": "23d586f4f948f2c2c25ba20bcdb60b633b169582d9711d2aef60777d95975403",
+    "locator": "sheet:Catalog QA:row:5"
+  },
+  "assignment_id": 11,
+  "upsert": {
+    "job_id": 122,
+    "silver": {
+      "run_id": "7309f9ad-02c5-4ab3-ad74-af8d25d5fd5a",
+      "status": "PUBLISHED_WITH_QUARANTINE",
+      "ingestion_job_id": 122,
+      "requested_by": "2",
+      "domain": "hr",
+      "entity": "import_hr_position_catalog_v1",
+      "input_version": "sha256:b6bfe722459c59835bf6ba53a2cc4914221763df4cc8fde3fc70c939734d1114",
+      "records_read": 2,
+      "records_passed": 1,
+      "records_quarantined": 1,
+      "records_collapsed": 0,
+      "issues": [
+        {
+          "code": "IMPORT_VALUE_REQUIRED",
+          "field": "Tên chức vụ",
+          "locator": "sheet:Catalog QA:row:3",
+          "column": "Tên chức vụ",
+          "target_field": "position_name",
+          "value": "None",
+          "severity": "error",
+          "disposition": "QUARANTINED",
+          "stage": "IMPORT_CONTRACT"
+        }
+      ],
+      "publication": {
+        "status": "PUBLISHED_WITH_QUARANTINE",
+        "snapshot_id": "161dbb93-c14c-49a4-8d81-fdae390a9d3a",
+        "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+        "mode": "production",
+        "reused": false,
+        "records_published": 1,
+        "base_snapshot": "6ea08d54-6e2f-45ef-9f56-524da808b79d",
+        "entity": "import_hr_position_catalog_v1"
+      },
+      "quarantine_report": {
+        "key": "silver/reports/7309f9ad-02c5-4ab3-ad74-af8d25d5fd5a/report-5ced753a9d1dd96a56997882abe7eff0fe8b9fbbb40fb986781f5f340c54434a.json",
+        "sha256": "5ced753a9d1dd96a56997882abe7eff0fe8b9fbbb40fb986781f5f340c54434a",
+        "size": 2885,
+        "version_id": null
+      },
+      "profile_id": "quality-0b5e324068f49eac23ea236067f0c259",
+      "profile_fingerprint": "0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+      "profile_approval": {
+        "status": "APPROVED",
+        "profile_id": "quality-0b5e324068f49eac23ea236067f0c259",
+        "revision": 1,
+        "fingerprint": "0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+        "rule_version": "auto-source-v1:0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+        "grant_id": "571857da-ea5c-4d89-8fda-fb972ba17c6b",
+        "approved_by": "8",
+        "approved_at": "2026-12-06T09:19:13.308900+00:00",
+        "evidence": "Verified catalogue key isolation in the QA fixture.",
+        "allow_partial_publication": true,
+        "mapping_key": {
+          "source_system_id": "7",
+          "domain_id": "hr",
+          "entity": "import_hr_position_catalog_v1",
+          "source_schema_version": "source-1",
+          "mapping_id": "source-18-dataset-63",
+          "mapping_version": "auto-source-v1:0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+          "target_schema_version": "source-1"
+        },
+        "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+        "schema_fingerprint": "0bb64b44ed47460c30a997a526a7fe6d101d2a2f7ff290993139399f3100d825"
+      },
+      "partial_key_check": {
+        "status": "PASSED",
+        "version": "publication-safety-v1"
+      },
+      "quality_evidence": {
+        "version": "quality-v1",
+        "binding": {
+          "ingestion_job_id": 122,
+          "mapping_revision": 0,
+          "contract_fingerprint": "bb5d33d71acc67a66288cb707e9b4aaf186b43b3a26b93847ac98c0bc8ddf5ca",
+          "bronze_version": "da3116ad-5c13-4c78-8da5-5910332711e2",
+          "batch_id": "job-122-e33e1481465d4b56a2335c4b40598f64",
+          "workbook_batch_id": null
+        },
+        "counts": {
+          "source_rows": 2,
+          "valid_rows": 1,
+          "normalized_rows": 0,
+          "quarantined_rows": 1,
+          "blocked_rows": 0,
+          "blocking_groups": 0,
+          "affected_rows": 1
+        },
+        "severity": {
+          "CRITICAL": 0,
+          "ERROR": 1,
+          "WARNING": 0,
+          "INFO": 0
+        },
+        "groups": [
+          {
+            "rule_id": "IMPORT_VALUE_REQUIRED",
+            "rule_version": "quality-v1",
+            "severity": "ERROR",
+            "scope": "ROW",
+            "action": "QUARANTINE",
+            "reason": "IMPORT_VALUE_REQUIRED",
+            "field": "position_name",
+            "stage": "IMPORT_CONTRACT",
+            "occurrences": 1,
+            "locations": [
+              {
+                "locator": "sheet:Catalog QA:row:3",
+                "sheet": "Catalog QA",
+                "row_number": 3,
+                "value": "None"
+              }
+            ],
+            "affected_rows": 1
+          }
+        ],
+        "groups_truncated": false,
+        "publication": "PUBLISHED_WITH_QUARANTINE",
+        "publication_reason": "SILVER_CHECKS_PASSED"
+      }
+    },
+    "gold": {
+      "job_id": "a76411bc-00c5-4ca1-9a17-99f6a11abd45",
+      "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+      "dataset_id": 63,
+      "domain": "hr",
+      "generation": 2,
+      "silver_snapshot_id": "161dbb93-c14c-49a4-8d81-fdae390a9d3a",
+      "recipe_version": "group-counts-v2",
+      "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+      "status": "SUCCEEDED",
+      "attempt_number": 1,
+      "max_attempts": 3,
+      "lease_until": null,
+      "worker_id": "58d640065d2d",
+      "next_attempt_at": "2026-12-06T16:19:17.383778+07:00",
+      "error_code": null,
+      "manifest_ref": {
+        "key": "gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/a76411bc-00c5-4ca1-9a17-99f6a11abd45/manifest-0088de8b215fe117cd58f12d0c5c27c7ae3e83e0e9205e18d5316a10e81fb71a.json",
+        "size": 2903,
+        "sha256": "0088de8b215fe117cd58f12d0c5c27c7ae3e83e0e9205e18d5316a10e81fb71a",
+        "version_id": null
+      },
+      "result": {
+        "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+        "domain": "hr",
+        "format": "unilake-gold-v1",
+        "object": {
+          "key": "gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/a76411bc-00c5-4ca1-9a17-99f6a11abd45/aggregate-a934bae4591f4a2fd3639fe4c6a48472d74b34c4d8f138b5e9f645a38ec4c8eb.parquet",
+          "size": 1421,
+          "sha256": "a934bae4591f4a2fd3639fe4c6a48472d74b34c4d8f138b5e9f645a38ec4c8eb",
+          "version_id": null
+        },
+        "lineage": {
+          "mode": "production",
+          "run_ref": "a76411bc-00c5-4ca1-9a17-99f6a11abd45",
+          "derivations": [
+            {
+              "inputs": [
+                {
+                  "uri": "s3://silver/silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/161dbb93-c14c-49a4-8d81-fdae390a9d3a/manifest-af2d43e328defd3fa3e32cf7bb5b86f7fd196b485b8d19db6ec2f342b829e15c.json",
+                  "layer": "SILVER",
+                  "domain": "hr",
+                  "version": "161dbb93-c14c-49a4-8d81-fdae390a9d3a",
+                  "asset_id": "silver:production:quality-d2bfc24acbbb79b892be9f7f1651",
+                  "checksum": "af2d43e328defd3fa3e32cf7bb5b86f7fd196b485b8d19db6ec2f342b829e15c",
+                  "producer_run_ref": null
+                }
+              ],
+              "output": {
+                "uri": "s3://gold/gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/a76411bc-00c5-4ca1-9a17-99f6a11abd45/aggregate-a934bae4591f4a2fd3639fe4c6a48472d74b34c4d8f138b5e9f645a38ec4c8eb.parquet",
+                "layer": "GOLD",
+                "domain": "hr",
+                "version": "a76411bc-00c5-4ca1-9a17-99f6a11abd45",
+                "asset_id": "gold:production:quality-d2bfc24acbbb79b892be9f7f1651",
+                "checksum": "a934bae4591f4a2fd3639fe4c6a48472d74b34c4d8f138b5e9f645a38ec4c8eb",
+                "producer_run_ref": "a76411bc-00c5-4ca1-9a17-99f6a11abd45"
+              },
+              "transformations": [
+                {
+                  "name": "GROUPED_RECORD_COUNTS",
+                  "version": "group-counts-v2",
+                  "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+                }
+              ]
+            }
+          ],
+          "parent_snapshot": null,
+          "contract_version": "dataset-lineage-v1"
+        },
+        "dataset_id": 63,
+        "generation": 2,
+        "records_read": 3,
+        "aggregate_rows": 1,
+        "recipe_version": "group-counts-v2",
+        "source_objects": [
+          {
+            "rows": 3,
+            "entity": "import_hr_position_catalog_v1",
+            "object": {
+              "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/161dbb93-c14c-49a4-8d81-fdae390a9d3a/import_hr_position_catalog_v1-ed81c44fe556f324293f9e804dafaf1fa2bf53659daefa446b6f53215fb897bc.parquet",
+              "size": 4355,
+              "sha256": "ed81c44fe556f324293f9e804dafaf1fa2bf53659daefa446b6f53215fb897bc",
+              "version_id": null
+            }
+          }
+        ],
+        "silver_manifest": {
+          "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/161dbb93-c14c-49a4-8d81-fdae390a9d3a/manifest-af2d43e328defd3fa3e32cf7bb5b86f7fd196b485b8d19db6ec2f342b829e15c.json",
+          "size": 18124,
+          "sha256": "af2d43e328defd3fa3e32cf7bb5b86f7fd196b485b8d19db6ec2f342b829e15c",
+          "version_id": null
+        },
+        "gold_snapshot_id": "a76411bc-00c5-4ca1-9a17-99f6a11abd45",
+        "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+        "silver_snapshot_id": "161dbb93-c14c-49a4-8d81-fdae390a9d3a"
+      },
+      "created_at": "2026-12-06T16:19:17.383778+07:00",
+      "finished_at": "2026-12-06T16:19:18.802826+07:00",
+      "silver_manifest_ref": {
+        "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/161dbb93-c14c-49a4-8d81-fdae390a9d3a/manifest-af2d43e328defd3fa3e32cf7bb5b86f7fd196b485b8d19db6ec2f342b829e15c.json",
+        "size": 18124,
+        "sha256": "af2d43e328defd3fa3e32cf7bb5b86f7fd196b485b8d19db6ec2f342b829e15c",
+        "version_id": null
+      },
+      "database_sync_status": "SYNCED",
+      "database_sync_error": null,
+      "database_sync_report": null,
+      "database_sync_result": {
+        "atomic": true,
+        "source": "GOLD",
+        "tables": {
+          "position": {
+            "updated": 1,
+            "inserted": 0,
+            "unchanged": 0
+          }
+        },
+        "entities": {
+          "position": 1
+        },
+        "input_rows": 1,
+        "recipe_version": "gold-business-records-v1",
+        "records_synced": 1
+      },
+      "business_import_preparation": {
+        "status": "READY",
+        "tables": {
+          "position": {
+            "updated": 1,
+            "inserted": 0,
+            "unchanged": 0
+          }
+        },
+        "context": {},
+        "input_rows": 1,
+        "operations": [
+          {
+            "table": "position",
+            "action": "updated",
+            "fields": [
+              "position_name"
+            ],
+            "source_rows": [
+              "sheet:Catalog QA:row:2"
+            ],
+            "operation_id": 1,
+            "source_row_count": 1
+          }
+        ],
+        "import_type": "hr_position_catalog",
+        "prepared_at": "2026-12-06T09:19:18.823480+00:00",
+        "attempt_number": 1,
+        "format_version": 1,
+        "operation_count": 1,
+        "contract_version": "1",
+        "silver_snapshot_id": "161dbb93-c14c-49a4-8d81-fdae390a9d3a"
+      }
+    }
+  },
+  "collision": {
+    "run_id": "9ee96be5-9b00-4403-bd0c-56d42910b103",
+    "status": "QUARANTINED",
+    "ingestion_job_id": 123,
+    "requested_by": "2",
+    "domain": "hr",
+    "entity": "import_hr_position_catalog_v1",
+    "input_version": "sha256:5d66a60a78aca3809fb3eef8a0e5f1b1a310edb60a549afdeaf7a79b8fa143f6",
+    "records_read": 2,
+    "records_passed": 0,
+    "records_quarantined": 1,
+    "records_collapsed": 0,
+    "issues": [
+      {
+        "code": "IMPORT_VALUE_REQUIRED",
+        "field": "Tên chức vụ",
+        "locator": "sheet:Catalog QA:row:3",
+        "column": "Tên chức vụ",
+        "target_field": "position_name",
+        "value": "None",
+        "severity": "error",
+        "disposition": "QUARANTINED",
+        "stage": "IMPORT_CONTRACT"
+      },
+      {
+        "code": "QUALITY_POSITION_KEY_COLLISION",
+        "field": "position_code",
+        "locator": "sheet:Catalog QA:row:2",
+        "severity": "CRITICAL"
+      },
+      {
+        "code": "QUALITY_POSITION_KEY_COLLISION",
+        "field": "position_code",
+        "locator": "sheet:Catalog QA:row:3",
+        "severity": "CRITICAL"
+      }
+    ],
+    "publication": null,
+    "quarantine_report": {
+      "key": "silver/reports/9ee96be5-9b00-4403-bd0c-56d42910b103/report-16529deed797d0dff28e68aa1e8d9ecacd8680ccbd4b131d80f54aee92bea0a8.json",
+      "sha256": "16529deed797d0dff28e68aa1e8d9ecacd8680ccbd4b131d80f54aee92bea0a8",
+      "size": 3840,
+      "version_id": null
+    },
+    "profile_id": "quality-0b5e324068f49eac23ea236067f0c259",
+    "profile_fingerprint": "0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+    "profile_approval": {
+      "status": "APPROVED",
+      "profile_id": "quality-0b5e324068f49eac23ea236067f0c259",
+      "revision": 1,
+      "fingerprint": "0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+      "rule_version": "auto-source-v1:0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+      "grant_id": "571857da-ea5c-4d89-8fda-fb972ba17c6b",
+      "approved_by": "8",
+      "approved_at": "2026-12-06T09:19:13.308900+00:00",
+      "evidence": "Verified catalogue key isolation in the QA fixture.",
+      "allow_partial_publication": true,
+      "mapping_key": {
+        "source_system_id": "7",
+        "domain_id": "hr",
+        "entity": "import_hr_position_catalog_v1",
+        "source_schema_version": "source-1",
+        "mapping_id": "source-18-dataset-63",
+        "mapping_version": "auto-source-v1:0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+        "target_schema_version": "source-1"
+      },
+      "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+      "schema_fingerprint": "0bb64b44ed47460c30a997a526a7fe6d101d2a2f7ff290993139399f3100d825"
+    },
+    "partial_key_check": {
+      "status": "BLOCKED",
+      "blockers": [
+        {
+          "code": "QUALITY_POSITION_KEY_COLLISION",
+          "field": "position_code",
+          "locator": "sheet:Catalog QA:row:2",
+          "severity": "CRITICAL"
+        },
+        {
+          "code": "QUALITY_POSITION_KEY_COLLISION",
+          "field": "position_code",
+          "locator": "sheet:Catalog QA:row:3",
+          "severity": "CRITICAL"
+        }
+      ]
+    },
+    "quality_evidence": {
+      "version": "quality-v1",
+      "binding": {
+        "ingestion_job_id": 123,
+        "mapping_revision": 0,
+        "contract_fingerprint": "bb5d33d71acc67a66288cb707e9b4aaf186b43b3a26b93847ac98c0bc8ddf5ca",
+        "bronze_version": "4209bf0c-4e0f-401f-93e4-9eb16170b5cc",
+        "batch_id": "job-123-bcc84d85928549feb7627fb0f0104c9c",
+        "workbook_batch_id": null
+      },
+      "counts": {
+        "source_rows": 2,
+        "valid_rows": 0,
+        "normalized_rows": 0,
+        "quarantined_rows": 1,
+        "blocked_rows": 2,
+        "blocking_groups": 1,
+        "affected_rows": 2
+      },
+      "severity": {
+        "CRITICAL": 2,
+        "ERROR": 1,
+        "WARNING": 0,
+        "INFO": 0
+      },
+      "groups": [
+        {
+          "rule_id": "IMPORT_VALUE_REQUIRED",
+          "rule_version": "quality-v1",
+          "severity": "ERROR",
+          "scope": "ROW",
+          "action": "QUARANTINE",
+          "reason": "IMPORT_VALUE_REQUIRED",
+          "field": "position_name",
+          "stage": "IMPORT_CONTRACT",
+          "occurrences": 1,
+          "locations": [
+            {
+              "locator": "sheet:Catalog QA:row:3",
+              "sheet": "Catalog QA",
+              "row_number": 3,
+              "value": "None"
+            }
+          ],
+          "affected_rows": 1
+        },
+        {
+          "rule_id": "QUALITY_POSITION_KEY_COLLISION",
+          "rule_version": "quality-v1",
+          "severity": "CRITICAL",
+          "scope": "DEPENDENCY",
+          "action": "BLOCK",
+          "reason": "QUALITY_POSITION_KEY_COLLISION",
+          "field": "position_code",
+          "stage": "SILVER_CLEANING",
+          "occurrences": 2,
+          "locations": [
+            {
+              "locator": "sheet:Catalog QA:row:2",
+              "sheet": "Catalog QA",
+              "row_number": 2
+            },
+            {
+              "locator": "sheet:Catalog QA:row:3",
+              "sheet": "Catalog QA",
+              "row_number": 3
+            }
+          ],
+          "affected_rows": 2
+        }
+      ],
+      "groups_truncated": false,
+      "publication": "BLOCKED",
+      "publication_reason": "QUALITY_INTEGRITY_BLOCKED"
+    }
+  },
+  "insert": {
+    "version": "quality-v1",
+    "binding": {
+      "bronze_version": "f3b25931-ff87-4d79-8946-b60aabc11311",
+      "contract_fingerprint": "bb5d33d71acc67a66288cb707e9b4aaf186b43b3a26b93847ac98c0bc8ddf5ca",
+      "mapping_revision": 0
+    },
+    "counts": {
+      "source_rows": 1,
+      "valid_rows": null,
+      "normalized_rows": 0,
+      "quarantined_rows": 0,
+      "blocked_rows": 1,
+      "blocking_groups": 1,
+      "affected_rows": 1
+    },
+    "severity": {
+      "CRITICAL": 1,
+      "ERROR": 0,
+      "WARNING": 0,
+      "INFO": 0
+    },
+    "groups": [
+      {
+        "rule_id": "QUALITY_WRITE_MODE_CONFLICT",
+        "rule_version": "quality-v1",
+        "severity": "CRITICAL",
+        "scope": "DEPENDENCY",
+        "action": "BLOCK",
+        "reason": "QUALITY_WRITE_MODE_CONFLICT",
+        "field": "position_code",
+        "stage": "IMPORT_CONTRACT",
+        "occurrences": 1,
+        "locations": [
+          {
+            "locator": "sheet:Catalog QA:row:2",
+            "sheet": "Catalog QA",
+            "row_number": 2
+          }
+        ],
+        "affected_rows": 1
+      }
+    ],
+    "groups_truncated": false,
+    "publication": "BLOCKED"
+  },
+  "update": {
+    "version": "quality-v1",
+    "binding": {
+      "bronze_version": "03db7d86-e44d-411d-b427-2b9e537b5be0",
+      "contract_fingerprint": "bb5d33d71acc67a66288cb707e9b4aaf186b43b3a26b93847ac98c0bc8ddf5ca",
+      "mapping_revision": 0
+    },
+    "counts": {
+      "source_rows": 1,
+      "valid_rows": null,
+      "normalized_rows": 0,
+      "quarantined_rows": 0,
+      "blocked_rows": 1,
+      "blocking_groups": 1,
+      "affected_rows": 1
+    },
+    "severity": {
+      "CRITICAL": 1,
+      "ERROR": 0,
+      "WARNING": 0,
+      "INFO": 0
+    },
+    "groups": [
+      {
+        "rule_id": "QUALITY_WRITE_MODE_CONFLICT",
+        "rule_version": "quality-v1",
+        "severity": "CRITICAL",
+        "scope": "DEPENDENCY",
+        "action": "BLOCK",
+        "reason": "QUALITY_WRITE_MODE_CONFLICT",
+        "field": "position_code",
+        "stage": "IMPORT_CONTRACT",
+        "occurrences": 1,
+        "locations": [
+          {
+            "locator": "sheet:Catalog QA:row:2",
+            "sheet": "Catalog QA",
+            "row_number": 2
+          }
+        ],
+        "affected_rows": 1
+      }
+    ],
+    "groups_truncated": false,
+    "publication": "BLOCKED"
+  },
+  "concurrent_retry": {
+    "responses": [
+      200,
+      409
+    ],
+    "conflict": {
+      "code": "SILVER_PUBLICATION_REJECTED",
+      "message": "Dữ liệu đang sử dụng vừa được người khác cập nhật, vui lòng tải lại và thực hiện lại",
+      "details": {},
+      "request_id": "790951a6-abb5-420a-90f8-7968d4ad7037"
+    },
+    "initial_head": "161dbb93-c14c-49a4-8d81-fdae390a9d3a",
+    "head_after_conflict": "bb44f186-c54a-463e-bca7-6f66cf8c0024",
+    "retry": {
+      "run_id": "6be71630-a514-4ced-884e-b734701a998e",
+      "status": "PUBLISHED_WITH_QUARANTINE",
+      "ingestion_job_id": 122,
+      "requested_by": "2",
+      "domain": "hr",
+      "entity": "import_hr_position_catalog_v1",
+      "input_version": "sha256:b6bfe722459c59835bf6ba53a2cc4914221763df4cc8fde3fc70c939734d1114",
+      "records_read": 2,
+      "records_passed": 1,
+      "records_quarantined": 1,
+      "records_collapsed": 0,
+      "issues": [
+        {
+          "code": "IMPORT_VALUE_REQUIRED",
+          "field": "Tên chức vụ",
+          "locator": "sheet:Catalog QA:row:3",
+          "column": "Tên chức vụ",
+          "target_field": "position_name",
+          "value": "None",
+          "severity": "error",
+          "disposition": "QUARANTINED",
+          "stage": "IMPORT_CONTRACT"
+        }
+      ],
+      "publication": {
+        "status": "PUBLISHED_WITH_QUARANTINE",
+        "snapshot_id": "7a13d2d2-8c2f-4281-8d96-97d9ce2139da",
+        "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+        "mode": "production",
+        "reused": false,
+        "records_published": 1,
+        "base_snapshot": "bb44f186-c54a-463e-bca7-6f66cf8c0024",
+        "entity": "import_hr_position_catalog_v1"
+      },
+      "quarantine_report": {
+        "key": "silver/reports/6be71630-a514-4ced-884e-b734701a998e/report-7802f3fa3ebf6115aa3526850917c78ef1ceadb90a75c5a77981337d41546d74.json",
+        "sha256": "7802f3fa3ebf6115aa3526850917c78ef1ceadb90a75c5a77981337d41546d74",
+        "size": 2885,
+        "version_id": null
+      },
+      "profile_id": "quality-0b5e324068f49eac23ea236067f0c259",
+      "profile_fingerprint": "0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+      "profile_approval": {
+        "status": "APPROVED",
+        "profile_id": "quality-0b5e324068f49eac23ea236067f0c259",
+        "revision": 1,
+        "fingerprint": "0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+        "rule_version": "auto-source-v1:0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+        "grant_id": "571857da-ea5c-4d89-8fda-fb972ba17c6b",
+        "approved_by": "8",
+        "approved_at": "2026-12-06T09:19:13.308900+00:00",
+        "evidence": "Verified catalogue key isolation in the QA fixture.",
+        "allow_partial_publication": true,
+        "mapping_key": {
+          "source_system_id": "7",
+          "domain_id": "hr",
+          "entity": "import_hr_position_catalog_v1",
+          "source_schema_version": "source-1",
+          "mapping_id": "source-18-dataset-63",
+          "mapping_version": "auto-source-v1:0b5e324068f49eac23ea236067f0c259fbeb3e760b37f916e32e3ff85593a7a2",
+          "target_schema_version": "source-1"
+        },
+        "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+        "schema_fingerprint": "0bb64b44ed47460c30a997a526a7fe6d101d2a2f7ff290993139399f3100d825"
+      },
+      "partial_key_check": {
+        "status": "PASSED",
+        "version": "publication-safety-v1"
+      },
+      "quality_evidence": {
+        "version": "quality-v1",
+        "binding": {
+          "ingestion_job_id": 122,
+          "mapping_revision": 0,
+          "contract_fingerprint": "bb5d33d71acc67a66288cb707e9b4aaf186b43b3a26b93847ac98c0bc8ddf5ca",
+          "bronze_version": "da3116ad-5c13-4c78-8da5-5910332711e2",
+          "batch_id": "job-122-34f9c7197b1a4a21b73303aa14975e65",
+          "workbook_batch_id": null
+        },
+        "counts": {
+          "source_rows": 2,
+          "valid_rows": 1,
+          "normalized_rows": 0,
+          "quarantined_rows": 1,
+          "blocked_rows": 0,
+          "blocking_groups": 0,
+          "affected_rows": 1
+        },
+        "severity": {
+          "CRITICAL": 0,
+          "ERROR": 1,
+          "WARNING": 0,
+          "INFO": 0
+        },
+        "groups": [
+          {
+            "rule_id": "IMPORT_VALUE_REQUIRED",
+            "rule_version": "quality-v1",
+            "severity": "ERROR",
+            "scope": "ROW",
+            "action": "QUARANTINE",
+            "reason": "IMPORT_VALUE_REQUIRED",
+            "field": "position_name",
+            "stage": "IMPORT_CONTRACT",
+            "occurrences": 1,
+            "locations": [
+              {
+                "locator": "sheet:Catalog QA:row:3",
+                "sheet": "Catalog QA",
+                "row_number": 3,
+                "value": "None"
+              }
+            ],
+            "affected_rows": 1
+          }
+        ],
+        "groups_truncated": false,
+        "publication": "PUBLISHED_WITH_QUARANTINE",
+        "publication_reason": "SILVER_CHECKS_PASSED"
+      }
+    },
+    "retry_gold": {
+      "job_id": "c1e1c48f-039b-4c09-8576-b4682b963162",
+      "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+      "dataset_id": 63,
+      "domain": "hr",
+      "generation": 4,
+      "silver_snapshot_id": "7a13d2d2-8c2f-4281-8d96-97d9ce2139da",
+      "recipe_version": "group-counts-v2",
+      "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+      "status": "SUCCEEDED",
+      "attempt_number": 1,
+      "max_attempts": 3,
+      "lease_until": null,
+      "worker_id": "58d640065d2d",
+      "next_attempt_at": "2026-12-06T16:19:27.726142+07:00",
+      "error_code": null,
+      "manifest_ref": {
+        "key": "gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/c1e1c48f-039b-4c09-8576-b4682b963162/manifest-8f04889ad50487b8c612b4d93f568f48eae27c05332755aa5bea10eb8c8d6840.json",
+        "size": 2903,
+        "sha256": "8f04889ad50487b8c612b4d93f568f48eae27c05332755aa5bea10eb8c8d6840",
+        "version_id": null
+      },
+      "result": {
+        "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+        "domain": "hr",
+        "format": "unilake-gold-v1",
+        "object": {
+          "key": "gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/c1e1c48f-039b-4c09-8576-b4682b963162/aggregate-a934bae4591f4a2fd3639fe4c6a48472d74b34c4d8f138b5e9f645a38ec4c8eb.parquet",
+          "size": 1421,
+          "sha256": "a934bae4591f4a2fd3639fe4c6a48472d74b34c4d8f138b5e9f645a38ec4c8eb",
+          "version_id": null
+        },
+        "lineage": {
+          "mode": "production",
+          "run_ref": "c1e1c48f-039b-4c09-8576-b4682b963162",
+          "derivations": [
+            {
+              "inputs": [
+                {
+                  "uri": "s3://silver/silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/7a13d2d2-8c2f-4281-8d96-97d9ce2139da/manifest-b5af7f9c6b63b32302d26db40ddff53ede2fa5b947f9334cd0a75881bf39ce0c.json",
+                  "layer": "SILVER",
+                  "domain": "hr",
+                  "version": "7a13d2d2-8c2f-4281-8d96-97d9ce2139da",
+                  "asset_id": "silver:production:quality-d2bfc24acbbb79b892be9f7f1651",
+                  "checksum": "b5af7f9c6b63b32302d26db40ddff53ede2fa5b947f9334cd0a75881bf39ce0c",
+                  "producer_run_ref": null
+                }
+              ],
+              "output": {
+                "uri": "s3://gold/gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/c1e1c48f-039b-4c09-8576-b4682b963162/aggregate-a934bae4591f4a2fd3639fe4c6a48472d74b34c4d8f138b5e9f645a38ec4c8eb.parquet",
+                "layer": "GOLD",
+                "domain": "hr",
+                "version": "c1e1c48f-039b-4c09-8576-b4682b963162",
+                "asset_id": "gold:production:quality-d2bfc24acbbb79b892be9f7f1651",
+                "checksum": "a934bae4591f4a2fd3639fe4c6a48472d74b34c4d8f138b5e9f645a38ec4c8eb",
+                "producer_run_ref": "c1e1c48f-039b-4c09-8576-b4682b963162"
+              },
+              "transformations": [
+                {
+                  "name": "GROUPED_RECORD_COUNTS",
+                  "version": "group-counts-v2",
+                  "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+                }
+              ]
+            }
+          ],
+          "parent_snapshot": null,
+          "contract_version": "dataset-lineage-v1"
+        },
+        "dataset_id": 63,
+        "generation": 4,
+        "records_read": 3,
+        "aggregate_rows": 1,
+        "recipe_version": "group-counts-v2",
+        "source_objects": [
+          {
+            "rows": 3,
+            "entity": "import_hr_position_catalog_v1",
+            "object": {
+              "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/7a13d2d2-8c2f-4281-8d96-97d9ce2139da/import_hr_position_catalog_v1-bc4a324f5482c12a5389028bf89dff96dbec3b35463cce4b7ac25bba4d9bbce0.parquet",
+              "size": 4353,
+              "sha256": "bc4a324f5482c12a5389028bf89dff96dbec3b35463cce4b7ac25bba4d9bbce0",
+              "version_id": null
+            }
+          }
+        ],
+        "silver_manifest": {
+          "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/7a13d2d2-8c2f-4281-8d96-97d9ce2139da/manifest-b5af7f9c6b63b32302d26db40ddff53ede2fa5b947f9334cd0a75881bf39ce0c.json",
+          "size": 18124,
+          "sha256": "b5af7f9c6b63b32302d26db40ddff53ede2fa5b947f9334cd0a75881bf39ce0c",
+          "version_id": null
+        },
+        "gold_snapshot_id": "c1e1c48f-039b-4c09-8576-b4682b963162",
+        "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+        "silver_snapshot_id": "7a13d2d2-8c2f-4281-8d96-97d9ce2139da"
+      },
+      "created_at": "2026-12-06T16:19:27.726142+07:00",
+      "finished_at": "2026-12-06T16:19:28.934487+07:00",
+      "silver_manifest_ref": {
+        "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/7a13d2d2-8c2f-4281-8d96-97d9ce2139da/manifest-b5af7f9c6b63b32302d26db40ddff53ede2fa5b947f9334cd0a75881bf39ce0c.json",
+        "size": 18124,
+        "sha256": "b5af7f9c6b63b32302d26db40ddff53ede2fa5b947f9334cd0a75881bf39ce0c",
+        "version_id": null
+      },
+      "database_sync_status": "SYNCED",
+      "database_sync_error": null,
+      "database_sync_report": null,
+      "database_sync_result": {
+        "atomic": true,
+        "source": "GOLD",
+        "tables": {
+          "position": {
+            "updated": 0,
+            "inserted": 0,
+            "unchanged": 1
+          }
+        },
+        "entities": {
+          "position": 1
+        },
+        "input_rows": 1,
+        "recipe_version": "gold-business-records-v1",
+        "records_synced": 1
+      },
+      "business_import_preparation": {
+        "status": "READY",
+        "tables": {
+          "position": {
+            "updated": 0,
+            "inserted": 0,
+            "unchanged": 1
+          }
+        },
+        "context": {},
+        "input_rows": 1,
+        "operations": [
+          {
+            "table": "position",
+            "action": "unchanged",
+            "fields": [],
+            "source_rows": [
+              "sheet:Catalog QA:row:2"
+            ],
+            "operation_id": 1,
+            "source_row_count": 1
+          }
+        ],
+        "import_type": "hr_position_catalog",
+        "prepared_at": "2026-12-06T09:19:28.957316+00:00",
+        "attempt_number": 1,
+        "format_version": 1,
+        "operation_count": 1,
+        "contract_version": "1",
+        "silver_snapshot_id": "7a13d2d2-8c2f-4281-8d96-97d9ce2139da"
+      }
+    }
+  },
+  "successful_modes": {
+    "INSERT": {
+      "job_id": 126,
+      "silver": {
+        "run_id": "e39f9db1-6705-4e45-b297-dd8d7be76d54",
+        "status": "PUBLISHED",
+        "ingestion_job_id": 126,
+        "requested_by": "2",
+        "domain": "hr",
+        "entity": "import_hr_position_catalog_v1",
+        "input_version": "sha256:ececf1cc1f4f1843f13e0970effd94aa79165607cbe30dc02ae06b9866426565",
+        "records_read": 1,
+        "records_passed": 1,
+        "records_quarantined": 0,
+        "records_collapsed": 0,
+        "issues": [],
+        "publication": {
+          "status": "PUBLISHED",
+          "snapshot_id": "2d542588-71bd-4e71-9f3b-182559068be8",
+          "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+          "mode": "production",
+          "reused": false,
+          "records_published": 1,
+          "base_snapshot": "7a13d2d2-8c2f-4281-8d96-97d9ce2139da",
+          "entity": "import_hr_position_catalog_v1"
+        },
+        "quarantine_report": null,
+        "profile_id": "quality-01ec4b863b98e60e079dcbdb56439595",
+        "profile_fingerprint": "01ec4b863b98e60e079dcbdb56439595fa4e7d3e10fa32e9260102d209689c6c",
+        "profile_approval": {
+          "status": "APPROVED",
+          "profile_id": "quality-01ec4b863b98e60e079dcbdb56439595",
+          "revision": 1,
+          "fingerprint": "01ec4b863b98e60e079dcbdb56439595fa4e7d3e10fa32e9260102d209689c6c",
+          "rule_version": "auto-source-v1:01ec4b863b98e60e079dcbdb56439595fa4e7d3e10fa32e9260102d209689c6c",
+          "grant_id": "571857da-ea5c-4d89-8fda-fb972ba17c6b",
+          "approved_by": "8",
+          "approved_at": "2026-12-06T09:19:31.367221+00:00",
+          "evidence": "Verified catalogue key isolation in the QA fixture.",
+          "allow_partial_publication": true,
+          "mapping_key": {
+            "source_system_id": "7",
+            "domain_id": "hr",
+            "entity": "import_hr_position_catalog_v1",
+            "source_schema_version": "source-1",
+            "mapping_id": "source-18-dataset-63",
+            "mapping_version": "auto-source-v1:01ec4b863b98e60e079dcbdb56439595fa4e7d3e10fa32e9260102d209689c6c",
+            "target_schema_version": "source-1"
+          },
+          "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+          "schema_fingerprint": "0bb64b44ed47460c30a997a526a7fe6d101d2a2f7ff290993139399f3100d825"
+        },
+        "partial_key_check": null,
+        "quality_evidence": {
+          "version": "quality-v1",
+          "binding": {
+            "ingestion_job_id": 126,
+            "mapping_revision": 0,
+            "contract_fingerprint": "bb5d33d71acc67a66288cb707e9b4aaf186b43b3a26b93847ac98c0bc8ddf5ca",
+            "bronze_version": "8e37c4c2-42bd-4a2c-9ea8-24b1977fcc17",
+            "batch_id": "job-126-eb1063f62b2d4c6197e1246a1cedfd95",
+            "workbook_batch_id": null
+          },
+          "counts": {
+            "source_rows": 1,
+            "valid_rows": 1,
+            "normalized_rows": 0,
+            "quarantined_rows": 0,
+            "blocked_rows": 0,
+            "blocking_groups": 0,
+            "affected_rows": 0
+          },
+          "severity": {
+            "CRITICAL": 0,
+            "ERROR": 0,
+            "WARNING": 0,
+            "INFO": 0
+          },
+          "groups": [],
+          "groups_truncated": false,
+          "publication": "PUBLISHED",
+          "publication_reason": "SILVER_CHECKS_PASSED"
+        }
+      },
+      "gold": {
+        "job_id": "12d1ee24-7df7-4704-9c18-131ebbb7b8d2",
+        "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+        "dataset_id": 63,
+        "domain": "hr",
+        "generation": 5,
+        "silver_snapshot_id": "2d542588-71bd-4e71-9f3b-182559068be8",
+        "recipe_version": "group-counts-v2",
+        "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+        "status": "SUCCEEDED",
+        "attempt_number": 1,
+        "max_attempts": 3,
+        "lease_until": null,
+        "worker_id": "58d640065d2d",
+        "next_attempt_at": "2026-12-06T16:19:31.605974+07:00",
+        "error_code": null,
+        "manifest_ref": {
+          "key": "gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/12d1ee24-7df7-4704-9c18-131ebbb7b8d2/manifest-2797ca1805c30046a638e3ced03b6ea89af89a01f6017aef2f4837c7f19d4dbf.json",
+          "size": 2903,
+          "sha256": "2797ca1805c30046a638e3ced03b6ea89af89a01f6017aef2f4837c7f19d4dbf",
+          "version_id": null
+        },
+        "result": {
+          "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+          "domain": "hr",
+          "format": "unilake-gold-v1",
+          "object": {
+            "key": "gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/12d1ee24-7df7-4704-9c18-131ebbb7b8d2/aggregate-c3eb1812a58bae9866622879c2ad517d46e61d10ce7346809b79d872f8bf4ecb.parquet",
+            "size": 1421,
+            "sha256": "c3eb1812a58bae9866622879c2ad517d46e61d10ce7346809b79d872f8bf4ecb",
+            "version_id": null
+          },
+          "lineage": {
+            "mode": "production",
+            "run_ref": "12d1ee24-7df7-4704-9c18-131ebbb7b8d2",
+            "derivations": [
+              {
+                "inputs": [
+                  {
+                    "uri": "s3://silver/silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/2d542588-71bd-4e71-9f3b-182559068be8/manifest-09f3178ce621dd819c97fa239eeee63889b295d60003368f8207c1d8696eff5e.json",
+                    "layer": "SILVER",
+                    "domain": "hr",
+                    "version": "2d542588-71bd-4e71-9f3b-182559068be8",
+                    "asset_id": "silver:production:quality-d2bfc24acbbb79b892be9f7f1651",
+                    "checksum": "09f3178ce621dd819c97fa239eeee63889b295d60003368f8207c1d8696eff5e",
+                    "producer_run_ref": null
+                  }
+                ],
+                "output": {
+                  "uri": "s3://gold/gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/12d1ee24-7df7-4704-9c18-131ebbb7b8d2/aggregate-c3eb1812a58bae9866622879c2ad517d46e61d10ce7346809b79d872f8bf4ecb.parquet",
+                  "layer": "GOLD",
+                  "domain": "hr",
+                  "version": "12d1ee24-7df7-4704-9c18-131ebbb7b8d2",
+                  "asset_id": "gold:production:quality-d2bfc24acbbb79b892be9f7f1651",
+                  "checksum": "c3eb1812a58bae9866622879c2ad517d46e61d10ce7346809b79d872f8bf4ecb",
+                  "producer_run_ref": "12d1ee24-7df7-4704-9c18-131ebbb7b8d2"
+                },
+                "transformations": [
+                  {
+                    "name": "GROUPED_RECORD_COUNTS",
+                    "version": "group-counts-v2",
+                    "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+                  }
+                ]
+              }
+            ],
+            "parent_snapshot": null,
+            "contract_version": "dataset-lineage-v1"
+          },
+          "dataset_id": 63,
+          "generation": 5,
+          "records_read": 4,
+          "aggregate_rows": 1,
+          "recipe_version": "group-counts-v2",
+          "source_objects": [
+            {
+              "rows": 4,
+              "entity": "import_hr_position_catalog_v1",
+              "object": {
+                "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/2d542588-71bd-4e71-9f3b-182559068be8/import_hr_position_catalog_v1-39902c5f154e03522e19ff67d04bd22e6b41ca89bc3a525e2f0dd0d812b5a345.parquet",
+                "size": 4586,
+                "sha256": "39902c5f154e03522e19ff67d04bd22e6b41ca89bc3a525e2f0dd0d812b5a345",
+                "version_id": null
+              }
+            }
+          ],
+          "silver_manifest": {
+            "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/2d542588-71bd-4e71-9f3b-182559068be8/manifest-09f3178ce621dd819c97fa239eeee63889b295d60003368f8207c1d8696eff5e.json",
+            "size": 24904,
+            "sha256": "09f3178ce621dd819c97fa239eeee63889b295d60003368f8207c1d8696eff5e",
+            "version_id": null
+          },
+          "gold_snapshot_id": "12d1ee24-7df7-4704-9c18-131ebbb7b8d2",
+          "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+          "silver_snapshot_id": "2d542588-71bd-4e71-9f3b-182559068be8"
+        },
+        "created_at": "2026-12-06T16:19:31.605974+07:00",
+        "finished_at": "2026-12-06T16:19:32.998477+07:00",
+        "silver_manifest_ref": {
+          "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/2d542588-71bd-4e71-9f3b-182559068be8/manifest-09f3178ce621dd819c97fa239eeee63889b295d60003368f8207c1d8696eff5e.json",
+          "size": 24904,
+          "sha256": "09f3178ce621dd819c97fa239eeee63889b295d60003368f8207c1d8696eff5e",
+          "version_id": null
+        },
+        "database_sync_status": "SYNCED",
+        "database_sync_error": null,
+        "database_sync_report": null,
+        "database_sync_result": {
+          "atomic": true,
+          "source": "GOLD",
+          "tables": {
+            "position": {
+              "updated": 0,
+              "inserted": 1,
+              "unchanged": 0
+            }
+          },
+          "entities": {
+            "position": 1
+          },
+          "input_rows": 1,
+          "recipe_version": "gold-business-records-v1",
+          "records_synced": 1
+        },
+        "business_import_preparation": {
+          "status": "READY",
+          "tables": {
+            "position": {
+              "updated": 0,
+              "inserted": 1,
+              "unchanged": 0
+            }
+          },
+          "context": {},
+          "input_rows": 1,
+          "operations": [
+            {
+              "table": "position",
+              "action": "inserted",
+              "fields": [
+                "position_code",
+                "position_level",
+                "position_name"
+              ],
+              "source_rows": [
+                "sheet:Catalog QA:row:2"
+              ],
+              "operation_id": 1,
+              "source_row_count": 1
+            }
+          ],
+          "import_type": "hr_position_catalog",
+          "prepared_at": "2026-12-06T09:19:33.019356+00:00",
+          "attempt_number": 1,
+          "format_version": 1,
+          "operation_count": 1,
+          "contract_version": "1",
+          "silver_snapshot_id": "2d542588-71bd-4e71-9f3b-182559068be8"
+        }
+      }
+    },
+    "UPDATE": {
+      "job_id": 127,
+      "silver": {
+        "run_id": "c339e5cc-9482-4286-9948-d9adf356f778",
+        "status": "PUBLISHED",
+        "ingestion_job_id": 127,
+        "requested_by": "2",
+        "domain": "hr",
+        "entity": "import_hr_position_catalog_v1",
+        "input_version": "sha256:a7a13d65d3a0a7c47ddce689ad2e2d231e3cf9f31e7d9b8a7d58836819528992",
+        "records_read": 1,
+        "records_passed": 1,
+        "records_quarantined": 0,
+        "records_collapsed": 0,
+        "issues": [],
+        "publication": {
+          "status": "PUBLISHED",
+          "snapshot_id": "b07565e6-19a8-4ccd-a9e4-adbfe306afcf",
+          "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+          "mode": "production",
+          "reused": false,
+          "records_published": 1,
+          "base_snapshot": "2d542588-71bd-4e71-9f3b-182559068be8",
+          "entity": "import_hr_position_catalog_v1"
+        },
+        "quarantine_report": null,
+        "profile_id": "quality-9d42990c7b10ac54dace6ca659622f25",
+        "profile_fingerprint": "9d42990c7b10ac54dace6ca659622f25a141200610c5f35003e396c4f10e1551",
+        "profile_approval": {
+          "status": "APPROVED",
+          "profile_id": "quality-9d42990c7b10ac54dace6ca659622f25",
+          "revision": 1,
+          "fingerprint": "9d42990c7b10ac54dace6ca659622f25a141200610c5f35003e396c4f10e1551",
+          "rule_version": "auto-source-v1:9d42990c7b10ac54dace6ca659622f25a141200610c5f35003e396c4f10e1551",
+          "grant_id": "571857da-ea5c-4d89-8fda-fb972ba17c6b",
+          "approved_by": "8",
+          "approved_at": "2026-12-06T09:19:35.558739+00:00",
+          "evidence": "Verified catalogue key isolation in the QA fixture.",
+          "allow_partial_publication": true,
+          "mapping_key": {
+            "source_system_id": "7",
+            "domain_id": "hr",
+            "entity": "import_hr_position_catalog_v1",
+            "source_schema_version": "source-1",
+            "mapping_id": "source-18-dataset-63",
+            "mapping_version": "auto-source-v1:9d42990c7b10ac54dace6ca659622f25a141200610c5f35003e396c4f10e1551",
+            "target_schema_version": "source-1"
+          },
+          "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+          "schema_fingerprint": "0bb64b44ed47460c30a997a526a7fe6d101d2a2f7ff290993139399f3100d825"
+        },
+        "partial_key_check": null,
+        "quality_evidence": {
+          "version": "quality-v1",
+          "binding": {
+            "ingestion_job_id": 127,
+            "mapping_revision": 0,
+            "contract_fingerprint": "bb5d33d71acc67a66288cb707e9b4aaf186b43b3a26b93847ac98c0bc8ddf5ca",
+            "bronze_version": "9e084479-d483-48bd-8e3d-3a18d5f452d7",
+            "batch_id": "job-127-0bfdf19b71594eb8bf693ead9ad195ed",
+            "workbook_batch_id": null
+          },
+          "counts": {
+            "source_rows": 1,
+            "valid_rows": 1,
+            "normalized_rows": 0,
+            "quarantined_rows": 0,
+            "blocked_rows": 0,
+            "blocking_groups": 0,
+            "affected_rows": 0
+          },
+          "severity": {
+            "CRITICAL": 0,
+            "ERROR": 0,
+            "WARNING": 0,
+            "INFO": 0
+          },
+          "groups": [],
+          "groups_truncated": false,
+          "publication": "PUBLISHED",
+          "publication_reason": "SILVER_CHECKS_PASSED"
+        }
+      },
+      "gold": {
+        "job_id": "959ae5a5-83ca-4e11-b371-8808bf9e820f",
+        "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+        "dataset_id": 63,
+        "domain": "hr",
+        "generation": 6,
+        "silver_snapshot_id": "b07565e6-19a8-4ccd-a9e4-adbfe306afcf",
+        "recipe_version": "group-counts-v2",
+        "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+        "status": "SUCCEEDED",
+        "attempt_number": 1,
+        "max_attempts": 3,
+        "lease_until": null,
+        "worker_id": "58d640065d2d",
+        "next_attempt_at": "2026-12-06T16:19:35.856492+07:00",
+        "error_code": null,
+        "manifest_ref": {
+          "key": "gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/959ae5a5-83ca-4e11-b371-8808bf9e820f/manifest-ada56a5c9642735fdfe65db562b9046febe3d90a61317fa9b0a2a970b782203d.json",
+          "size": 2903,
+          "sha256": "ada56a5c9642735fdfe65db562b9046febe3d90a61317fa9b0a2a970b782203d",
+          "version_id": null
+        },
+        "result": {
+          "scope": "production:quality-d2bfc24acbbb79b892be9f7f1651",
+          "domain": "hr",
+          "format": "unilake-gold-v1",
+          "object": {
+            "key": "gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/959ae5a5-83ca-4e11-b371-8808bf9e820f/aggregate-c3eb1812a58bae9866622879c2ad517d46e61d10ce7346809b79d872f8bf4ecb.parquet",
+            "size": 1421,
+            "sha256": "c3eb1812a58bae9866622879c2ad517d46e61d10ce7346809b79d872f8bf4ecb",
+            "version_id": null
+          },
+          "lineage": {
+            "mode": "production",
+            "run_ref": "959ae5a5-83ca-4e11-b371-8808bf9e820f",
+            "derivations": [
+              {
+                "inputs": [
+                  {
+                    "uri": "s3://silver/silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/b07565e6-19a8-4ccd-a9e4-adbfe306afcf/manifest-5bc9f46a39fb9cc48b949fe37c4c3dcfecf10c089299cdfa51ad93340f87a300.json",
+                    "layer": "SILVER",
+                    "domain": "hr",
+                    "version": "b07565e6-19a8-4ccd-a9e4-adbfe306afcf",
+                    "asset_id": "silver:production:quality-d2bfc24acbbb79b892be9f7f1651",
+                    "checksum": "5bc9f46a39fb9cc48b949fe37c4c3dcfecf10c089299cdfa51ad93340f87a300",
+                    "producer_run_ref": null
+                  }
+                ],
+                "output": {
+                  "uri": "s3://gold/gold/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/959ae5a5-83ca-4e11-b371-8808bf9e820f/aggregate-c3eb1812a58bae9866622879c2ad517d46e61d10ce7346809b79d872f8bf4ecb.parquet",
+                  "layer": "GOLD",
+                  "domain": "hr",
+                  "version": "959ae5a5-83ca-4e11-b371-8808bf9e820f",
+                  "asset_id": "gold:production:quality-d2bfc24acbbb79b892be9f7f1651",
+                  "checksum": "c3eb1812a58bae9866622879c2ad517d46e61d10ce7346809b79d872f8bf4ecb",
+                  "producer_run_ref": "959ae5a5-83ca-4e11-b371-8808bf9e820f"
+                },
+                "transformations": [
+                  {
+                    "name": "GROUPED_RECORD_COUNTS",
+                    "version": "group-counts-v2",
+                    "fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3"
+                  }
+                ]
+              }
+            ],
+            "parent_snapshot": null,
+            "contract_version": "dataset-lineage-v1"
+          },
+          "dataset_id": 63,
+          "generation": 6,
+          "records_read": 4,
+          "aggregate_rows": 1,
+          "recipe_version": "group-counts-v2",
+          "source_objects": [
+            {
+              "rows": 4,
+              "entity": "import_hr_position_catalog_v1",
+              "object": {
+                "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/b07565e6-19a8-4ccd-a9e4-adbfe306afcf/import_hr_position_catalog_v1-ec4dfabed0572e3af85fbf46edc8ff6a2d033e0ef626f8f133c5beabfe1cd051.parquet",
+                "size": 4636,
+                "sha256": "ec4dfabed0572e3af85fbf46edc8ff6a2d033e0ef626f8f133c5beabfe1cd051",
+                "version_id": null
+              }
+            }
+          ],
+          "silver_manifest": {
+            "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/b07565e6-19a8-4ccd-a9e4-adbfe306afcf/manifest-5bc9f46a39fb9cc48b949fe37c4c3dcfecf10c089299cdfa51ad93340f87a300.json",
+            "size": 25837,
+            "sha256": "5bc9f46a39fb9cc48b949fe37c4c3dcfecf10c089299cdfa51ad93340f87a300",
+            "version_id": null
+          },
+          "gold_snapshot_id": "959ae5a5-83ca-4e11-b371-8808bf9e820f",
+          "recipe_fingerprint": "8296dc2f7ef55e24691ce2b02e892fea470b25dbf09f7d8ff5e2a995502a17e3",
+          "silver_snapshot_id": "b07565e6-19a8-4ccd-a9e4-adbfe306afcf"
+        },
+        "created_at": "2026-12-06T16:19:35.856492+07:00",
+        "finished_at": "2026-12-06T16:19:37.054749+07:00",
+        "silver_manifest_ref": {
+          "key": "silver/production/fcbce9e3d620f9fafe0ff36704af90dd102d65536f43a0e3522697e079e4098f/b07565e6-19a8-4ccd-a9e4-adbfe306afcf/manifest-5bc9f46a39fb9cc48b949fe37c4c3dcfecf10c089299cdfa51ad93340f87a300.json",
+          "size": 25837,
+          "sha256": "5bc9f46a39fb9cc48b949fe37c4c3dcfecf10c089299cdfa51ad93340f87a300",
+          "version_id": null
+        },
+        "database_sync_status": "SYNCED",
+        "database_sync_error": null,
+        "database_sync_report": null,
+        "database_sync_result": {
+          "atomic": true,
+          "source": "GOLD",
+          "tables": {
+            "position": {
+              "updated": 1,
+              "inserted": 0,
+              "unchanged": 0
+            }
+          },
+          "entities": {
+            "position": 1
+          },
+          "input_rows": 1,
+          "recipe_version": "gold-business-records-v1",
+          "records_synced": 1
+        },
+        "business_import_preparation": {
+          "status": "READY",
+          "tables": {
+            "position": {
+              "updated": 1,
+              "inserted": 0,
+              "unchanged": 0
+            }
+          },
+          "context": {},
+          "input_rows": 1,
+          "operations": [
+            {
+              "table": "position",
+              "action": "updated",
+              "fields": [
+                "position_name"
+              ],
+              "source_rows": [
+                "sheet:Catalog QA:row:2"
+              ],
+              "operation_id": 1,
+              "source_row_count": 1
+            }
+          ],
+          "import_type": "hr_position_catalog",
+          "prepared_at": "2026-12-06T09:19:37.074668+00:00",
+          "attempt_number": 1,
+          "format_version": 1,
+          "operation_count": 1,
+          "contract_version": "1",
+          "silver_snapshot_id": "b07565e6-19a8-4ccd-a9e4-adbfe306afcf"
+        }
+      }
+    }
+  },
+  "postgresql": [
+    "QA15E698FF520|Approved modified catalog name",
+    "QA15E698FF521|Governed catalog QA15E698FF521",
+    "QA15E698FF522|Governed catalog QA15E698FF522"
+  ]
+}

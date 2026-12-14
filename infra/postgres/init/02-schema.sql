@@ -358,7 +358,8 @@ CREATE TABLE IF NOT EXISTS dataset (
     status VARCHAR(30) NOT NULL DEFAULT 'ACTIVE',
     description TEXT,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMP
+    updated_at TIMESTAMP,
+    upload_import_types JSONB
 );
 
 CREATE TABLE IF NOT EXISTS ingestion_job (

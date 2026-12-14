@@ -9,8 +9,11 @@ from uuid import UUID
 from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.datasources.models import Dataset
 from app.modules.manager.schemas import (
     AnalyticsFilters,
+    ManagerIssue,
+    ManagerIssueDetail,
     ManagerIssueFilters,
     MetricPage,
     ReportFilters,
@@ -18,13 +21,11 @@ from app.modules.manager.schemas import (
 )
 from app.modules.pipeline.models import DATA_QUALITY_ISSUES
 from app.modules.staff.schemas import (
-    IssueDetail,
     IssueEventRead,
     IssueQuarantineRecord,
-    IssueRead,
     IssueStats,
 )
-from app.modules.users.models import Department
+from app.modules.users.models import Department, User
 from app.repositories import quality_issue_repo, report_read_repo
 
 if TYPE_CHECKING:
@@ -67,7 +68,13 @@ def dataset_scope(access: ManagerAccess, filters: ReportFilters) -> tuple[str, d
 
 
 async def metrics(db: AsyncSession, access: ManagerAccess, filters: AnalyticsFilters) -> MetricPage:
-    return await report_read_repo.metrics(db, dataset_scope(access, filters), filters)
+    return await report_read_repo.metrics(
+        db,
+        dataset_scope(access, filters),
+        filters,
+        published_from=filters.published_from,
+        published_through=filters.published_through,
+    )
 
 
 async def dataset_count(db: AsyncSession, access: ManagerAccess, filters: ReportFilters) -> int:
@@ -120,8 +127,19 @@ def issue_query(access: ManagerAccess, filters: ManagerIssueFilters) -> Any:
     access.require_scope(filters.domain)
     c = DATA_QUALITY_ISSUES.c
     query = (
-        select(DATA_QUALITY_ISSUES, Department.department_name)
+        select(
+            DATA_QUALITY_ISSUES, Department.department_name, User.username.label("assignee_name")
+        )
         .join(Department, Department.department_id == c.department_id)
+        .join(
+            Dataset,
+            and_(
+                Dataset.dataset_id == c.dataset_id,
+                Dataset.domain == c.domain,
+                Dataset.owner_department_id == c.department_id,
+            ),
+        )
+        .outerjoin(User, User.app_user_id == c.assignee_user_id)
         .where(
             or_(
                 *(
@@ -137,19 +155,21 @@ def issue_query(access: ManagerAccess, filters: ManagerIssueFilters) -> Any:
             query = query.where(c[field] == value)
     if filters.mine_only:
         query = query.where(c.assignee_user_id == access.context.user_id)
+    if filters.assignee:
+        query = query.where(User.username.icontains(filters.assignee, autoescape=True))
     return query
 
 
 async def issues(
     db: AsyncSession, access: ManagerAccess, filters: ManagerIssueFilters
-) -> list[IssueRead]:
+) -> list[ManagerIssue]:
     query = (
         issue_query(access, filters)
         .order_by(DATA_QUALITY_ISSUES.c.updated_at.desc(), DATA_QUALITY_ISSUES.c.issue_id)
         .limit(filters.limit)
         .offset(filters.offset)
     )
-    return [IssueRead.model_validate(row) for row in (await db.execute(query)).mappings()]
+    return [ManagerIssue.model_validate(row) for row in (await db.execute(query)).mappings()]
 
 
 async def issue_stats(
@@ -168,7 +188,7 @@ async def issue_stats(
 
 async def issue_detail(
     db: AsyncSession, access: ManagerAccess, issue_id: UUID
-) -> IssueDetail | None:
+) -> ManagerIssueDetail | None:
     query = issue_query(access, ManagerIssueFilters()).where(
         DATA_QUALITY_ISSUES.c.issue_id == str(issue_id)
     )
@@ -176,7 +196,7 @@ async def issue_detail(
     if row is None:
         return None
     records = await quality_issue_repo.issue_records(db, str(issue_id))
-    return IssueDetail(
+    return ManagerIssueDetail(
         **row,
         quarantine_record_ids=[record["record_id"] for record in records],
         quarantine_records=[IssueQuarantineRecord.model_validate(record) for record in records],

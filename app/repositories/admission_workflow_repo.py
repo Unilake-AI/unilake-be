@@ -72,6 +72,22 @@ def dataset_scope(
     return dict(row)
 
 
+def require_unambiguous_admissions_source(connection: Any, source_system_id: int | str) -> None:
+    ambiguous = connection.execute(
+        text("""
+            SELECT 1 FROM app.dataset d LEFT JOIN app.department dep
+              ON dep.department_id=d.owner_department_id
+            WHERE d.domain='admissions' AND d.source_system_id=CAST(:source AS bigint)
+              AND (dep.department_code IS DISTINCT FROM 'PTS'
+                   OR dep.status IS DISTINCT FROM 'ACTIVE')
+            LIMIT 1
+        """),
+        {"source": source_system_id},
+    ).first()
+    if ambiguous:
+        raise AdmissionRuleError("ADMISSION_DATASET_FORBIDDEN")
+
+
 def api_actor(connection: Any, user: dict[str, Any], dataset_id: int) -> AdmissionActor:
     try:
         user_id = int(user["sub"])
@@ -81,6 +97,8 @@ def api_actor(connection: Any, user: dict[str, Any], dataset_id: int) -> Admissi
     if roles.isdisjoint(READ_ROLES):
         raise AdmissionRuleError("ADMISSION_ACTOR_FORBIDDEN")
     dataset = dataset_scope(connection, dataset_id, roles)
+    if "ADMISSIONS_MANAGER" in roles and roles.isdisjoint(STAFF_ROLES):
+        require_unambiguous_admissions_source(connection, dataset["source_system_id"])
     return AdmissionActor(user_id, roles, dataset_id, str(dataset["source_system_id"]), "")
 
 

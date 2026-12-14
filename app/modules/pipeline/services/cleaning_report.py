@@ -53,6 +53,13 @@ def final_cleaning_report(stored: dict[str, Any], run: dict[str, Any]) -> dict[s
         "issue_summary": {name: counts[name] for name in ("error", "warning", "information")},
         "report_note": "Thông tin mức ghi nhận không phải lỗi dữ liệu. Trạng thái xuất bản lấy từ lịch sử xử lý hiện tại.",
     }
+    if isinstance(report.get("quality_evidence"), dict):
+        report["quality_evidence"] = {
+            **report["quality_evidence"],
+            "publication": publication_status,
+            "publication_reason": run.get("error_code")
+            or ("SILVER_CHECKS_PASSED" if publication else None),
+        }
     for name in (
         "run_id",
         "ingestion_job_id",

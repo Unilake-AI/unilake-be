@@ -1,0 +1,94 @@
+flowchart TB
+    %% ===== TOP: EXTERNAL ACTORS & SOURCES =====
+    subgraph USERS["University Users"]
+        direction LR
+        U_STAFF(["Department Staff<br/>HR / ACADEMIC /<br/>ADMISSIONS_STAFF"])
+        U_MGR(["Department Managers<br/>HR / ACADEMIC /<br/>ADMISSIONS_MANAGER"])
+        U_VIEW(["VIEWER<br/>Read-only authorized<br/>summaries and reports"])
+        U_ADM(["ADMIN<br/>Manage accounts, roles,<br/>permissions and audit"])
+        U_DADM(["DATA_ADMIN<br/>Manage sources, datasets,<br/>jobs and quality operations"])
+    end
+
+    subgraph EXT["External Data Sources"]
+        direction LR
+        EXT_CSV[/"CSV Files"/]
+        EXT_XLSX[/"Excel Files"/]
+        EXT_PG[("Registered PostgreSQL<br/>Sources")]
+    end
+
+    %% ===== SYSTEM BOUNDARY =====
+    subgraph SYS["UniLake AI V1.0 System Boundary"]
+        direction TB
+        WEB["Web Application<br/>Next.js 15 / React 19"]
+        API["Application API<br/>FastAPI / REST"]
+        WRK["Background Workers<br/>Ingestion · Silver · Gold"]
+
+        subgraph DATA["Data & Processing Layer"]
+            direction LR
+            PG[("PostgreSQL<br/>Identity · Metadata · Jobs<br/>Operational Records")]
+            DUCK["DuckDB / PyArrow<br/>File Processing"]
+            MINIO[("MinIO Object Storage<br/>Versioned Data Artifacts")]
+        end
+    end
+
+    %% ===== LEGEND =====
+    subgraph LEGEND["Legend"]
+        direction TB
+        subgraph L_COLORS["Node Categories"]
+            direction LR
+            L_USR(["University Users"])
+            L_EXT["External Data Sources"]
+            L_WEB["Frontend Web App"]
+            L_APP["Backend API & Workers"]
+            L_STO[("Storage & Processing")]
+        end
+        subgraph L_LINES["Connection Types"]
+            direction LR
+            L_A1[" "] -->|Solid: Direct / Sync Flow| L_A2[" "]
+            L_B1[" "] -.->|Dashed: Async / Ingestion Flow| L_B2[" "]
+        end
+    end
+
+    %% ===== CONNECTIONS =====
+    U_STAFF --> WEB
+    U_MGR --> WEB
+    U_VIEW --> WEB
+    U_ADM --> WEB
+    U_DADM --> WEB
+
+    EXT_CSV -->|Upload| WEB
+    EXT_XLSX -->|Upload| WEB
+    EXT_PG -.->|Authorized ingestion| WRK
+
+    WEB -->|HTTPS / REST| API
+
+    API -->|Read / write metadata| PG
+    API -->|Create persistent jobs| WRK
+    API -->|Stage / retrieve objects| MINIO
+
+    WRK -->|Job state / results| PG
+    WRK -->|Validate / transform| DUCK
+    WRK -->|Bronze / Silver / Gold| MINIO
+
+    %% ===== STYLING =====
+    classDef userNode fill:#f1f5f9,stroke:#475569,stroke-width:1.5px,color:#0f172a
+    classDef extNode fill:#fef3c7,stroke:#78716c,stroke-width:1.5px,color:#1c1917
+    classDef webNode fill:#dbeafe,stroke:#3b82f6,stroke-width:1.5px,color:#0f172a
+    classDef appNode fill:#dcfce7,stroke:#475569,stroke-width:1.5px,color:#0f172a
+    classDef storeNode fill:#ede9fe,stroke:#5b21b6,stroke-width:1.5px,color:#0f172a
+    classDef invisible fill:transparent,stroke:transparent,color:transparent
+
+    class U_STAFF,U_MGR,U_VIEW,U_ADM,U_DADM,L_USR userNode
+    class EXT_CSV,EXT_XLSX,EXT_PG,L_EXT extNode
+    class WEB,L_WEB webNode
+    class API,WRK,L_APP appNode
+    class PG,DUCK,MINIO,L_STO storeNode
+    class L_A1,L_A2,L_B1,L_B2 invisible
+
+    style USERS fill:#ffffff,stroke:#64748b,stroke-width:1.5px,stroke-dasharray:5 5,color:#0f172a
+    style EXT fill:#ffffff,stroke:#64748b,stroke-width:1.5px,stroke-dasharray:5 5,color:#0f172a
+    style SYS fill:#ffffff,stroke:#1d4ed8,stroke-width:2px,color:#0f172a
+    style DATA fill:transparent,stroke:transparent
+    style LEGEND fill:#f8fafc,stroke:#94a3b8,stroke-width:1.5px,stroke-dasharray:4 4,color:#0f172a
+    style L_COLORS fill:transparent,stroke:transparent
+    style L_LINES fill:transparent,stroke:transparent

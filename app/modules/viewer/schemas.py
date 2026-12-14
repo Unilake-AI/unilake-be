@@ -53,6 +53,8 @@ class DomainOverview(ViewerDomain):
     status: GoldStatus
     datasets: int
     sources: PublicationStats
+    published_entities: list[str] = Field(default_factory=list)
+    published_metrics: list[str] = Field(default_factory=list)
     last_published_at: datetime | None
     highlight_metric: HighlightMetric | None = Field(
         description="Số bản ghi theo một dataset, một nguồn và một thực thể khi domain READY."
@@ -84,7 +86,9 @@ class ViewerIssueFilters(ReportFilters):
 class ViewerIssue(BaseModel):
     issue_id: UUID
     dataset_id: int
+    dataset_name: str | None = None
     department_id: int
+    department_name: str | None = None
     domain: Domain
     status: staff_schemas.IssueStatus
     created_at: datetime

@@ -23,6 +23,7 @@ ENDPOINTS = (
     "/overview",
     "/domains/hr/overview",
     "/domains/hr/analytics",
+    "/domains/hr/dashboard",
     "/datasets",
     "/datasets/1",
     "/quality/overview",
@@ -83,6 +84,8 @@ def test_context_and_filter_validation(app, monkeypatch):
             "/domains/unknown/overview",
             "/domains/hr/analytics?domain=academic",
             "/domains/hr/analytics?dimension_value=x",
+            "/domains/unknown/dashboard",
+            "/domains/hr/dashboard?granularity=year",
             "/datasets?limit=101",
             "/datasets?domain=unknown",
             "/datasets?dataset_id=9223372036854775808",
@@ -92,6 +95,41 @@ def test_context_and_filter_validation(app, monkeypatch):
         ):
             assert client.get(PREFIX + path).status_code == 422
     db.execute.assert_not_called()
+
+
+def test_domain_dashboard_uses_every_active_department(app, monkeypatch):
+    """Ban Giám hiệu xem toàn trường: phạm vi là mọi phòng ban, không chỉ phòng phụ trách."""
+    from app.modules.viewer import service
+
+    db = AsyncMock()
+    app.dependency_overrides[get_db] = lambda: db
+    monkeypatch.setattr(
+        deps, "user_auth_state", AsyncMock(return_value=(True, "ACTIVE", {"VIEWER"}))
+    )
+    monkeypatch.setattr(
+        service,
+        "active_departments",
+        AsyncMock(return_value=[{"department_id": 1}, {"department_id": 2}, {"department_id": 3}]),
+    )
+    calls = []
+
+    async def dashboard_for(_db, domain, departments, filters):
+        calls.append((domain, departments, filters.domain, filters.academic_year))
+        return {
+            "domain": domain,
+            "dataset_id": None,
+            "data_freshness": None,
+            "filters": [],
+            "metrics": [],
+            "charts": [],
+        }
+
+    monkeypatch.setattr(service.manager_analytics_repo, "dashboard_for", dashboard_for)
+    with TestClient(app, headers=auth_headers("VIEWER")) as client:
+        response = client.get(PREFIX + "/domains/academic/dashboard?academic_year=2025-2026")
+    assert response.status_code == 200, response.text
+    assert response.json()["domain"] == "academic"
+    assert calls == [("academic", (1, 2, 3), "academic", "2025-2026")]
 
 
 @pytest.fixture
@@ -279,6 +317,9 @@ def test_viewer_reports_use_current_gold_and_safe_projections(
                 assert item["message"]
         assert "18500" not in str(overview)
         assert overview["domains"][2]["highlight_metric"]["value"] == 42
+        assert overview["domains"][0]["published_entities"] == ["entity"]
+        assert overview["domains"][1]["published_entities"] == []
+        assert overview["domains"][2]["published_entities"]
 
         academic = get("/domains/academic/analytics")
         assert academic == {"items": [], "total": 0, "limit": 20, "offset": 0}

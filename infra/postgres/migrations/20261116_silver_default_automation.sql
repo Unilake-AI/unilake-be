@@ -5,7 +5,8 @@ RETURNS void LANGUAGE plpgsql AS $$
 DECLARE j app.ingestion_job%ROWTYPE; p app.auto_pipeline_policy%ROWTYPE; frozen jsonb;
 BEGIN
     SELECT * INTO j FROM app.ingestion_job WHERE ingestion_job_id=p_ingestion_id;
-    IF NOT FOUND OR j.status<>'SUCCESS' OR j.output IS NULL THEN RETURN; END IF;
+    IF NOT FOUND OR j.status<>'SUCCESS' OR j.output IS NULL
+        OR j.upload_input->'bronze_only' = 'true'::jsonb THEN RETURN; END IF;
     IF NOT EXISTS (
         SELECT 1 FROM app.dataset d JOIN app.data_layer l USING(data_layer_id)
         JOIN app.source_system s USING(source_system_id)
@@ -45,6 +46,7 @@ BEGIN
     FOR item IN
         SELECT DISTINCT ON (dataset_id,data_source_id,source_table) ingestion_job_id
         FROM app.ingestion_job WHERE status='SUCCESS' AND output IS NOT NULL
+            AND (upload_input->'bronze_only') IS DISTINCT FROM 'true'::jsonb
         ORDER BY dataset_id,data_source_id,source_table,created_at DESC,ingestion_job_id DESC
     LOOP
         IF NOT EXISTS (SELECT 1 FROM app.cleaning_run c WHERE c.ingestion_job_id=item.ingestion_job_id

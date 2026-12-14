@@ -5,12 +5,14 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class NotificationRead(BaseModel):
     event_id: int
-    issue_id: UUID
+    issue_id: UUID | None
+    value_mapping_request_id: int | None = None
+    href: str | None = None
     title: str
     domain: str
     department_name: str
@@ -31,4 +33,11 @@ class NotificationPage(BaseModel):
 
 class MarkNotificationsRead(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    event_ids: list[int] = Field(min_length=1, max_length=100)
+    event_ids: list[int] = Field(default_factory=list, max_length=100)
+    value_mapping_request_ids: list[int] = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode="after")
+    def require_ids(self) -> MarkNotificationsRead:
+        if not 1 <= len(self.event_ids) + len(self.value_mapping_request_ids) <= 100:
+            raise ValueError("Cần từ 1 đến 100 mã thông báo")
+        return self

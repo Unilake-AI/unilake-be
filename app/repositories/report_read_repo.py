@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -36,7 +36,12 @@ class ExplorerPage(BaseModel):
 
 
 async def metrics(
-    db: AsyncSession, scope: DatasetScope, filters: GoldAnalyticsFilters
+    db: AsyncSession,
+    scope: DatasetScope,
+    filters: GoldAnalyticsFilters,
+    *,
+    published_from: date | None = None,
+    published_through: date | None = None,
 ) -> MetricPage:
     clause, params = scope
     params = params.copy()
@@ -60,6 +65,14 @@ async def metrics(
         + " AND (CAST(:entity AS text) IS NULL OR m.entity=:entity) AND m.metric=:metric"
         " AND (CAST(:dimension_value AS text) IS NULL OR m.dimensions->>:dimension=:dimension_value)"
     )
+    if published_from:
+        query += " AND CAST(m.finished_at AT TIME ZONE 'Asia/Ho_Chi_Minh' AS date)>=:published_from"
+        params["published_from"] = published_from
+    if published_through:
+        query += (
+            " AND CAST(m.finished_at AT TIME ZONE 'Asia/Ho_Chi_Minh' AS date)<=:published_through"
+        )
+        params["published_through"] = published_through
     total = (await db.execute(text("SELECT count(*)" + query), params)).scalar_one()
     rows = (
         await db.execute(

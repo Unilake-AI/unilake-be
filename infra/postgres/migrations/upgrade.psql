@@ -131,6 +131,81 @@ INSERT INTO app.schema_migration (migration_name) VALUES ('20261119_iam_audit.sq
 \ir 20261119_iam_audit_outcomes.sql
 INSERT INTO app.schema_migration (migration_name) VALUES ('20261119_iam_audit_outcomes.sql') ON CONFLICT DO NOTHING;
 
+\echo Applying 20261203_academic_dataset_import_types.sql
+\ir 20261203_academic_dataset_import_types.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261203_academic_dataset_import_types.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_academic_cohort_class.sql
+\ir 20261204_academic_cohort_class.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_academic_cohort_class.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_curriculum_catalog.sql
+\ir 20261204_curriculum_catalog.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_curriculum_catalog.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_dynamic_mapping.sql
+\ir 20261204_dynamic_mapping.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_dynamic_mapping.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_dynamic_mapping_tuyen_sinh.sql
+\ir 20261204_dynamic_mapping_tuyen_sinh.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_dynamic_mapping_tuyen_sinh.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_faculty_catalog.sql
+\ir 20261204_faculty_catalog.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_faculty_catalog.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_staff_dataset_import_types.sql
+\ir 20261204_staff_dataset_import_types.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_staff_dataset_import_types.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_value_mapping_requests.sql
+\ir 20261204_value_mapping_requests.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_value_mapping_requests.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_value_mapping_requests_read.sql
+\ir 20261204_value_mapping_requests_read.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_value_mapping_requests_read.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261204_workbook_batches.sql
+\ir 20261204_workbook_batches.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261204_workbook_batches.sql') ON CONFLICT DO NOTHING;
+
+\ir 20261205_column_mapping_requests.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261205_column_mapping_requests.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261209_ai_gold_reader.sql
+\ir 20261209_ai_gold_reader.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261209_ai_gold_reader.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261210_ai_governance_reader.sql
+\ir 20261210_ai_governance_reader.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261210_ai_governance_reader.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261210_gold_course_performance_mart.sql
+\ir 20261210_gold_course_performance_mart.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261210_gold_course_performance_mart.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261211_gold_academic_entity_counts.sql
+\ir 20261211_gold_academic_entity_counts.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261211_gold_academic_entity_counts.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261212_gold_course_class_performance.sql
+\ir 20261212_gold_course_class_performance.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261212_gold_course_class_performance.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261213_manager_report_export.sql
+\ir 20261213_manager_report_export.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261213_manager_report_export.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261214_gold_record_identity_target_indexes.sql
+\ir 20261214_gold_record_identity_target_indexes.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261214_gold_record_identity_target_indexes.sql') ON CONFLICT DO NOTHING;
+
+\echo Applying 20261215_gold_record_identity_statistics.sql
+\ir 20261215_gold_record_identity_statistics.sql
+INSERT INTO app.schema_migration (migration_name) VALUES ('20261215_gold_record_identity_statistics.sql') ON CONFLICT DO NOTHING;
+
 DO $$
 DECLARE relation_name text;
 BEGIN
@@ -140,7 +215,10 @@ BEGIN
         'app.admission_event','app.admission_correction',
         'app.auto_pipeline_job', 'app.cleaning_run', 'app.gold_job', 'app.gold_scope',
         'app.gold_attempt', 'app.gold_worker', 'gold.aggregate', 'gold.current_metrics',
-        'app.notification_read', 'app.catalog_metadata'
+        'app.notification_read', 'app.catalog_metadata', 'app.import_mapping_revision', 'app.faculty',
+        'app.gold_mart_snapshot', 'app.gold_mart_active', 'gold.course_performance',
+        'gold.academic_entity_counts', 'gold.course_class_performance', 'gov_meta.data_quality_summary',
+        'app.manager_report_export'
     ] LOOP
         IF to_regclass(relation_name) IS NULL THEN
             RAISE EXCEPTION 'SCHEMA_NOT_READY: missing %', relation_name;
@@ -155,6 +233,10 @@ BEGIN
     IF to_regprocedure('app.enqueue_default_silver(bigint)') IS NULL
        OR to_regprocedure('app.enqueue_gold_object(text,text,jsonb)') IS NULL THEN
         RAISE EXCEPTION 'SCHEMA_NOT_READY: missing pipeline functions';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ai_gold_reader')
+       OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ai_governance_reader') THEN
+        RAISE EXCEPTION 'SCHEMA_NOT_READY: missing AI reader roles';
     END IF;
 END $$;
 SELECT pg_advisory_unlock(hashtextextended('unilake.schema.upgrade', 0));

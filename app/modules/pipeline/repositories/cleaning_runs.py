@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
@@ -26,10 +27,11 @@ class CleaningRunRepository:
         actor: str,
         session: str,
         auto_job_id: str | None = None,
+        connection: Connection | None = None,
     ) -> str:
         run_id = str(uuid4())
         # Ghi lượt chạy trước khi đọc file Bronze để tra được cả các lượt xử lý lỗi.
-        with self.engine.begin() as conn:
+        with nullcontext(connection) if connection is not None else self.engine.begin() as conn:
             conn.execute(
                 insert(CLEANING_RUNS).values(
                     **({"auto_job_id": auto_job_id} if auto_job_id else {}),
