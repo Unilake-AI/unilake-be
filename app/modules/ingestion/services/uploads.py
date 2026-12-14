@@ -29,6 +29,7 @@ from app.modules.ingestion.services.dataset_policy import (
     require_upload_workflow,
     resolve_import_type,
 )
+from app.modules.ingestion.services.duplicate_keys import CONFLICT_CODE
 from app.modules.ingestion.services.upload_parser import UploadParser, file_type, parse_options
 from app.providers import upload_writer_client
 from app.repositories.business_identity import text_column_lengths
@@ -37,7 +38,12 @@ from app.repositories.ingestion_repo import UPLOAD_JOB_TYPE, IngestionRepository
 from app.repositories.upload_repo import create_upload_target, upload_target
 from app.shared.async_io import run_io
 from app.shared.publication_capabilities import CAPABILITY_VERSION, enabled_capability
-from app.shared.quality_policy import QUALITY_POLICY_VERSION, row_can_be_isolated
+from app.shared.quality_policy import (
+    QUALITY_POLICY_VERSION,
+    STRUCTURE_CODES,
+    row_can_be_isolated,
+    row_locator,
+)
 
 if TYPE_CHECKING:
     from fastapi import UploadFile
@@ -84,6 +90,11 @@ def new_upload_domain(requested: str | None, allowed: frozenset[str] | None) -> 
         code="UPLOAD_DOMAIN_REQUIRED",
         status_code=422,
     )
+
+
+def is_row_issue(item: dict[str, Any]) -> bool:
+    """Lỗi nghiệp vụ gắn với một dòng cụ thể; Silver cách ly được nên không chặn nạp Bronze."""
+    return row_locator(item) is not None and item.get("code") not in STRUCTURE_CODES
 
 
 def stage_file(
@@ -179,6 +190,7 @@ async def receive_upload(
     contract_fingerprint = None
     mapping_revision = None
     quality_review = False
+    business_row_issues = 0
     if import_options is not None:
         try:
             import_selection = ImportOptions.model_validate_json(import_options).intake_defaults()
@@ -358,6 +370,10 @@ async def receive_upload(
                     blocking_issues: list[dict[str, Any]] = []
 
                     def record_blocker(item: dict[str, Any]) -> None:
+                        # Silver của chế độ kiểm tra chất lượng có khóa chính nên tự cách ly
+                        # các dòng trùng mã; không chặn tệp ở đây.
+                        if item["code"] == CONFLICT_CODE:
+                            return
                         if (
                             review_capability is None
                             or not row_can_be_isolated(item, review_capability.isolatable_fields)
@@ -407,6 +423,14 @@ async def receive_upload(
                         )
                     if quality_review:
                         issues = issues or blocking_issues
+                    elif issues:
+                        # Bronze chỉ chặn lỗi định dạng và cấu trúc. Lỗi nghiệp vụ theo dòng
+                        # (giá trị, tham chiếu, trùng mã...) để Silver cách ly rồi trả về người
+                        # nạp; ở đây chỉ ghi nhận để màn hình theo dõi biết trước.
+                        structural = [item for item in issues if not is_row_issue(item)]
+                        if not structural:
+                            business_row_issues = len(issues)
+                        issues = structural
                     if issues:
                         if issues[0]["code"] == "IMPORT_COLUMN_REQUIRED":
                             raise AppException(
@@ -458,6 +482,9 @@ async def receive_upload(
             reference["quality_issue_id"] = quality_issue_id
         reference["import_reference_guard_version"] = 1
         reference["quality_policy_version"] = QUALITY_POLICY_VERSION
+        if business_row_issues:
+            # Số lỗi nghiệp vụ theo dòng thấy lúc nạp; Silver sẽ cách ly và trả lại người nạp.
+            reference["preflight_row_issues"] = business_row_issues
         if quality_review:
             reference["quality_review"] = True
             reference["publication_capability_version"] = CAPABILITY_VERSION

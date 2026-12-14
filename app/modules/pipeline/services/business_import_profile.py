@@ -31,7 +31,7 @@ from app.modules.pipeline.services.source_profiles import SourceProfile
 from app.modules.pipeline.services.source_schema_builder import audit_properties, generic_schema
 from app.repositories.business_identity import MODELS, text_column_lengths
 from app.shared.publication_capabilities import CAPABILITIES, manifest_capability
-from app.shared.quality_policy import row_can_be_isolated
+from app.shared.quality_policy import STRUCTURE_CODES, row_can_be_isolated
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Connection
@@ -215,7 +215,15 @@ def assess_operational_fields(
     *,
     connection: Connection | None = None,
     isolate_rows: bool = False,
+    quarantine_rows: bool = False,
 ) -> OperationalAssessment:
+    """Chuẩn hóa từng dòng theo hợp đồng import.
+
+    `isolate_rows`: chế độ kiểm tra chất lượng, chỉ cách ly lỗi ở trường được phép cách ly.
+    `quarantine_rows`: nạp thường. Bronze không còn chặn lỗi nghiệp vụ nên mọi lỗi theo dòng
+    (giá trị, thiếu dữ liệu, tham chiếu, trùng mã) đều thành hồ sơ cách ly ở đây; chỉ lỗi cấp
+    tệp mới là blocker.
+    """
     evidence = profile.business_import
     if evidence is None:
         return OperationalAssessment()
@@ -238,8 +246,9 @@ def assess_operational_fields(
     errors = []
     normalized = []
     raw_by_locator = {}
+    isolating = isolate_rows or quarantine_rows
     for locator, raw in zip(batch.record_locators, batch.records, strict=True):
-        if isolate_rows:
+        if isolating:
             raw_by_locator[locator] = raw
         supplemented: dict[str, Any] = {}
         try:
@@ -252,7 +261,7 @@ def assess_operational_fields(
                 dictionaries,
                 supplemented=supplemented,
                 require_intake_fields=True,
-                check_display_bounds=isolate_rows,
+                check_display_bounds=isolating,
                 text_limits=text_limits,
             )
         except ImportValidationError as exc:
@@ -296,14 +305,37 @@ def assess_operational_fields(
         errors.extend(
             missing_create_values(connection, contract, write_options, normalized, mapping)
         )
+    if quarantine_rows:
+        errors.extend(duplicate_key_issues(contract, mapping, normalized))
+        if connection is not None and not options.workbook_step:
+            # Bước workbook tự kiểm tra phụ thuộc giữa các sheet; mã do sheet trước tạo có thể
+            # chưa đồng bộ khi sheet sau tới Silver nên không đối chiếu danh mục ở đây.
+            errors.extend(
+                reference_row_issues(connection, contract, options, profile, batch, mapping)
+            )
+    private = {f.name for f in contract.fields if f.private}
     for item in errors:
-        if capability and row_can_be_isolated(item, capability.isolatable_fields):
+        if (capability and row_can_be_isolated(item, capability.isolatable_fields)) or (
+            quarantine_rows
+            and item.get("locator") in raw_by_locator
+            and item.get("code") not in STRUCTURE_CODES
+        ):
+            if item.get("field") in private:
+                # Hồ sơ cách ly hiển thị cho Data Admin: không chép dữ liệu cá nhân vào đó.
+                item = {key: value for key, value in item.items() if key != "value"}
+            raw_value = (
+                raw_by_locator[item["locator"]].get(item.get("column"))
+                if item.get("column") and item.get("field") not in private
+                else None
+            )
             assessment.quarantined.setdefault(item["locator"], []).append(
                 {
                     **item,
                     "target_field": item["field"],
-                    "value": str(raw_by_locator[item["locator"]].get(item.get("column")))[:150]
-                    if item.get("column")
+                    "value": item["value"][:150]
+                    if isinstance(item.get("value"), str)
+                    else str(raw_value)[:150]
+                    if raw_value is not None
                     else None,
                     "field": item.get("column") or item["field"],
                     "severity": "error",
@@ -316,6 +348,96 @@ def assess_operational_fields(
             assessment.blockers.append(item)
     assessment.fields = {profile.entity: result}
     return assessment
+
+
+REFERENCE_ROW_CODES = {
+    "IMPORT_REFERENCE_SAMPLE_MISSING": "IMPORT_REFERENCE_MISSING",
+    "IMPORT_REFERENCE_SAMPLE_AMBIGUOUS": "IMPORT_REFERENCE_AMBIGUOUS",
+}
+
+
+def duplicate_key_issues(
+    contract: Any, mapping: dict[str, str], normalized: list[tuple[str, dict[str, Any]]]
+) -> list[dict[str, Any]]:
+    """Dòng trùng khóa nhưng khác nội dung: cách ly cả dòng gốc lẫn dòng trùng."""
+    from app.modules.ingestion.services.duplicate_keys import DuplicateKeyTracker
+
+    tracker = DuplicateKeyTracker(contract, mapping)
+    issues: list[dict[str, Any]] = []
+    marked: set[tuple[str, str]] = set()
+    for locator, values in normalized:
+        for item in tracker.check(values, locator, None, None):
+            previous = item["previous_locators"][0]
+            for row, related in ((locator, previous), (previous, locator)):
+                if (row, item["field"]) in marked:
+                    continue
+                marked.add((row, item["field"]))
+                issues.append(
+                    {
+                        "code": item["code"],
+                        "field": item["field"],
+                        "column": item["column"],
+                        "locator": row,
+                        "related_locator": related,
+                    }
+                )
+    return issues
+
+
+def reference_row_issues(
+    connection: Connection,
+    contract: Any,
+    options: ImportOptions,
+    profile: SourceProfile,
+    batch: Any,
+    mapping: dict[str, str],
+) -> list[dict[str, Any]]:
+    """Đối chiếu mã tham chiếu với danh mục như bước nạp, nhưng chạy trên dữ liệu đã vào Bronze."""
+    from types import SimpleNamespace
+
+    from app.modules.ingestion.services.reference_preview import evaluate_reference_sample
+
+    locations: list[tuple[str | None, int]] = []
+    by_location: dict[tuple[str | None, int], str] = {}
+    for index, locator in enumerate(batch.record_locators):
+        parts = locator.split(":")
+        if len(parts) == 4 and parts[0] == "sheet" and parts[3].isdecimal():
+            place: tuple[str | None, int] = (parts[1], int(parts[3]))
+        elif len(parts) == 2 and parts[1].isdecimal():
+            place = (None, int(parts[1]))
+        else:
+            place = (None, index + 2)
+        locations.append(place)
+        by_location[place] = locator
+    columns = list(dict.fromkeys(name for row in batch.records for name in row))
+    layout = SimpleNamespace(
+        columns=columns,
+        sample=[tuple(row.get(name) for name in columns) for row in batch.records],
+        sample_locations=locations,
+        sheet_name=None,
+    )
+    found = evaluate_reference_sample(
+        connection,
+        contract,
+        options,
+        layout,
+        None,
+        source_system_id=profile.source_system_id,
+        mapping=mapping,
+    )
+    issues = []
+    for item in found:
+        locator = by_location.get((item.get("sheet"), item.get("row_number")))
+        if locator is None:
+            continue
+        issues.append(
+            {
+                **item,
+                "code": REFERENCE_ROW_CODES.get(item["code"], item["code"]),
+                "locator": locator,
+            }
+        )
+    return issues
 
 
 def operational_fields(

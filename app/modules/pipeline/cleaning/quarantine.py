@@ -297,5 +297,14 @@ def read_quarantine_source(record: dict[str, Any]) -> dict[str, Any]:
         not 1 <= position <= parsed.rows_read
         or parsed.record_locators[position - 1] != record["locator"]
     ):
-        raise ValueError("QUARANTINE_SOURCE_LOCATOR_MISMATCH")
+        # Hồ sơ sinh ở bước đồng bộ chỉ biết locator, không biết vị trí đọc; tìm đúng locator
+        # (duy nhất trong một tệp Bronze đã ghim phiên bản và fingerprint).
+        matches = [
+            index
+            for index, locator in enumerate(parsed.record_locators[: parsed.rows_read])
+            if locator == record["locator"]
+        ]
+        if len(matches) != 1:
+            raise ValueError("QUARANTINE_SOURCE_LOCATOR_MISMATCH")
+        position = matches[0] + 1
     return dict(zip(parsed.columns, parsed.rows[position - 1], strict=True))

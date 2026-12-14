@@ -30,9 +30,34 @@ from app.repositories.business_import_repo import (
 from app.repositories.gold_business_sync_repo import BusinessSyncBlockedError, sync_records
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from sqlalchemy.engine import Engine
 
 RECIPE = "gold-business-records-v1"
+
+
+def _provenance_loader(
+    job: dict[str, Any], silver: MinioSilverStore
+) -> Callable[[], dict[str, Any] | None]:
+    """Chỉ đọc manifest Silver khi thật sự cần dựng bằng chứng nguồn cho hồ sơ cách ly."""
+
+    def load() -> dict[str, Any] | None:
+        from app.modules.pipeline.services.sync_conflict_quarantine import lineage_provenance
+
+        ref = job["silver_manifest_ref"]
+        source_ref = ObjectRef(**(json.loads(ref) if isinstance(ref, str) else ref))
+        return lineage_provenance(json.loads(silver.get(source_ref)))
+
+    return load
+
+
+def _quarantine_blocked_rows(
+    conn: Any, job: dict[str, Any], report: dict[str, Any], silver: MinioSilverStore
+) -> None:
+    from app.modules.pipeline.services.sync_conflict_quarantine import quarantine_sync_conflicts
+
+    quarantine_sync_conflicts(conn, job, report, _provenance_loader(job, silver))
 
 
 def _prepare(job: dict[str, Any], silver: MinioSilverStore, gold: MinioSilverStore) -> ObjectRef:
@@ -245,6 +270,7 @@ def _prepare_import(
     source_ref: ObjectRef,
     entity: str,
     records: list[dict[str, Any]],
+    silver: MinioSilverStore | None = None,
 ) -> str | None:
     preview: dict[str, Any] = {
         "attempt_number": job["attempt_number"],
@@ -310,6 +336,8 @@ def _prepare_import(
         ).rowcount
         if changed != 1:
             raise ValueError("GOLD_SYNC_LEASE_EXPIRED")
+        if failed is not None and silver is not None:
+            _quarantine_blocked_rows(conn, job, failed, silver)
     return expected_plan
 
 
@@ -366,7 +394,7 @@ def run_once(engine: Engine) -> bool:
         )
         expected_plan = None
         if entity is not None and entity in PREPARATION_ENTITIES and payload[entity]:
-            expected_plan = _prepare_import(engine, job, gold, ref, entity, payload[entity])
+            expected_plan = _prepare_import(engine, job, gold, ref, entity, payload[entity], silver)
             if expected_plan is None:
                 return True
         with engine.begin() as conn:
@@ -456,6 +484,8 @@ def run_once(engine: Engine) -> bool:
                     ),
                     {**job, "code": report["code"], "report": json.dumps(report)},
                 )
+                if isinstance(exc, BusinessSyncBlockedError):
+                    _quarantine_blocked_rows(conn, job, report, silver)
     except Exception as exc:
         code = (
             str(exc)

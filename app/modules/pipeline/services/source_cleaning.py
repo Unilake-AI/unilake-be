@@ -74,6 +74,10 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+# Nạp thường: có dòng lỗi nghiệp vụ bị cách ly ở Silver nên giữ cả tệp, chưa công bố.
+BUSINESS_ROWS_QUARANTINED = "BUSINESS_ROWS_QUARANTINED"
+
+
 def _job_context(
     engine: Any, ingestion_job_id: int, *, bronze_diagnostics: bool = False
 ) -> dict[str, Any]:
@@ -496,7 +500,6 @@ def run_manual_cleaning(
         from app.modules.pipeline.services.business_import_profile import (
             analytic_reference_codes,
             mapped_person_name,
-            operational_fields,
         )
 
         contract_quarantine = {}
@@ -525,8 +528,24 @@ def run_manual_cleaning(
                 if item["locator"] not in contract_quarantine
             ]
         elif profile.business_import:
+            from app.modules.pipeline.services.business_import_profile import (
+                assess_operational_fields,
+            )
+
+            # Bronze đã nhận cả tệp; lỗi nghiệp vụ theo dòng được cách ly tại đây và trả về
+            # người nạp. Lỗi cấp tệp vẫn làm lượt làm sạch thất bại như trước.
             with engine.connect() as connection:
-                business_fields = operational_fields(profile, cleaning.batch, connection=connection)
+                assessment = assess_operational_fields(
+                    profile, cleaning.batch, connection=connection, quarantine_rows=True
+                )
+            if assessment.blockers:
+                from app.modules.ingestion.contracts.business_imports import (
+                    ImportValidationError,
+                )
+
+                raise ImportValidationError(assessment.blockers)
+            business_fields = assessment.fields
+            contract_quarantine = assessment.quarantined
         else:
             business_fields = {}
         if profile.entity in {"employee", "student", "applicant"}:
@@ -590,7 +609,9 @@ def run_manual_cleaning(
         )
         total_passed = report.records_passed - len(std_rejected)
         counts = {
-            "records_read": len(cleaning.batch.records) if pilot else report.records_read,
+            "records_read": len(cleaning.batch.records)
+            if pilot or contract_quarantine
+            else report.records_read,
             "records_passed": total_passed,
             "records_quarantined": total_quarantined,
             "records_collapsed": report.records_collapsed,
@@ -637,7 +658,18 @@ def run_manual_cleaning(
             )
             # Hồ sơ đã lưu đủ nguồn đọc lại: giao ngay cho người nạp file, cùng giao dịch.
             upload_return = (
-                auto_return_quarantine(connection, run_id) if total_quarantined else None
+                auto_return_quarantine(
+                    connection,
+                    run_id,
+                    summary=(
+                        f"Có {total_quarantined} dòng lỗi nghiệp vụ bị giữ lại ở Silver nên cả "
+                        "tệp chưa được lưu vào hệ thống. Sửa các dòng này rồi nộp lại tệp."
+                    )
+                    if not pilot and contract_quarantine
+                    else None,
+                )
+                if total_quarantined
+                else None
             )
         cleaning_completed = True
         result: dict[str, Any] = {
@@ -671,7 +703,14 @@ def run_manual_cleaning(
             profile.identity_mode == "source"
             and not profile.source_schema["entities"][profile.entity]["primary_key"]
         )
-        if pilot and contract_blockers:
+        if not pilot and contract_quarantine:
+            # Nạp thường không có bằng chứng an toàn để công bố một phần: giữ cả tệp tới khi
+            # người nạp sửa các dòng bị cách ly và nộp lại.
+            result["partial_key_check"] = {
+                "status": "BLOCKED",
+                "reason": BUSINESS_ROWS_QUARANTINED,
+            }
+        elif pilot and contract_blockers:
             result["partial_key_check"] = {"status": "BLOCKED", "blockers": contract_blockers}
         elif pilot and (report.records_quarantined or std_rejected):
             # A new validator rejected rows outside the approved ImportContract assessment.
@@ -779,7 +818,10 @@ def run_manual_cleaning(
                 publication_status="BLOCKED",
                 finished_at=datetime.now(UTC),
                 error_code=(
-                    "SILVER_PARTIAL_KEY_SAFETY_BLOCKED"
+                    BUSINESS_ROWS_QUARANTINED
+                    if result.get("partial_key_check", {}).get("reason")
+                    == BUSINESS_ROWS_QUARANTINED
+                    else "SILVER_PARTIAL_KEY_SAFETY_BLOCKED"
                     if key_blocked
                     else "PARTIAL_PUBLICATION_NOT_ALLOWED"
                     if pilot
